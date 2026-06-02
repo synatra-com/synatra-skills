@@ -1,7 +1,6 @@
 ---
 name: synatra-task-write
 description: "Create, update, and complete tasks and projects in Synatra with human-in-the-loop approval. Use when a user wants to create a new task, update task details, change status, assign tasks, mark tasks complete, create projects, or list projects. Write operations are risk-classified and may require approval. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
-disable-model-invocation: true
 metadata:
   {
     "openclaw":

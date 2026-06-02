@@ -1,7 +1,6 @@
 ---
 name: synatra-email
 description: "Read, search, send, reply, forward, and draft emails across all connected mailboxes (Exchange + Gmail). Drafts created via this skill are persisted in Synatra AND pushed to the user's Outlook/Gmail Drafts folder, with a shareable AN deep-link the user can open on desktop or mobile. Use when an assistant needs to compose, queue, or schedule outbound email, prepare drafts for human review, search inboxes, or perform mailbox operations like marking-read or deleting. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
-disable-model-invocation: true
 metadata:
   {
     "openclaw":

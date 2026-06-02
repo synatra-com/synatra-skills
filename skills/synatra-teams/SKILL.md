@@ -1,7 +1,6 @@
 ---
 name: synatra-teams
 description: "Read and reply to Microsoft Teams chats through the Synatra assistant REST API. Use when a user wants to see their Teams conversations, inspect messages, or reply in an existing chat or channel thread. Supports --env <workspace> to target a specific workspace."
-disable-model-invocation: true
 metadata:
   {
     "openclaw":

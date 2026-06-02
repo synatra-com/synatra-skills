@@ -1,0 +1,8 @@
+interface:
+  display_name: "Pipelines"
+  short_description: "Manage Synatra lifecycle pipelines and stages."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-pipelines to list, create, update, delete, or reorder Synatra lifecycle pipelines and stages, and to look up stage IDs."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,7 +1,6 @@
 ---
 name: synatra-calendar
 description: "Query and manage Synatra calendar events, meetings, and availability through natural language. Use when a user asks about their schedule, upcoming meetings, availability, event details, or wants calendar appointments created/updated/deleted. Supports filtering by date range, status, contact, company, deal, project, owner, and lead. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
-disable-model-invocation: true
 metadata:
   {
     "openclaw":

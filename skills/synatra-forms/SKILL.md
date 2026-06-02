@@ -1,7 +1,6 @@
 ---
 name: synatra-forms
 description: "Create, manage, publish, and query forms and submissions in Synatra. Use when a user wants to create a new form, list existing forms, check form submissions, publish or unpublish a form, or build a form for a specific purpose (e.g., feedback, lead capture, event registration). Supports multi-step forms with field configuration, conditional logic, and CRM field mapping. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
-disable-model-invocation: true
 metadata:
   {
     "openclaw":

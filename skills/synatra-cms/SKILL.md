@@ -1,0 +1,211 @@
+---
+name: synatra-cms
+description: "Create and manage Synatra CMS websites through the assistant HTTP API: sites, pages, blocks, templates, themes, media assets, manifest seeding, and preview or production publish queueing. Use --env <workspace> when targeting a configured workspace."
+metadata:
+  {
+    "openclaw":
+      {
+        "emoji": "🌐",
+        "requires": { "bins": ["curl", "jq"] },
+        "install":
+          [
+            {
+              "id": "brew-jq",
+              "kind": "brew",
+              "formula": "jq",
+              "bins": ["jq"],
+              "label": "Install jq (brew)",
+            },
+          ],
+      },
+  }
+---
+
+# Synatra CMS Skill
+
+Use the canonical Convex HTTP API at `/api/v1/atomicnebula/cms` to let API-key-authenticated agents create and maintain CMS websites end to end.
+
+## Authentication
+
+Resolve workspace credentials via `skills/shared/resolve-env.sh` or the configured assistant workspace file. Send the API key as:
+
+```bash
+Authorization: Bearer $SYNATRA_API_KEY
+Content-Type: application/json
+```
+
+CMS keys must include baseline `atomicnebula:api:access` plus the route permission:
+
+- `atomicnebula:cms:read` for reads.
+- `atomicnebula:cms:write` for site, page, block, section, template, asset, and manifest writes.
+- `atomicnebula:cms:publish` for publish queueing.
+- `atomicnebula:cms:themes:write` for theme CRUD and package uploads.
+
+Do not call the old Azure `/api/v1/public/cms` surface; this Convex API is canonical.
+
+## Endpoint Order
+
+Typical site creation flow:
+
+1. Create or choose a theme: `POST /themes`, then package upload if needed.
+2. Create a site: `POST /sites`.
+3. Create pages: `POST /sites/{siteId}/pages`.
+4. Add blocks: `POST /sites/{siteId}/pages/{pageId}/blocks`, or apply a template.
+5. Upload media through `/assets` and reference asset IDs in block data.
+6. Publish preview first: `POST /sites/{siteId}/publish` with `{ "channel": "preview" }`.
+7. Publish production only after preview validation.
+
+For full bootstrap content, prefer `PUT /sites/{siteId}/content` with a manifest instead of many one-off page/block calls.
+
+For campaign landing pages, create the page with `isLandingPage: true`. Landing pages are excluded from homepage eligibility and site navigation trees:
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  -H "Content-Type: application/json" \
+  "$SYNATRA_BASE_URL/api/v1/atomicnebula/cms/sites/{siteId}/pages" \
+  -d '{
+    "title": "Spring Campaign",
+    "slug": "spring-campaign",
+    "templateKey": "landing/default",
+    "isLandingPage": true,
+    "status": "draft"
+  }' | jq .
+```
+
+## Manifest Shape
+
+```json
+{
+  "wipeExisting": true,
+  "manifest": {
+    "siteName": "Example Site",
+    "seoTitle": "Example",
+    "seoDescription": "Example description",
+    "seoImage": "asset-id-or-url",
+    "themeSettings": {},
+    "brandSettings": {},
+    "pages": [
+      {
+        "title": "Home",
+        "slug": "home",
+        "isHomepage": true,
+        "isLandingPage": false,
+        "status": "published",
+        "blocks": [
+          {
+            "type": "hero",
+            "data": {
+              "headline": "Hello",
+              "subheadline": "Welcome"
+            }
+          }
+        ],
+        "sections": [
+          {
+            "layout": { "maxWidth": 1040, "background": { "color": "#0B1A3F" } },
+            "blocks": [
+              { "type": "richText", "data": { "documentId": "" } },
+              { "type": "cta", "data": { "label": "Get started", "href": "/signup" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Standard block types are validated by platform schemas. Custom block types are accepted only when the selected active theme declares them in its `customBlocks` metadata.
+
+Manifest pages may set `isLandingPage: true` for campaign pages. Do not combine `isLandingPage: true` with `isHomepage: true`; if no page is explicitly marked as the homepage, the seeder chooses the first top-level non-landing page. A manifest containing only landing pages will not create a homepage automatically.
+
+> **Sections in the manifest.** A page's `blocks` are ungrouped (each renders as its own implicit band); a page's `sections` group blocks into A+ layout bands that own the background/layout. Both are optional. Ordering shares one axis: page-level `blocks` render first, then `sections` in array order, and blocks inside a section keep their array order within that band. `wipeExisting: true` also clears existing sections. To retarget sections after seeding, use the imperative section endpoints below.
+
+## Sections (A+ layout)
+
+A **section** is a full-bleed band that owns layout/background and groups an ordered run of blocks on a page. A block is assigned to a section via its `sectionId`; blocks with no (or a dangling) `sectionId` render as their own implicit single-block band, so content is never lost.
+
+Routes (all scoped to a page; the API key's tenant always wins over any `tenantId` in the body):
+
+- `GET /sites/{siteId}/pages/{pageId}/sections` — list sections in display order.
+- `POST /sites/{siteId}/pages/{pageId}/sections` — create. Optional body `{ "layout": { … }, "insertAtOrder": <n> }`. Omit `insertAtOrder` to append.
+- `PATCH /sites/{siteId}/pages/{pageId}/sections/{sectionId}` — update layout. **Full replace, not merge:** the `layout` you send wholly replaces the stored layout (omit `layout` entirely to leave it untouched). Always send the complete layout object.
+- `DELETE /sites/{siteId}/pages/{pageId}/sections/{sectionId}` — soft-delete; child blocks are detached (kept, ungrouped), not deleted.
+- `POST /sites/{siteId}/pages/{pageId}/sections:reorder` — body `{ "orderings": [{ "sectionId": "…", "displayOrder": 0 }, …] }`. Unknown/foreign section ids are ignored.
+
+Assigning blocks to sections:
+
+- On create: `POST …/blocks` accepts an optional `sectionId` in the body.
+- After create: `POST /sites/{siteId}/pages/{pageId}/blocks/{blockId}/move` with `{ "sectionId": "…", "displayOrder": <n> }`. Omit `sectionId` to detach the block (make it ungrouped); omit `displayOrder` to append it to the end of the page order.
+
+A `sectionId` that names a section on a different page is rejected (HTTP 400).
+
+## Theme Package Upload
+
+1. Create the theme: `POST /themes`.
+2. Request an upload URL:
+   `POST /themes/{themeId}/package/upload-url` with optional `{ "contentType": "application/zip" }`.
+3. Upload the zip to the returned `sasUrl`.
+4. Confirm:
+   `POST /themes/{themeId}/package/confirm` with `{ "blobPath": "<returned blobPath>" }`.
+5. Activate or update the theme when ready with `PATCH /themes/{themeId}`.
+
+Confirmation validates the uploaded zip before it becomes publishable. The
+package must contain `package.json`, `astro.config.mjs`,
+`cms-theme.manifest.json`, and `src/pages/[...slug].astro`; it must not bundle
+`node_modules`, `dist`, `.astro`, `.build-data`, `.git`, traversal paths,
+symlinks, or package lifecycle scripts such as `postinstall`. Only the
+currently allowlisted theme build dependencies are accepted (`astro`,
+`@astrojs/check`, `typescript`, `vitest`). If validation fails, fix the theme
+and request a fresh upload URL; unvalidated packages are not used for publish.
+
+Theme packages own custom block renderers, defaults, labels, and generic inspector field metadata.
+
+## Media Asset Upload
+
+1. Create an asset record: `POST /assets` with at least `{ "title": "Image alt/title" }`.
+2. Request an upload URL:
+   `POST /assets/{assetId}/upload-url` with optional `{ "contentType": "image/png" }`.
+3. Upload the binary to the returned `sasUrl`.
+4. Confirm:
+   `POST /assets/{assetId}/confirm-upload` with optional `{ "contentType": "image/png", "size": 12345 }`.
+5. Reference the asset ID from CMS block data where a block supports `sourceType: "asset"`.
+
+## Publish Flow
+
+Preview and production publish are queued separately:
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  -H "Content-Type: application/json" \
+  "$SYNATRA_BASE_URL/api/v1/atomicnebula/cms/sites/{siteId}/publish" \
+  -d '{ "channel": "preview" }' | jq .
+```
+
+Use preview first for all site and landing-page changes. Production publish requires the same endpoint with `{ "channel": "production" }` and the `atomicnebula:cms:publish` permission.
+
+## Core Routes
+
+- `GET/POST /sites`
+- `GET/PATCH/DELETE /sites/{siteId}`
+- `POST /sites/{siteId}/publish`
+- `PUT /sites/{siteId}/content`
+- `GET/POST /sites/{siteId}/pages`
+- `GET/PATCH/DELETE /sites/{siteId}/pages/{pageId}`
+- `GET/POST /sites/{siteId}/pages/{pageId}/blocks`
+- `PATCH/DELETE /sites/{siteId}/pages/{pageId}/blocks/{blockId}`
+- `POST /sites/{siteId}/pages/{pageId}/blocks:reorder`
+- `POST /sites/{siteId}/pages/{pageId}/blocks/{blockId}/move`
+- `GET/POST /sites/{siteId}/pages/{pageId}/sections`
+- `PATCH/DELETE /sites/{siteId}/pages/{pageId}/sections/{sectionId}`
+- `POST /sites/{siteId}/pages/{pageId}/sections:reorder`
+- `GET/POST /templates`
+- `GET/PATCH/DELETE /templates/{templateId}`
+- `POST /templates/{templateId}/apply`
+- `GET/POST /themes`
+- `GET/PATCH/DELETE /themes/{themeId}`
+- `POST /themes/{themeId}/package/upload-url`
+- `POST /themes/{themeId}/package/confirm`
+- `GET/POST /assets`
+- `POST /assets/{assetId}/upload-url`
+- `POST /assets/{assetId}/confirm-upload`

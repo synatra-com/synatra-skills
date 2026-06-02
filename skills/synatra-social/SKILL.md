@@ -1,7 +1,6 @@
 ---
 name: synatra-social
 description: "Manage Synatra social posting through the assistant REST API. Use when a user wants to list connected social accounts, draft posts, edit drafts, schedule, cancel, attach media, generate AI media, or browse swipe-file / templates / snippets. Supports --env <workspace> to target a configured workspace."
-disable-model-invocation: true
 metadata:
   {
     "openclaw":

@@ -1,0 +1,8 @@
+interface:
+  display_name: "Social"
+  short_description: "Manage Synatra social posting."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-social to list connected social accounts, draft and edit posts, schedule or cancel, attach or generate media, and browse swipe-file, templates, and snippets."
+
+policy:
+  allow_implicit_invocation: true

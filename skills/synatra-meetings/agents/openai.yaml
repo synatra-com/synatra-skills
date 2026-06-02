@@ -1,0 +1,8 @@
+interface:
+  display_name: "Meetings"
+  short_description: "Manage Synatra CRM meetings and open loops."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-meetings to record meetings, attach AI-recorder transcripts, list CRM meetings, and promote, resolve, snooze, or dismiss the open loops they produce."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,7 +1,6 @@
 ---
 name: synatra-meetings
 description: "Read and manage Synatra CRM meetings — including AI-recorder transcripts (Read.ai, Otter, Plaud, Wave, Granola, etc.) — and act on the open loops they produce. Use when a user wants to record a meeting, attach a transcript, list CRM meetings, or promote/resolve/snooze/dismiss the loops derived from a meeting. Supports --env <workspace> to target a configured workspace."
-disable-model-invocation: true
 metadata:
   {
     "openclaw":
