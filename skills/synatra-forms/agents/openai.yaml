@@ -1,0 +1,8 @@
+interface:
+  display_name: "Forms"
+  short_description: "Manage Synatra forms and submissions."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-forms to create, publish, inspect, or manage Synatra forms and submissions."
+
+policy:
+  allow_implicit_invocation: true

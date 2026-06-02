@@ -1,0 +1,8 @@
+interface:
+  display_name: "Contacts"
+  short_description: "Manage Synatra contacts."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-contacts to find, inspect, or safely manage Synatra contacts."
+
+policy:
+  allow_implicit_invocation: true

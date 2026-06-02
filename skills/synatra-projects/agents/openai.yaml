@@ -1,0 +1,8 @@
+interface:
+  display_name: "Projects"
+  short_description: "Manage Synatra projects."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-projects to list, inspect, create, update, archive, or inspect schemas for Synatra projects."
+
+policy:
+  allow_implicit_invocation: true

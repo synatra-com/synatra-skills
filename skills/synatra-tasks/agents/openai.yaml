@@ -1,0 +1,8 @@
+interface:
+  display_name: "Tasks"
+  short_description: "Query Synatra tasks and projects."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-tasks to query Synatra tasks, projects, subtasks, comments, due dates, and task status."
+
+policy:
+  allow_implicit_invocation: true

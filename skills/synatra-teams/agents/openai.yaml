@@ -1,0 +1,8 @@
+interface:
+  display_name: "Teams"
+  short_description: "Read and reply to Teams conversations."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-teams to inspect Microsoft Teams chats/messages or reply through Synatra assistant APIs."
+
+policy:
+  allow_implicit_invocation: true

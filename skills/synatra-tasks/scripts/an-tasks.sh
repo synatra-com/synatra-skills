@@ -1,0 +1,542 @@
+#!/bin/bash
+#
+# Synatra Tasks CLI Helper
+#
+# A convenience script for querying and managing Synatra tasks, projects,
+# subtasks, and comments. Read commands run unguarded; write commands (create,
+# update, complete, delete) require --confirm yes. Supports multi-workspace
+# targeting via --env flag.
+#
+
+set -euo pipefail
+
+# Source shared env resolver in a way that works on Lumen and from local consumer views
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR_PHYSICAL="$(cd "$(dirname "$0")" && pwd -P)"
+REPO_ROOT="$(cd "${SCRIPT_DIR_PHYSICAL}/../../.." && pwd -P)"
+
+RESOLVE_ENV_CANDIDATES=(
+  "${SCRIPT_DIR_PHYSICAL}/../../shared/resolve-env.sh"
+  "${REPO_ROOT}/skills/shared/resolve-env.sh"
+  "${SCRIPT_DIR}/../../shared/resolve-env.sh"
+  "${REPO_ROOT}/openclaw-skills/shared/resolve-env.sh"
+)
+
+RESOLVE_ENV_SH=""
+for candidate in "${RESOLVE_ENV_CANDIDATES[@]}"; do
+  if [[ -f "${candidate}" ]]; then
+    RESOLVE_ENV_SH="${candidate}"
+    break
+  fi
+done
+
+if [[ -z "${RESOLVE_ENV_SH}" ]]; then
+  echo "Error: could not find resolve-env.sh from ${SCRIPT_DIR}" >&2
+  exit 1
+fi
+
+source "${RESOLVE_ENV_SH}"
+
+# Extract --env flag before any other arg parsing
+eval "$(extract_env_flag "$@")"
+
+# Resolve workspace (sets BASE_URL, API_KEY, AN_ENV)
+resolve_an_env "$ENV_ARG"
+
+# Handle help early before requiring API key
+if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]] || [[ "${1:-}" == "help" ]]; then
+  cat << 'USAGE'
+Synatra Tasks CLI
+
+Usage: an-tasks.sh [--env <workspace>] <command> [options]
+
+Commands (read):
+  list              List tasks with optional filters
+  get <id|number>   Get full task details (UUID from list, or entity number e.g. TASK-0345)
+  subtasks <id|number>  Get subtasks for a task (UUID or entity number)
+  comments <id|number>  Get comments for a task (UUID or entity number)
+  projects          List projects
+
+Commands (write — require --confirm yes):
+  create            Create a task (--project + --title required)
+  update <uuid>     Patch fields on an existing task
+  complete <uuid>   Mark a task complete (also moves it to Completed stage)
+  delete <uuid>     Soft-delete a task
+
+Global Options:
+  --env <env>          Target workspace slug (e.g., spider, dev, circeaurasupport)
+
+List Options:
+  --project <id>       Filter by project ID
+  --owner <id>         Filter by owner/assignee ID
+  --priority <value>   Filter by priority (high, medium, low)
+  --status <id>        Filter by lifecycle stage ID
+  --category <value>   Filter by category
+  --contact <id>       Filter by contact ID
+  --company <id>       Filter by company ID
+  --deal <id>          Filter by deal ID
+  --due-before <date>  Filter by due date (ISO format)
+  --due-after <date>   Filter by due date (ISO format)
+  --search <term>      Search in title/description
+  --limit <n>          Max results (default: 50)
+  --offset <n>         Pagination offset (default: 0)
+
+Write Options (create / update):
+  --title <s>          Task title (required for create)
+  --description <s>    Task description
+  --project <id>       projectId (required for create)
+  --priority <v>       high | medium | low
+  --status <id>        lifecycleStageId (task pipeline)
+  --pipeline <id>      lifecyclePipelineId
+  --owner-id <id>      Assignee
+  --reporter-id <id>   Reporter
+  --due-date <iso>     Due date (YYYY-MM-DD or ISO)
+  --start-date <iso>   Start date
+  --category <v>       Category
+  --parent-task-id <id> Parent task (for subtasks)
+  --contact-id <id>    Linked contact
+  --company-id <id>    Linked company
+  --deal-id <id>       Linked deal
+  --lead-id <id>       Linked lead
+  --confirm yes        REQUIRED for create / update / complete / delete
+
+Workspace Config:
+  API keys resolve from env vars, assistant-workspaces.json, or legacy OpenClaw config.
+  Fallback env vars:
+    SYNATRA_API_KEY / SYNATRA_BASE_URL (production)
+    SYNATRA_DEV_API_KEY / SYNATRA_DEV_BASE_URL (dev)
+
+Examples:
+  # List all tasks
+  an-tasks.sh list
+
+  # List high priority tasks on dev
+  an-tasks.sh --env dev list --priority high
+
+  # Get task details (UUID from list output, or entity number e.g. TASK-0345)
+  an-tasks.sh get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+
+  # Create a task in a project
+  an-tasks.sh create --project <projectUuid> --title "Fix webhook" --priority high --confirm yes
+
+  # Update priority + due date
+  an-tasks.sh update <taskUuid> --priority medium --due-date 2026-06-30 --confirm yes
+
+  # Mark complete (moves to Completed stage)
+  an-tasks.sh complete <taskUuid> --confirm yes
+
+  # Soft-delete
+  an-tasks.sh delete <taskUuid> --confirm yes
+USAGE
+  exit 0
+fi
+
+if [[ -z "$API_KEY" ]]; then
+  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  exit 1
+fi
+
+# Check for required tools
+if ! command -v curl &> /dev/null; then
+  echo "Error: curl is required" >&2
+  exit 1
+fi
+
+if ! command -v jq &> /dev/null; then
+  echo "Error: jq is required" >&2
+  exit 1
+fi
+
+# Common curl options
+CURL_OPTS=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
+
+# Show active workspace for non-default
+ENV_PREFIX=$(print_env_prefix)
+
+usage() {
+  cat << EOF
+Synatra Tasks CLI
+
+Usage: $(basename "$0") [--env <workspace>] <command> [options]
+
+Commands (read):
+  list              List tasks with optional filters
+  get <id|number>   Get full task details (UUID from list, or entity number e.g. TASK-0345)
+  subtasks <id|number>  Get subtasks for a task (UUID or entity number)
+  comments <id|number>  Get comments for a task (UUID or entity number)
+  projects          List projects
+
+Commands (write — require --confirm yes):
+  create            Create a task (--project + --title required)
+  update <uuid>     Patch fields on an existing task
+  complete <uuid>   Mark a task complete (also moves it to Completed stage)
+  delete <uuid>     Soft-delete a task
+
+Global Options:
+  --env <env>          Target workspace slug (e.g., spider, dev, circeaurasupport)
+
+List Options:
+  --project <id>       Filter by project ID
+  --owner <id>         Filter by owner/assignee ID
+  --priority <value>   Filter by priority (high, medium, low)
+  --status <id>        Filter by lifecycle stage ID
+  --category <value>   Filter by category
+  --contact <id>       Filter by contact ID
+  --company <id>       Filter by company ID
+  --deal <id>          Filter by deal ID
+  --due-before <date>  Filter by due date (ISO format)
+  --due-after <date>   Filter by due date (ISO format)
+  --search <term>      Search in title/description
+  --limit <n>          Max results (default: 50)
+  --offset <n>         Pagination offset (default: 0)
+
+Write Options (create / update):
+  --title <s>          Task title (required for create)
+  --description <s>    Task description
+  --project <id>       projectId (required for create)
+  --priority <v>       high | medium | low
+  --status <id>        lifecycleStageId
+  --pipeline <id>      lifecyclePipelineId
+  --owner-id <id>      Assignee
+  --reporter-id <id>   Reporter
+  --due-date <iso>     Due date (YYYY-MM-DD or ISO)
+  --start-date <iso>   Start date
+  --category <v>       Category
+  --parent-task-id <id>  Parent task (for subtasks)
+  --contact-id <id>    Linked contact
+  --company-id <id>    Linked company
+  --deal-id <id>       Linked deal
+  --lead-id <id>       Linked lead
+  --confirm yes        REQUIRED for create / update / complete / delete
+
+Examples:
+  # List all tasks
+  $(basename "$0") list
+
+  # List high priority tasks on dev
+  $(basename "$0") --env dev list --priority high
+
+  # Get task details (UUID from list output, or entity number e.g. TASK-0345)
+  $(basename "$0") get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+
+  # Get subtasks and comments
+  $(basename "$0") subtasks f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+  $(basename "$0") comments f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+
+  # List active projects
+  $(basename "$0") projects
+
+  # Create a task in a project
+  $(basename "$0") create --project <projectUuid> --title "Fix webhook" --priority high --confirm yes
+
+  # Patch a task
+  $(basename "$0") update <taskUuid> --priority medium --due-date 2026-06-30 --confirm yes
+
+  # Mark complete (moves to Completed stage)
+  $(basename "$0") complete <taskUuid> --confirm yes
+
+  # Soft-delete
+  $(basename "$0") delete <taskUuid> --confirm yes
+EOF
+}
+
+build_query_string() {
+  local query=""
+  local first=1
+
+  add_param() {
+    local key="$1"
+    local value="$2"
+    if [[ -n "$value" ]]; then
+      if [[ $first -eq 1 ]]; then
+        query="?${key}=$(printf '%s' "$value" | jq -sRr @uri)"
+        first=0
+      else
+        query+="&${key}=$(printf '%s' "$value" | jq -sRr @uri)"
+      fi
+    fi
+  }
+
+  # Parse options
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --project) add_param "projectId" "$2"; shift 2 ;;
+      --owner) add_param "ownerId" "$2"; shift 2 ;;
+      --priority) add_param "priority" "$2"; shift 2 ;;
+      --status) add_param "lifecycleStageId" "$2"; shift 2 ;;
+      --category) add_param "category" "$2"; shift 2 ;;
+      --contact) add_param "contactId" "$2"; shift 2 ;;
+      --company) add_param "companyId" "$2"; shift 2 ;;
+      --deal) add_param "dealId" "$2"; shift 2 ;;
+      --due-before) add_param "dueBefore" "$2"; shift 2 ;;
+      --due-after) add_param "dueAfter" "$2"; shift 2 ;;
+      --search) add_param "searchTerm" "$2"; shift 2 ;;
+      --limit) add_param "limit" "$2"; shift 2 ;;
+      --offset) add_param "offset" "$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+
+  echo "$query"
+}
+
+list_tasks() {
+  local query
+  query=$(build_query_string "$@")
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing tasks from ${BASE_URL}" >&2
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/tasks${query}" | jq .
+}
+
+get_task() {
+  local task_id="$1"
+  if [[ -z "$task_id" ]]; then
+    echo "Error: task id or number (e.g. TASK-0345) is required" >&2
+    exit 1
+  fi
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting task ${task_id} from ${BASE_URL}" >&2
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}" | jq .
+}
+
+get_subtasks() {
+  local task_id="$1"
+  if [[ -z "$task_id" ]]; then
+    echo "Error: task id or number (e.g. TASK-0345) is required" >&2
+    exit 1
+  fi
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting subtasks for ${task_id} from ${BASE_URL}" >&2
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}/subtasks" | jq .
+}
+
+get_comments() {
+  local task_id="$1"
+  if [[ -z "$task_id" ]]; then
+    echo "Error: task id or number (e.g. TASK-0345) is required" >&2
+    exit 1
+  fi
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting comments for ${task_id} from ${BASE_URL}" >&2
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}/comments" | jq .
+}
+
+require_confirm() {
+  local confirm="$1"
+  local action="$2"
+  if [[ "$confirm" != "yes" ]]; then
+    echo "Error: '${action}' is a write operation; pass --confirm yes to proceed." >&2
+    exit 1
+  fi
+}
+
+# Parses the standard write flags into globals (TITLE, DESCRIPTION, PROJECT_ID, …).
+# Caller resets these to "" beforehand and then drives behaviour from them.
+parse_task_fields() {
+  TITLE=""; DESCRIPTION=""; PROJECT_ID=""; PRIORITY=""; STAGE_ID=""; PIPELINE_ID=""
+  OWNER_ID=""; REPORTER_ID=""; DUE_DATE=""; START_DATE=""; CATEGORY=""
+  PARENT_TASK_ID=""; CONTACT_ID=""; COMPANY_ID=""; DEAL_ID=""; LEAD_ID=""
+  CONFIRM=""
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --title)           TITLE="$2"; shift 2 ;;
+      --description)     DESCRIPTION="$2"; shift 2 ;;
+      --project)         PROJECT_ID="$2"; shift 2 ;;
+      --priority)        PRIORITY="$2"; shift 2 ;;
+      --status)          STAGE_ID="$2"; shift 2 ;;
+      --pipeline)        PIPELINE_ID="$2"; shift 2 ;;
+      --owner-id)        OWNER_ID="$2"; shift 2 ;;
+      --reporter-id)     REPORTER_ID="$2"; shift 2 ;;
+      --due-date)        DUE_DATE="$2"; shift 2 ;;
+      --start-date)      START_DATE="$2"; shift 2 ;;
+      --category)        CATEGORY="$2"; shift 2 ;;
+      --parent-task-id)  PARENT_TASK_ID="$2"; shift 2 ;;
+      --contact-id)      CONTACT_ID="$2"; shift 2 ;;
+      --company-id)      COMPANY_ID="$2"; shift 2 ;;
+      --deal-id)         DEAL_ID="$2"; shift 2 ;;
+      --lead-id)         LEAD_ID="$2"; shift 2 ;;
+      --confirm)         CONFIRM="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+}
+
+# Builds the JSON request body from the globals set by parse_task_fields.
+# Empty strings become null and are filtered out, so an update only sends
+# the fields the caller actually provided.
+task_json_body() {
+  jq -n \
+    --arg title         "${TITLE:-}" \
+    --arg description   "${DESCRIPTION:-}" \
+    --arg projectId     "${PROJECT_ID:-}" \
+    --arg priority      "${PRIORITY:-}" \
+    --arg stageId       "${STAGE_ID:-}" \
+    --arg pipelineId    "${PIPELINE_ID:-}" \
+    --arg ownerId       "${OWNER_ID:-}" \
+    --arg reporterId    "${REPORTER_ID:-}" \
+    --arg dueDate       "${DUE_DATE:-}" \
+    --arg startDate     "${START_DATE:-}" \
+    --arg category      "${CATEGORY:-}" \
+    --arg parentTaskId  "${PARENT_TASK_ID:-}" \
+    --arg contactId     "${CONTACT_ID:-}" \
+    --arg companyId     "${COMPANY_ID:-}" \
+    --arg dealId        "${DEAL_ID:-}" \
+    --arg leadId        "${LEAD_ID:-}" \
+    '{
+      title:               (if $title == "" then null else $title end),
+      description:         (if $description == "" then null else $description end),
+      projectId:           (if $projectId == "" then null else $projectId end),
+      priority:            (if $priority == "" then null else $priority end),
+      lifecycleStageId:    (if $stageId == "" then null else $stageId end),
+      lifecyclePipelineId: (if $pipelineId == "" then null else $pipelineId end),
+      ownerId:             (if $ownerId == "" then null else $ownerId end),
+      reporterId:          (if $reporterId == "" then null else $reporterId end),
+      dueDate:             (if $dueDate == "" then null else $dueDate end),
+      startDate:           (if $startDate == "" then null else $startDate end),
+      category:            (if $category == "" then null else $category end),
+      parentTaskId:        (if $parentTaskId == "" then null else $parentTaskId end),
+      contactId:           (if $contactId == "" then null else $contactId end),
+      companyId:           (if $companyId == "" then null else $companyId end),
+      dealId:              (if $dealId == "" then null else $dealId end),
+      leadId:              (if $leadId == "" then null else $leadId end)
+    } | with_entries(select(.value != null))'
+}
+
+create_task() {
+  parse_task_fields "$@"
+  require_confirm "$CONFIRM" "create"
+  if [[ -z "$TITLE" ]]; then
+    echo "Error: --title is required to create a task" >&2
+    exit 1
+  fi
+  if [[ -z "$PROJECT_ID" ]]; then
+    echo "Error: --project is required to create a task" >&2
+    exit 1
+  fi
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Creating task in ${BASE_URL}" >&2
+  task_json_body | curl "${CURL_OPTS[@]}" -X POST --data @- "${BASE_URL}/api/v1/atomicnebula/tasks" | jq .
+}
+
+update_task() {
+  local task_id="${1:-}"
+  if [[ -z "$task_id" ]]; then
+    echo "Error: task UUID is required" >&2
+    exit 1
+  fi
+  shift
+  parse_task_fields "$@"
+  require_confirm "$CONFIRM" "update"
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Updating task ${task_id} in ${BASE_URL}" >&2
+  task_json_body | curl "${CURL_OPTS[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}" | jq .
+}
+
+complete_task() {
+  local task_id="${1:-}"
+  if [[ -z "$task_id" ]]; then
+    echo "Error: task UUID is required" >&2
+    exit 1
+  fi
+  shift
+  local confirm=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --confirm) confirm="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  require_confirm "$confirm" "complete"
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Completing task ${task_id} in ${BASE_URL}" >&2
+  curl "${CURL_OPTS[@]}" -X POST --data '{}' "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}/complete" | jq .
+}
+
+delete_task() {
+  local task_id="${1:-}"
+  if [[ -z "$task_id" ]]; then
+    echo "Error: task UUID is required" >&2
+    exit 1
+  fi
+  shift
+  local confirm=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --confirm) confirm="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  require_confirm "$confirm" "delete"
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Deleting task ${task_id} in ${BASE_URL}" >&2
+  curl "${CURL_OPTS[@]}" -X DELETE "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}"
+}
+
+list_projects() {
+  local query=""
+  local status=""
+  local owner=""
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --status) status="$2"; shift 2 ;;
+      --owner) owner="$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+
+  if [[ -n "$status" ]] || [[ -n "$owner" ]]; then
+    query="?"
+    [[ -n "$status" ]] && query+="status=$(printf '%s' "$status" | jq -sRr @uri)"
+    [[ -n "$status" ]] && [[ -n "$owner" ]] && query+="&"
+    [[ -n "$owner" ]] && query+="ownerId=$(printf '%s' "$owner" | jq -sRr @uri)"
+  fi
+
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing projects from ${BASE_URL}" >&2
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/projects${query}" | jq .
+}
+
+# Main command parser
+case "${1:-}" in
+  list)
+    shift
+    list_tasks "$@"
+    ;;
+  get)
+    shift
+    get_task "$@"
+    ;;
+  subtasks)
+    shift
+    get_subtasks "$@"
+    ;;
+  comments)
+    shift
+    get_comments "$@"
+    ;;
+  projects)
+    shift
+    list_projects "$@"
+    ;;
+  create)
+    shift
+    create_task "$@"
+    ;;
+  update)
+    shift
+    update_task "$@"
+    ;;
+  complete)
+    shift
+    complete_task "$@"
+    ;;
+  delete)
+    shift
+    delete_task "$@"
+    ;;
+  -h|--help|help)
+    usage
+    ;;
+  "")
+    usage
+    exit 1
+    ;;
+  *)
+    echo "Error: Unknown command '$1'" >&2
+    usage
+    exit 1
+    ;;
+esac

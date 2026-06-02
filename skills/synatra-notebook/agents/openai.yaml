@@ -1,0 +1,8 @@
+interface:
+  display_name: "Notebook"
+  short_description: "Manage Synatra notebook items."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-notebook to list, inspect, create, update, or link Synatra notebook items."
+
+policy:
+  allow_implicit_invocation: true

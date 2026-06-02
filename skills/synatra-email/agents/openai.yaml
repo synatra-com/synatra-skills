@@ -1,0 +1,8 @@
+interface:
+  display_name: "Email"
+  short_description: "Read and compose Synatra email."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-email to search, read, draft, send, reply, forward, or manage Synatra mailbox items."
+
+policy:
+  allow_implicit_invocation: true

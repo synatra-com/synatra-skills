@@ -1,0 +1,8 @@
+interface:
+  display_name: "Digest"
+  short_description: "Get Synatra briefings and due items."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-digest to produce Synatra briefings, due reminders, and cross-channel context summaries."
+
+policy:
+  allow_implicit_invocation: true

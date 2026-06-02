@@ -1,0 +1,318 @@
+---
+name: synatra-tasks
+description: "Query and manage Synatra tasks, projects, subtasks, and comments. Read operations: list, get, subtasks, comments, projects. Write operations (require --confirm yes): create, update, complete, delete. Use when a user asks about their tasks, project status, what's due, task details, subtasks, or comments — or wants to file, edit, complete, or remove a task. Supports filtering by project, status, assignee, priority, and date range. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
+metadata:
+  {
+    "openclaw":
+      {
+        "emoji": "📋",
+        "requires": { "bins": ["curl", "jq"] },
+        "install":
+          [
+            {
+              "id": "brew-jq",
+              "kind": "brew",
+              "formula": "jq",
+              "bins": ["jq"],
+              "label": "Install jq (brew)",
+            },
+          ],
+      },
+  }
+---
+
+# Synatra Tasks Skill
+
+Query and manage tasks, projects, subtasks, and comments in Synatra through the HTTP API. Supports both **read** operations (list/get/subtasks/comments/projects) and **write** operations (create/update/complete/delete) — writes require explicit `--confirm yes` and the workspace's API key must hold the matching `tasks.create` / `tasks.update` / `tasks.complete` / `tasks.delete` operation scope. Reads only need `tasks.read`.
+
+## Configuration
+
+Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
+
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+
+## Workspace Targeting
+
+All commands accept `--env <workspace>` to target a specific workspace:
+
+- **spider** (default, no flag needed) — SpiderGroup production workspace
+- `--env dev` — James's development workspace
+- `--env circeaurasupport` — CirceAura Support production workspace
+
+Each workspace has its own API key in the shared assistant workspace config.
+
+### When to Use Which Workspace
+
+- **spider** (default): Real tasks and projects for daily work. Use for all normal operations.
+- **dev** (`--env dev`): Testing new features, development verification, CI checks. Use when the user asks to "test on dev" or "check the dev workspace".
+
+## Helper Script
+
+Use the bundled script for common operations:
+
+```bash
+# List all tasks (production)
+skills/synatra-tasks/scripts/an-tasks.sh list
+
+# List high priority tasks on dev
+skills/synatra-tasks/scripts/an-tasks.sh --env dev list --priority high
+
+# Get task details (UUID from list output, or entity number e.g. TASK-0345)
+skills/synatra-tasks/scripts/an-tasks.sh get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+skills/synatra-tasks/scripts/an-tasks.sh get TASK-0345
+
+# Get subtasks
+skills/synatra-tasks/scripts/an-tasks.sh subtasks f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+
+# Get comments
+skills/synatra-tasks/scripts/an-tasks.sh comments f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+
+# List projects
+skills/synatra-tasks/scripts/an-tasks.sh projects
+
+# Create a task (requires --confirm yes; --project is required)
+skills/synatra-tasks/scripts/an-tasks.sh create \
+  --project c6a0a128-0c43-4e9f-b95a-5f5f3747c267 \
+  --title "Fix mailbox webhook renewal" \
+  --priority high \
+  --confirm yes
+
+# Update fields on a task (PATCH; only the provided fields change)
+skills/synatra-tasks/scripts/an-tasks.sh update f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
+  --priority medium --confirm yes
+
+# Mark a task complete (sets completedAt + auto-moves it to the Completed stage)
+skills/synatra-tasks/scripts/an-tasks.sh complete f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
+  --confirm yes
+
+# Delete a task (soft-delete via the API)
+skills/synatra-tasks/scripts/an-tasks.sh delete f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
+  --confirm yes
+```
+
+## Operations
+
+### List Projects
+
+Query projects with optional filters:
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/projects" | jq .
+```
+
+#### Project Filter Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `status` | string | Filter by status (e.g., `active`, `completed`) |
+| `ownerId` | string | Filter by owner |
+
+### List Tasks
+
+Query tasks with optional filters:
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?limit=20" | jq .
+```
+
+#### Task Filter Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `projectId` | string | Filter by project ID |
+| `ownerId` | string | Filter by assignee (owner) |
+| `reporterId` | string | Filter by reporter |
+| `category` | string | Filter by category |
+| `priority` | string | Filter by priority (e.g., `high`, `medium`, `low`) |
+| `lifecycleStageId` | string | Filter by status/stage ID |
+| `contactId` | string | Filter by contact |
+| `companyId` | string | Filter by company |
+| `dealId` | string | Filter by deal |
+| `dueBefore` | string | ISO date string |
+| `dueAfter` | string | ISO date string |
+| `searchTerm` | string | Search in title/description |
+| `limit` | number | Max results (default: 50) |
+| `offset` | number | Pagination offset |
+
+#### Example: High priority tasks due this week
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?priority=high&limit=10" | jq '.items[] | {id, title, priority, dueDate}'
+```
+
+### Get Task Details
+
+Retrieve a single task by its UUID **or** its entity number (e.g. `TASK-0345`), with full details:
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{id-or-number}" | jq .
+```
+
+**Note:** On read endpoints (`get`, `subtasks`, `comments`) the `{id-or-number}` path segment accepts either the task's `id` field (UUID) or its `taskId` field (the `TASK-####` entity number) — so you can look a task up directly by its number without listing first. **Write endpoints (update/complete/delete) still require the UUID `id`.**
+
+The response includes all task fields: title, description, project, priority, owner, dates, dependencies, acceptance criteria, labels, tags, and more.
+
+### Get Subtasks
+
+Retrieve all subtasks for a parent task:
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{id-or-number}/subtasks" | jq .
+```
+
+**Note:** The path segment accepts either the task's `id` (UUID) or its `taskId` entity number (e.g. `TASK-0345`).
+
+Returns array of subtasks with: id, taskId, title, lifecycleStageId, priority, ownerId, dueDate, completedAt.
+
+### Get Task Comments
+
+Retrieve all comments on a task:
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{id-or-number}/comments" | jq .
+```
+
+**Note:** The path segment accepts either the task's `id` (UUID) or its `taskId` entity number (e.g. `TASK-0345`).
+
+Returns array of comments with: id, commentId, author, content, type, metadata, createdAt, updatedAt.
+
+### Create Task
+
+`POST /api/v1/atomicnebula/tasks` — create one task. Requires `tasks.create` on the API key.
+
+Required field: `title`. Common optional fields: `projectId`, `description`, `priority`, `category`, `lifecyclePipelineId`, `lifecycleStageId`, `ownerId`, `reporterId`, `reviewerId`, `dueDate`, `startDate`, `reminderAt`, `estimatedHours`, `parentTaskId`, `contactId`, `companyId`, `dealId`, `leadId`, `labels`, `tags`, `dependencies`, `blocks`, `acceptanceCriteria`. Pass `{ "tasks": [ ... ] }` to bulk-create.
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" -H "Content-Type: application/json" \
+  -X POST "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks" \
+  --data '{
+    "title": "Fix mailbox webhook renewal",
+    "projectId": "c6a0a128-0c43-4e9f-b95a-5f5f3747c267",
+    "priority": "high"
+  }' | jq .
+```
+
+Returns the created task (or, for bulk, the per-item results keyed by `clientRef`).
+
+### Update Task
+
+`PATCH /api/v1/atomicnebula/tasks/{uuid}` — partial update. Only the fields you send change; omit `completedAt` to leave completion state alone. Requires `tasks.update` on the API key.
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" -H "Content-Type: application/json" \
+  -X PATCH "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{uuid}" \
+  --data '{ "priority": "medium", "dueDate": "2026-06-30" }' | jq .
+```
+
+### Complete Task
+
+`POST /api/v1/atomicnebula/tasks/{uuid}/complete` — sets `completedAt` to now and auto-moves the task to the **Completed** stage of its task pipeline (via the `completedAt → stage` bridge in `tasks.commands.ts`). Requires `tasks.complete` on the API key.
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" -H "Content-Type: application/json" \
+  -X POST "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{uuid}/complete" \
+  --data '{}' | jq .
+```
+
+To **re-open** a completed task instead of completing it, use the update endpoint with `{ "completedAt": null }`.
+
+### Delete Task
+
+`DELETE /api/v1/atomicnebula/tasks/{uuid}` — soft-deletes the task. Requires `tasks.delete` on the API key.
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  -X DELETE "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{uuid}"
+```
+
+## Pagination
+
+For large result sets, use `limit` and `offset`:
+
+```bash
+# First page
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?limit=50&offset=0" | jq '.items'
+
+# Second page
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?limit=50&offset=50" | jq '.items'
+```
+
+The response includes `totalCount` for calculating total pages.
+
+## Common Use Cases
+
+### "What tasks do I have due today?"
+
+```bash
+TODAY=$(date +%Y-%m-%d)
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?dueBefore=${TODAY}T23:59:59Z&limit=20" | jq '.items[] | {id, title, dueDate, priority}'
+```
+
+### "Show me all tasks in project X"
+
+```bash
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?projectId={projectId}&limit=50" | jq '.items[] | {id, taskId, title, status: .lifecycleStageId}'
+```
+
+### "Get the full details and comments for a task"
+
+```bash
+# First, find the task UUID by listing tasks
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?searchTerm=task+title&limit=5" | jq '.items[] | {id, taskId, title}'
+
+# Then use the UUID (id field) for detailed operations
+TASK_UUID="f7388c6a-c718-4584-bfe3-c5b6b4a8fe41"
+
+# Get task details
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/${TASK_UUID}" | jq .
+
+# Get comments
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/${TASK_UUID}/comments" | jq .
+
+# Get subtasks
+curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/${TASK_UUID}/subtasks" | jq .
+```
+
+## Error Handling
+
+All endpoints return standard HTTP status codes:
+
+- `200` — Success
+- `400` — Bad Request (invalid parameters)
+- `401` — Unauthorized (missing or invalid API key)
+- `403` — Forbidden (API key lacks required permission)
+- `404` — Not Found (resource doesn't exist)
+- `500` — Internal Server Error
+
+Error responses have format:
+
+```json
+{
+  "error": {
+    "code": "AUTHORIZATION_DENIED",
+    "message": "API key does not have permission: atomicnebula:tasks:read"
+  }
+}
+```
+
+## Write Safety
+
+Read commands (`list`, `get`, `subtasks`, `comments`, `projects`) run unguarded. **Write commands (`create`, `update`, `complete`, `delete`) require `--confirm yes`** — without it the script exits with an error. The wrapper does not gate by environment, so the default `--env spider` (production) accepts writes once `--confirm yes` is passed; pair with `--env dev` when you only want to exercise the dev workspace.
+
+When an agent acts on the user's behalf, follow the established pattern in this repo: confirm the write target explicitly with the user before invoking, then verify with a follow-up `get` that the change landed (stage / completedAt / fields).
+
+For task file workflows, pair this skill with `synatra-attachments` to list/upload/download task attachments. To inspect or move task pipeline stages directly, use `synatra-pipelines`.
