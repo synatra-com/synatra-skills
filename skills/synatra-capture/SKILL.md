@@ -99,7 +99,7 @@ To feed a capture into a domain context pack, include metadata with:
 
 The enrichment cron promotes domain-keyed captures into `an_memory_items`, where they become visible through the domain context-pack endpoint.
 
-Codex can use the registered `atomicnebula_context` MCP server when available. It exposes `capture_context`, `search_context_captures`, `list_context_captures`, `get_context_capture`, `get_entity_context`, and `get_domain_context_pack`. The server refuses to start without `--env <workspace>` unless `SYNATRA_CONTEXT_MCP_ALLOW_DEFAULT_WORKSPACE=1` is set for a deliberate local experiment.
+Codex can use the registered `atomicnebula_context` MCP server when available. It exposes `capture_context`, `search_context_captures`, `list_context_captures`, `get_context_capture`, `get_entity_context`, and `get_domain_context_pack`. The server refuses to start without `--env <workspace>` unless `ATOMICNEBULA_CONTEXT_MCP_ALLOW_DEFAULT_WORKSPACE=1` is set for a deliberate local experiment.
 
 ## Session-Close Examples
 
