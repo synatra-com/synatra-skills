@@ -1,0 +1,115 @@
+# Maintainers
+
+This repository is the public/shareable packaging repo for Synatra agent
+skills. It is not the primary product repository.
+
+## Purpose
+
+The repo lets external users install Synatra skills into filesystem-based
+agents without cloning the full CirceAura product repository.
+
+Supported consumers:
+
+- Codex
+- Claude Code
+- OpenClaw
+
+## Source Of Truth
+
+The canonical skill sources live in the private CirceAura repository under
+`skills/synatra-*` and `skills/shared`. This repository contains a copied
+release bundle under `skills/`.
+
+Do **not** edit skills directly in this repo. Make skill changes in CirceAura
+first, then sync. The `skills/.sync-provenance.json` file records that this is a
+generated copy.
+
+The consumer folders are views over that bundle:
+
+```text
+.agents/skills/     Codex-style view
+.claude/skills/     Claude Code-style view
+openclaw-skills/    OpenClaw-style view
+```
+
+## Update Workflow
+
+This bundle is synced **from** CirceAura using the push-based external-sync
+mechanism in that repo (`scripts/sync-external-skills.ts`), configured by the
+`synatra` target in `skills/external-targets.json`.
+
+From a CirceAura checkout (with this repo cloned alongside at `../synatra-skills`):
+
+```bash
+# 1. Make and validate the skill change in CirceAura
+bun run skills:sync
+bun run skills:validate
+bun run skills:test
+
+# 2. Copy the listed synatra-* skills into this repo and commit there
+bun run skills:sync:external
+
+# 3. Push this repo (opt-in, remote-gated)
+bun run skills:sync:external --push
+```
+
+`skills:sync:external` clean-copies each listed skill into `skills/<name>/`,
+writes `skills/.sync-provenance.json`, and commits in this repo only if there
+are changes. `--push` then pushes to `origin/main`.
+
+To add or drop a published skill, edit the `synatra.skills` list in CirceAura's
+`skills/external-targets.json` — not here.
+
+### Consumer view symlinks
+
+If a new `synatra-*` skill is added to the bundle, expose it in each consumer
+view (these are symlinks committed in this repo):
+
+```bash
+ln -sfn ../../skills/<skill-name> .agents/skills/<skill-name>
+ln -sfn ../../skills/<skill-name> .claude/skills/<skill-name>
+ln -sfn ../skills/<skill-name>    openclaw-skills/<skill-name>
+```
+
+Also add it to the included-skill list in `README.md`.
+
+## Validation Checklist
+
+Before pushing, run a local install smoke test:
+
+```bash
+tmp="$(mktemp -d)"
+./install.sh --dest "$tmp/codex-skills"
+find "$tmp/codex-skills" -maxdepth 2 -name SKILL.md | wc -l
+test -f "$tmp/codex-skills/shared/resolve-env.sh"
+"$tmp/codex-skills/synatra-tasks/scripts/an-tasks.sh" --help
+"$tmp/codex-skills/synatra-teams/scripts/an-teams.sh" --help
+```
+
+Check executable modes:
+
+```bash
+find skills -path '*/scripts/*.sh' -type f ! -perm -111 -print
+```
+
+If that command prints any script paths, fix them with `chmod +x`.
+
+## Credential Notes
+
+Do not commit credentials, workspace config files, API keys, OAuth tokens, or
+tenant-specific secrets.
+
+The public bundle should only contain:
+
+- skill instructions
+- helper scripts
+- safe examples
+- install and maintenance docs
+
+Users configure access locally through environment variables
+(`SYNATRA_API_KEY` / `SYNATRA_BASE_URL`, with the legacy `ATOMICNEBULA_*`
+variables still honored) or:
+
+```text
+~/.config/circeaura/assistant-workspaces.json
+```
