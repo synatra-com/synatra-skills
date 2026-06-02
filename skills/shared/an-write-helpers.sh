@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Shared write-side helpers for Atomic Nebula assistant skill scripts.
+# Shared write-side helpers for Synatra assistant skill scripts.
 #
 # Provides three things:
 #
