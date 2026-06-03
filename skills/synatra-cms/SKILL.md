@@ -167,7 +167,7 @@ upload URL.
 renderer compiles the package into an importable runtime; track
 `packageCompiledStatus` (`pending` → `building` → `ready`, or `failed` with
 `packageCompiledError`). A theme only renders once `ready`. See the
-[theme-authoring guide](../../docs/products/atomic-nebula/features/cms/theme-authoring-guide.md)
+[theme-authoring guide](../synatra-theme-builder/theme-authoring-guide.md)
 for the full contract, lifecycle, testing, and debugging — and
 `repo-themes/synatra-starter/` for a minimal conformant example.
 

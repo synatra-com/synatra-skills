@@ -86,7 +86,7 @@ There is intentionally **no `src/pages/`** — the compiler generates the runtim
 entry and full-page wrapper. Delegate standard blocks (hero, cta, richText,
 image, …) to `_shared/standard-blocks/StandardBlocks.astro` and implement only
 your custom blocks. Full contract, lifecycle, testing, and debugging:
-[`docs/products/atomic-nebula/features/cms/theme-authoring-guide.md`](../../docs/products/atomic-nebula/features/cms/theme-authoring-guide.md).
+[**theme-authoring-guide.md**](./theme-authoring-guide.md) (in this skill).
 
 Conventions worth keeping:
 
@@ -162,7 +162,7 @@ npx convex data an_cms_themes --env-file=.env.<env> --limit 5 | grep <slug>
 ```
 
 If it sticks at `building` or `failed`, see the debugging catalogue in the
-[theme-authoring guide](../../docs/products/atomic-nebula/features/cms/theme-authoring-guide.md#7-how-to-debug-a-theme)
+[theme-authoring guide](./theme-authoring-guide.md#7-how-to-debug-a-theme)
 (missing required components, `astro` major mismatch, `_shared`, slug mismatch).
 
 When changing seed structure (renaming a field, moving from `headlineLineOne` + `headlineLineTwo` to a single `headline`), always run apply-seed with `--wipe`. Without it the merge semantics leave stale fields in place and you'll keep rendering the old shape.
