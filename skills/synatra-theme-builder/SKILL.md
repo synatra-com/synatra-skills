@@ -34,7 +34,7 @@ Build a brand-faithful Synatra marketing site by mirroring an existing live site
 - A **reference URL** the site should visually match (e.g. `https://go.spidergroup.com/`).
 - A **theme slug** for `repo-themes/<slug>/` (kebab-case).
 - A **CMS site** in the target Synatra workspace (slug + id). Create one via the `synatra-cms` skill if it doesn't exist yet.
-- API credentials in `~/.config/circeaura/assistant-workspaces.json` for the target workspace (typically `dev`).
+- API credentials in `~/.config/circeaura/assistant-workspaces.json` for the target workspace. `dev` (local) and `staging` (the beta deployment) are configured; `--workspace dev` is the default. Use `staging` for a pre-prod soak — still preview-only, never production.
 
 ## Environment safety
 
@@ -59,22 +59,34 @@ Build a brand-faithful Synatra marketing site by mirroring an existing live site
 
 ## 1. Scaffold the theme
 
+> **A theme is a block-rendering component set, not a captured website.** You
+> mirror the reference site's *design* into reusable blocks — you do **not**
+> scrape its pages into HTML. The renderer compiles your components into an
+> importable runtime and composes pages from blocks. Capturing HTML into
+> `src/pages/[...slug].astro` produces a static site that will **not** compile.
+> Copy `repo-themes/synatra-starter/` as your starting point.
+
 Create the on-disk theme package and content seed.
 
 ```
 repo-themes/<slug>/
-  package.json
-  astro.config.mjs
-  cms-theme.manifest.json   # name, description, supportedBlockTypes, customBlocks
+  package.json                 # astro ^5.x only (+ allowlisted dev deps); no postinstall
+  astro.config.mjs             # minimal — the renderer drives the real build
+  cms-theme.manifest.json      # themeSlug, version, supportedBlockTypes, customBlocks
   src/
-    layouts/BaseLayout.astro    # brand tokens (fonts, colours, typography scale)
-    components/SiteHeader.astro
-    components/SiteFooter.astro
-    components/MarketingBlockRenderer.astro  # renders custom blocks
-    pages/[...slug].astro
+    layouts/BaseLayout.astro                 # REQUIRED — <html> shell + brand tokens
+    components/MarketingBlockRenderer.astro  # REQUIRED — renders each block by type
+    components/SiteHeader.astro              # OPTIONAL — emitted only if present
+    components/SiteFooter.astro              # OPTIONAL — emitted only if present
 
 scripts/cms/seeds/<slug>.ts   # content manifest exported as default
 ```
+
+There is intentionally **no `src/pages/`** — the compiler generates the runtime
+entry and full-page wrapper. Delegate standard blocks (hero, cta, richText,
+image, …) to `_shared/standard-blocks/StandardBlocks.astro` and implement only
+your custom blocks. Full contract, lifecycle, testing, and debugging:
+[`docs/products/atomic-nebula/features/cms/theme-authoring-guide.md`](../../docs/products/atomic-nebula/features/cms/theme-authoring-guide.md).
 
 Conventions worth keeping:
 
@@ -139,6 +151,19 @@ bun scripts/cms/sync-theme.ts \
   --workspace dev \
   --publish preview
 ```
+
+**The theme compiles before it can render.** `sync-theme` uploads + confirms,
+which enqueues a compile in the renderer. Watch `packageCompiledStatus` go
+`pending → building → ready` (a `failed` carries `packageCompiledError`); the
+preview won't render the theme until `ready`:
+
+```bash
+npx convex data an_cms_themes --env-file=.env.<env> --limit 5 | grep <slug>
+```
+
+If it sticks at `building` or `failed`, see the debugging catalogue in the
+[theme-authoring guide](../../docs/products/atomic-nebula/features/cms/theme-authoring-guide.md#7-how-to-debug-a-theme)
+(missing required components, `astro` major mismatch, `_shared`, slug mismatch).
 
 When changing seed structure (renaming a field, moving from `headlineLineOne` + `headlineLineTwo` to a single `headline`), always run apply-seed with `--wipe`. Without it the merge semantics leave stale fields in place and you'll keep rendering the old shape.
 

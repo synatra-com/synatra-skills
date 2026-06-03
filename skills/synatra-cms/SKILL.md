@@ -150,14 +150,26 @@ A `sectionId` that names a section on a different page is rejected (HTTP 400).
    `POST /themes/{themeId}/package/confirm` with `{ "blobPath": "<returned blobPath>" }`.
 5. Activate or update the theme when ready with `PATCH /themes/{themeId}`.
 
-Confirmation validates the uploaded zip before it becomes publishable. The
-package must contain `package.json`, `astro.config.mjs`,
-`cms-theme.manifest.json`, and `src/pages/[...slug].astro`; it must not bundle
-`node_modules`, `dist`, `.astro`, `.build-data`, `.git`, traversal paths,
-symlinks, or package lifecycle scripts such as `postinstall`. Only the
-currently allowlisted theme build dependencies are accepted (`astro`,
-`@astrojs/check`, `typescript`, `vitest`). If validation fails, fix the theme
-and request a fresh upload URL; unvalidated packages are not used for publish.
+Confirmation validates the uploaded zip before it becomes publishable. A theme
+is a **block-rendering component set** (not a static site), so the package must
+contain `package.json`, `astro.config.mjs`, `cms-theme.manifest.json`,
+`src/layouts/BaseLayout.astro`, and `src/components/MarketingBlockRenderer.astro`.
+(`SiteHeader`/`SiteFooter` are optional; `src/pages/[...slug].astro` is **not**
+required — it is the old static-site shape and the renderer never reads it.) It
+must not bundle `node_modules`, `dist`, `.astro`, `.build-data`, `.git`,
+traversal paths, symlinks, or package lifecycle scripts such as `postinstall`.
+Only the allowlisted build dependencies are accepted (`astro`, `@astrojs/check`,
+`typescript`, `vitest`), and `astro` must match the renderer's major
+(currently `^5.x`). If validation fails, fix the theme and request a fresh
+upload URL.
+
+**After confirm, the theme is compiled, not published immediately.** The
+renderer compiles the package into an importable runtime; track
+`packageCompiledStatus` (`pending` → `building` → `ready`, or `failed` with
+`packageCompiledError`). A theme only renders once `ready`. See the
+[theme-authoring guide](../../docs/products/atomic-nebula/features/cms/theme-authoring-guide.md)
+for the full contract, lifecycle, testing, and debugging — and
+`repo-themes/synatra-starter/` for a minimal conformant example.
 
 Theme packages own custom block renderers, defaults, labels, and generic inspector field metadata.
 
