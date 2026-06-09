@@ -70,6 +70,9 @@ session summary into a generic thought.
 - `correction`
 - `preference`
 - `implementation_note`
+- `review_finding`
+- `rejected_approach`
+- `unresolved_question`
 
 ## Auto-Capture Protocol
 
@@ -95,7 +98,14 @@ Each capture should be self-contained enough to be useful months later without r
 To feed a capture into a domain context pack, include metadata with:
 
 - `domainKey`: the target context-pack domain, for example `codebase.circeaura.atomic-nebula.context-platform`
+- `productKey`: product key such as `atomic-nebula`, `pulse`, or `platform`
+- `subsystem`: focused area such as `context-platform`, `scheduler`, `crm`, or `context-graph`
 - `memoryKind`: optional `implementation_note`, `review_finding`, `rejected_approach`, `unresolved_question`, or `session_summary`
+- `sourceAgent`: `codex`, `claude-code`, `openclaw`, or the calling assistant
+- `sourceRepo`: usually `circeaura`
+- `sourceFiles`: compact array of high-signal repo paths
+- `status`: `active` unless the capture is intentionally draft or superseded
+- `supersedesCaptureId`: optional capture id when replacing older shared learning
 
 The enrichment cron promotes domain-keyed captures into `an_memory_items`, where they become visible through the domain context-pack endpoint.
 

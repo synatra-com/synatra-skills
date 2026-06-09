@@ -347,6 +347,6 @@ is failing. Check `/render/site` (publish) and `/compile/theme` in Axiom for
 - **Skills:** `skills/synatra-theme-builder` (mirror-a-site workflow),
   `skills/synatra-cms` (HTTP API for sites/pages/blocks/themes).
 - **Renderer ops:** `docs/operations/cms-renderer-azure-setup.md`.
-- **Pages/blocks model:** `docs/architecture/cms-pages-blocks.md`.
+- **Pages/blocks model:** `docs/platform/architecture/cms-pages-blocks.md`.
 - **Inline editing:** `docs/agents/cms-inline-editing.md`.
-- **Packaging internals:** `docs/infrastructure/atomic-nebula-cms-theme-packaging.md`.
+- **Packaging internals:** `docs/platform/infrastructure/atomic-nebula-cms-theme-packaging.md`.

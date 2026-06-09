@@ -50,7 +50,7 @@ Commands:
   get <captureId>         Get one context capture
 
 create Options:
-  --type <type>           thought|decision|session_summary|correction|preference|implementation_note
+  --type <type>           thought|decision|session_summary|correction|preference|implementation_note|review_finding|rejected_approach|unresolved_question
   --text <text>           Inline capture content
   --file <path>           Read capture content from file
   --summary <text>        Optional short summary
