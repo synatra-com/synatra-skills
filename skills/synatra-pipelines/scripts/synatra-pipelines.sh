@@ -2,8 +2,8 @@
 #
 # Synatra Lifecycle Pipelines CLI Helper
 #
-# Read + write helpers for lifecycle pipelines and stages over the Atomic
-# Nebula external REST API. Write operations require the
+# Read + write helpers for lifecycle pipelines and stages over the Synatra
+# external REST API. Write operations require the
 # `synatra:lifecycle:write` permission on the API key.
 #
 
