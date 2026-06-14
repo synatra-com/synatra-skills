@@ -11,7 +11,7 @@ The goal is not to expose one large always-on MCP server. The goal is to give ag
 - Transport neutral: MCP is one valid transport, but the durable contract is the typed schema, safety metadata, operation identity, and result semantics.
 - Multi-agent usable: avoid Codex-only, Claude-only, or OpenClaw-only assumptions in shared tool definitions. Consumer-specific packaging may live beside the shared contract.
 - Catalog backed: use the assistant operation catalog in `convex/platform/api/http/*operations.ts` for method, path, permission, action type, policy, and operation key metadata.
-- Description rich: reuse or mirror the best native assistant tool descriptions from `convex/products/atomicnebula/assistant/tools/*`, especially disambiguators such as calendar event vs CRM meeting recording.
+- Description rich: reuse or mirror the best native assistant tool descriptions from `convex/products/synatra/assistant/tools/*`, especially disambiguators such as calendar event vs CRM meeting recording.
 
 ## Tool Group Shape
 

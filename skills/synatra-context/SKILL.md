@@ -36,11 +36,11 @@ Use this skill first when the user needs operational understanding rather than r
 Run from the repository root:
 
 ```bash
-skills/synatra-context/scripts/an-context.sh person <contactId>
-skills/synatra-context/scripts/an-context.sh thread <threadId>
-skills/synatra-context/scripts/an-context.sh deal <dealId>
-skills/synatra-context/scripts/an-context.sh project <projectId>
-skills/synatra-context/scripts/an-context.sh bridge --from-type contact --from-id <id> --to-type project --to-id <id>
+skills/synatra-context/scripts/synatra-context.sh person <contactId>
+skills/synatra-context/scripts/synatra-context.sh thread <threadId>
+skills/synatra-context/scripts/synatra-context.sh deal <dealId>
+skills/synatra-context/scripts/synatra-context.sh project <projectId>
+skills/synatra-context/scripts/synatra-context.sh bridge --from-type contact --from-id <id> --to-type project --to-id <id>
 ```
 
 ## Notes

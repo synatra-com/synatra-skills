@@ -33,7 +33,7 @@ fi
 source "${RESOLVE_ENV_SH}"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
 ENV_PREFIX=$(print_env_prefix)
@@ -42,7 +42,7 @@ usage() {
   cat << 'USAGE'
 Synatra Context Graph CLI
 
-Usage: an-context.sh [--env <workspace>] <command> [options]
+Usage: synatra-context.sh [--env <workspace>] <command> [options]
 
 Commands:
   person <contactId>       Get graph-backed person context
@@ -62,8 +62,8 @@ USAGE
 
 require_api_key() {
   if [[ -z "${API_KEY:-}" ]]; then
-    echo "Error: No API key found for workspace '${AN_ENV}'." >&2
-    echo "Set SYNATRA_API_KEY or configure ${AN_ASSISTANT_CONFIG_FILE}." >&2
+    echo "Error: No API key found for workspace '${SYNATRA_ENV}'." >&2
+    echo "Set SYNATRA_API_KEY or configure ${SYNATRA_ASSISTANT_CONFIG_FILE}." >&2
     exit 1
   fi
 }
@@ -76,7 +76,7 @@ get_context() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting ${noun} context from ${BASE_URL}" >&2
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/graph/${noun}/${id}" | jq .
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/graph/${noun}/${id}" | jq .
 }
 
 bridge() {
@@ -113,7 +113,7 @@ bridge() {
       to: { nodeType: $toType, nodeId: $toId },
       maxHops: (if $maxHops == "" then null else ($maxHops | tonumber) end)
     } | with_entries(select(.value != null))' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/atomicnebula/graph/bridge" \
+    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/graph/bridge" \
     | jq .
 }
 

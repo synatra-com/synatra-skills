@@ -6,7 +6,7 @@
 #
 #   1. init_write_session
 #      Exports RUN_ID (UUID v4) and WRITE_RUNS_LOG (path under
-#      ~/.openclaw/logs/). All write-capable AN scripts use these to correlate
+#      ~/.openclaw/logs/). All write-capable Synatra scripts use these to correlate
 #      requests back to an agent session through the webhook plugin. Defines
 #      stable variable names so existing inline references keep working.
 #
@@ -23,7 +23,7 @@
 #      path (e.g. recording an idempotent retry).
 #
 # Usage:
-#   source "$(dirname "$0")/../../shared/an-write-helpers.sh"
+#   source "$(dirname "$0")/../../shared/synatra-write-helpers.sh"
 #   init_write_session
 #   response=$(curl ... -w "\n%{http_code}" ...)
 #   surface_write_response "$response" "create"
@@ -44,7 +44,7 @@ init_write_session() {
 record_write_run() {
   local action="$1"
   local challenge_id="${2:-}"
-  local env_slug="${3:-${AN_ENV:-}}"
+  local env_slug="${3:-${SYNATRA_ENV:-}}"
   mkdir -p "$(dirname "$WRITE_RUNS_LOG")"
   printf '{"timestamp":"%s","runId":"%s","challengeId":"%s","action":"%s","environment":"%s","pid":%d,"ppid":%d}\n' \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -79,7 +79,7 @@ surface_write_response() {
     challenge_id=$(echo "$body" | jq -r '.challengeId // .error.details.challengeId // empty' 2>/dev/null || true)
     approval_url=$(echo "$body" | jq -r '.approvalUrl // .error.details.approvalUrl // empty' 2>/dev/null || true)
 
-    record_write_run "$action" "${challenge_id:-}" "${AN_ENV:-}"
+    record_write_run "$action" "${challenge_id:-}" "${SYNATRA_ENV:-}"
 
     echo "Approval required."
     echo "Run ID: $RUN_ID"

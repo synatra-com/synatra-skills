@@ -35,7 +35,7 @@ fi
 source "${RESOLVE_ENV_SH}"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
 
@@ -43,7 +43,7 @@ usage() {
   cat << 'USAGE'
 Synatra Products CLI
 
-Usage: an-products.sh [--env <workspace>] <command> [options]
+Usage: synatra-products.sh [--env <workspace>] <command> [options]
 
 Commands:
   lookup                     Search products by query, SKU, or product id
@@ -74,12 +74,12 @@ list Options:
   --cursor <token>
 
 Examples:
-  an-products.sh lookup --query "printer cartridge"
-  an-products.sh lookup --sku "SKU-123"
-  an-products.sh stock --query "printer cartridge"
-  an-products.sh price --sku "SKU-123"
-  an-products.sh list --search "support" --limit 20
-  an-products.sh get PRODUCT-ID
+  synatra-products.sh lookup --query "printer cartridge"
+  synatra-products.sh lookup --sku "SKU-123"
+  synatra-products.sh stock --query "printer cartridge"
+  synatra-products.sh price --sku "SKU-123"
+  synatra-products.sh list --search "support" --limit 20
+  synatra-products.sh get PRODUCT-ID
 USAGE
 }
 
@@ -89,7 +89,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
 fi
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -154,7 +154,7 @@ parse_lookup_params() {
 
 lookup_products() {
   parse_lookup_params "$@"
-  request_json "${BASE_URL}/api/v1/atomicnebula/products/lookup$(build_query)"
+  request_json "${BASE_URL}/api/v1/synatra/products/lookup$(build_query)"
 }
 
 stock_products() {
@@ -202,16 +202,16 @@ list_products() {
     esac
   done
 
-  request_json "${BASE_URL}/api/v1/atomicnebula/products$(build_query)"
+  request_json "${BASE_URL}/api/v1/synatra/products$(build_query)"
 }
 
 get_product() {
   local product_id="${1:-}"
   if [[ -z "$product_id" ]]; then
-    echo "Usage: an-products.sh get <productId>" >&2
+    echo "Usage: synatra-products.sh get <productId>" >&2
     exit 2
   fi
-  request_json "${BASE_URL}/api/v1/atomicnebula/products/$(urlencode "$product_id")"
+  request_json "${BASE_URL}/api/v1/synatra/products/$(urlencode "$product_id")"
 }
 
 case "${1:-}" in

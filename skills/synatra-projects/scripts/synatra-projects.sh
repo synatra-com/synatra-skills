@@ -36,10 +36,10 @@ fi
 # shellcheck disable=SC1091
 source "${RESOLVE_ENV_SH}"
 # shellcheck disable=SC1091
-source "$(dirname "${RESOLVE_ENV_SH}")/an-write-helpers.sh"
+source "$(dirname "${RESOLVE_ENV_SH}")/synatra-write-helpers.sh"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 init_write_session
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
@@ -48,7 +48,7 @@ usage() {
   cat << 'USAGE'
 Synatra Projects CLI
 
-Usage: an-projects.sh [--env <workspace>] <command> [options]
+Usage: synatra-projects.sh [--env <workspace>] <command> [options]
 
 Commands:
   list                         List projects
@@ -107,12 +107,12 @@ archive Options:
   --reason <text>
 
 Examples:
-  an-projects.sh list --status active
-  an-projects.sh types
-  an-projects.sh custom-fields
-  an-projects.sh create --name "Content Backlog" --key "content-backlog"
-  an-projects.sh update PROJECT-ID --status active --description "Current work backlog"
-  an-projects.sh archive PROJECT-ID --reason "Completed"
+  synatra-projects.sh list --status active
+  synatra-projects.sh types
+  synatra-projects.sh custom-fields
+  synatra-projects.sh create --name "Content Backlog" --key "content-backlog"
+  synatra-projects.sh update PROJECT-ID --status active --description "Current work backlog"
+  synatra-projects.sh archive PROJECT-ID --reason "Completed"
 USAGE
 }
 
@@ -122,7 +122,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
 fi
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -155,7 +155,7 @@ record_approval() {
     "$RUN_ID" \
     "${challenge_id:-}" \
     "$action" \
-    "$AN_ENV" \
+    "$SYNATRA_ENV" \
     "$$" \
     "${PPID:-0}" \
     >> "$WRITE_RUNS_LOG"
@@ -260,7 +260,7 @@ add_string_array_field() {
 }
 
 build_list_url() {
-  local url="${BASE_URL}/api/v1/atomicnebula/projects"
+  local url="${BASE_URL}/api/v1/synatra/projects"
   local first=1
 
   add_query_param() {
@@ -295,12 +295,12 @@ command_list() {
 }
 
 command_types() {
-  request_json "GET" "${BASE_URL}/api/v1/atomicnebula/projects/types"
+  request_json "GET" "${BASE_URL}/api/v1/synatra/projects/types"
   print_or_fail "types"
 }
 
 command_custom_fields() {
-  request_json "GET" "${BASE_URL}/api/v1/atomicnebula/projects/custom-fields/schema"
+  request_json "GET" "${BASE_URL}/api/v1/synatra/projects/custom-fields/schema"
   print_or_fail "custom-fields"
 }
 
@@ -369,7 +369,7 @@ command_create() {
   payload=$(add_string_field "$payload" "companyId" "$company_id")
   payload=$(add_string_field "$payload" "dealId" "$deal_id")
 
-  request_json "POST" "${BASE_URL}/api/v1/atomicnebula/projects" "$payload" "true"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/projects" "$payload" "true"
   print_or_fail "create"
 }
 
@@ -449,7 +449,7 @@ command_update() {
     exit 1
   fi
 
-  request_json "PATCH" "${BASE_URL}/api/v1/atomicnebula/projects/${project_id}" "$payload" "true"
+  request_json "PATCH" "${BASE_URL}/api/v1/synatra/projects/${project_id}" "$payload" "true"
   print_or_fail "update"
 }
 
@@ -472,7 +472,7 @@ command_archive() {
   done
 
   payload=$(add_string_field "$payload" "reason" "$reason")
-  request_json "POST" "${BASE_URL}/api/v1/atomicnebula/projects/${project_id}/archive" "$payload" "true"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/projects/${project_id}/archive" "$payload" "true"
   print_or_fail "archive"
 }
 

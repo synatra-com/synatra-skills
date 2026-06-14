@@ -39,15 +39,15 @@ source "${RESOLVE_ENV_SH}"
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
 
-# Resolve workspace (sets BASE_URL, API_KEY, AN_ENV)
-resolve_an_env "$ENV_ARG"
+# Resolve workspace (sets BASE_URL, API_KEY, SYNATRA_ENV)
+resolve_synatra_env "$ENV_ARG"
 
 # Handle help early before requiring API key
 if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]] || [[ "${1:-}" == "help" ]]; then
   cat << 'USAGE'
 Synatra Digest CLI
 
-Usage: an-digest.sh [--env <workspace>] <command> [options]
+Usage: synatra-digest.sh [--env <workspace>] <command> [options]
 
 Commands:
   today              Get full daily digest (completed, pending, upcoming, strategic)
@@ -93,7 +93,7 @@ Notified Options:
 
 Workspace Config:
   API keys and base URLs are resolved from openclaw.json workspace config.
-  Run 'an-env-list.sh' to see available workspaces.
+  Run 'synatra-env-list.sh' to see available workspaces.
   Fallback env vars (used when workspace not in config):
     SYNATRA_API_KEY / SYNATRA_BASE_URL (production)
     SYNATRA_DEV_API_KEY / SYNATRA_DEV_BASE_URL (dev)
@@ -101,37 +101,37 @@ Workspace Config:
 
 Examples:
   # Full daily digest
-  an-digest.sh today
+  synatra-digest.sh today
 
   # Digest for a specific date
-  an-digest.sh today --date 2024-01-15
+  synatra-digest.sh today --date 2024-01-15
 
   # Concise briefing
-  an-digest.sh briefing
+  synatra-digest.sh briefing
 
   # Top unread emails for briefing composition
-  an-digest.sh emails --limit 5
+  synatra-digest.sh emails --limit 5
 
   # Items due within 30 minutes
-  an-digest.sh due --within 30
+  synatra-digest.sh due --within 30
 
   # Only tasks and meetings due soon
-  an-digest.sh due --types task,meeting --min-urgency soon
+  synatra-digest.sh due --types task,meeting --min-urgency soon
 
   # Upcoming horizon for next 7 days
-  an-digest.sh upcoming --days 7
+  synatra-digest.sh upcoming --days 7
 
   # Mark keys as notified (dedupe)
-  an-digest.sh notified --keys "task:abc,meeting:def" --channel openclaw
+  synatra-digest.sh notified --keys "task:abc,meeting:def" --channel openclaw
 
   # Dev workspace
-  an-digest.sh --env dev briefing
+  synatra-digest.sh --env dev briefing
 USAGE
   exit 0
 fi
 
 if [[ -z "$API_KEY" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -262,7 +262,7 @@ get_today() {
   echo ""
 
   local response
-  response=$(api_call "${BASE_URL}/api/v1/atomicnebula/digest${query}") || return 1
+  response=$(api_call "${BASE_URL}/api/v1/synatra/digest${query}") || return 1
 
   echo "$response" | jq '{
     date: .data.meta.date,
@@ -303,7 +303,7 @@ get_briefing() {
 
   # Get condensed digest with details for top items
   local digest_json
-  digest_json=$(api_call "${BASE_URL}/api/v1/atomicnebula/digest${query}") || return 1
+  digest_json=$(api_call "${BASE_URL}/api/v1/synatra/digest${query}") || return 1
 
   # Parse and format briefing
   echo "$digest_json" | jq -r '
@@ -413,7 +413,7 @@ get_emails() {
   echo ""
 
   local response
-  response=$(api_call "${BASE_URL}/api/v1/atomicnebula/emails${query}") || return 1
+  response=$(api_call "${BASE_URL}/api/v1/synatra/emails${query}") || return 1
 
   echo "$response" | jq '{
     count: (.data.emails | length),
@@ -448,7 +448,7 @@ get_due() {
   echo ""
 
   local response
-  response=$(api_call "${BASE_URL}/api/v1/atomicnebula/reminders/due${query}") || return 1
+  response=$(api_call "${BASE_URL}/api/v1/synatra/reminders/due${query}") || return 1
 
   echo "$response" | jq '{
     window: .data.query.withinMinutes,
@@ -471,7 +471,7 @@ get_upcoming() {
   echo ""
 
   local response
-  response=$(api_call "${BASE_URL}/api/v1/atomicnebula/digest${query}") || return 1
+  response=$(api_call "${BASE_URL}/api/v1/synatra/digest${query}") || return 1
 
   echo "$response" | jq '{
     timezone: {
@@ -560,7 +560,7 @@ mark_notified() {
   echo ""
 
   local response
-  response=$(api_call_post "${BASE_URL}/api/v1/atomicnebula/reminders/notified" "$payload") || return 1
+  response=$(api_call_post "${BASE_URL}/api/v1/synatra/reminders/notified" "$payload") || return 1
 
   echo "$response" | jq '{
     recorded: .data.recorded,

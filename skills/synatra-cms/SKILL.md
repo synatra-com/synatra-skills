@@ -23,7 +23,7 @@ metadata:
 
 # Synatra CMS Skill
 
-Use the canonical Convex HTTP API at `/api/v1/atomicnebula/cms` to let API-key-authenticated agents create and maintain CMS websites end to end.
+Use the canonical Convex HTTP API at `/api/v1/synatra/cms` to let API-key-authenticated agents create and maintain CMS websites end to end.
 
 ## Authentication
 
@@ -34,12 +34,12 @@ Authorization: Bearer $SYNATRA_API_KEY
 Content-Type: application/json
 ```
 
-CMS keys must include baseline `atomicnebula:api:access` plus the route permission:
+CMS keys must include baseline `synatra:api:access` plus the route permission:
 
-- `atomicnebula:cms:read` for reads.
-- `atomicnebula:cms:write` for site, page, block, section, template, asset, and manifest writes.
-- `atomicnebula:cms:publish` for publish queueing.
-- `atomicnebula:cms:themes:write` for theme CRUD and package uploads.
+- `synatra:cms:read` for reads.
+- `synatra:cms:write` for site, page, block, section, template, asset, and manifest writes.
+- `synatra:cms:publish` for publish queueing.
+- `synatra:cms:themes:write` for theme CRUD and package uploads.
 
 Do not call the old Azure `/api/v1/public/cms` surface; this Convex API is canonical.
 
@@ -62,7 +62,7 @@ For campaign landing pages, create the page with `isLandingPage: true`. Landing 
 ```bash
 curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -H "Content-Type: application/json" \
-  "$SYNATRA_BASE_URL/api/v1/atomicnebula/cms/sites/{siteId}/pages" \
+  "$SYNATRA_BASE_URL/api/v1/synatra/cms/sites/{siteId}/pages" \
   -d '{
     "title": "Spring Campaign",
     "slug": "spring-campaign",
@@ -190,11 +190,11 @@ Preview and production publish are queued separately:
 ```bash
 curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -H "Content-Type: application/json" \
-  "$SYNATRA_BASE_URL/api/v1/atomicnebula/cms/sites/{siteId}/publish" \
+  "$SYNATRA_BASE_URL/api/v1/synatra/cms/sites/{siteId}/publish" \
   -d '{ "channel": "preview" }' | jq .
 ```
 
-Use preview first for all site and landing-page changes. Production publish requires the same endpoint with `{ "channel": "production" }` and the `atomicnebula:cms:publish` permission.
+Use preview first for all site and landing-page changes. Production publish requires the same endpoint with `{ "channel": "production" }` and the `synatra:cms:publish` permission.
 
 ## Core Routes
 

@@ -29,7 +29,7 @@ Manage attachments for Synatra entities through the generic attachments API.
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Supported Operations
 
@@ -45,24 +45,24 @@ All write operations include `X-Run-Id` correlation and participate in approval-
 
 ```bash
 # List task attachments
-skills/synatra-attachments/scripts/an-attachments.sh list --entity-type task --entity-id TASK-123
+skills/synatra-attachments/scripts/synatra-attachments.sh list --entity-type task --entity-id TASK-123
 
 # Upload a local file to a task
-skills/synatra-attachments/scripts/an-attachments.sh upload --entity-type task --entity-id TASK-123 --file ./proposal.pdf
+skills/synatra-attachments/scripts/synatra-attachments.sh upload --entity-type task --entity-id TASK-123 --file ./proposal.pdf
 
 # Get a signed download URL
-skills/synatra-attachments/scripts/an-attachments.sh download-url ATTACHMENT-ID --entity-type task --entity-id TASK-123
+skills/synatra-attachments/scripts/synatra-attachments.sh download-url ATTACHMENT-ID --entity-type task --entity-id TASK-123
 
 # Link an existing attachment to a deal
-skills/synatra-attachments/scripts/an-attachments.sh link ATTACHMENT-ID --entity-type deal --entity-id DEAL-42 --relationship reference
+skills/synatra-attachments/scripts/synatra-attachments.sh link ATTACHMENT-ID --entity-type deal --entity-id DEAL-42 --relationship reference
 
 # Unlink and hard-delete if orphaned
-skills/synatra-attachments/scripts/an-attachments.sh unlink ATTACHMENT-ID --entity-type task --entity-id TASK-123 --hard-delete-if-orphan true
+skills/synatra-attachments/scripts/synatra-attachments.sh unlink ATTACHMENT-ID --entity-type task --entity-id TASK-123 --hard-delete-if-orphan true
 ```
 
 ## API Endpoints
 
-Base path: `/api/v1/atomicnebula/attachments`
+Base path: `/api/v1/synatra/attachments`
 
 - `POST /upload-url`
 - `POST /:attachmentId/confirm`

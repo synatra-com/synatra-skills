@@ -29,7 +29,7 @@ Query and manage tasks, projects, subtasks, and comments in Synatra through the 
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Workspace Targeting
 
@@ -52,41 +52,41 @@ Use the bundled script for common operations:
 
 ```bash
 # List all tasks (production)
-skills/synatra-tasks/scripts/an-tasks.sh list
+skills/synatra-tasks/scripts/synatra-tasks.sh list
 
 # List high priority tasks on dev
-skills/synatra-tasks/scripts/an-tasks.sh --env dev list --priority high
+skills/synatra-tasks/scripts/synatra-tasks.sh --env dev list --priority high
 
 # Get task details (UUID from list output, or entity number e.g. TASK-0345)
-skills/synatra-tasks/scripts/an-tasks.sh get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
-skills/synatra-tasks/scripts/an-tasks.sh get TASK-0345
+skills/synatra-tasks/scripts/synatra-tasks.sh get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+skills/synatra-tasks/scripts/synatra-tasks.sh get TASK-0345
 
 # Get subtasks
-skills/synatra-tasks/scripts/an-tasks.sh subtasks f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+skills/synatra-tasks/scripts/synatra-tasks.sh subtasks f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
 
 # Get comments
-skills/synatra-tasks/scripts/an-tasks.sh comments f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+skills/synatra-tasks/scripts/synatra-tasks.sh comments f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
 
 # List projects
-skills/synatra-tasks/scripts/an-tasks.sh projects
+skills/synatra-tasks/scripts/synatra-tasks.sh projects
 
 # Create a task (requires --confirm yes; --project is required)
-skills/synatra-tasks/scripts/an-tasks.sh create \
+skills/synatra-tasks/scripts/synatra-tasks.sh create \
   --project c6a0a128-0c43-4e9f-b95a-5f5f3747c267 \
   --title "Fix mailbox webhook renewal" \
   --priority high \
   --confirm yes
 
 # Update fields on a task (PATCH; only the provided fields change)
-skills/synatra-tasks/scripts/an-tasks.sh update f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
+skills/synatra-tasks/scripts/synatra-tasks.sh update f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
   --priority medium --confirm yes
 
 # Mark a task complete (sets completedAt + auto-moves it to the Completed stage)
-skills/synatra-tasks/scripts/an-tasks.sh complete f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
+skills/synatra-tasks/scripts/synatra-tasks.sh complete f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
   --confirm yes
 
 # Delete a task (soft-delete via the API)
-skills/synatra-tasks/scripts/an-tasks.sh delete f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
+skills/synatra-tasks/scripts/synatra-tasks.sh delete f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
   --confirm yes
 ```
 
@@ -98,7 +98,7 @@ Query projects with optional filters:
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/projects" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/projects" | jq .
 ```
 
 #### Project Filter Parameters
@@ -114,7 +114,7 @@ Query tasks with optional filters:
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?limit=20" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks?limit=20" | jq .
 ```
 
 #### Task Filter Parameters
@@ -140,7 +140,7 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?priority=high&limit=10" | jq '.items[] | {id, title, priority, dueDate}'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks?priority=high&limit=10" | jq '.items[] | {id, title, priority, dueDate}'
 ```
 
 ### Get Task Details
@@ -149,7 +149,7 @@ Retrieve a single task by its UUID **or** its entity number (e.g. `TASK-0345`), 
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{id-or-number}" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/{id-or-number}" | jq .
 ```
 
 **Note:** On read endpoints (`get`, `subtasks`, `comments`) the `{id-or-number}` path segment accepts either the task's `id` field (UUID) or its `taskId` field (the `TASK-####` entity number) — so you can look a task up directly by its number without listing first. **Write endpoints (update/complete/delete) still require the UUID `id`.**
@@ -162,7 +162,7 @@ Retrieve all subtasks for a parent task:
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{id-or-number}/subtasks" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/{id-or-number}/subtasks" | jq .
 ```
 
 **Note:** The path segment accepts either the task's `id` (UUID) or its `taskId` entity number (e.g. `TASK-0345`).
@@ -175,7 +175,7 @@ Retrieve all comments on a task:
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{id-or-number}/comments" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/{id-or-number}/comments" | jq .
 ```
 
 **Note:** The path segment accepts either the task's `id` (UUID) or its `taskId` entity number (e.g. `TASK-0345`).
@@ -184,13 +184,13 @@ Returns array of comments with: id, commentId, author, content, type, metadata, 
 
 ### Create Task
 
-`POST /api/v1/atomicnebula/tasks` — create one task. Requires `tasks.create` on the API key.
+`POST /api/v1/synatra/tasks` — create one task. Requires `tasks.create` on the API key.
 
 Required field: `title`. Common optional fields: `projectId`, `description`, `priority`, `category`, `lifecyclePipelineId`, `lifecycleStageId`, `ownerId`, `reporterId`, `reviewerId`, `dueDate`, `startDate`, `reminderAt`, `estimatedHours`, `parentTaskId`, `contactId`, `companyId`, `dealId`, `leadId`, `labels`, `tags`, `dependencies`, `blocks`, `acceptanceCriteria`. Pass `{ "tasks": [ ... ] }` to bulk-create.
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" -H "Content-Type: application/json" \
-  -X POST "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks" \
+  -X POST "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks" \
   --data '{
     "title": "Fix mailbox webhook renewal",
     "projectId": "c6a0a128-0c43-4e9f-b95a-5f5f3747c267",
@@ -202,21 +202,21 @@ Returns the created task (or, for bulk, the per-item results keyed by `clientRef
 
 ### Update Task
 
-`PATCH /api/v1/atomicnebula/tasks/{uuid}` — partial update. Only the fields you send change; omit `completedAt` to leave completion state alone. Requires `tasks.update` on the API key.
+`PATCH /api/v1/synatra/tasks/{uuid}` — partial update. Only the fields you send change; omit `completedAt` to leave completion state alone. Requires `tasks.update` on the API key.
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" -H "Content-Type: application/json" \
-  -X PATCH "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{uuid}" \
+  -X PATCH "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/{uuid}" \
   --data '{ "priority": "medium", "dueDate": "2026-06-30" }' | jq .
 ```
 
 ### Complete Task
 
-`POST /api/v1/atomicnebula/tasks/{uuid}/complete` — sets `completedAt` to now and auto-moves the task to the **Completed** stage of its task pipeline (via the `completedAt → stage` bridge in `tasks.commands.ts`). Requires `tasks.complete` on the API key.
+`POST /api/v1/synatra/tasks/{uuid}/complete` — sets `completedAt` to now and auto-moves the task to the **Completed** stage of its task pipeline (via the `completedAt → stage` bridge in `tasks.commands.ts`). Requires `tasks.complete` on the API key.
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" -H "Content-Type: application/json" \
-  -X POST "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{uuid}/complete" \
+  -X POST "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/{uuid}/complete" \
   --data '{}' | jq .
 ```
 
@@ -224,11 +224,11 @@ To **re-open** a completed task instead of completing it, use the update endpoin
 
 ### Delete Task
 
-`DELETE /api/v1/atomicnebula/tasks/{uuid}` — soft-deletes the task. Requires `tasks.delete` on the API key.
+`DELETE /api/v1/synatra/tasks/{uuid}` — soft-deletes the task. Requires `tasks.delete` on the API key.
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  -X DELETE "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/{uuid}"
+  -X DELETE "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/{uuid}"
 ```
 
 ## Pagination
@@ -238,11 +238,11 @@ For large result sets, use `limit` and `offset`:
 ```bash
 # First page
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?limit=50&offset=0" | jq '.items'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks?limit=50&offset=0" | jq '.items'
 
 # Second page
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?limit=50&offset=50" | jq '.items'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks?limit=50&offset=50" | jq '.items'
 ```
 
 The response includes `totalCount` for calculating total pages.
@@ -254,14 +254,14 @@ The response includes `totalCount` for calculating total pages.
 ```bash
 TODAY=$(date +%Y-%m-%d)
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?dueBefore=${TODAY}T23:59:59Z&limit=20" | jq '.items[] | {id, title, dueDate, priority}'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks?dueBefore=${TODAY}T23:59:59Z&limit=20" | jq '.items[] | {id, title, dueDate, priority}'
 ```
 
 ### "Show me all tasks in project X"
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?projectId={projectId}&limit=50" | jq '.items[] | {id, taskId, title, status: .lifecycleStageId}'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks?projectId={projectId}&limit=50" | jq '.items[] | {id, taskId, title, status: .lifecycleStageId}'
 ```
 
 ### "Get the full details and comments for a task"
@@ -269,22 +269,22 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 ```bash
 # First, find the task UUID by listing tasks
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks?searchTerm=task+title&limit=5" | jq '.items[] | {id, taskId, title}'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks?searchTerm=task+title&limit=5" | jq '.items[] | {id, taskId, title}'
 
 # Then use the UUID (id field) for detailed operations
 TASK_UUID="f7388c6a-c718-4584-bfe3-c5b6b4a8fe41"
 
 # Get task details
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/${TASK_UUID}" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/${TASK_UUID}" | jq .
 
 # Get comments
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/${TASK_UUID}/comments" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/${TASK_UUID}/comments" | jq .
 
 # Get subtasks
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/${TASK_UUID}/subtasks" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/${TASK_UUID}/subtasks" | jq .
 ```
 
 ## Error Handling
@@ -304,7 +304,7 @@ Error responses have format:
 {
   "error": {
     "code": "AUTHORIZATION_DENIED",
-    "message": "API key does not have permission: atomicnebula:tasks:read"
+    "message": "API key does not have permission: synatra:tasks:read"
   }
 }
 ```

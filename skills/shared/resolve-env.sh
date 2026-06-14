@@ -7,12 +7,12 @@
 #
 # Usage:
 #   source "$(dirname "$0")/../../shared/resolve-env.sh"
-#   resolve_an_env "$ENV_ARG"
-#   # Now BASE_URL, API_KEY, and AN_ENV are set
+#   resolve_synatra_env "$ENV_ARG"
+#   # Now BASE_URL, API_KEY, and SYNATRA_ENV are set
 #
 
-AN_ASSISTANT_CONFIG_FILE="${AN_ASSISTANT_CONFIG_FILE:-${HOME}/.config/circeaura/assistant-workspaces.json}"
-AN_OPENCLAW_CONFIG_FILE="${AN_OPENCLAW_CONFIG_FILE:-${HOME}/.openclaw/openclaw.json}"
+SYNATRA_ASSISTANT_CONFIG_FILE="${SYNATRA_ASSISTANT_CONFIG_FILE:-${HOME}/.config/circeaura/assistant-workspaces.json}"
+SYNATRA_OPENCLAW_CONFIG_FILE="${SYNATRA_OPENCLAW_CONFIG_FILE:-${HOME}/.openclaw/openclaw.json}"
 
 read_neutral_workspace_entry() {
   local env="$1"
@@ -46,7 +46,7 @@ read_neutral_workspace_entry() {
 
   BASE_URL="${cfg_base_url:-}"
   API_KEY="${cfg_api_key:-}"
-  AN_ENV="$env"
+  SYNATRA_ENV="$env"
   return 0
 }
 
@@ -58,10 +58,12 @@ read_openclaw_workspace_entry() {
     return 1
   fi
 
+  local plugin_config_expr='.plugins.entries["synatra-webhook"].config // empty'
+
   if [[ -z "$env" ]]; then
     env=$(jq -r '
-      .plugins.entries["atomicnebula-webhook"].config.defaultWorkspace
-      // .plugins.entries["atomicnebula-webhook"].config.defaultEnvironment
+      (.plugins.entries["synatra-webhook"].config // {}).defaultWorkspace
+      // (.plugins.entries["synatra-webhook"].config // {}).defaultEnvironment
       // empty
     ' "$config_file" 2>/dev/null || true)
   fi
@@ -71,7 +73,7 @@ read_openclaw_workspace_entry() {
   fi
 
   local ws_entry=""
-  ws_entry=$(jq -r ".plugins.entries[\"atomicnebula-webhook\"].config.workspaces[\"${env}\"] // .plugins.entries[\"atomicnebula-webhook\"].config.environments[\"${env}\"] // empty" "$config_file" 2>/dev/null || true)
+  ws_entry=$(jq -r "(${plugin_config_expr}).workspaces[\"${env}\"] // (${plugin_config_expr}).environments[\"${env}\"] // empty" "$config_file" 2>/dev/null || true)
   if [[ -z "$ws_entry" ]]; then
     return 1
   fi
@@ -86,40 +88,40 @@ read_openclaw_workspace_entry() {
 
   BASE_URL="${cfg_base_url:-}"
   API_KEY="${cfg_api_key:-}"
-  AN_ENV="$env"
+  SYNATRA_ENV="$env"
   return 0
 }
 
-resolve_an_env() {
+resolve_synatra_env() {
   local env="${1:-}"
 
   # Environment variables are first so CI/session overrides are explicit.
   case "$env" in
     dev|development)
-      BASE_URL="${SYNATRA_DEV_BASE_URL:-${ATOMICNEBULA_DEV_BASE_URL:-https://dev.atomicnebula.com:5173}}"
-      API_KEY="${SYNATRA_DEV_API_KEY:-${ATOMICNEBULA_DEV_API_KEY:-}}"
-      AN_ENV="dev"
-      [[ -n "$API_KEY" ]] && return
+      BASE_URL="${SYNATRA_DEV_BASE_URL:-}"
+      API_KEY="${SYNATRA_DEV_API_KEY:-}"
+      SYNATRA_ENV="dev"
+      [[ -n "$API_KEY" && -n "$BASE_URL" ]] && return
       ;;
     staging)
-      BASE_URL="${SYNATRA_STAGING_BASE_URL:-${ATOMICNEBULA_STAGING_BASE_URL:-https://staging.atomicnebula.com}}"
-      API_KEY="${SYNATRA_STAGING_API_KEY:-${ATOMICNEBULA_STAGING_API_KEY:-}}"
-      AN_ENV="staging"
+      BASE_URL="${SYNATRA_STAGING_BASE_URL:-https://staging.synatra.app}"
+      API_KEY="${SYNATRA_STAGING_API_KEY:-}"
+      SYNATRA_ENV="staging"
       [[ -n "$API_KEY" ]] && return
       ;;
     *)
-      BASE_URL="${SYNATRA_BASE_URL:-${ATOMICNEBULA_BASE_URL:-https://convex-actions.circeaura.com}}"
-      API_KEY="${SYNATRA_API_KEY:-${ATOMICNEBULA_API_KEY:-}}"
-      AN_ENV="${env:-production}"
+      BASE_URL="${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}"
+      API_KEY="${SYNATRA_API_KEY:-}"
+      SYNATRA_ENV="${env:-production}"
       [[ -n "$API_KEY" ]] && return
       ;;
   esac
 
-  if read_neutral_workspace_entry "$env" "$AN_ASSISTANT_CONFIG_FILE"; then
+  if read_neutral_workspace_entry "$env" "$SYNATRA_ASSISTANT_CONFIG_FILE"; then
     return
   fi
 
-  if read_openclaw_workspace_entry "$env" "$AN_OPENCLAW_CONFIG_FILE"; then
+  if read_openclaw_workspace_entry "$env" "$SYNATRA_OPENCLAW_CONFIG_FILE"; then
     return
   fi
 }
@@ -166,7 +168,7 @@ extract_env_flag() {
 
 # Print workspace prefix for non-production workspaces
 print_env_prefix() {
-  if [[ "${AN_ENV:-production}" != "production" ]]; then
-    echo "[${AN_ENV}] "
+  if [[ "${SYNATRA_ENV:-production}" != "production" ]]; then
+    echo "[${SYNATRA_ENV}] "
   fi
 }

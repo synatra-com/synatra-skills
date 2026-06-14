@@ -42,13 +42,13 @@ fi
 source "${RESOLVE_ENV_SH}"
 
 # shellcheck disable=SC1091
-source "$(dirname "${RESOLVE_ENV_SH}")/an-write-helpers.sh"
+source "$(dirname "${RESOLVE_ENV_SH}")/synatra-write-helpers.sh"
 
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
 
-# Resolve workspace (sets BASE_URL, API_KEY, AN_ENV)
-resolve_an_env "$ENV_ARG"
+# Resolve workspace (sets BASE_URL, API_KEY, SYNATRA_ENV)
+resolve_synatra_env "$ENV_ARG"
 
 # Sets RUN_ID + WRITE_RUNS_LOG used as X-Run-Id and approval-challenge log path
 init_write_session
@@ -58,7 +58,7 @@ if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]] || [[ "${1:-}" == "help"
   cat << 'USAGE'
 Synatra Task Write CLI
 
-Usage: an-task-write.sh [--env <workspace>] <command> [options]
+Usage: synatra-task-write.sh [--env <workspace>] <command> [options]
 
 Commands:
   create             Create a new task
@@ -106,19 +106,19 @@ Workspace Config:
 
 Examples:
   # Create a high priority task
-  an-task-write.sh create --title "Review report" --priority high --due 2026-02-28
+  synatra-task-write.sh create --title "Review report" --priority high --due 2026-02-28
 
   # Create a task on dev
-  an-task-write.sh --env dev create --title "Test task" --priority low
+  synatra-task-write.sh --env dev create --title "Test task" --priority low
 
   # Assign a task
-  an-task-write.sh update TASK-0042 --owner user_xyz
+  synatra-task-write.sh update TASK-0042 --owner user_xyz
 
   # Complete a task
-  an-task-write.sh complete TASK-0042
+  synatra-task-write.sh complete TASK-0042
 
   # Delete a task
-  an-task-write.sh delete TASK-0042
+  synatra-task-write.sh delete TASK-0042
 
 Approval Workflow:
   All write operations require human approval before execution.
@@ -128,7 +128,7 @@ USAGE
 fi
 
 if [[ -z "$API_KEY" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -154,7 +154,7 @@ generate_idempotency_key() {
   echo "task-create-$(date +%Y%m%d%H%M%S)-$(jot -r 1 1000 9999 2>/dev/null || shuf -i 1000-9999 -n 1 2>/dev/null || echo $$)"
 }
 
-# Thin shim — delegates to shared surface_write_response in an-write-helpers.sh
+# Thin shim — delegates to shared surface_write_response in synatra-write-helpers.sh
 handle_response() {
   surface_write_response "$1" "$2"
 }
@@ -251,7 +251,7 @@ create_task() {
     -w "\n%{http_code}" \
     -X POST \
     -d "$json" \
-    "${BASE_URL}/api/v1/atomicnebula/tasks")
+    "${BASE_URL}/api/v1/synatra/tasks")
 
   handle_response "$response" "create"
 }
@@ -282,7 +282,7 @@ update_task() {
     -w "\n%{http_code}" \
     -X PATCH \
     -d "$json" \
-    "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}")
+    "${BASE_URL}/api/v1/synatra/tasks/${task_id}")
 
   handle_response "$response" "update"
 }
@@ -306,7 +306,7 @@ complete_task() {
     -w "\n%{http_code}" \
     -X PATCH \
     -d "$json" \
-    "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}")
+    "${BASE_URL}/api/v1/synatra/tasks/${task_id}")
 
   handle_response "$response" "complete"
 }
@@ -326,7 +326,7 @@ delete_task() {
   response=$(curl "${CURL_OPTS[@]}" \
     -w "\n%{http_code}" \
     -X DELETE \
-    "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}")
+    "${BASE_URL}/api/v1/synatra/tasks/${task_id}")
 
   handle_response "$response" "delete"
 }
@@ -339,7 +339,7 @@ list_projects() {
   response=$(curl "${CURL_OPTS[@]}" \
     -w "\n%{http_code}" \
     -X GET \
-    "${BASE_URL}/api/v1/atomicnebula/projects")
+    "${BASE_URL}/api/v1/synatra/projects")
 
   handle_response "$response" "list-projects"
 }
@@ -392,7 +392,7 @@ create_project() {
     -w "\n%{http_code}" \
     -X POST \
     -d "$json" \
-    "${BASE_URL}/api/v1/atomicnebula/projects")
+    "${BASE_URL}/api/v1/synatra/projects")
 
   handle_response "$response" "create-project"
 }

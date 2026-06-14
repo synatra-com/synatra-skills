@@ -40,10 +40,10 @@ fi
 # shellcheck disable=SC1091
 source "${RESOLVE_ENV_SH}"
 # shellcheck disable=SC1091
-source "$(dirname "${RESOLVE_ENV_SH}")/an-write-helpers.sh"
+source "$(dirname "${RESOLVE_ENV_SH}")/synatra-write-helpers.sh"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 init_write_session
 CURL_BASE=(-s -H "Authorization: Bearer ${API_KEY:-}" -H "Content-Type: application/json")
@@ -52,7 +52,7 @@ usage() {
   cat << 'USAGE'
 Synatra Social CLI
 
-Usage: an-social.sh [--env <workspace>] <command> [options]
+Usage: synatra-social.sh [--env <workspace>] <command> [options]
 
 Commands (read — currently functional when REST routes are deployed):
   accounts                              List connected social accounts
@@ -139,17 +139,17 @@ generate-media Options:
   --attach-to <postId>
 
 Examples:
-  an-social.sh accounts --platform linkedin
-  an-social.sh posts --status draft --limit 5
-  an-social.sh draft-create --text "Hello world" --account-id LI-123 --account-id IG-456 --tag launch
-  an-social.sh schedule POST-ID --at 2026-06-01T09:00:00Z
-  an-social.sh generate-media --type image --prompt "turquoise wave"
+  synatra-social.sh accounts --platform linkedin
+  synatra-social.sh posts --status draft --limit 5
+  synatra-social.sh draft-create --text "Hello world" --account-id LI-123 --account-id IG-456 --tag launch
+  synatra-social.sh schedule POST-ID --at 2026-06-01T09:00:00Z
+  synatra-social.sh generate-media --type image --prompt "turquoise wave"
 
 Notes:
   * Read commands require deployed external REST routes (see SKILL.md).
   * Write commands are registered in the assistant operation catalog and
     will work as soon as the matching Azure Functions handlers ship.
-  * Until then, the recommended path is the Luna web chat in the AN app.
+  * Until then, the recommended path is the Luna web chat in the Synatra app.
 USAGE
 }
 
@@ -159,7 +159,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
 fi
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -192,7 +192,7 @@ record_approval() {
     "$RUN_ID" \
     "${challenge_id:-}" \
     "$action" \
-    "$AN_ENV" \
+    "$SYNATRA_ENV" \
     "$$" \
     "${PPID:-0}" \
     >> "$WRITE_RUNS_LOG"
@@ -256,7 +256,7 @@ endpoints_pending() {
   local key="$1"
   echo "Operation '$key' is registered in the assistant catalog but the public REST endpoint hasn't shipped yet."
   echo "See skills/synatra-social/SKILL.md → 'Adding Public REST Routes' for the build path."
-  echo "Workaround: use Luna in the AN web app (/assistant) which calls the same Convex internals directly."
+  echo "Workaround: use Luna in the Synatra web app (/assistant) which calls the same Convex internals directly."
   exit 2
 }
 
@@ -300,14 +300,14 @@ case "$CMD" in
         *) echo "Unknown flag: $1" >&2; exit 1;;
       esac
     done
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/accounts$(build_query "${QPARAMS[@]:-}")"
+    request_json GET "${BASE_URL}/api/v1/synatra/social/accounts$(build_query "${QPARAMS[@]:-}")"
     print_or_fail "social.accounts.list"
     ;;
 
   account)
     ID="${1:-}"
-    if [[ -z "$ID" ]]; then echo "Usage: an-social.sh account <accountId>" >&2; exit 1; fi
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/accounts/${ID}"
+    if [[ -z "$ID" ]]; then echo "Usage: synatra-social.sh account <accountId>" >&2; exit 1; fi
+    request_json GET "${BASE_URL}/api/v1/synatra/social/accounts/${ID}"
     print_or_fail "social.accounts.get"
     ;;
 
@@ -323,26 +323,26 @@ case "$CMD" in
         *) echo "Unknown flag: $1" >&2; exit 1;;
       esac
     done
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/posts$(build_query "${QPARAMS[@]:-}")"
+    request_json GET "${BASE_URL}/api/v1/synatra/social/posts$(build_query "${QPARAMS[@]:-}")"
     print_or_fail "social.posts.list"
     ;;
 
   post)
     ID="${1:-}"
-    if [[ -z "$ID" ]]; then echo "Usage: an-social.sh post <postId>" >&2; exit 1; fi
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/posts/${ID}"
+    if [[ -z "$ID" ]]; then echo "Usage: synatra-social.sh post <postId>" >&2; exit 1; fi
+    request_json GET "${BASE_URL}/api/v1/synatra/social/posts/${ID}"
     print_or_fail "social.posts.get"
     ;;
 
   platform-spec)
     PLAT="${1:-}"
-    if [[ -z "$PLAT" ]]; then echo "Usage: an-social.sh platform-spec <platform>" >&2; exit 1; fi
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/platform-specs/${PLAT}"
+    if [[ -z "$PLAT" ]]; then echo "Usage: synatra-social.sh platform-spec <platform>" >&2; exit 1; fi
+    request_json GET "${BASE_URL}/api/v1/synatra/social/platform-specs/${PLAT}"
     print_or_fail "social.platform_specs.get"
     ;;
 
   platform-specs)
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/platform-specs"
+    request_json GET "${BASE_URL}/api/v1/synatra/social/platform-specs"
     print_or_fail "social.platform_specs.list"
     ;;
 
@@ -358,7 +358,7 @@ case "$CMD" in
         *) echo "Unknown flag: $1" >&2; exit 1;;
       esac
     done
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/swipe-file$(build_query "${QPARAMS[@]:-}")"
+    request_json GET "${BASE_URL}/api/v1/synatra/social/swipe-file$(build_query "${QPARAMS[@]:-}")"
     print_or_fail "social.swipe_file.list"
     ;;
 
@@ -373,7 +373,7 @@ case "$CMD" in
         *) echo "Unknown flag: $1" >&2; exit 1;;
       esac
     done
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/templates$(build_query "${QPARAMS[@]:-}")"
+    request_json GET "${BASE_URL}/api/v1/synatra/social/templates$(build_query "${QPARAMS[@]:-}")"
     print_or_fail "social.templates.list"
     ;;
 
@@ -387,7 +387,7 @@ case "$CMD" in
         *) echo "Unknown flag: $1" >&2; exit 1;;
       esac
     done
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/snippets$(build_query "${QPARAMS[@]:-}")"
+    request_json GET "${BASE_URL}/api/v1/synatra/social/snippets$(build_query "${QPARAMS[@]:-}")"
     print_or_fail "social.snippets.list"
     ;;
 
@@ -403,7 +403,7 @@ case "$CMD" in
         *) echo "Unknown flag: $1" >&2; exit 1;;
       esac
     done
-    request_json GET "${BASE_URL}/api/v1/atomicnebula/social/assets$(build_query "${QPARAMS[@]:-}")"
+    request_json GET "${BASE_URL}/api/v1/synatra/social/assets$(build_query "${QPARAMS[@]:-}")"
     print_or_fail "social.assets.list"
     ;;
 

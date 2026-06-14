@@ -40,15 +40,15 @@ source "${RESOLVE_ENV_SH}"
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
 
-# Resolve workspace (sets BASE_URL, API_KEY, AN_ENV)
-resolve_an_env "$ENV_ARG"
+# Resolve workspace (sets BASE_URL, API_KEY, SYNATRA_ENV)
+resolve_synatra_env "$ENV_ARG"
 
 # ── Help ────────────────────────────────────────────────────────────────────
 if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]] || [[ "${1:-}" == "help" ]]; then
   cat << 'USAGE'
 Synatra Email Search CLI
 
-Usage: an-email-search.sh [--env <workspace>] [query] [options]
+Usage: synatra-email-search.sh [--env <workspace>] [query] [options]
 
 Arguments:
   query                Free-text search (searches subject + body via provider)
@@ -65,17 +65,17 @@ Options:
   -h, --help           Show this help
 
 Examples:
-  an-email-search.sh "invoice from Acme"
-  an-email-search.sh --from "billing@acme.com" --has-attachments
-  an-email-search.sh "renewal" --after 2026-01-01 --before 2026-03-01
-  an-email-search.sh --env dev "receipt" --mailbox james@company.com
+  synatra-email-search.sh "invoice from Acme"
+  synatra-email-search.sh --from "billing@acme.com" --has-attachments
+  synatra-email-search.sh "renewal" --after 2026-01-01 --before 2026-03-01
+  synatra-email-search.sh --env dev "receipt" --mailbox james@company.com
 USAGE
   exit 0
 fi
 
 # ── Validation ──────────────────────────────────────────────────────────────
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "ERROR: No API key found for workspace '${AN_ENV:-default}'. Check assistant workspace config." >&2
+  echo "ERROR: No API key found for workspace '${SYNATRA_ENV:-default}'. Check assistant workspace config." >&2
   exit 1
 fi
 
@@ -172,7 +172,7 @@ RESPONSE=$(curl -s -w "\n%{http_code}" \
   -H "Authorization: Bearer ${API_KEY}" \
   -H "Content-Type: application/json" \
   -d "$BODY" \
-  "${BASE_URL}/api/v1/atomicnebula/emails/search")
+  "${BASE_URL}/api/v1/synatra/emails/search")
 
 HTTP_CODE=$(echo "$RESPONSE" | tail -1)
 RESPONSE_BODY=$(echo "$RESPONSE" | sed '$d')

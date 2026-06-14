@@ -35,27 +35,27 @@ Use `--env <workspace>` to target a configured workspace. The Codex MCP server i
 
 ## Supported Endpoints
 
-- `POST /api/v1/atomicnebula/context/captures`
-- `GET /api/v1/atomicnebula/context/captures`
-- `GET /api/v1/atomicnebula/context/captures/:id`
-- `GET /api/v1/atomicnebula/context/entity/:type/:id` includes linked captures when the key has `atomicnebula:context:read`
-- `GET /api/v1/atomicnebula/context-pack/domain/:domainKey` includes promoted capture memory after enrichment
+- `POST /api/v1/synatra/context/captures`
+- `GET /api/v1/synatra/context/captures`
+- `GET /api/v1/synatra/context/captures/:id`
+- `GET /api/v1/synatra/context/entity/:type/:id` includes linked captures when the key has `synatra:context:read`
+- `GET /api/v1/synatra/context-pack/domain/:domainKey` includes promoted capture memory after enrichment
 
 ## Helper Script
 
 ```bash
 # Capture a decision
-skills/synatra-capture/scripts/an-capture.sh create --type decision --text "Use dedicated context capture tables for assistant memory."
+skills/synatra-capture/scripts/synatra-capture.sh create --type decision --text "Use dedicated context capture tables for assistant memory."
 
 # Capture a session summary from a file
-skills/synatra-capture/scripts/an-capture.sh create --type session_summary --file ./summary.md
+skills/synatra-capture/scripts/synatra-capture.sh create --type session_summary --file ./summary.md
 
 # Link a capture to an entity
-skills/synatra-capture/scripts/an-capture.sh create --type correction --text "The primary contact prefers email." --entity-type contact --entity-id CONTACT-ID
+skills/synatra-capture/scripts/synatra-capture.sh create --type correction --text "The primary contact prefers email." --entity-type contact --entity-id CONTACT-ID
 
 # List and inspect captures
-skills/synatra-capture/scripts/an-capture.sh list --type decision --limit 20
-skills/synatra-capture/scripts/an-capture.sh get CAPTURE-ID
+skills/synatra-capture/scripts/synatra-capture.sh list --type decision --limit 20
+skills/synatra-capture/scripts/synatra-capture.sh get CAPTURE-ID
 ```
 
 The helper intentionally omits `captureType` unless `--type` is supplied. This
@@ -97,8 +97,8 @@ Each capture should be self-contained enough to be useful months later without r
 
 To feed a capture into a domain context pack, include metadata with:
 
-- `domainKey`: the target context-pack domain, for example `codebase.circeaura.atomic-nebula.context-platform`
-- `productKey`: product key such as `atomic-nebula`, `pulse`, or `platform`
+- `domainKey`: the target context-pack domain, for example `codebase.circeaura.synatra.context-platform`
+- `productKey`: product key such as `synatra`, `pulse`, or `platform`
 - `subsystem`: focused area such as `context-platform`, `scheduler`, `crm`, or `context-graph`
 - `memoryKind`: optional `implementation_note`, `review_finding`, `rejected_approach`, `unresolved_question`, or `session_summary`
 - `sourceAgent`: `codex`, `claude-code`, `openclaw`, or the calling assistant
@@ -107,42 +107,42 @@ To feed a capture into a domain context pack, include metadata with:
 - `status`: `active` unless the capture is intentionally draft or superseded
 - `supersedesCaptureId`: optional capture id when replacing older shared learning
 
-The enrichment cron promotes domain-keyed captures into `an_memory_items`, where they become visible through the domain context-pack endpoint.
+The enrichment cron promotes domain-keyed captures into promoted Synatra memory records, where they become visible through the domain context-pack endpoint.
 
-Codex can use the registered `atomicnebula_context` MCP server when available. It exposes `capture_context`, `search_context_captures`, `list_context_captures`, `get_context_capture`, `get_entity_context`, and `get_domain_context_pack`. The server refuses to start without `--env <workspace>` unless `ATOMICNEBULA_CONTEXT_MCP_ALLOW_DEFAULT_WORKSPACE=1` is set for a deliberate local experiment.
+Codex can use the registered `synatra_context` MCP server when available. It exposes `capture_context`, `search_context_captures`, `list_context_captures`, `get_context_capture`, `get_entity_context`, and `get_domain_context_pack`. The server refuses to start without `--env <workspace>` unless `SYNATRA_CONTEXT_MCP_ALLOW_DEFAULT_WORKSPACE=1` is set for a deliberate local experiment.
 
 ## Session-Close Examples
 
 Codex:
 
 ```bash
-skills/synatra-capture/scripts/an-capture.sh create --type session_summary --text "Implemented the context capture permission boundary tests and retrieval ordering. Follow-up: run the read-only audit before staging."
+skills/synatra-capture/scripts/synatra-capture.sh create --type session_summary --text "Implemented the context capture permission boundary tests and retrieval ordering. Follow-up: run the read-only audit before staging."
 ```
 
 Claude Code:
 
 ```bash
-skills/synatra-capture/scripts/an-capture.sh create --type implementation_note --text "Context capture writes do not imply read access; duplicate writes from write-only keys return only captureId."
+skills/synatra-capture/scripts/synatra-capture.sh create --type implementation_note --text "Context capture writes do not imply read access; duplicate writes from write-only keys return only captureId."
 ```
 
 OpenClaw:
 
 ```bash
-skills/synatra-capture/scripts/an-capture.sh create --type correction --text "Use context.captures.create for durable assistant memory, not content notes." --entity-type project --entity-id PROJECT-ID
+skills/synatra-capture/scripts/synatra-capture.sh create --type correction --text "Use context.captures.create for durable assistant memory, not content notes." --entity-type project --entity-id PROJECT-ID
 ```
 
 ## Permissions
 
-- Read: `atomicnebula:context:read`
-- Write: `atomicnebula:context:write`
+- Read: `synatra:context:read`
+- Write: `synatra:context:write`
 
 Create operations are assistant write operations and can trigger the existing
-Synatra approval gate. `atomicnebula:context:write` does not imply
-`atomicnebula:context:read`; duplicate creates made by write-only keys return a
+Synatra approval gate. `synatra:context:write` does not imply
+`synatra:context:read`; duplicate creates made by write-only keys return a
 minimal acknowledgement instead of the full existing capture.
 
 Entity links are checked before storage. A capture-create request that links to an
-entity must use an API key with `atomicnebula:context:write`, the relevant entity
+entity must use an API key with `synatra:context:write`, the relevant entity
 read permission, and access to an existing entity. Linked captures are only
 surfaced from entity-context reads when the API key has both the relevant entity
-read permission and `atomicnebula:context:read`.
+read permission and `synatra:context:read`.

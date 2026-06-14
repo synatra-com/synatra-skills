@@ -29,19 +29,19 @@ Use the Synatra product catalogue REST API through the shared assistant workspac
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Helper Script
 
 Run from the repository root:
 
 ```bash
-skills/synatra-products/scripts/an-products.sh lookup --query "printer cartridge"
-skills/synatra-products/scripts/an-products.sh lookup --sku "SKU-123"
-skills/synatra-products/scripts/an-products.sh stock --query "printer cartridge"
-skills/synatra-products/scripts/an-products.sh price --sku "SKU-123"
-skills/synatra-products/scripts/an-products.sh list --search "support" --limit 20
-skills/synatra-products/scripts/an-products.sh get <productId>
+skills/synatra-products/scripts/synatra-products.sh lookup --query "printer cartridge"
+skills/synatra-products/scripts/synatra-products.sh lookup --sku "SKU-123"
+skills/synatra-products/scripts/synatra-products.sh stock --query "printer cartridge"
+skills/synatra-products/scripts/synatra-products.sh price --sku "SKU-123"
+skills/synatra-products/scripts/synatra-products.sh list --search "support" --limit 20
+skills/synatra-products/scripts/synatra-products.sh get <productId>
 ```
 
 ## Commands
@@ -61,6 +61,6 @@ skills/synatra-products/scripts/an-products.sh get <productId>
 
 ## Permissions
 
-- Read: `atomicnebula:products:read`
+- Read: `synatra:products:read`
 
 The skill is read-only. Product creation, update, deletion, and external stock sync remain outside this assistant helper.

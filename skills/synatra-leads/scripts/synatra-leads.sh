@@ -36,10 +36,10 @@ fi
 # shellcheck disable=SC1091
 source "${RESOLVE_ENV_SH}"
 # shellcheck disable=SC1091
-source "$(dirname "${RESOLVE_ENV_SH}")/an-write-helpers.sh"
+source "$(dirname "${RESOLVE_ENV_SH}")/synatra-write-helpers.sh"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 init_write_session
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
@@ -48,7 +48,7 @@ usage() {
   cat << 'USAGE'
 Synatra Leads CLI
 
-Usage: an-leads.sh [--env <workspace>] <command> [options]
+Usage: synatra-leads.sh [--env <workspace>] <command> [options]
 
 Commands:
   list                       List leads
@@ -113,11 +113,11 @@ update Options:
   --clear-territory-id
 
 Examples:
-  an-leads.sh list --search acme --limit 20
-  an-leads.sh get LEAD-ID
-  an-leads.sh create --email "prospect@example.com" --first-name "Pat" --last-name "Lee"
-  an-leads.sh update LEAD-ID --qualification-status sql --score 75 --tag qualified
-  an-leads.sh delete LEAD-ID
+  synatra-leads.sh list --search acme --limit 20
+  synatra-leads.sh get LEAD-ID
+  synatra-leads.sh create --email "prospect@example.com" --first-name "Pat" --last-name "Lee"
+  synatra-leads.sh update LEAD-ID --qualification-status sql --score 75 --tag qualified
+  synatra-leads.sh delete LEAD-ID
 USAGE
 }
 
@@ -127,7 +127,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
 fi
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -160,7 +160,7 @@ record_approval() {
     "$RUN_ID" \
     "${challenge_id:-}" \
     "$action" \
-    "$AN_ENV" \
+    "$SYNATRA_ENV" \
     "$$" \
     "${PPID:-0}" \
     >> "$WRITE_RUNS_LOG"
@@ -281,7 +281,7 @@ add_null_field() {
 }
 
 build_list_url() {
-  local url="${BASE_URL}/api/v1/atomicnebula/leads"
+  local url="${BASE_URL}/api/v1/synatra/leads"
   local first=1
 
   add_query_param() {
@@ -439,14 +439,14 @@ command_get() {
     echo "Error: leadId is required" >&2
     exit 1
   fi
-  request_json "GET" "${BASE_URL}/api/v1/atomicnebula/leads/${lead_id}"
+  request_json "GET" "${BASE_URL}/api/v1/synatra/leads/${lead_id}"
   print_or_fail "get"
 }
 
 command_create() {
   local payload
   payload=$(build_lead_payload "true" "$@")
-  request_json "POST" "${BASE_URL}/api/v1/atomicnebula/leads" "$payload" "true"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/leads" "$payload" "true"
   print_or_fail "create"
 }
 
@@ -463,7 +463,7 @@ command_update() {
     echo "Error: no update fields provided" >&2
     exit 1
   fi
-  request_json "PATCH" "${BASE_URL}/api/v1/atomicnebula/leads/${lead_id}" "$payload" "true"
+  request_json "PATCH" "${BASE_URL}/api/v1/synatra/leads/${lead_id}" "$payload" "true"
   print_or_fail "update"
 }
 
@@ -473,7 +473,7 @@ command_delete() {
     echo "Error: leadId is required" >&2
     exit 1
   fi
-  request_json "DELETE" "${BASE_URL}/api/v1/atomicnebula/leads/${lead_id}" "" "true"
+  request_json "DELETE" "${BASE_URL}/api/v1/synatra/leads/${lead_id}" "" "true"
   if [[ "$HTTP_CODE" == "204" ]]; then
     echo '{"success":true,"data":{"deleted":true}}' | jq .
     return

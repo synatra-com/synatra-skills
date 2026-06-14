@@ -2,7 +2,7 @@
 #
 # Synatra CRM Meetings CLI Helper
 #
-# Manages an_meetings (CRM-significant records — typically AI recorder transcripts)
+# Manages CRM-significant meeting records (CRM-significant records — typically AI recorder transcripts)
 # and the open loops they produce. Distinct from the calendar events skill.
 #
 
@@ -36,7 +36,7 @@ fi
 source "${RESOLVE_ENV_SH}"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
 ENV_PREFIX=$(print_env_prefix)
@@ -45,7 +45,7 @@ usage() {
   cat << 'USAGE'
 Synatra CRM Meetings CLI
 
-Usage: an-meetings.sh [--env <workspace>] <command> [options]
+Usage: synatra-meetings.sh [--env <workspace>] <command> [options]
 
 Read commands:
   list                  List CRM meetings
@@ -108,8 +108,8 @@ USAGE
 
 require_api_key() {
   if [[ -z "${API_KEY:-}" ]]; then
-    echo "Error: No API key found for workspace '${AN_ENV}'." >&2
-    echo "Set SYNATRA_API_KEY or configure ${AN_ASSISTANT_CONFIG_FILE}." >&2
+    echo "Error: No API key found for workspace '${SYNATRA_ENV}'." >&2
+    echo "Set SYNATRA_API_KEY or configure ${SYNATRA_ASSISTANT_CONFIG_FILE}." >&2
     exit 1
   fi
 }
@@ -286,7 +286,7 @@ list_meetings() {
   query=$(append_query_param "$query" "cursor" "$cursor")
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing CRM meetings from ${BASE_URL}" >&2
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/meetings${query}" | jq .
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings${query}" | jq .
 }
 
 upcoming_meetings() {
@@ -301,19 +301,19 @@ upcoming_meetings() {
   local query=""
   query=$(append_query_param "$query" "limit" "$limit")
   query=$(append_query_param "$query" "ownerId" "$owner")
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/meetings/upcoming${query}" | jq .
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/upcoming${query}" | jq .
 }
 
 get_meeting() {
   local id="${1:-}"
   if [[ -z "$id" ]]; then echo "Error: meeting ID is required" >&2; exit 1; fi
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/meetings/${id}" | jq .
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
 }
 
 list_loops_for_meeting() {
   local id="${1:-}"
   if [[ -z "$id" ]]; then echo "Error: meeting ID is required" >&2; exit 1; fi
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/meetings/${id}/loops" | jq .
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/${id}/loops" | jq .
 }
 
 # ----- Write commands -----------------------------------------------------
@@ -323,7 +323,7 @@ create_meeting() {
   require_confirm "$CONFIRM"
   if [[ -z "${SUBJECT}" ]]; then echo "Error: --subject is required" >&2; exit 1; fi
   if [[ -z "${START}" ]]; then echo "Error: --start is required" >&2; exit 1; fi
-  meeting_json_body 1 | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/atomicnebula/meetings" | jq .
+  meeting_json_body 1 | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/meetings" | jq .
 }
 
 attach_transcript_meeting() {
@@ -333,7 +333,7 @@ attach_transcript_meeting() {
   parse_meeting_fields "$@"
   require_confirm "$CONFIRM"
   if [[ -z "${TRANSCRIPT}" ]]; then echo "Error: --transcript or --transcript-file is required" >&2; exit 1; fi
-  jq -n --arg body "${TRANSCRIPT}" '{ body: $body }' | curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/atomicnebula/meetings/${id}" | jq .
+  jq -n --arg body "${TRANSCRIPT}" '{ body: $body }' | curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
 }
 
 update_meeting() {
@@ -342,7 +342,7 @@ update_meeting() {
   shift
   parse_meeting_fields "$@"
   require_confirm "$CONFIRM"
-  meeting_json_body 0 | curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/atomicnebula/meetings/${id}" | jq .
+  meeting_json_body 0 | curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
 }
 
 cancel_meeting() {
@@ -359,7 +359,7 @@ cancel_meeting() {
   done
   require_confirm "$confirm"
   jq -n --arg reason "$reason" '{ reason: (if $reason == "" then null else $reason end) } | with_entries(select(.value != null))' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/atomicnebula/meetings/${id}/cancel" | jq .
+    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/meetings/${id}/cancel" | jq .
 }
 
 delete_meeting() {
@@ -374,7 +374,7 @@ delete_meeting() {
     esac
   done
   require_confirm "$confirm"
-  curl "${CURL_BASE[@]}" -X DELETE "${BASE_URL}/api/v1/atomicnebula/meetings/${id}"
+  curl "${CURL_BASE[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/meetings/${id}"
 }
 
 # ----- Open loop verbs ----------------------------------------------------
@@ -412,7 +412,7 @@ loop_promote() {
       projectId: (if $projectId == "" then null else $projectId end),
       assigneeUserId: (if $assigneeUserId == "" then null else $assigneeUserId end)
     } | with_entries(select(.value != null))' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/atomicnebula/openloops/${id}/promote" | jq .
+    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/openloops/${id}/promote" | jq .
 }
 
 loop_resolve() {
@@ -429,7 +429,7 @@ loop_resolve() {
   done
   require_confirm "$confirm"
   jq -n --arg reason "$reason" '{ reason: (if $reason == "" then null else $reason end) } | with_entries(select(.value != null))' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/atomicnebula/openloops/${id}/resolve" | jq .
+    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/openloops/${id}/resolve" | jq .
 }
 
 loop_snooze() {
@@ -448,7 +448,7 @@ loop_snooze() {
   if [[ -z "$until" ]]; then echo "Error: --until <iso|epochMs> is required" >&2; exit 1; fi
   jq -n --arg until "$until" \
     '{ until: (if ($until | test("^[0-9]+$")) then ($until | tonumber) else $until end) }' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/atomicnebula/openloops/${id}/snooze" | jq .
+    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/openloops/${id}/snooze" | jq .
 }
 
 loop_dismiss() {
@@ -463,7 +463,7 @@ loop_dismiss() {
     esac
   done
   require_confirm "$confirm"
-  curl "${CURL_BASE[@]}" -X POST -d '{}' "${BASE_URL}/api/v1/atomicnebula/openloops/${id}/dismiss" | jq .
+  curl "${CURL_BASE[@]}" -X POST -d '{}' "${BASE_URL}/api/v1/synatra/openloops/${id}/dismiss" | jq .
 }
 
 dispatch_loops() {

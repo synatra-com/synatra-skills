@@ -29,16 +29,16 @@ Drive the Synatra social posting subsystem from a CLI client (Codex, OpenClaw, s
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Status
 
-**This skill is partially live.** The assistant operation keys are registered (see below) so write requests resolve to the correct approval policy, but the **public Azure REST endpoints under `/api/v1/atomicnebula/social/*` are not yet built** — the Convex `internal*ForAssistant` mutations and queries exist (used by Luna in the web/WhatsApp app), but no HTTP layer routes external requests into them.
+**This skill is partially live.** The assistant operation keys are registered (see below) so write requests resolve to the correct approval policy, but the **public Azure REST endpoints under `/api/v1/synatra/social/*` are not yet built** — the Convex `internal*ForAssistant` mutations and queries exist (used by Luna in the web/WhatsApp app), but no HTTP layer routes external requests into them.
 
 Until the external routes ship, the recommended path for ad-hoc social operations is:
 
 1. Use Luna directly in the Synatra web app (`/assistant`).
-2. Or call the Convex internal functions through an existing s2s token via the `convex/products/atomicnebula/social/*` modules.
+2. Or call the Convex internal functions through an existing s2s token via the `convex/products/synatra/social/*` modules.
 
 Run the helper script with `--help` to see the planned commands and current status.
 
@@ -46,34 +46,34 @@ Run the helper script with `--help` to see the planned commands and current stat
 
 | Key | Method | Path | Action |
 |---|---|---|---|
-| `social.posts.create` | POST | `/api/v1/atomicnebula/social/posts` | write |
-| `social.posts.publish` | POST | `/api/v1/atomicnebula/social/posts/:postId/publish` | write |
-| `social.posts.draft.create` | POST | `/api/v1/atomicnebula/social/posts/drafts` | write |
-| `social.posts.draft.update` | PATCH | `/api/v1/atomicnebula/social/posts/:postId` | write |
-| `social.posts.schedule` | POST | `/api/v1/atomicnebula/social/posts/:postId/schedule` | write |
-| `social.posts.cancel` | POST | `/api/v1/atomicnebula/social/posts/:postId/cancel` | write |
-| `social.ai.record_generation` | POST | `/api/v1/atomicnebula/social/ai/generations` | write |
-| `social.media.generate` | POST | `/api/v1/atomicnebula/social/ai/media` | write |
-| `social.assets.list` | GET | `/api/v1/atomicnebula/social/assets` | read |
-| `social.assets.get` | GET | `/api/v1/atomicnebula/social/assets/:assetId` | read |
+| `social.posts.create` | POST | `/api/v1/synatra/social/posts` | write |
+| `social.posts.publish` | POST | `/api/v1/synatra/social/posts/:postId/publish` | write |
+| `social.posts.draft.create` | POST | `/api/v1/synatra/social/posts/drafts` | write |
+| `social.posts.draft.update` | PATCH | `/api/v1/synatra/social/posts/:postId` | write |
+| `social.posts.schedule` | POST | `/api/v1/synatra/social/posts/:postId/schedule` | write |
+| `social.posts.cancel` | POST | `/api/v1/synatra/social/posts/:postId/cancel` | write |
+| `social.ai.record_generation` | POST | `/api/v1/synatra/social/ai/generations` | write |
+| `social.media.generate` | POST | `/api/v1/synatra/social/ai/media` | write |
+| `social.assets.list` | GET | `/api/v1/synatra/social/assets` | read |
+| `social.assets.get` | GET | `/api/v1/synatra/social/assets/:assetId` | read |
 
 ## Helper Script
 
 ```bash
 # Show planned commands and current wire-up status
-skills/synatra-social/scripts/an-social.sh --help
+skills/synatra-social/scripts/synatra-social.sh --help
 
 # Once the public REST routes ship, the planned commands will work as:
-skills/synatra-social/scripts/an-social.sh accounts
-skills/synatra-social/scripts/an-social.sh posts --status draft
-skills/synatra-social/scripts/an-social.sh draft-create \
+skills/synatra-social/scripts/synatra-social.sh accounts
+skills/synatra-social/scripts/synatra-social.sh posts --status draft
+skills/synatra-social/scripts/synatra-social.sh draft-create \
   --text "Hello world" \
   --account-id LI-123 --account-id IG-456 \
   --tag launch
-skills/synatra-social/scripts/an-social.sh schedule POST-ID --at 2026-06-01T09:00:00Z
-skills/synatra-social/scripts/an-social.sh cancel POST-ID
-skills/synatra-social/scripts/an-social.sh assets --type image
-skills/synatra-social/scripts/an-social.sh generate-media \
+skills/synatra-social/scripts/synatra-social.sh schedule POST-ID --at 2026-06-01T09:00:00Z
+skills/synatra-social/scripts/synatra-social.sh cancel POST-ID
+skills/synatra-social/scripts/synatra-social.sh assets --type image
+skills/synatra-social/scripts/synatra-social.sh generate-media \
   --type image --prompt "minimalist hero image of a turquoise wave" --size 1024x1024
 ```
 
@@ -87,6 +87,6 @@ To finish wiring the CLI skill, add Azure Functions handlers under `api/src/exte
 
 1. Validate the request against the operation key in the catalog (lookup via `resolveAssistantOperationFromMethodAndPath`).
 2. Resolve approval policy via the existing `assistantApprovals` helpers.
-3. Forward to the matching `internal*ForAssistant` Convex function in `convex/products/atomicnebula/social/*`.
+3. Forward to the matching `internal*ForAssistant` Convex function in `convex/products/synatra/social/*`.
 
 Mirror the pattern used by the notebook external routes (under `api/src/external/notebook/...` if it exists, or by the public-forms routes documented in the root `CLAUDE.md`).

@@ -2,7 +2,7 @@
 created: 2026-06-03
 title: Synatra CMS — Theme Authoring & Page Building Guide
 description: The canonical, end-to-end guide for building a Synatra CMS theme and creating pages — the block-compile mental model, the theme contract, the publish/compile lifecycle, how to test, and how to debug.
-tags: [cms, theme, authoring, atomic-nebula, synatra]
+tags: [cms, theme, authoring, synatra, synatra]
 status: canonical
 ---
 
@@ -14,8 +14,8 @@ pages with it. If you only read one CMS doc before building a theme, read this.
 Start from the worked example: **`repo-themes/synatra-starter/`** — a minimal,
 heavily-commented theme you can copy. This guide explains the *why* behind it.
 
-> **Naming.** Synatra is the new brand for Atomic Nebula. The backend CMS HTTP
-> routes still mount under `/api/v1/atomicnebula/cms/...` during the rebrand.
+> **Naming.** Synatra is the new brand for Synatra. The backend CMS HTTP
+> routes still mount under `/api/v1/synatra/cms/...` during the rebrand.
 
 ---
 
@@ -264,7 +264,7 @@ Quicker structural checks:
 bun scripts/cms/sync-theme.ts --theme <slug> --workspace <dev|staging> --publish none
 
 # Watch it reach ready:
-npx convex data an_cms_themes --env-file=.env.<staging> --limit 5 | grep <slug>
+npx convex data synatra_cms_themes --env-file=.env.<staging> --limit 5 | grep <slug>
 #   packageCompiledStatus: pending → building → ready
 ```
 
@@ -283,7 +283,7 @@ preview. Preview lives at `https://<env>--<site-slug>--preview.synatra.tech/`.
 ### 7.1 First stop: the theme record
 
 ```bash
-npx convex data an_cms_themes --env-file=.env.<env> --limit 5 | grep <slug>
+npx convex data synatra_cms_themes --env-file=.env.<env> --limit 5 | grep <slug>
 ```
 
 - `packageValidationStatus` — did upload validation pass?
@@ -349,4 +349,4 @@ is failing. Check `/render/site` (publish) and `/compile/theme` in Axiom for
 - **Renderer ops:** `docs/operations/cms-renderer-azure-setup.md`.
 - **Pages/blocks model:** `docs/platform/architecture/cms-pages-blocks.md`.
 - **Inline editing:** `docs/agents/cms-inline-editing.md`.
-- **Packaging internals:** `docs/platform/infrastructure/atomic-nebula-cms-theme-packaging.md`.
+- **Packaging internals:** `docs/platform/infrastructure/synatra-cms-theme-packaging.md`.

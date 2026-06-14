@@ -29,7 +29,7 @@ Query and explore the Attention Hub to understand what's most important right no
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Workspace Targeting
 
@@ -71,22 +71,22 @@ Use the bundled script for common operations:
 
 ```bash
 # Get a summary of what's important (production)
-skills/synatra-attention/scripts/an-attention.sh summary
+skills/synatra-attention/scripts/synatra-attention.sh summary
 
 # Get a summary on dev
-skills/synatra-attention/scripts/an-attention.sh --env dev summary
+skills/synatra-attention/scripts/synatra-attention.sh --env dev summary
 
 # Get a summary for low energy
-skills/synatra-attention/scripts/an-attention.sh summary --energy low
+skills/synatra-attention/scripts/synatra-attention.sh summary --energy low
 
 # List items in the "now" bucket
-skills/synatra-attention/scripts/an-attention.sh focus --bucket now
+skills/synatra-attention/scripts/synatra-attention.sh focus --bucket now
 
 # List items needing response
-skills/synatra-attention/scripts/an-attention.sh focus --needs-response
+skills/synatra-attention/scripts/synatra-attention.sh focus --needs-response
 
 # Search for specific items
-skills/synatra-attention/scripts/an-attention.sh focus --search "invoice"
+skills/synatra-attention/scripts/synatra-attention.sh focus --search "invoice"
 ```
 
 ## Operations
@@ -97,7 +97,7 @@ Quick overview of priorities:
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/attention/summary" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/summary" | jq .
 ```
 
 Returns:
@@ -112,7 +112,7 @@ Full focus queue with optional filters:
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/attention/focus" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/focus" | jq .
 ```
 
 #### Filter Parameters
@@ -133,7 +133,7 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/attention/summary" | jq '{
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/summary" | jq '{
     sprint: .sprint.name,
     nowCount: .counts.now,
     needsResponse: .counts.needsResponse,
@@ -145,7 +145,7 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/attention/focus?bucket=now&energy=high" | jq '.items[] | {
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/focus?bucket=now&energy=high" | jq '.items[] | {
     threadId,
     title,
     score,
@@ -158,7 +158,7 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/attention/focus?channel=email&needsResponse=true" | jq '.items[] | {
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/focus?channel=email&needsResponse=true" | jq '.items[] | {
     threadId,
     title,
     priority,
@@ -222,7 +222,7 @@ Error responses have format:
 {
   "error": {
     "code": "AUTHORIZATION_DENIED",
-    "message": "API key does not have permission: atomicnebula:attention:read"
+    "message": "API key does not have permission: synatra:attention:read"
   }
 }
 ```

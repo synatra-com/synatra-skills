@@ -33,7 +33,7 @@ fi
 source "${RESOLVE_ENV_SH}"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
 ENV_PREFIX=$(print_env_prefix)
@@ -42,7 +42,7 @@ usage() {
   cat << 'USAGE'
 Synatra Contacts CLI
 
-Usage: an-contacts.sh [--env <workspace>] <command> [options]
+Usage: synatra-contacts.sh [--env <workspace>] <command> [options]
 
 Commands:
   list                  List contacts
@@ -69,8 +69,8 @@ USAGE
 
 require_api_key() {
   if [[ -z "${API_KEY:-}" ]]; then
-    echo "Error: No API key found for workspace '${AN_ENV}'." >&2
-    echo "Set SYNATRA_API_KEY or configure ${AN_ASSISTANT_CONFIG_FILE}." >&2
+    echo "Error: No API key found for workspace '${SYNATRA_ENV}'." >&2
+    echo "Set SYNATRA_API_KEY or configure ${SYNATRA_ASSISTANT_CONFIG_FILE}." >&2
     exit 1
   fi
 }
@@ -161,7 +161,7 @@ list_contacts() {
   query=$(append_query_param "$query" "search" "$search")
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing contacts from ${BASE_URL}" >&2
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/contacts${query}" | jq .
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/contacts${query}" | jq .
 }
 
 get_contact() {
@@ -170,7 +170,7 @@ get_contact() {
     echo "Error: contact ID is required" >&2
     exit 1
   fi
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/contacts/${contact_id}" | jq .
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/contacts/${contact_id}" | jq .
 }
 
 create_contact() {
@@ -180,7 +180,7 @@ create_contact() {
     echo "Error: --email is required" >&2
     exit 1
   fi
-  json_body | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/atomicnebula/contacts" | jq .
+  json_body | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/contacts" | jq .
 }
 
 update_contact() {
@@ -192,7 +192,7 @@ update_contact() {
   shift
   parse_contact_fields "$@"
   require_confirm "$CONFIRM"
-  json_body | curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/atomicnebula/contacts/${contact_id}" | jq .
+  json_body | curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/contacts/${contact_id}" | jq .
 }
 
 delete_contact() {
@@ -210,7 +210,7 @@ delete_contact() {
     esac
   done
   require_confirm "$confirm"
-  curl "${CURL_BASE[@]}" -X DELETE "${BASE_URL}/api/v1/atomicnebula/contacts/${contact_id}"
+  curl "${CURL_BASE[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/contacts/${contact_id}"
 }
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:-}" ]]; then

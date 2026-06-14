@@ -38,15 +38,15 @@ source "${RESOLVE_ENV_SH}"
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
 
-# Resolve workspace (sets BASE_URL, API_KEY, AN_ENV)
-resolve_an_env "$ENV_ARG"
+# Resolve workspace (sets BASE_URL, API_KEY, SYNATRA_ENV)
+resolve_synatra_env "$ENV_ARG"
 
 # Handle help early before requiring API key
 if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]] || [[ "${1:-}" == "help" ]]; then
   cat << 'USAGE'
 Synatra Forms CLI
 
-Usage: an-forms.sh [--env <workspace>] <command> [options]
+Usage: synatra-forms.sh [--env <workspace>] <command> [options]
 
 Commands:
   list                       List forms with optional filters
@@ -92,25 +92,25 @@ Response Options:
 
 Examples:
   # List all forms
-  an-forms.sh list
+  synatra-forms.sh list
 
   # List published forms on dev
-  an-forms.sh --env dev list --published
+  synatra-forms.sh --env dev list --published
 
   # Create a simple form
-  an-forms.sh create --name "Feedback" --steps-json '[{"id":"s1","title":"Feedback","position":0,"fields":[{"id":"msg","type":"textarea","label":"Message","required":true}]}]'
+  synatra-forms.sh create --name "Feedback" --steps-json '[{"id":"s1","title":"Feedback","position":0,"fields":[{"id":"msg","type":"textarea","label":"Message","required":true}]}]'
 
   # Publish a form
-  an-forms.sh publish f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+  synatra-forms.sh publish f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
 
   # List submissions
-  an-forms.sh responses f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+  synatra-forms.sh responses f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
 USAGE
   exit 0
 fi
 
 if [[ -z "$API_KEY" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -131,7 +131,7 @@ CURL_OPTS=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/
 # Show active workspace for non-default
 ENV_PREFIX=$(print_env_prefix)
 
-FORMS_URL="${BASE_URL}/api/v1/atomicnebula/forms"
+FORMS_URL="${BASE_URL}/api/v1/synatra/forms"
 
 # --- Commands ---
 
@@ -413,17 +413,17 @@ case "${1:-}" in
     ;;
   -h|--help|help)
     cat << 'USAGE'
-Usage: an-forms.sh [--env <workspace>] <command> [options]
-Run 'an-forms.sh help' for full usage.
+Usage: synatra-forms.sh [--env <workspace>] <command> [options]
+Run 'synatra-forms.sh help' for full usage.
 USAGE
     exit 0
     ;;
   "")
-    echo "Error: No command specified. Run 'an-forms.sh help' for usage." >&2
+    echo "Error: No command specified. Run 'synatra-forms.sh help' for usage." >&2
     exit 1
     ;;
   *)
-    echo "Error: Unknown command '$1'. Run 'an-forms.sh help' for usage." >&2
+    echo "Error: Unknown command '$1'. Run 'synatra-forms.sh help' for usage." >&2
     exit 1
     ;;
 esac

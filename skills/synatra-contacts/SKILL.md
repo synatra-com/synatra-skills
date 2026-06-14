@@ -36,11 +36,11 @@ Use `--env <workspace>` to target a configured workspace.
 Run from the repository root:
 
 ```bash
-skills/synatra-contacts/scripts/an-contacts.sh list
-skills/synatra-contacts/scripts/an-contacts.sh --env dev list --search "Jane"
-skills/synatra-contacts/scripts/an-contacts.sh get <contactId>
-skills/synatra-contacts/scripts/an-contacts.sh create --email jane@example.com --first-name Jane --confirm yes
-skills/synatra-contacts/scripts/an-contacts.sh update <contactId> --job-title "Operations Lead" --confirm yes
+skills/synatra-contacts/scripts/synatra-contacts.sh list
+skills/synatra-contacts/scripts/synatra-contacts.sh --env dev list --search "Jane"
+skills/synatra-contacts/scripts/synatra-contacts.sh get <contactId>
+skills/synatra-contacts/scripts/synatra-contacts.sh create --email jane@example.com --first-name Jane --confirm yes
+skills/synatra-contacts/scripts/synatra-contacts.sh update <contactId> --job-title "Operations Lead" --confirm yes
 ```
 
 ## Commands
@@ -61,11 +61,11 @@ Every contact object the API returns exposes a single canonical identifier. Fore
 
 | Field | Format | Use it for |
 |---|---|---|
-| `id` | UUID — `9f3e1c7a-1a4b-4c2e-9f01-b0c1d2e3f4a5` | ✅ **All AN endpoints.** This is what `<contactId>` means in every URL path. |
-| `metadata.integrations.<source>.recordId` | Provider-side identifier | Direct provider API queries only. Do **not** pass to AN. |
+| `id` | UUID — `9f3e1c7a-1a4b-4c2e-9f01-b0c1d2e3f4a5` | ✅ **All Synatra endpoints.** This is what `<contactId>` means in every URL path. |
+| `metadata.integrations.<source>.recordId` | Provider-side identifier | Direct provider API queries only. Do **not** pass to Synatra. |
 | `email` | Email address | Filtering with `?search=<email>` on the list endpoint. Not a routable ID. |
 
-List results, search results (`GET /contacts?search=…`), and `GET /contacts/:id` responses all include `id`. If you only have an email address, call `GET /api/v1/atomicnebula/contacts?search=<email>` and read the `id` from the matching record before calling get/update/delete.
+List results, search results (`GET /contacts?search=…`), and `GET /contacts/:id` responses all include `id`. If you only have an email address, call `GET /api/v1/synatra/contacts?search=<email>` and read the `id` from the matching record before calling get/update/delete.
 
 ### What you'll see if you get this wrong
 
@@ -82,15 +82,15 @@ A wrong-format ID returns HTTP 404 with this shape — **read `details.hint` and
       "providedIdLikelyType": "graph_immutable",
       "expectedField": "id",
       "operation": "get contact",
-      "hint": "Search/list responses include both `id` (canonical, AN UUID) and provider IDs … Use `id` for every endpoint where the URL contains the contact ID.",
+      "hint": "Search/list responses include both `id` (canonical, Synatra UUID) and provider IDs … Use `id` for every endpoint where the URL contains the contact ID.",
       "recoveryEndpoints": [
-        { "method": "GET", "path": "/api/v1/atomicnebula/contacts", "description": "List contacts (returns `id`; supports `?search=`)" }
+        { "method": "GET", "path": "/api/v1/synatra/contacts", "description": "List contacts (returns `id`; supports `?search=`)" }
       ]
     }
   }
 }
 ```
 
-A genuine miss (the `id` is correctly formatted but the contact no longer exists) returns the same shape with `code: "CONTACT_NOT_FOUND"` and `providedIdLikelyType: "an_uuid"` — in that case, re-fetching by the same id won't help. Try the list endpoint with `?search=<emailOrName>` to find the live record.
+A genuine miss (the `id` is correctly formatted but the contact no longer exists) returns the same shape with `code: "CONTACT_NOT_FOUND"` and `providedIdLikelyType: "synatra_uuid"` — in that case, re-fetching by the same id won't help. Try the list endpoint with `?search=<emailOrName>` to find the live record.
 
 > **Note**: There is no `POST /contacts/search` endpoint; the list route's `?search=` query parameter is the recovery path.

@@ -36,10 +36,10 @@ fi
 # shellcheck disable=SC1091
 source "${RESOLVE_ENV_SH}"
 # shellcheck disable=SC1091
-source "$(dirname "${RESOLVE_ENV_SH}")/an-write-helpers.sh"
+source "$(dirname "${RESOLVE_ENV_SH}")/synatra-write-helpers.sh"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 init_write_session
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
@@ -49,7 +49,7 @@ usage() {
   cat << 'USAGE'
 Synatra Notebook CLI
 
-Usage: an-notebook.sh [--env <workspace>] <command> [options]
+Usage: synatra-notebook.sh [--env <workspace>] <command> [options]
 
 Commands:
   list                            List notebook items
@@ -109,14 +109,14 @@ link-entity Options:
   --link-type <value>
 
 Examples:
-  an-notebook.sh list --type content_idea --page 1 --page-size 20
-  an-notebook.sh get NOTEBOOK-ID
-  an-notebook.sh markdown NOTEBOOK-ID
-  an-notebook.sh create --title "March social idea" --content-type content_idea
-  an-notebook.sh create --title "Launch memo" --markdown-file ./memo.md
-  an-notebook.sh update NOTEBOOK-ID --title "Updated title" --status archived --tag launch
-  an-notebook.sh set-markdown NOTEBOOK-ID --file ./updated.md --expected-version 3 --conflict-strategy reject
-  an-notebook.sh link-entity NOTEBOOK-ID --entity-type contact --entity-id CONTACT-ID
+  synatra-notebook.sh list --type content_idea --page 1 --page-size 20
+  synatra-notebook.sh get NOTEBOOK-ID
+  synatra-notebook.sh markdown NOTEBOOK-ID
+  synatra-notebook.sh create --title "March social idea" --content-type content_idea
+  synatra-notebook.sh create --title "Launch memo" --markdown-file ./memo.md
+  synatra-notebook.sh update NOTEBOOK-ID --title "Updated title" --status archived --tag launch
+  synatra-notebook.sh set-markdown NOTEBOOK-ID --file ./updated.md --expected-version 3 --conflict-strategy reject
+  synatra-notebook.sh link-entity NOTEBOOK-ID --entity-type contact --entity-id CONTACT-ID
 USAGE
 }
 
@@ -126,7 +126,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
 fi
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -159,7 +159,7 @@ record_approval() {
     "$RUN_ID" \
     "${challenge_id:-}" \
     "$action" \
-    "$AN_ENV" \
+    "$SYNATRA_ENV" \
     "$$" \
     "${PPID:-0}" \
     >> "$WRITE_RUNS_LOG"
@@ -283,7 +283,7 @@ append_array_value() {
 }
 
 build_list_url() {
-  local url="${BASE_URL}/api/v1/atomicnebula/notebook/items"
+  local url="${BASE_URL}/api/v1/synatra/notebook/items"
   local first=1
 
   add_query_param() {
@@ -330,7 +330,7 @@ command_get() {
     echo "Error: notebookId is required" >&2
     exit 1
   fi
-  request_json "GET" "${BASE_URL}/api/v1/atomicnebula/notebook/items/${notebook_id}"
+  request_json "GET" "${BASE_URL}/api/v1/synatra/notebook/items/${notebook_id}"
   print_or_fail "get"
 }
 
@@ -340,7 +340,7 @@ command_markdown() {
     echo "Error: notebookId is required" >&2
     exit 1
   fi
-  request_json "GET" "${BASE_URL}/api/v1/atomicnebula/notebook/items/${notebook_id}/markdown"
+  request_json "GET" "${BASE_URL}/api/v1/synatra/notebook/items/${notebook_id}/markdown"
   print_or_fail "markdown"
 }
 
@@ -406,7 +406,7 @@ command_create() {
   payload=$(add_string_field "$payload" "entityId" "$entity_id")
   payload=$(merge_csv_into_array "$payload" "sourceAssetIds" "$source_asset_ids_csv")
 
-  request_json "POST" "${BASE_URL}/api/v1/atomicnebula/notebook/items" "$payload" "true"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/notebook/items" "$payload" "true"
   print_or_fail "create"
 }
 
@@ -446,7 +446,7 @@ command_update() {
     exit 1
   fi
 
-  request_json "PATCH" "${BASE_URL}/api/v1/atomicnebula/notebook/items/${notebook_id}" "$payload" "true"
+  request_json "PATCH" "${BASE_URL}/api/v1/synatra/notebook/items/${notebook_id}" "$payload" "true"
   print_or_fail "update"
 }
 
@@ -490,7 +490,7 @@ command_set_markdown() {
   payload=$(add_number_field "$payload" "expectedVersion" "$expected_version")
   payload=$(add_string_field "$payload" "conflictStrategy" "$conflict_strategy")
 
-  request_json "PUT" "${BASE_URL}/api/v1/atomicnebula/notebook/items/${notebook_id}/markdown" "$payload" "true"
+  request_json "PUT" "${BASE_URL}/api/v1/synatra/notebook/items/${notebook_id}/markdown" "$payload" "true"
   print_or_fail "set-markdown"
 }
 
@@ -525,7 +525,7 @@ command_link_entity() {
   payload=$(add_string_field "$payload" "entityId" "$entity_id")
   payload=$(add_string_field "$payload" "linkType" "$link_type")
 
-  request_json "POST" "${BASE_URL}/api/v1/atomicnebula/notebook/items/${notebook_id}/entity-links" "$payload" "true"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/notebook/items/${notebook_id}/entity-links" "$payload" "true"
   print_or_fail "link-entity"
 }
 

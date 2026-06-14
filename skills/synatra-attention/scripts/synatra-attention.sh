@@ -39,15 +39,15 @@ source "${RESOLVE_ENV_SH}"
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
 
-# Resolve workspace (sets BASE_URL, API_KEY, AN_ENV)
-resolve_an_env "$ENV_ARG"
+# Resolve workspace (sets BASE_URL, API_KEY, SYNATRA_ENV)
+resolve_synatra_env "$ENV_ARG"
 
 # Handle help early before requiring API key
 if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]] || [[ "${1:-}" == "help" ]]; then
   cat << 'USAGE'
 Synatra Attention Hub CLI
 
-Usage: an-attention.sh [--env <workspace>] <command> [options]
+Usage: synatra-attention.sh [--env <workspace>] <command> [options]
 
 Commands:
   summary            Get focus queue summary (counts + top priorities)
@@ -78,25 +78,25 @@ Workspace Config:
 
 Examples:
   # Quick summary of priorities
-  an-attention.sh summary
+  synatra-attention.sh summary
 
   # Summary for low energy mode on dev workspace
-  an-attention.sh --env dev summary --energy low
+  synatra-attention.sh --env dev summary --energy low
 
   # Show "now" bucket items
-  an-attention.sh focus --bucket now
+  synatra-attention.sh focus --bucket now
 
   # Items needing response
-  an-attention.sh focus --needs-response
+  synatra-attention.sh focus --needs-response
 
   # Email threads needing response
-  an-attention.sh focus --channel email --needs-response
+  synatra-attention.sh focus --channel email --needs-response
 
   # Search for specific items
-  an-attention.sh focus --search "invoice"
+  synatra-attention.sh focus --search "invoice"
 
   # High energy + now bucket
-  an-attention.sh focus --bucket now --energy high
+  synatra-attention.sh focus --bucket now --energy high
 
 Scoring Algorithm:
   The focus queue uses a 7-factor scoring system:
@@ -117,7 +117,7 @@ USAGE
 fi
 
 if [[ -z "$API_KEY" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -181,7 +181,7 @@ get_summary() {
   echo "${ENV_PREFIX}📊 Focus Queue Summary"
   echo ""
 
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/attention/summary${query}" | jq '{
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/attention/summary${query}" | jq '{
     sprint: (.data.sprint.name // "No active sprint"),
     counts: .data.counts,
     topPriority: .data.topPriority
@@ -193,7 +193,7 @@ get_focus() {
   query=$(build_query_string "$@")
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting focus queue from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/attention/focus${query}" | jq '{
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/attention/focus${query}" | jq '{
     scoreVersion: .data.scoreVersion,
     sprint: (.data.sprint.name // "No active sprint"),
     totalCount: .data.totalCount,

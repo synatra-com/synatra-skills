@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 
 const SCRIPT_PATH = path.resolve(
   __dirname,
-  "../scripts/an-calendar.sh",
+  "../scripts/synatra-calendar.sh",
 );
 
-describe("an-calendar helper surface", () => {
+describe("synatra-calendar helper surface", () => {
   it("keeps empty attendee arrays safe under set -u", () => {
     const source = fs.readFileSync(SCRIPT_PATH, "utf8");
 
@@ -20,7 +20,7 @@ describe("an-calendar helper surface", () => {
     const source = fs.readFileSync(SCRIPT_PATH, "utf8");
 
     expect(source).toContain("targets           List accessible calendar mailboxes and calendars");
-    expect(source).toContain('"/api/v1/atomicnebula/calendar/targets"');
-    expect(source).toContain('"/api/v1/atomicnebula/calendar/events"');
+    expect(source).toContain('"/api/v1/synatra/calendar/targets"');
+    expect(source).toContain('"/api/v1/synatra/calendar/events"');
   });
 });

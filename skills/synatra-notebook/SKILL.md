@@ -23,13 +23,13 @@ metadata:
 
 # Synatra Notebook Skill
 
-Use the Synatra notebook REST API through the shared assistant capability layer. This skill treats notebook items (backed by `an_content_items` rows) as the public resource model and exposes document-backed markdown access through notebook-item subroutes.
+Use the Synatra notebook REST API through the shared assistant capability layer. This skill treats notebook items (backed by Synatra content item rows) as the public resource model and exposes document-backed markdown access through notebook-item subroutes.
 
 ## Configuration
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Workspace Targeting
 
@@ -39,44 +39,44 @@ All commands accept `--env <workspace>`:
 - `--env dev`
 - `--env circeaurasupport`
 
-Run `skills/shared/an-env-list.sh` to see configured workspaces.
+Run `skills/shared/synatra-env-list.sh` to see configured workspaces.
 
 ## Supported Endpoints
 
-- `GET /api/v1/atomicnebula/notebook/items`
-- `POST /api/v1/atomicnebula/notebook/items`
-- `GET /api/v1/atomicnebula/notebook/items/:id`
-- `PATCH /api/v1/atomicnebula/notebook/items/:id`
-- `GET /api/v1/atomicnebula/notebook/items/:id/markdown`
-- `PUT /api/v1/atomicnebula/notebook/items/:id/markdown`
-- `POST /api/v1/atomicnebula/notebook/items/:id/entity-links`
+- `GET /api/v1/synatra/notebook/items`
+- `POST /api/v1/synatra/notebook/items`
+- `GET /api/v1/synatra/notebook/items/:id`
+- `PATCH /api/v1/synatra/notebook/items/:id`
+- `GET /api/v1/synatra/notebook/items/:id/markdown`
+- `PUT /api/v1/synatra/notebook/items/:id/markdown`
+- `POST /api/v1/synatra/notebook/items/:id/entity-links`
 
 ## Helper Script
 
 ```bash
 # List notebook items
-skills/synatra-notebook/scripts/an-notebook.sh list --type content_idea --page 1 --page-size 20
+skills/synatra-notebook/scripts/synatra-notebook.sh list --type content_idea --page 1 --page-size 20
 
 # Get one notebook item
-skills/synatra-notebook/scripts/an-notebook.sh get NOTEBOOK-ID
+skills/synatra-notebook/scripts/synatra-notebook.sh get NOTEBOOK-ID
 
 # Read markdown
-skills/synatra-notebook/scripts/an-notebook.sh markdown NOTEBOOK-ID
+skills/synatra-notebook/scripts/synatra-notebook.sh markdown NOTEBOOK-ID
 
 # Create a bodyless idea
-skills/synatra-notebook/scripts/an-notebook.sh create --title "March social idea" --content-type content_idea
+skills/synatra-notebook/scripts/synatra-notebook.sh create --title "March social idea" --content-type content_idea
 
 # Create a document-backed item from markdown
-skills/synatra-notebook/scripts/an-notebook.sh create --title "Launch memo" --markdown-file ./memo.md
+skills/synatra-notebook/scripts/synatra-notebook.sh create --title "Launch memo" --markdown-file ./memo.md
 
 # Update metadata
-skills/synatra-notebook/scripts/an-notebook.sh update NOTEBOOK-ID --title "Updated title" --status archived --tag launch
+skills/synatra-notebook/scripts/synatra-notebook.sh update NOTEBOOK-ID --title "Updated title" --status archived --tag launch
 
 # Replace markdown
-skills/synatra-notebook/scripts/an-notebook.sh set-markdown NOTEBOOK-ID --file ./updated.md --expected-version 3 --conflict-strategy reject
+skills/synatra-notebook/scripts/synatra-notebook.sh set-markdown NOTEBOOK-ID --file ./updated.md --expected-version 3 --conflict-strategy reject
 
 # Link to a CRM entity
-skills/synatra-notebook/scripts/an-notebook.sh link-entity NOTEBOOK-ID --entity-type contact --entity-id CONTACT-ID
+skills/synatra-notebook/scripts/synatra-notebook.sh link-entity NOTEBOOK-ID --entity-type contact --entity-id CONTACT-ID
 ```
 
 ## Common Filters
@@ -108,10 +108,10 @@ Write operations can trigger approval if the workspace uses assistant keys with 
 
 ## Permissions
 
-- Read: `atomicnebula:content:read`
-- Write: `atomicnebula:content:write`
+- Read: `synatra:content:read`
+- Write: `synatra:content:write`
 
-The stored permission strings are intentionally retained as `atomicnebula:content:*` to keep deployed role grants stable across the rename. User-facing labels and the API surface are Notebook.
+The stored permission strings are intentionally retained as `synatra:content:*` to keep deployed role grants stable across the rename. User-facing labels and the API surface are Notebook.
 
 ## Notes
 

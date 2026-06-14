@@ -40,15 +40,15 @@ source "${RESOLVE_ENV_SH}"
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
 
-# Resolve workspace (sets BASE_URL, API_KEY, AN_ENV)
-resolve_an_env "$ENV_ARG"
+# Resolve workspace (sets BASE_URL, API_KEY, SYNATRA_ENV)
+resolve_synatra_env "$ENV_ARG"
 
 # Handle help early before requiring API key
 if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]] || [[ "${1:-}" == "help" ]]; then
   cat << 'USAGE'
 Synatra Tasks CLI
 
-Usage: an-tasks.sh [--env <workspace>] <command> [options]
+Usage: synatra-tasks.sh [--env <workspace>] <command> [options]
 
 Commands (read):
   list              List tasks with optional filters
@@ -108,31 +108,31 @@ Workspace Config:
 
 Examples:
   # List all tasks
-  an-tasks.sh list
+  synatra-tasks.sh list
 
   # List high priority tasks on dev
-  an-tasks.sh --env dev list --priority high
+  synatra-tasks.sh --env dev list --priority high
 
   # Get task details (UUID from list output, or entity number e.g. TASK-0345)
-  an-tasks.sh get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
+  synatra-tasks.sh get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
 
   # Create a task in a project
-  an-tasks.sh create --project <projectUuid> --title "Fix webhook" --priority high --confirm yes
+  synatra-tasks.sh create --project <projectUuid> --title "Fix webhook" --priority high --confirm yes
 
   # Update priority + due date
-  an-tasks.sh update <taskUuid> --priority medium --due-date 2026-06-30 --confirm yes
+  synatra-tasks.sh update <taskUuid> --priority medium --due-date 2026-06-30 --confirm yes
 
   # Mark complete (moves to Completed stage)
-  an-tasks.sh complete <taskUuid> --confirm yes
+  synatra-tasks.sh complete <taskUuid> --confirm yes
 
   # Soft-delete
-  an-tasks.sh delete <taskUuid> --confirm yes
+  synatra-tasks.sh delete <taskUuid> --confirm yes
 USAGE
   exit 0
 fi
 
 if [[ -z "$API_KEY" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -284,7 +284,7 @@ list_tasks() {
   local query
   query=$(build_query_string "$@")
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing tasks from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/tasks${query}" | jq .
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks${query}" | jq .
 }
 
 get_task() {
@@ -294,7 +294,7 @@ get_task() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting task ${task_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}" | jq .
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks/${task_id}" | jq .
 }
 
 get_subtasks() {
@@ -304,7 +304,7 @@ get_subtasks() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting subtasks for ${task_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}/subtasks" | jq .
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks/${task_id}/subtasks" | jq .
 }
 
 get_comments() {
@@ -314,7 +314,7 @@ get_comments() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting comments for ${task_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}/comments" | jq .
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks/${task_id}/comments" | jq .
 }
 
 require_confirm() {
@@ -411,7 +411,7 @@ create_task() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Creating task in ${BASE_URL}" >&2
-  task_json_body | curl "${CURL_OPTS[@]}" -X POST --data @- "${BASE_URL}/api/v1/atomicnebula/tasks" | jq .
+  task_json_body | curl "${CURL_OPTS[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/tasks" | jq .
 }
 
 update_task() {
@@ -424,7 +424,7 @@ update_task() {
   parse_task_fields "$@"
   require_confirm "$CONFIRM" "update"
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Updating task ${task_id} in ${BASE_URL}" >&2
-  task_json_body | curl "${CURL_OPTS[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}" | jq .
+  task_json_body | curl "${CURL_OPTS[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/tasks/${task_id}" | jq .
 }
 
 complete_task() {
@@ -443,7 +443,7 @@ complete_task() {
   done
   require_confirm "$confirm" "complete"
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Completing task ${task_id} in ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" -X POST --data '{}' "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}/complete" | jq .
+  curl "${CURL_OPTS[@]}" -X POST --data '{}' "${BASE_URL}/api/v1/synatra/tasks/${task_id}/complete" | jq .
 }
 
 delete_task() {
@@ -462,7 +462,7 @@ delete_task() {
   done
   require_confirm "$confirm" "delete"
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Deleting task ${task_id} in ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" -X DELETE "${BASE_URL}/api/v1/atomicnebula/tasks/${task_id}"
+  curl "${CURL_OPTS[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/tasks/${task_id}"
 }
 
 list_projects() {
@@ -486,7 +486,7 @@ list_projects() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing projects from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/projects${query}" | jq .
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/projects${query}" | jq .
 }
 
 # Main command parser

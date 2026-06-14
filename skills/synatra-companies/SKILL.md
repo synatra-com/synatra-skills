@@ -36,12 +36,12 @@ Use `--env <workspace>` to target a configured workspace.
 Run from the repository root:
 
 ```bash
-skills/synatra-companies/scripts/an-companies.sh list
-skills/synatra-companies/scripts/an-companies.sh --env dev list --search "Acme"
-skills/synatra-companies/scripts/an-companies.sh get <companyId>
-skills/synatra-companies/scripts/an-companies.sh create --name "Acme Ltd" --domain acme.com --confirm yes
-skills/synatra-companies/scripts/an-companies.sh update <companyId> --industry "Manufacturing" --confirm yes
-skills/synatra-companies/scripts/an-companies.sh delete <companyId> --confirm yes
+skills/synatra-companies/scripts/synatra-companies.sh list
+skills/synatra-companies/scripts/synatra-companies.sh --env dev list --search "Acme"
+skills/synatra-companies/scripts/synatra-companies.sh get <companyId>
+skills/synatra-companies/scripts/synatra-companies.sh create --name "Acme Ltd" --domain acme.com --confirm yes
+skills/synatra-companies/scripts/synatra-companies.sh update <companyId> --industry "Manufacturing" --confirm yes
+skills/synatra-companies/scripts/synatra-companies.sh delete <companyId> --confirm yes
 ```
 
 ## Commands
@@ -60,11 +60,11 @@ Every company object the API returns exposes a single canonical identifier. Fore
 
 | Field | Format | Use it for |
 |---|---|---|
-| `id` | UUID — `9f3e1c7a-1a4b-4c2e-9f01-b0c1d2e3f4a5` | ✅ **All AN endpoints.** This is what `<companyId>` means in every URL path. |
-| `metadata.integrations.<source>.recordId` | Provider-side identifier | Direct provider API queries only. Do **not** pass to AN. |
+| `id` | UUID — `9f3e1c7a-1a4b-4c2e-9f01-b0c1d2e3f4a5` | ✅ **All Synatra endpoints.** This is what `<companyId>` means in every URL path. |
+| `metadata.integrations.<source>.recordId` | Provider-side identifier | Direct provider API queries only. Do **not** pass to Synatra. |
 | `domain` | Domain string | Filtering with `?search=<domain>` on the list endpoint. Not a routable ID. |
 
-If you only have a domain or name, call `GET /api/v1/atomicnebula/companies?search=<term>` and read the `id` from the matching record before calling get/update/delete.
+If you only have a domain or name, call `GET /api/v1/synatra/companies?search=<term>` and read the `id` from the matching record before calling get/update/delete.
 
 ## Write Fields
 
@@ -85,5 +85,5 @@ Update accepts the same fields plus omits `--name` requirement; only the fields 
 
 ## Permissions
 
-- `atomicnebula:companies:read`
-- `atomicnebula:companies:write` (create / update / delete)
+- `synatra:companies:read`
+- `synatra:companies:write` (create / update / delete)

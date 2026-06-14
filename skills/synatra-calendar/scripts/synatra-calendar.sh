@@ -36,13 +36,13 @@ fi
 # shellcheck disable=SC1091
 source "${RESOLVE_ENV_SH}"
 # shellcheck disable=SC1091
-source "$(dirname "${RESOLVE_ENV_SH}")/an-write-helpers.sh"
+source "$(dirname "${RESOLVE_ENV_SH}")/synatra-write-helpers.sh"
 
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
 
-# Resolve workspace (sets BASE_URL, API_KEY, AN_ENV)
-resolve_an_env "$ENV_ARG"
+# Resolve workspace (sets BASE_URL, API_KEY, SYNATRA_ENV)
+resolve_synatra_env "$ENV_ARG"
 
 init_write_session
 
@@ -51,7 +51,7 @@ if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]] || [[ "${1:-}" == "help"
   cat << 'USAGE'
 Synatra Calendar CLI
 
-Usage: an-calendar.sh [--env <workspace>] <command> [options]
+Usage: synatra-calendar.sh [--env <workspace>] <command> [options]
 
 Commands:
   list              List CRM meetings with optional filters
@@ -123,43 +123,43 @@ Workspace Config:
 
 Examples:
   # Get upcoming events (calendar + CRM)
-  an-calendar.sh upcoming
+  synatra-calendar.sh upcoming
 
   # Today's calendar events from Exchange/Google
-  an-calendar.sh events --today
+  synatra-calendar.sh events --today
 
   # List writable mailboxes/calendars
-  an-calendar.sh targets
+  synatra-calendar.sh targets
 
   # Create a calendar event using saved default target
-  an-calendar.sh create --subject "Planning" --start 2026-04-22T09:00:00Z --end 2026-04-22T09:30:00Z
+  synatra-calendar.sh create --subject "Planning" --start 2026-04-22T09:00:00Z --end 2026-04-22T09:30:00Z
 
   # Update a calendar event
-  an-calendar.sh update CAL-123 --location "Teams" --online
+  synatra-calendar.sh update CAL-123 --location "Teams" --online
 
   # Delete a calendar event
-  an-calendar.sh delete CAL-123 --send-updates
+  synatra-calendar.sh delete CAL-123 --send-updates
 
   # Shortcut for today's calendar events
-  an-calendar.sh today
+  synatra-calendar.sh today
 
   # List CRM meetings on dev
-  an-calendar.sh --env dev list --today
+  synatra-calendar.sh --env dev list --today
 
   # List meetings for a specific date range
-  an-calendar.sh list --start-after 2026-02-20 --start-before 2026-02-27
+  synatra-calendar.sh list --start-after 2026-02-20 --start-before 2026-02-27
 
   # Find free time slots today
-  an-calendar.sh availability --date $(date +%Y-%m-%d)
+  synatra-calendar.sh availability --date $(date +%Y-%m-%d)
 
   # Get meeting details
-  an-calendar.sh get MEET-0042
+  synatra-calendar.sh get MEET-0042
 USAGE
   exit 0
 fi
 
 if [[ -z "$API_KEY" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -212,7 +212,7 @@ record_approval() {
     "$RUN_ID" \
     "${challenge_id:-}" \
     "$action" \
-    "$AN_ENV" \
+    "$SYNATRA_ENV" \
     "$$" \
     "${PPID:-0}" \
     >> "$WRITE_RUNS_LOG"
@@ -345,7 +345,7 @@ list_meetings() {
   local query
   query=$(build_query_string "$@")
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing meetings from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/meetings${query}" | jq .
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings${query}" | jq .
 }
 
 list_events() {
@@ -392,7 +392,7 @@ list_events() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Calendar events from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/calendar/events${query}" | jq '{
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/events${query}" | jq '{
     success: .success,
     count: (.data.items | length),
     events: [.data.items[] | {
@@ -414,7 +414,7 @@ list_events() {
 
 list_targets() {
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing calendar targets from ${BASE_URL}" >&2
-  api_request GET "/api/v1/atomicnebula/calendar/targets" | jq .
+  api_request GET "/api/v1/synatra/calendar/targets" | jq .
 }
 
 build_calendar_write_payload() {
@@ -514,7 +514,7 @@ create_event() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Creating calendar event via ${BASE_URL}" >&2
-  request_json POST "/api/v1/atomicnebula/calendar/events" "$payload" "true"
+  request_json POST "/api/v1/synatra/calendar/events" "$payload" "true"
   print_or_fail "calendar.create"
 }
 
@@ -531,7 +531,7 @@ update_event() {
   payload=$(build_calendar_write_payload "" "" "" "$@")
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Updating calendar event ${event_id} via ${BASE_URL}" >&2
-  request_json PATCH "/api/v1/atomicnebula/calendar/events/${event_id}" "$payload" "true"
+  request_json PATCH "/api/v1/synatra/calendar/events/${event_id}" "$payload" "true"
   print_or_fail "calendar.update"
 }
 
@@ -562,7 +562,7 @@ delete_event() {
   payload=$(jq -n --arg sendUpdates "$send_updates" 'if ($sendUpdates | length) > 0 then {sendUpdates: $sendUpdates} else {} end')
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Deleting calendar event ${event_id} via ${BASE_URL}" >&2
-  request_json DELETE "/api/v1/atomicnebula/calendar/events/${event_id}" "$payload" "true"
+  request_json DELETE "/api/v1/synatra/calendar/events/${event_id}" "$payload" "true"
   print_or_fail "calendar.delete"
 }
 
@@ -586,14 +586,14 @@ get_upcoming() {
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting upcoming events from ${BASE_URL}" >&2
 
   local events_json
-  events_json=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/calendar/events?startDateTime=$(printf '%s' "$now_iso" | jq -sRr @uri)&endDateTime=$(printf '%s' "$end_iso" | jq -sRr @uri)" 2>/dev/null || echo '{"data":{"items":[]}}')
+  events_json=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/events?startDateTime=$(printf '%s' "$now_iso" | jq -sRr @uri)&endDateTime=$(printf '%s' "$end_iso" | jq -sRr @uri)" 2>/dev/null || echo '{"data":{"items":[]}}')
 
   local meetings_query="?limit=${limit}"
   if [[ -n "$owner" ]]; then
     meetings_query+="&ownerId=$(printf '%s' "$owner" | jq -sRr @uri)"
   fi
   local meetings_json
-  meetings_json=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/meetings/upcoming${meetings_query}" 2>/dev/null || echo '{"data":[]}')
+  meetings_json=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings/upcoming${meetings_query}" 2>/dev/null || echo '{"data":[]}')
 
   # Merge calendar events and CRM meetings into a unified view
   jq -n \
@@ -627,7 +627,7 @@ get_meeting() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting meeting ${meeting_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/meetings/${meeting_id}" | jq .
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings/${meeting_id}" | jq .
 }
 
 calculate_availability() {
@@ -655,7 +655,7 @@ calculate_availability() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Checking availability from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/atomicnebula/calendar/availability${query}" | jq .
+  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/availability${query}" | jq .
 }
 
 # Main command parser

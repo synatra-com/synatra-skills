@@ -37,10 +37,10 @@ fi
 # shellcheck disable=SC1091
 source "${RESOLVE_ENV_SH}"
 # shellcheck disable=SC1091
-source "$(dirname "${RESOLVE_ENV_SH}")/an-write-helpers.sh"
+source "$(dirname "${RESOLVE_ENV_SH}")/synatra-write-helpers.sh"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 init_write_session
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
@@ -50,7 +50,7 @@ usage() {
   cat << 'USAGE'
 Synatra Attachments CLI
 
-Usage: an-attachments.sh [--env <workspace>] <command> [options]
+Usage: synatra-attachments.sh [--env <workspace>] <command> [options]
 
 Commands:
   list                            List attachments for an entity
@@ -85,11 +85,11 @@ unlink Options:
   --hard-delete-if-orphan <bool>  true|false (default: true)
 
 Examples:
-  an-attachments.sh list --entity-type task --entity-id TASK-123
-  an-attachments.sh upload --entity-type task --entity-id TASK-123 --file ./spec.pdf
-  an-attachments.sh download-url att-123 --entity-type task --entity-id TASK-123
-  an-attachments.sh link att-123 --entity-type deal --entity-id DEAL-42 --relationship reference
-  an-attachments.sh unlink att-123 --entity-type task --entity-id TASK-123
+  synatra-attachments.sh list --entity-type task --entity-id TASK-123
+  synatra-attachments.sh upload --entity-type task --entity-id TASK-123 --file ./spec.pdf
+  synatra-attachments.sh download-url att-123 --entity-type task --entity-id TASK-123
+  synatra-attachments.sh link att-123 --entity-type deal --entity-id DEAL-42 --relationship reference
+  synatra-attachments.sh unlink att-123 --entity-type task --entity-id TASK-123
 USAGE
 }
 
@@ -99,7 +99,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
 fi
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -129,7 +129,7 @@ record_approval() {
     "$RUN_ID" \
     "${challenge_id:-}" \
     "$action" \
-    "$AN_ENV" \
+    "$SYNATRA_ENV" \
     "$$" \
     "${PPID:-0}" \
     >> "$WRITE_RUNS_LOG"
@@ -198,7 +198,7 @@ command_list() {
 
   require_entity "$entity_type" "$entity_id"
 
-  local url="${BASE_URL}/api/v1/atomicnebula/attachments?entityType=${entity_type}&entityId=${entity_id}"
+  local url="${BASE_URL}/api/v1/synatra/attachments?entityType=${entity_type}&entityId=${entity_id}"
   if [[ "$include_pending" == "true" ]]; then
     url+="&includePending=true"
   fi
@@ -264,7 +264,7 @@ command_upload() {
     '{entityType:$entityType, entityId:$entityId, fileName:$fileName, contentType:$contentType, sizeBytes:$sizeBytes} + (if $checksum != "" then {checksumSha256:$checksum} else {} end)')
 
   echo "${ENV_PREFIX}Requesting upload URL..."
-  request_json "POST" "${BASE_URL}/api/v1/atomicnebula/attachments/upload-url" "$payload"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/upload-url" "$payload"
 
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "upload" "$BODY"
@@ -297,8 +297,8 @@ command_upload() {
 
   echo "Uploading file bytes to SAS URL..."
   local upload_status
-  upload_status=$(curl -s -o /tmp/an-attachment-upload-response.$$ -w "%{http_code}" -X PUT "${upload_headers[@]}" --data-binary "@$file_path" "$upload_url")
-  rm -f /tmp/an-attachment-upload-response.$$ || true
+  upload_status=$(curl -s -o /tmp/synatra-attachment-upload-response.$$ -w "%{http_code}" -X PUT "${upload_headers[@]}" --data-binary "@$file_path" "$upload_url")
+  rm -f /tmp/synatra-attachment-upload-response.$$ || true
 
   if [[ "$upload_status" -lt 200 || "$upload_status" -ge 300 ]]; then
     echo "Error: blob upload failed with status $upload_status" >&2
@@ -313,7 +313,7 @@ command_upload() {
     '{entityType:$entityType, entityId:$entityId, confirmToken:$confirmToken}')
 
   echo "Confirming upload..."
-  request_json "POST" "${BASE_URL}/api/v1/atomicnebula/attachments/${attachment_id}/confirm" "$confirm_payload"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/confirm" "$confirm_payload"
 
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "upload-confirm" "$BODY"
@@ -352,7 +352,7 @@ command_download_url() {
     --arg disposition "$disposition" \
     '{entityType:$entityType, entityId:$entityId, disposition:$disposition}')
 
-  request_json "POST" "${BASE_URL}/api/v1/atomicnebula/attachments/${attachment_id}/download-url" "$payload"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/download-url" "$payload"
   if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
     echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
     exit 1
@@ -389,7 +389,7 @@ command_link() {
     --arg order "$order" \
     '{entityType:$entityType, entityId:$entityId} + (if $relationship != "" then {relationship:$relationship} else {} end) + (if $order != "" then {displayOrder:($order|tonumber)} else {} end)')
 
-  request_json "POST" "${BASE_URL}/api/v1/atomicnebula/attachments/${attachment_id}/link" "$payload"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/link" "$payload"
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "link" "$BODY"
     return
@@ -427,7 +427,7 @@ command_unlink() {
     --arg hardDelete "$hard_delete_if_orphan" \
     '{entityType:$entityType, entityId:$entityId} + (if $hardDelete != "" then {hardDeleteIfOrphan: ($hardDelete == "true")} else {} end)')
 
-  request_json "DELETE" "${BASE_URL}/api/v1/atomicnebula/attachments/${attachment_id}/link" "$payload"
+  request_json "DELETE" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/link" "$payload"
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "unlink" "$BODY"
     return

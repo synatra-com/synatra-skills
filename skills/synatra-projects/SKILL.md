@@ -29,7 +29,7 @@ Use the Synatra projects REST API through the shared assistant capability layer.
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Workspace Targeting
 
@@ -39,50 +39,50 @@ All commands accept `--env <workspace>`:
 - `--env dev`
 - `--env circeaurasupport`
 
-Run `skills/shared/an-env-list.sh` to see configured workspaces.
+Run `skills/shared/synatra-env-list.sh` to see configured workspaces.
 
 ## Supported Endpoints
 
-- `GET /api/v1/atomicnebula/projects`
-- `POST /api/v1/atomicnebula/projects`
-- `PATCH /api/v1/atomicnebula/projects/:id`
-- `POST /api/v1/atomicnebula/projects/:id/archive`
-- `GET /api/v1/atomicnebula/projects/types`
-- `GET /api/v1/atomicnebula/projects/custom-fields/schema`
+- `GET /api/v1/synatra/projects`
+- `POST /api/v1/synatra/projects`
+- `PATCH /api/v1/synatra/projects/:id`
+- `POST /api/v1/synatra/projects/:id/archive`
+- `GET /api/v1/synatra/projects/types`
+- `GET /api/v1/synatra/projects/custom-fields/schema`
 
 ## Helper Script
 
 ```bash
 # List projects
-skills/synatra-projects/scripts/an-projects.sh list --status active
+skills/synatra-projects/scripts/synatra-projects.sh list --status active
 
 # Get project types for AI/project categorization
-skills/synatra-projects/scripts/an-projects.sh types
+skills/synatra-projects/scripts/synatra-projects.sh types
 
 # Get project custom-field schema
-skills/synatra-projects/scripts/an-projects.sh custom-fields
+skills/synatra-projects/scripts/synatra-projects.sh custom-fields
 
 # Create a project
-skills/synatra-projects/scripts/an-projects.sh create --name "Content Backlog" --key "content-backlog"
+skills/synatra-projects/scripts/synatra-projects.sh create --name "Content Backlog" --key "content-backlog"
 
 # Create a project linked to a company, contact, and deal
-skills/synatra-projects/scripts/an-projects.sh create \
+skills/synatra-projects/scripts/synatra-projects.sh create \
   --name "Onboarding" --key "ONB" \
   --company-id COMPANY-ID --contact-id CONTACT-ID --deal-id DEAL-ID \
   --lifecycle-pipeline-id PIPELINE-ID --lifecycle-stage-id STAGE-ID \
   --owner-id USER-ID --tag onboarding --tag priority
 
 # Update a project (set new owner)
-skills/synatra-projects/scripts/an-projects.sh update PROJECT-ID --status active --description "Current work backlog"
+skills/synatra-projects/scripts/synatra-projects.sh update PROJECT-ID --status active --description "Current work backlog"
 
 # Attach a company to an existing project
-skills/synatra-projects/scripts/an-projects.sh update PROJECT-ID --company-id COMPANY-ID
+skills/synatra-projects/scripts/synatra-projects.sh update PROJECT-ID --company-id COMPANY-ID
 
 # Clear a connection (pass an empty string — sends JSON null)
-skills/synatra-projects/scripts/an-projects.sh update PROJECT-ID --company-id ""
+skills/synatra-projects/scripts/synatra-projects.sh update PROJECT-ID --company-id ""
 
 # Archive a project
-skills/synatra-projects/scripts/an-projects.sh archive PROJECT-ID --reason "Completed"
+skills/synatra-projects/scripts/synatra-projects.sh archive PROJECT-ID --reason "Completed"
 ```
 
 ## Create / Update Fields
@@ -118,5 +118,5 @@ Write operations can trigger approval if the workspace uses assistant keys with 
 
 ## Permissions
 
-- Read: `atomicnebula:projects:read`
-- Write: `atomicnebula:projects:write`
+- Read: `synatra:projects:read`
+- Write: `synatra:projects:write`

@@ -29,7 +29,7 @@ Use the Synatra Teams REST API through the shared assistant capability layer. Th
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Workspace Targeting
 
@@ -39,39 +39,39 @@ All commands accept `--env <workspace>`:
 - `--env dev`
 - `--env circeaurasupport`
 
-Run `skills/shared/an-env-list.sh` to see configured workspaces.
+Run `skills/shared/synatra-env-list.sh` to see configured workspaces.
 
 ## Supported Endpoints
 
-- `GET /api/v1/atomicnebula/channels`
-- `GET /api/v1/atomicnebula/teams/chats`
-- `GET /api/v1/atomicnebula/teams/chats/:chatId`
-- `GET /api/v1/atomicnebula/teams/chats/:chatId/messages`
-- `POST /api/v1/atomicnebula/teams/chats/:chatId/messages`
+- `GET /api/v1/synatra/channels`
+- `GET /api/v1/synatra/teams/chats`
+- `GET /api/v1/synatra/teams/chats/:chatId`
+- `GET /api/v1/synatra/teams/chats/:chatId/messages`
+- `POST /api/v1/synatra/teams/chats/:chatId/messages`
 
 ## Helper Script
 
 ```bash
 # Show whether Teams is connected for the current user
-skills/synatra-teams/scripts/an-teams.sh status
+skills/synatra-teams/scripts/synatra-teams.sh status
 
 # List accessible Teams chats
-skills/synatra-teams/scripts/an-teams.sh chats --limit 20
+skills/synatra-teams/scripts/synatra-teams.sh chats --limit 20
 
 # Filter to meeting chats only
-skills/synatra-teams/scripts/an-teams.sh chats --chat-type meeting
+skills/synatra-teams/scripts/synatra-teams.sh chats --chat-type meeting
 
 # Get one chat
-skills/synatra-teams/scripts/an-teams.sh get TC-123
+skills/synatra-teams/scripts/synatra-teams.sh get TC-123
 
 # List recent messages in a chat
-skills/synatra-teams/scripts/an-teams.sh messages TC-123 --limit 25
+skills/synatra-teams/scripts/synatra-teams.sh messages TC-123 --limit 25
 
 # Reply in a 1:1 or group chat
-skills/synatra-teams/scripts/an-teams.sh reply TC-123 --body "I can do 3pm."
+skills/synatra-teams/scripts/synatra-teams.sh reply TC-123 --body "I can do 3pm."
 
 # Reply in a channel thread
-skills/synatra-teams/scripts/an-teams.sh reply TC-456 --reply-to TM-789 --body "Looks good to me."
+skills/synatra-teams/scripts/synatra-teams.sh reply TC-456 --reply-to TM-789 --body "Looks good to me."
 ```
 
 ## Notes
@@ -82,5 +82,5 @@ skills/synatra-teams/scripts/an-teams.sh reply TC-456 --reply-to TM-789 --body "
 
 ## Permissions
 
-- Read: `atomicnebula:teams:read`
-- Reply: `atomicnebula:teams:write`
+- Read: `synatra:teams:read`
+- Reply: `synatra:teams:write`

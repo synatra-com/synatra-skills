@@ -6,7 +6,7 @@
 # read, write, draft, and mailbox-management operations across all connected
 # Exchange and Gmail mailboxes.
 #
-# Usage: an-email.sh <subcommand> [args] [--env <workspace>]
+# Usage: synatra-email.sh <subcommand> [args] [--env <workspace>]
 #
 # Compatibility: written for Bash 3.2 (the version macOS ships) — does not
 # use `mapfile`, `declare -A`, or other Bash 4+ features.
@@ -46,7 +46,7 @@ show_help() {
   cat << 'USAGE'
 Synatra Email CLI
 
-Usage: an-email.sh <subcommand> [args] [--env <workspace>]
+Usage: synatra-email.sh <subcommand> [args] [--env <workspace>]
 
 READ
   search [query] [--from X] [--to X] [--has-attachments] [--after DATE]
@@ -69,7 +69,7 @@ WRITE (queued)
   Recipient flags (--to/--cc/--bcc) accept multiple addresses separated by
   semicolons (NOT commas — display names like "Cook, James" contain commas).
 
-DRAFTS (synced to provider Drafts folder + AN deep-link)
+DRAFTS (synced to provider Drafts folder + Synatra deep-link)
   draft create   --mailbox X [--to addr] [--cc addr] [--bcc addr]
                  [--subject S] [--body B] [--body-type html|text]
                  [--contact ID] [--deal ID]
@@ -100,8 +100,8 @@ GENERAL
   -h, --help         Show this help
 
 Examples
-  an-email.sh search "invoice from Acme"
-  an-email.sh draft reply 9f3e1c7a... --mailbox james@co.uk \
+  synatra-email.sh search "invoice from Acme"
+  synatra-email.sh draft reply 9f3e1c7a... --mailbox james@co.uk \
               --body "<p>Thanks for the brief — here are my questions...</p>"
 USAGE
 }
@@ -122,10 +122,10 @@ for _arg in "$@"; do
 done
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "ERROR: No API key found for workspace '${AN_ENV:-default}'. Check assistant workspace config." >&2
+  echo "ERROR: No API key found for workspace '${SYNATRA_ENV:-default}'. Check assistant workspace config." >&2
   exit 1
 fi
 for bin in curl jq; do
@@ -214,7 +214,7 @@ lookup_flag() {
 # Build a JSON object body from `--key value` pairs in the remaining args.
 # Sets globals JSON_BODY and POSITIONAL_ARG.
 # If a positional (non-flag) arg is supplied with no `query` flag set, it is
-# treated as the search query (preserves the historical `an-email-search.sh`
+# treated as the search query (preserves the historical `synatra-email-search.sh`
 # UX).
 build_json_body() {
   local positional_key="${1:-query}"
@@ -336,7 +336,7 @@ warn_missing_search_ids() {
   missing=$(printf '%s' "$body" | jq '[.data.results[]? | select((.id // "") == "")] | length' 2>/dev/null || echo 0)
   total=$(printf '%s' "$body" | jq '.data.results | length' 2>/dev/null || echo 0)
   if [[ "$missing" =~ ^[0-9]+$ ]] && [[ "$total" =~ ^[0-9]+$ ]] && [[ "$missing" -gt 0 ]]; then
-    echo "WARNING: $missing/$total search result(s) have no AN canonical id. Do not use exchangeId/gmailId with get/content/reply/forward/draft endpoints. Run hydrate --provider exchange --exchange-id <id> or hydrate --provider gmail --gmail-id <id> with the same --mailbox to create/refresh the AN row, then use the returned id for forward or draft forward." >&2
+    echo "WARNING: $missing/$total search result(s) have no Synatra canonical id. Do not use exchangeId/gmailId with get/content/reply/forward/draft endpoints. Run hydrate --provider exchange --exchange-id <id> or hydrate --provider gmail --gmail-id <id> with the same --mailbox to create/refresh the Synatra row, then use the returned id for forward or draft forward." >&2
   fi
 }
 
@@ -380,7 +380,7 @@ post_draft_and_wait() {
     local poll_resp poll_code poll_body
     poll_resp=$(curl -s -w "\n%{http_code}" \
       -H "Authorization: Bearer $API_KEY" \
-      "${BASE_URL}/api/v1/atomicnebula/emails/drafts/${draft_id}")
+      "${BASE_URL}/api/v1/synatra/emails/drafts/${draft_id}")
     poll_code=$(echo "$poll_resp" | tail -1)
     poll_body=$(echo "$poll_resp" | sed '$d')
     if [[ "$poll_code" -ge 400 ]]; then
@@ -417,36 +417,36 @@ case "$SUB" in
   # MUST be one of the `address` values returned here. If a write call
   # returns MAILBOX_NOT_CONNECTED, run this and retry with a valid address.
   mailboxes)
-    api_call GET /api/v1/atomicnebula/mailboxes
+    api_call GET /api/v1/synatra/mailboxes
     ;;
 
   # ── READ ─────────────────────────────────────────────────────────────────
   search)
     build_json_body query "$@"
-    RESPONSE=$(api_call POST /api/v1/atomicnebula/emails/search "$JSON_BODY")
+    RESPONSE=$(api_call POST /api/v1/synatra/emails/search "$JSON_BODY")
     warn_missing_search_ids "$RESPONSE"
     printf '%s\n' "$RESPONSE"
     ;;
   hydrate)
     build_json_body query "$@"
-    api_call POST /api/v1/atomicnebula/emails/hydrate "$JSON_BODY"
+    api_call POST /api/v1/synatra/emails/hydrate "$JSON_BODY"
     ;;
   list)
     build_json_body search "$@"
     QS=$(build_query_string "$JSON_BODY")
     if [[ -n "$QS" ]]; then
-      api_call GET "/api/v1/atomicnebula/emails?$QS"
+      api_call GET "/api/v1/synatra/emails?$QS"
     else
-      api_call GET "/api/v1/atomicnebula/emails"
+      api_call GET "/api/v1/synatra/emails"
     fi
     ;;
   get)
     [[ -z "${1:-}" ]] && { echo "ERROR: get requires <emailId>" >&2; exit 1; }
-    api_call GET "/api/v1/atomicnebula/emails/$1"
+    api_call GET "/api/v1/synatra/emails/$1"
     ;;
   content)
     [[ -z "${1:-}" ]] && { echo "ERROR: content requires <emailId>" >&2; exit 1; }
-    api_call GET "/api/v1/atomicnebula/emails/$1/content"
+    api_call GET "/api/v1/synatra/emails/$1/content"
     ;;
   thread)
     [[ -z "${1:-}" ]] && { echo "ERROR: thread requires <conversationId>" >&2; exit 1; }
@@ -454,55 +454,55 @@ case "$SUB" in
     build_json_body query "$@"
     QS=$(build_query_string "$JSON_BODY")
     if [[ -n "$QS" ]]; then
-      api_call GET "/api/v1/atomicnebula/emails/thread/$CONV_ID?$QS"
+      api_call GET "/api/v1/synatra/emails/thread/$CONV_ID?$QS"
     else
-      api_call GET "/api/v1/atomicnebula/emails/thread/$CONV_ID"
+      api_call GET "/api/v1/synatra/emails/thread/$CONV_ID"
     fi
     ;;
   unread)
     build_json_body query "$@"
     QS=$(build_query_string "$JSON_BODY")
     if [[ -n "$QS" ]]; then
-      api_call GET "/api/v1/atomicnebula/emails/unread?$QS"
+      api_call GET "/api/v1/synatra/emails/unread?$QS"
     else
-      api_call GET "/api/v1/atomicnebula/emails/unread"
+      api_call GET "/api/v1/synatra/emails/unread"
     fi
     ;;
 
   # ── WRITE ────────────────────────────────────────────────────────────────
   send)
     build_json_body query "$@"
-    api_call POST /api/v1/atomicnebula/emails/send "$JSON_BODY"
+    api_call POST /api/v1/synatra/emails/send "$JSON_BODY"
     ;;
   reply)
     [[ -z "${1:-}" ]] && { echo "ERROR: reply requires <emailId>" >&2; exit 1; }
     EID="$1"; shift
     build_json_body query "$@"
-    api_call POST "/api/v1/atomicnebula/emails/$EID/reply" "$JSON_BODY"
+    api_call POST "/api/v1/synatra/emails/$EID/reply" "$JSON_BODY"
     ;;
   forward)
     [[ -z "${1:-}" ]] && { echo "ERROR: forward requires <emailId>" >&2; exit 1; }
     EID="$1"; shift
     build_json_body query "$@"
-    api_call POST "/api/v1/atomicnebula/emails/$EID/forward" "$JSON_BODY"
+    api_call POST "/api/v1/synatra/emails/$EID/forward" "$JSON_BODY"
     ;;
   mark-read)
     [[ -z "${1:-}" ]] && { echo "ERROR: mark-read requires <emailId>" >&2; exit 1; }
-    api_call POST "/api/v1/atomicnebula/emails/$1/read" '{"isRead":true}'
+    api_call POST "/api/v1/synatra/emails/$1/read" '{"isRead":true}'
     ;;
   mark-unread)
     [[ -z "${1:-}" ]] && { echo "ERROR: mark-unread requires <emailId>" >&2; exit 1; }
-    api_call POST "/api/v1/atomicnebula/emails/$1/read" '{"isRead":false}'
+    api_call POST "/api/v1/synatra/emails/$1/read" '{"isRead":false}'
     ;;
   flag)
     [[ -z "${1:-}" ]] && { echo "ERROR: flag requires <emailId>" >&2; exit 1; }
     EID="$1"; shift
     build_json_body query "$@"
-    api_call POST "/api/v1/atomicnebula/emails/$EID/flag" "$JSON_BODY"
+    api_call POST "/api/v1/synatra/emails/$EID/flag" "$JSON_BODY"
     ;;
   delete)
     [[ -z "${1:-}" ]] && { echo "ERROR: delete requires <emailId>" >&2; exit 1; }
-    api_call DELETE "/api/v1/atomicnebula/emails/$1"
+    api_call DELETE "/api/v1/synatra/emails/$1"
     ;;
   delete-thread)
     [[ -z "${1:-}" ]] && { echo "ERROR: delete-thread requires <conversationId>" >&2; exit 1; }
@@ -510,16 +510,16 @@ case "$SUB" in
     build_json_body query "$@"
     QS=$(build_query_string "$JSON_BODY")
     if [[ -n "$QS" ]]; then
-      api_call DELETE "/api/v1/atomicnebula/emails/thread/$CONV_ID?$QS"
+      api_call DELETE "/api/v1/synatra/emails/thread/$CONV_ID?$QS"
     else
-      api_call DELETE "/api/v1/atomicnebula/emails/thread/$CONV_ID"
+      api_call DELETE "/api/v1/synatra/emails/thread/$CONV_ID"
     fi
     ;;
   promote-contact)
     [[ -z "${1:-}" ]] && { echo "ERROR: promote-contact requires <emailId>" >&2; exit 1; }
     EID="$1"; shift
     build_json_body query "$@"
-    api_call POST "/api/v1/atomicnebula/emails/$EID/promote-contact" "$JSON_BODY"
+    api_call POST "/api/v1/synatra/emails/$EID/promote-contact" "$JSON_BODY"
     ;;
 
   # ── DRAFTS ───────────────────────────────────────────────────────────────
@@ -531,49 +531,49 @@ case "$SUB" in
       create)
         build_json_body query "$@"
         default_body_type_html
-        post_draft_and_wait POST /api/v1/atomicnebula/emails/draft "$JSON_BODY"
+        post_draft_and_wait POST /api/v1/synatra/emails/draft "$JSON_BODY"
         ;;
       reply)
         [[ -z "${1:-}" ]] && { echo "ERROR: draft reply requires <emailId>" >&2; exit 1; }
         EID="$1"; shift
         build_json_body query "$@"
         default_body_type_html
-        post_draft_and_wait POST "/api/v1/atomicnebula/emails/$EID/draft-reply" "$JSON_BODY"
+        post_draft_and_wait POST "/api/v1/synatra/emails/$EID/draft-reply" "$JSON_BODY"
         ;;
       forward)
         [[ -z "${1:-}" ]] && { echo "ERROR: draft forward requires <emailId>" >&2; exit 1; }
         EID="$1"; shift
         build_json_body query "$@"
         default_body_type_html
-        post_draft_and_wait POST "/api/v1/atomicnebula/emails/$EID/draft-forward" "$JSON_BODY"
+        post_draft_and_wait POST "/api/v1/synatra/emails/$EID/draft-forward" "$JSON_BODY"
         ;;
       list)
         build_json_body query "$@"
         QS=$(build_query_string "$JSON_BODY")
         if [[ -n "$QS" ]]; then
-          api_call GET "/api/v1/atomicnebula/emails/drafts?$QS"
+          api_call GET "/api/v1/synatra/emails/drafts?$QS"
         else
-          api_call GET "/api/v1/atomicnebula/emails/drafts"
+          api_call GET "/api/v1/synatra/emails/drafts"
         fi
         ;;
       get)
         [[ -z "${1:-}" ]] && { echo "ERROR: draft get requires <draftId>" >&2; exit 1; }
-        api_call GET "/api/v1/atomicnebula/emails/drafts/$1"
+        api_call GET "/api/v1/synatra/emails/drafts/$1"
         ;;
       update)
         [[ -z "${1:-}" ]] && { echo "ERROR: draft update requires <draftId>" >&2; exit 1; }
         DID="$1"; shift
         build_json_body query "$@"
         default_body_type_html
-        api_call PATCH "/api/v1/atomicnebula/emails/drafts/$DID" "$JSON_BODY"
+        api_call PATCH "/api/v1/synatra/emails/drafts/$DID" "$JSON_BODY"
         ;;
       delete)
         [[ -z "${1:-}" ]] && { echo "ERROR: draft delete requires <draftId>" >&2; exit 1; }
-        api_call DELETE "/api/v1/atomicnebula/emails/drafts/$1"
+        api_call DELETE "/api/v1/synatra/emails/drafts/$1"
         ;;
       send)
         [[ -z "${1:-}" ]] && { echo "ERROR: draft send requires <draftId>" >&2; exit 1; }
-        api_call POST "/api/v1/atomicnebula/emails/drafts/$1/send" ""
+        api_call POST "/api/v1/synatra/emails/drafts/$1/send" ""
         ;;
       wait)
         [[ -z "${1:-}" ]] && { echo "ERROR: draft wait requires <draftId>" >&2; exit 1; }
@@ -583,7 +583,7 @@ case "$SUB" in
           # Capture HTTP code separately so we can break early on auth /
           # not-found rather than silently looping all 10 attempts.
           POLL_RESP=$(curl -s -w "\n%{http_code}" -H "Authorization: Bearer $API_KEY" \
-            "${BASE_URL}/api/v1/atomicnebula/emails/drafts/$DID")
+            "${BASE_URL}/api/v1/synatra/emails/drafts/$DID")
           POLL_CODE=$(echo "$POLL_RESP" | tail -1)
           POLL_BODY=$(echo "$POLL_RESP" | sed '$d')
           if [[ "$POLL_CODE" -ge 400 ]]; then
@@ -597,7 +597,7 @@ case "$SUB" in
           sleep 1
           ATTEMPT=$((ATTEMPT+1))
         done
-        api_call GET "/api/v1/atomicnebula/emails/drafts/$DID"
+        api_call GET "/api/v1/synatra/emails/drafts/$DID"
         ;;
       ""|--help|-h)
         show_help
@@ -605,7 +605,7 @@ case "$SUB" in
         ;;
       *)
         echo "ERROR: Unknown draft subcommand: $DSUB" >&2
-        echo "Run 'an-email.sh --help' for usage." >&2
+        echo "Run 'synatra-email.sh --help' for usage." >&2
         exit 1
         ;;
     esac
@@ -613,7 +613,7 @@ case "$SUB" in
 
   *)
     echo "ERROR: Unknown subcommand: $SUB" >&2
-    echo "Run 'an-email.sh --help' for usage." >&2
+    echo "Run 'synatra-email.sh --help' for usage." >&2
     exit 1
     ;;
 esac

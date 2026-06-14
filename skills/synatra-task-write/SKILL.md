@@ -29,7 +29,7 @@ Create, update, and complete tasks in Synatra with risk-based approval gates.
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Workspace Targeting
 
@@ -83,7 +83,7 @@ Create a new task:
 curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -H "Content-Type: application/json" \
   -H "X-Idempotency-Key: $(uuidgen)" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks" \
   -d '{
     "title": "Review quarterly report",
     "description": "Q4 2025 financial review",
@@ -136,7 +136,7 @@ Create up to 50 tasks in one request. Use this for imports and migrations so laz
 curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -H "Content-Type: application/json" \
   -H "X-Idempotency-Key: $(uuidgen)" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks" \
   -d '{
     "tasks": [
       {
@@ -158,7 +158,7 @@ Update an existing task:
 ```bash
 curl -s -X PATCH -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -H "Content-Type: application/json" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/TASK-0042" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/TASK-0042" \
   -d '{
     "priority": "high",
     "ownerId": "user_xyz",
@@ -209,7 +209,7 @@ Mark a task as completed:
 ```bash
 curl -s -X PATCH -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -H "Content-Type: application/json" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/TASK-0042" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/TASK-0042" \
   -d '{"completedAt": '$(date +%s000)'}' | jq .
 ```
 
@@ -219,7 +219,7 @@ Soft delete a task (**requires approval** — high_write risk):
 
 ```bash
 curl -s -X DELETE -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/tasks/TASK-0042" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/TASK-0042" | jq .
 ```
 
 ### List Projects
@@ -228,7 +228,7 @@ List all projects for the authenticated tenant:
 
 ```bash
 curl -s -X GET -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/projects" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/projects" | jq .
 ```
 
 ### Create Project
@@ -238,7 +238,7 @@ Create a new project:
 ```bash
 curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -H "Content-Type: application/json" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/projects" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/projects" \
   -d '{
     "name": "Content Backlog",
     "key": "content-backlog",
@@ -263,28 +263,28 @@ Use the bundled script for common operations:
 
 ```bash
 # Create a new task (production)
-skills/synatra-task-write/scripts/an-task-write.sh create --title "Review report" --priority high
+skills/synatra-task-write/scripts/synatra-task-write.sh create --title "Review report" --priority high
 
 # Create a test task on dev
-skills/synatra-task-write/scripts/an-task-write.sh --env dev create --title "Test task" --priority low
+skills/synatra-task-write/scripts/synatra-task-write.sh --env dev create --title "Test task" --priority low
 
 # Update a task
-skills/synatra-task-write/scripts/an-task-write.sh update TASK-0042 --priority high --owner user_xyz
+skills/synatra-task-write/scripts/synatra-task-write.sh update TASK-0042 --priority high --owner user_xyz
 
 # Complete a task
-skills/synatra-task-write/scripts/an-task-write.sh complete TASK-0042
+skills/synatra-task-write/scripts/synatra-task-write.sh complete TASK-0042
 
 # Delete a task (will require approval)
-skills/synatra-task-write/scripts/an-task-write.sh delete TASK-0042
+skills/synatra-task-write/scripts/synatra-task-write.sh delete TASK-0042
 
 # List all projects
-skills/synatra-task-write/scripts/an-task-write.sh list-projects
+skills/synatra-task-write/scripts/synatra-task-write.sh list-projects
 
 # Create a project (key auto-generated from name)
-skills/synatra-task-write/scripts/an-task-write.sh create-project --name "Content Backlog"
+skills/synatra-task-write/scripts/synatra-task-write.sh create-project --name "Content Backlog"
 
 # Create a project with explicit key and description
-skills/synatra-task-write/scripts/an-task-write.sh create-project --name "Content Backlog" --key "content-backlog" --description "Content creation backlog"
+skills/synatra-task-write/scripts/synatra-task-write.sh create-project --name "Content Backlog" --key "content-backlog" --description "Content creation backlog"
 ```
 
 ## Create Task With Files
@@ -295,14 +295,14 @@ Use the attachments skill after task creation:
 2. Upload each file with `synatra-attachments`:
 
 ```bash
-skills/synatra-task-write/scripts/an-attachments.sh upload --entity-type task --entity-id TASK-0042 --file ./requirements.pdf
-skills/synatra-task-write/scripts/an-attachments.sh upload --entity-type task --entity-id TASK-0042 --file ./wireframe.png
+skills/synatra-task-write/scripts/synatra-attachments.sh upload --entity-type task --entity-id TASK-0042 --file ./requirements.pdf
+skills/synatra-task-write/scripts/synatra-attachments.sh upload --entity-type task --entity-id TASK-0042 --file ./wireframe.png
 ```
 
 3. Verify linked files:
 
 ```bash
-skills/synatra-task-write/scripts/an-attachments.sh list --entity-type task --entity-id TASK-0042
+skills/synatra-task-write/scripts/synatra-attachments.sh list --entity-type task --entity-id TASK-0042
 ```
 
 ## Idempotency
@@ -354,7 +354,7 @@ Query audit logs via the field change audit endpoints (requires appropriate perm
 
 ## Security
 
-- All write operations require the `atomicnebula:tasks:write` permission
+- All write operations require the `synatra:tasks:write` permission
 - Operations are scoped to the tenant associated with the API key
 - Cross-tenant access is blocked
 - Soft delete ensures data recovery is possible
@@ -362,4 +362,4 @@ Query audit logs via the field change audit endpoints (requires appropriate perm
 
 ## Related Documentation
 
-- [Skill/Gateway Contract v1](../../docs/products/atomic-nebula/contracts/skill-gateway-v1-contract.md)
+- [Skill/Gateway Contract v1](../../docs/products/synatra/contracts/skill-gateway-v1-contract.md)

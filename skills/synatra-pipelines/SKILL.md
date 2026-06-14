@@ -31,7 +31,7 @@ Pipelines model staged workflows for any tracked object type — `task`, `deal`,
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Workspace Targeting
 
@@ -44,43 +44,43 @@ All commands accept `--env <workspace>`:
 ## Supported Endpoints
 
 Read:
-- `GET /api/v1/atomicnebula/lifecycle-pipelines` — list pipelines + their stages (optional `?objectType=task`)
-- `GET /api/v1/atomicnebula/lifecycle-pipelines/:pipelineId` — single pipeline metadata (no stages; use `list` for stages)
+- `GET /api/v1/synatra/lifecycle-pipelines` — list pipelines + their stages (optional `?objectType=task`)
+- `GET /api/v1/synatra/lifecycle-pipelines/:pipelineId` — single pipeline metadata (no stages; use `list` for stages)
 
 Pipeline writes:
-- `POST /api/v1/atomicnebula/lifecycle-pipelines` — create
-- `PATCH /api/v1/atomicnebula/lifecycle-pipelines/:pipelineId` — update
-- `DELETE /api/v1/atomicnebula/lifecycle-pipelines/:pipelineId` — soft-delete (also soft-deletes stages)
+- `POST /api/v1/synatra/lifecycle-pipelines` — create
+- `PATCH /api/v1/synatra/lifecycle-pipelines/:pipelineId` — update
+- `DELETE /api/v1/synatra/lifecycle-pipelines/:pipelineId` — soft-delete (also soft-deletes stages)
 
 Stage writes:
-- `POST /api/v1/atomicnebula/lifecycle-pipelines/:pipelineId/stages` — create
-- `PATCH /api/v1/atomicnebula/lifecycle-pipelines/:pipelineId/stages/:stageId` — update
-- `DELETE /api/v1/atomicnebula/lifecycle-pipelines/:pipelineId/stages/:stageId` — soft-delete (compacts remaining `displayOrder`)
-- `POST /api/v1/atomicnebula/lifecycle-pipelines/:pipelineId/stages/reorder` — reorder by stage IDs
+- `POST /api/v1/synatra/lifecycle-pipelines/:pipelineId/stages` — create
+- `PATCH /api/v1/synatra/lifecycle-pipelines/:pipelineId/stages/:stageId` — update
+- `DELETE /api/v1/synatra/lifecycle-pipelines/:pipelineId/stages/:stageId` — soft-delete (compacts remaining `displayOrder`)
+- `POST /api/v1/synatra/lifecycle-pipelines/:pipelineId/stages/reorder` — reorder by stage IDs
 
 ## Helper Script
 
 ```bash
 # Read
-skills/synatra-pipelines/scripts/an-pipelines.sh list --object-type task
-skills/synatra-pipelines/scripts/an-pipelines.sh get <pipelineId>
-skills/synatra-pipelines/scripts/an-pipelines.sh stages <pipelineId>
-skills/synatra-pipelines/scripts/an-pipelines.sh stage-id <pipelineId> "In Progress"
+skills/synatra-pipelines/scripts/synatra-pipelines.sh list --object-type task
+skills/synatra-pipelines/scripts/synatra-pipelines.sh get <pipelineId>
+skills/synatra-pipelines/scripts/synatra-pipelines.sh stages <pipelineId>
+skills/synatra-pipelines/scripts/synatra-pipelines.sh stage-id <pipelineId> "In Progress"
 
 # Pipeline write
-skills/synatra-pipelines/scripts/an-pipelines.sh create-pipeline \
+skills/synatra-pipelines/scripts/synatra-pipelines.sh create-pipeline \
   --object-type task --name "Software Development" --transition-mode open
-skills/synatra-pipelines/scripts/an-pipelines.sh update-pipeline <pipelineId> \
+skills/synatra-pipelines/scripts/synatra-pipelines.sh update-pipeline <pipelineId> \
   --name "Software Dev (renamed)" --is-default
-skills/synatra-pipelines/scripts/an-pipelines.sh delete-pipeline <pipelineId>
+skills/synatra-pipelines/scripts/synatra-pipelines.sh delete-pipeline <pipelineId>
 
 # Stage write
-skills/synatra-pipelines/scripts/an-pipelines.sh create-stage <pipelineId> \
+skills/synatra-pipelines/scripts/synatra-pipelines.sh create-stage <pipelineId> \
   --name "Backlog" --color "#fab"
-skills/synatra-pipelines/scripts/an-pipelines.sh update-stage <pipelineId> <stageId> \
+skills/synatra-pipelines/scripts/synatra-pipelines.sh update-stage <pipelineId> <stageId> \
   --color "#abc" --closed
-skills/synatra-pipelines/scripts/an-pipelines.sh delete-stage <pipelineId> <stageId>
-skills/synatra-pipelines/scripts/an-pipelines.sh reorder-stages <pipelineId> \
+skills/synatra-pipelines/scripts/synatra-pipelines.sh delete-stage <pipelineId> <stageId>
+skills/synatra-pipelines/scripts/synatra-pipelines.sh reorder-stages <pipelineId> \
   <stageId-backlog> <stageId-todo> <stageId-in-progress> <stageId-complete>
 ```
 
@@ -113,20 +113,20 @@ skills/synatra-pipelines/scripts/an-pipelines.sh reorder-stages <pipelineId> \
 
 ## Permissions
 
-- Read: `atomicnebula:lifecycle:read`
+- Read: `synatra:lifecycle:read`
 
 ## Common workflow: setting a task's stage
 
 ```bash
 # 1. Find the pipeline id by name (deterministic — no jq needed)
-PIPELINE_ID=$(skills/synatra-pipelines/scripts/an-pipelines.sh list --object-type task \
+PIPELINE_ID=$(skills/synatra-pipelines/scripts/synatra-pipelines.sh list --object-type task \
   | jq -r '.data.items[] | select(.name == "Software Development") | .id')
 
 # 2. Resolve the stage id by name (use the dedicated subcommand, not inline jq)
-STAGE_ID=$(skills/synatra-pipelines/scripts/an-pipelines.sh stage-id "$PIPELINE_ID" "In Progress")
+STAGE_ID=$(skills/synatra-pipelines/scripts/synatra-pipelines.sh stage-id "$PIPELINE_ID" "In Progress")
 
 # 3. Create a task pinned to that stage
-skills/synatra-task-write/scripts/an-task-write.sh create \
+skills/synatra-task-write/scripts/synatra-task-write.sh create \
   --title "Reproduce auth bug" \
   --priority high \
   --raw-json "{\"lifecyclePipelineId\": \"$PIPELINE_ID\", \"lifecycleStageId\": \"$STAGE_ID\"}"

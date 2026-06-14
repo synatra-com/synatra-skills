@@ -29,7 +29,7 @@ Use the Synatra leads REST API through the shared assistant capability layer.
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Workspace Targeting
 
@@ -39,33 +39,33 @@ All commands accept `--env <workspace>`:
 - `--env dev`
 - `--env circeaurasupport`
 
-Run `skills/shared/an-env-list.sh` to see configured workspaces.
+Run `skills/shared/synatra-env-list.sh` to see configured workspaces.
 
 ## Supported Endpoints
 
-- `GET /api/v1/atomicnebula/leads`
-- `POST /api/v1/atomicnebula/leads`
-- `GET /api/v1/atomicnebula/leads/:id`
-- `PATCH /api/v1/atomicnebula/leads/:id`
-- `DELETE /api/v1/atomicnebula/leads/:id`
+- `GET /api/v1/synatra/leads`
+- `POST /api/v1/synatra/leads`
+- `GET /api/v1/synatra/leads/:id`
+- `PATCH /api/v1/synatra/leads/:id`
+- `DELETE /api/v1/synatra/leads/:id`
 
 ## Helper Script
 
 ```bash
 # List leads
-skills/synatra-leads/scripts/an-leads.sh list --search acme --limit 20
+skills/synatra-leads/scripts/synatra-leads.sh list --search acme --limit 20
 
 # Get one lead
-skills/synatra-leads/scripts/an-leads.sh get LEAD-ID
+skills/synatra-leads/scripts/synatra-leads.sh get LEAD-ID
 
 # Create a lead
-skills/synatra-leads/scripts/an-leads.sh create --email "prospect@example.com" --first-name "Pat" --last-name "Lee"
+skills/synatra-leads/scripts/synatra-leads.sh create --email "prospect@example.com" --first-name "Pat" --last-name "Lee"
 
 # Update a lead
-skills/synatra-leads/scripts/an-leads.sh update LEAD-ID --qualification-status sql --score 75 --tag qualified
+skills/synatra-leads/scripts/synatra-leads.sh update LEAD-ID --qualification-status sql --score 75 --tag qualified
 
 # Delete a lead
-skills/synatra-leads/scripts/an-leads.sh delete LEAD-ID
+skills/synatra-leads/scripts/synatra-leads.sh delete LEAD-ID
 ```
 
 ## Common Filters
@@ -95,5 +95,5 @@ Write operations can trigger approval if the workspace uses assistant keys with 
 
 ## Permissions
 
-- Read: `atomicnebula:leads:read`
-- Write: `atomicnebula:leads:write`
+- Read: `synatra:leads:read`
+- Write: `synatra:leads:write`

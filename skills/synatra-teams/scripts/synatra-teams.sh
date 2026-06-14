@@ -36,10 +36,10 @@ fi
 # shellcheck disable=SC1091
 source "${RESOLVE_ENV_SH}"
 # shellcheck disable=SC1091
-source "$(dirname "${RESOLVE_ENV_SH}")/an-write-helpers.sh"
+source "$(dirname "${RESOLVE_ENV_SH}")/synatra-write-helpers.sh"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 init_write_session
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
@@ -49,7 +49,7 @@ usage() {
   cat << 'USAGE'
 Synatra Teams CLI
 
-Usage: an-teams.sh [--env <workspace>] <command> [options]
+Usage: synatra-teams.sh [--env <workspace>] <command> [options]
 
 Commands:
   status                           Show Teams channel availability for the current user
@@ -78,12 +78,12 @@ reply Options:
   --importance <value>             normal | high | urgent
 
 Examples:
-  an-teams.sh status
-  an-teams.sh chats --chat-type meeting --limit 20
-  an-teams.sh get TC-123
-  an-teams.sh messages TC-123 --limit 25
-  an-teams.sh reply TC-123 --body "I can do 3pm."
-  an-teams.sh reply TC-456 --reply-to TM-789 --body "Looks good to me."
+  synatra-teams.sh status
+  synatra-teams.sh chats --chat-type meeting --limit 20
+  synatra-teams.sh get TC-123
+  synatra-teams.sh messages TC-123 --limit 25
+  synatra-teams.sh reply TC-123 --body "I can do 3pm."
+  synatra-teams.sh reply TC-456 --reply-to TM-789 --body "Looks good to me."
 USAGE
 }
 
@@ -93,7 +93,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
 fi
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "Error: No API key found for workspace '${AN_ENV}'. Check assistant workspace config or run skills/shared/an-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
@@ -126,7 +126,7 @@ record_approval() {
     "$RUN_ID" \
     "${challenge_id:-}" \
     "$action" \
-    "$AN_ENV" \
+    "$SYNATRA_ENV" \
     "$$" \
     "${PPID:-0}" \
     >> "$WRITE_RUNS_LOG"
@@ -192,7 +192,7 @@ uri() {
 
 status() {
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting Teams channel status from ${BASE_URL}" >&2
-  request_json GET "/api/v1/atomicnebula/channels"
+  request_json GET "/api/v1/synatra/channels"
   if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
     echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
     exit 1
@@ -228,7 +228,7 @@ list_chats() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing Teams chats from ${BASE_URL}" >&2
-  request_json GET "/api/v1/atomicnebula/teams/chats${query}"
+  request_json GET "/api/v1/synatra/teams/chats${query}"
   if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
     echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
     exit 1
@@ -260,7 +260,7 @@ get_chat() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting Teams chat ${chat_id} from ${BASE_URL}" >&2
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/teams/chats/$(uri "$chat_id")" | jq .
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/teams/chats/$(uri "$chat_id")" | jq .
 }
 
 list_messages() {
@@ -287,7 +287,7 @@ list_messages() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing Teams messages for ${chat_id} from ${BASE_URL}" >&2
-  request_json GET "/api/v1/atomicnebula/teams/chats/$(uri "$chat_id")/messages${query}"
+  request_json GET "/api/v1/synatra/teams/chats/$(uri "$chat_id")/messages${query}"
   if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
     echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
     exit 1
@@ -355,7 +355,7 @@ reply() {
     + (if ($importance | length) > 0 then {importance: $importance} else {} end)')
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Replying in Teams chat ${chat_id} via ${BASE_URL}" >&2
-  request_json POST "/api/v1/atomicnebula/teams/chats/$(uri "$chat_id")/messages" "$payload" "true"
+  request_json POST "/api/v1/synatra/teams/chats/$(uri "$chat_id")/messages" "$payload" "true"
   print_or_fail "teams.reply"
 }
 

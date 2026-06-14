@@ -4,7 +4,7 @@
 #
 # Read + write helpers for lifecycle pipelines and stages over the Atomic
 # Nebula external REST API. Write operations require the
-# `atomicnebula:lifecycle:write` permission on the API key.
+# `synatra:lifecycle:write` permission on the API key.
 #
 
 set -euo pipefail
@@ -37,7 +37,7 @@ fi
 source "${RESOLVE_ENV_SH}"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY")
 CURL_JSON=("${CURL_BASE[@]}" -H "Content-Type: application/json")
@@ -46,7 +46,7 @@ usage() {
   cat << 'USAGE'
 Synatra Lifecycle Pipelines CLI
 
-Usage: an-pipelines.sh [--env <workspace>] <command> [options]
+Usage: synatra-pipelines.sh [--env <workspace>] <command> [options]
 
 Read commands:
   list                                  List pipelines (and stages)
@@ -89,10 +89,10 @@ Global Options:
   --env <env>                  Target workspace (spider | dev | circeaurasupport)
 
 Examples:
-  an-pipelines.sh list --object-type task
-  an-pipelines.sh create-pipeline --object-type task --name "Software Development"
-  an-pipelines.sh create-stage abc-123 --name "Backlog" --color "#fab"
-  an-pipelines.sh stage-id abc-123 "In Progress"
+  synatra-pipelines.sh list --object-type task
+  synatra-pipelines.sh create-pipeline --object-type task --name "Software Development"
+  synatra-pipelines.sh create-stage abc-123 --name "Backlog" --color "#fab"
+  synatra-pipelines.sh stage-id abc-123 "In Progress"
 USAGE
 }
 
@@ -116,26 +116,26 @@ list_pipelines() {
       *) echo "Unknown option: $1" >&2; exit 2;;
     esac
   done
-  local url="${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines"
+  local url="${BASE_URL}/api/v1/synatra/lifecycle-pipelines"
   [[ -n "$object_type" ]] && url="${url}?objectType=${object_type}"
   curl "${CURL_BASE[@]}" "$url" | jq .
 }
 
 get_pipeline() {
   local pid="${1:-}"; [[ -z "$pid" ]] && { echo "Missing pipelineId" >&2; exit 2; }
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines/${pid}" | jq .
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}" | jq .
 }
 
 list_stages() {
   local pid="${1:-}"; [[ -z "$pid" ]] && { echo "Missing pipelineId" >&2; exit 2; }
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines" \
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/lifecycle-pipelines" \
     | jq --arg pid "$pid" '.data.items[] | select(.id == $pid) | .stages[] | {id, name, displayOrder, isClosed}'
 }
 
 resolve_stage_id() {
   local pid="${1:-}" sn="${2:-}"
   [[ -z "$pid" || -z "$sn" ]] && { echo "Usage: stage-id <pipelineId> <stageName>" >&2; exit 2; }
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines" \
+  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/lifecycle-pipelines" \
     | jq -r --arg pid "$pid" --arg sn "$sn" \
         '.data.items[] | select(.id == $pid) | .stages[] | select(.name == $sn) | .id'
 }
@@ -171,7 +171,7 @@ create_pipeline() {
      + (if $allowBackwardMoves != null then { allowBackwardMoves: $allowBackwardMoves } else {} end)')
 
   curl "${CURL_JSON[@]}" -X POST -d "$body" \
-    "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines" | jq .
+    "${BASE_URL}/api/v1/synatra/lifecycle-pipelines" | jq .
 }
 
 update_pipeline() {
@@ -206,13 +206,13 @@ update_pipeline() {
      + (if $allowBackwardMoves != null then { allowBackwardMoves: $allowBackwardMoves } else {} end)')
 
   curl "${CURL_JSON[@]}" -X PATCH -d "$body" \
-    "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines/${pid}" | jq .
+    "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}" | jq .
 }
 
 delete_pipeline() {
   local pid="${1:-}"; [[ -z "$pid" ]] && { echo "Missing pipelineId" >&2; exit 2; }
   curl "${CURL_JSON[@]}" -X DELETE \
-    "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines/${pid}" -w "\nHTTP %{http_code}\n"
+    "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}" -w "\nHTTP %{http_code}\n"
 }
 
 create_stage() {
@@ -251,7 +251,7 @@ create_stage() {
      + (if $reservesStock != null then { reservesStock: $reservesStock } else {} end)')
 
   curl "${CURL_JSON[@]}" -X POST -d "$body" \
-    "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines/${pid}/stages" | jq .
+    "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}/stages" | jq .
 }
 
 update_stage() {
@@ -294,14 +294,14 @@ update_stage() {
      + (if $reservesStock != null then { reservesStock: $reservesStock } else {} end)')
 
   curl "${CURL_JSON[@]}" -X PATCH -d "$body" \
-    "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines/${pid}/stages/${sid}" | jq .
+    "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}/stages/${sid}" | jq .
 }
 
 delete_stage() {
   local pid="${1:-}" sid="${2:-}"
   [[ -z "$pid" || -z "$sid" ]] && { echo "Usage: delete-stage <pipelineId> <stageId>" >&2; exit 2; }
   curl "${CURL_JSON[@]}" -X DELETE \
-    "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines/${pid}/stages/${sid}" -w "\nHTTP %{http_code}\n"
+    "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}/stages/${sid}" -w "\nHTTP %{http_code}\n"
 }
 
 reorder_stages() {
@@ -315,7 +315,7 @@ reorder_stages() {
   local body
   body=$(printf '%s\n' "${order_args[@]}" | jq -R . | jq -s '{ stageOrder: . }')
   curl "${CURL_JSON[@]}" -X POST -d "$body" \
-    "${BASE_URL}/api/v1/atomicnebula/lifecycle-pipelines/${pid}/stages/reorder" | jq .
+    "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}/stages/reorder" | jq .
 }
 
 cmd="${1:-}"

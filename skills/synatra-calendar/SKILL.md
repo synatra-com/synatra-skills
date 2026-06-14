@@ -29,7 +29,7 @@ Query and manage meetings, calendar events, and availability in Synatra through 
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 ## Workspace Targeting
 
@@ -52,42 +52,42 @@ Use the bundled script for common operations:
 
 ```bash
 # Today's calendar events from Exchange/Google (PREFERRED for "what's on my calendar")
-skills/synatra-calendar/scripts/an-calendar.sh events --today
+skills/synatra-calendar/scripts/synatra-calendar.sh events --today
 
 # List writable calendar targets for explicit mailbox/calendar selection
-skills/synatra-calendar/scripts/an-calendar.sh targets
+skills/synatra-calendar/scripts/synatra-calendar.sh targets
 
 # Upcoming events from now until end of day (calendar + CRM combined)
-skills/synatra-calendar/scripts/an-calendar.sh upcoming
+skills/synatra-calendar/scripts/synatra-calendar.sh upcoming
 
 # List CRM meetings (manually created, NOT Exchange/Google calendar)
-skills/synatra-calendar/scripts/an-calendar.sh list --today
+skills/synatra-calendar/scripts/synatra-calendar.sh list --today
 
 # List CRM meetings for a date range
-skills/synatra-calendar/scripts/an-calendar.sh list --start-after 2026-02-20 --start-before 2026-02-27
+skills/synatra-calendar/scripts/synatra-calendar.sh list --start-after 2026-02-20 --start-before 2026-02-27
 
 # Calendar events for a specific date
-skills/synatra-calendar/scripts/an-calendar.sh events --date 2026-03-10
+skills/synatra-calendar/scripts/synatra-calendar.sh events --date 2026-03-10
 
 # Get CRM meeting details
-skills/synatra-calendar/scripts/an-calendar.sh get MEET-0042
+skills/synatra-calendar/scripts/synatra-calendar.sh get MEET-0042
 
 # Find availability windows
-skills/synatra-calendar/scripts/an-calendar.sh availability --date 2026-02-20
+skills/synatra-calendar/scripts/synatra-calendar.sh availability --date 2026-02-20
 
 # Create a provider-backed calendar appointment
-skills/synatra-calendar/scripts/an-calendar.sh create --subject "1:1" --start 2026-04-22T10:00:00Z --end 2026-04-22T10:30:00Z
+skills/synatra-calendar/scripts/synatra-calendar.sh create --subject "1:1" --start 2026-04-22T10:00:00Z --end 2026-04-22T10:30:00Z
 
 # Update a provider-backed calendar appointment
-skills/synatra-calendar/scripts/an-calendar.sh update CAL-123 --location "Conference room"
+skills/synatra-calendar/scripts/synatra-calendar.sh update CAL-123 --location "Conference room"
 
 # Delete a provider-backed calendar appointment
-skills/synatra-calendar/scripts/an-calendar.sh delete CAL-123 --send-updates
+skills/synatra-calendar/scripts/synatra-calendar.sh delete CAL-123 --send-updates
 ```
 
 **IMPORTANT**: For "what's on my calendar today?" use `events --today` or `upcoming`, NOT `list --today`. The `list` command only shows CRM-created meetings, NOT synced Exchange/Google calendar events. The user's actual calendar is in `events`.
 
-**For full CRM meeting management** (transcripts, action items, open loops, promote-to-task) use the **`synatra-meetings` skill** — that surface owns the `an_meetings` lifecycle. This skill is for the calendar diary and provider-backed appointments only.
+**For full CRM meeting management** (transcripts, action items, open loops, promote-to-task) use the **`synatra-meetings` skill** — that surface owns the CRM meeting lifecycle. This skill is for the calendar diary and provider-backed appointments only.
 
 ## Operations
 
@@ -97,16 +97,16 @@ skills/synatra-calendar/scripts/an-calendar.sh delete CAL-123 --send-updates
 
 ```bash
 # Today's events
-skills/synatra-calendar/scripts/an-calendar.sh events --today
+skills/synatra-calendar/scripts/synatra-calendar.sh events --today
 
 # Events for a specific date
-skills/synatra-calendar/scripts/an-calendar.sh events --date 2026-03-10
+skills/synatra-calendar/scripts/synatra-calendar.sh events --date 2026-03-10
 
 # Custom date range
-skills/synatra-calendar/scripts/an-calendar.sh events --start 2026-03-06T09:00:00Z --end 2026-03-06T18:00:00Z
+skills/synatra-calendar/scripts/synatra-calendar.sh events --start 2026-03-06T09:00:00Z --end 2026-03-06T18:00:00Z
 ```
 
-The `/api/v1/atomicnebula/calendar/events` endpoint returns:
+The `/api/v1/synatra/calendar/events` endpoint returns:
 - Subject, start/end times, attendees, Teams join URLs
 - Provider info (microsoft/google)
 - All-day and cancellation flags
@@ -116,10 +116,10 @@ The `/api/v1/atomicnebula/calendar/events` endpoint returns:
 Use this before creating appointments on behalf of a specific mailbox or secondary calendar:
 
 ```bash
-skills/synatra-calendar/scripts/an-calendar.sh targets
+skills/synatra-calendar/scripts/synatra-calendar.sh targets
 ```
 
-This calls `/api/v1/atomicnebula/calendar/targets` and returns:
+This calls `/api/v1/synatra/calendar/targets` and returns:
 - Accessible mailbox resources
 - Writable calendars under each mailbox
 - Saved default target validity
@@ -130,7 +130,7 @@ Use the new calendar write routes for provider-backed appointments:
 
 ```bash
 # Create using saved default target
-skills/synatra-calendar/scripts/an-calendar.sh create \
+skills/synatra-calendar/scripts/synatra-calendar.sh create \
   --subject "Project sync" \
   --start 2026-04-22T14:00:00Z \
   --end 2026-04-22T14:30:00Z \
@@ -138,7 +138,7 @@ skills/synatra-calendar/scripts/an-calendar.sh create \
   --online
 
 # Create on a specific mailbox/calendar
-skills/synatra-calendar/scripts/an-calendar.sh create \
+skills/synatra-calendar/scripts/synatra-calendar.sh create \
   --resource-id mailbox_resource_id \
   --calendar-id provider_calendar_id \
   --subject "Quarterly review" \
@@ -146,10 +146,10 @@ skills/synatra-calendar/scripts/an-calendar.sh create \
   --end 2026-04-23T10:00:00Z
 
 # Update a canonical Synatra calendar event
-skills/synatra-calendar/scripts/an-calendar.sh update CAL-123 --location "Board room" --send-updates
+skills/synatra-calendar/scripts/synatra-calendar.sh update CAL-123 --location "Board room" --send-updates
 
 # Delete a canonical Synatra calendar event
-skills/synatra-calendar/scripts/an-calendar.sh delete CAL-123 --send-updates
+skills/synatra-calendar/scripts/synatra-calendar.sh delete CAL-123 --send-updates
 ```
 
 If the API returns `CALENDAR_TARGET_REQUIRED`, call `targets` or set a default in Calendar Settings instead of guessing.
@@ -160,7 +160,7 @@ Query manually-created CRM meetings (NOT provider calendar events):
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/meetings?limit=20" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings?limit=20" | jq .
 ```
 
 #### Filter Parameters
@@ -185,7 +185,7 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/meetings?startAfter=2026-02-20&startBefore=2026-02-27&limit=50" | jq '.items[] | {id, title, startsAt, endsAt, location}'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings?startAfter=2026-02-20&startBefore=2026-02-27&limit=50" | jq '.items[] | {id, title, startsAt, endsAt, location}'
 ```
 
 ### Get Upcoming (Combined Calendar + CRM)
@@ -193,7 +193,7 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 Returns both calendar events from Exchange/Google AND CRM meetings from now until end of day:
 
 ```bash
-skills/synatra-calendar/scripts/an-calendar.sh upcoming
+skills/synatra-calendar/scripts/synatra-calendar.sh upcoming
 ```
 
 ### Get Meeting Details
@@ -202,7 +202,7 @@ Retrieve a single meeting by ID with full details:
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/meetings/{meetingId}" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings/{meetingId}" | jq .
 ```
 
 The response includes: title, description, location, attendees, startsAt, endsAt, status, outcome, contact, company, deal info, and more.
@@ -214,11 +214,11 @@ For large result sets, use `limit` and `cursor`:
 ```bash
 # First page
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/meetings?limit=50" | jq '.nextCursor, .items'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings?limit=50" | jq '.nextCursor, .items'
 
 # Second page (replace <nextCursor> with the token from the first response)
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/meetings?limit=50&cursor=<nextCursor>" | jq '.items'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings?limit=50&cursor=<nextCursor>" | jq '.items'
 ```
 
 The response includes `nextCursor` and `hasMore` for sequential pagination.
@@ -228,7 +228,7 @@ The response includes `nextCursor` and `hasMore` for sequential pagination.
 ### "What meetings do I have today?" / "What's on my calendar?"
 
 ```bash
-skills/synatra-calendar/scripts/an-calendar.sh events --today
+skills/synatra-calendar/scripts/synatra-calendar.sh events --today
 ```
 
 This returns all Exchange/Google calendar events for today with times, attendees, and join URLs.
@@ -238,23 +238,23 @@ This returns all Exchange/Google calendar events for today with times, attendees
 Query canonical calendar availability windows for today:
 
 ```bash
-skills/synatra-calendar/scripts/an-calendar.sh availability --date $(date +%Y-%m-%d)
+skills/synatra-calendar/scripts/synatra-calendar.sh availability --date $(date +%Y-%m-%d)
 ```
 
-The availability command uses `/api/v1/atomicnebula/calendar/availability` and returns free slots computed from canonical calendar events.
+The availability command uses `/api/v1/synatra/calendar/availability` and returns free slots computed from canonical calendar events.
 
 ### "Show me my upcoming client meetings"
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/meetings/upcoming?limit=20" | jq '.[] | select(.companyId != null) | {id, title, startsAt, company: .companyId}'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings/upcoming?limit=20" | jq '.[] | select(.companyId != null) | {id, title, startsAt, company: .companyId}'
 ```
 
 ### "Get the meeting details with attendees"
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/atomicnebula/meetings/MEET-0042" | jq '{title, description, location, startsAt, endsAt, attendees, contactId, companyId, dealId}'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings/MEET-0042" | jq '{title, description, location, startsAt, endsAt, attendees, contactId, companyId, dealId}'
 ```
 
 ## Error Handling
@@ -274,7 +274,7 @@ Error responses have format:
 {
   "error": {
     "code": "AUTHORIZATION_DENIED",
-    "message": "API key does not have permission: atomicnebula:meetings:read"
+    "message": "API key does not have permission: synatra:meetings:read"
   }
 }
 ```
@@ -287,6 +287,6 @@ The helper script sends `X-Run-Id` on write requests and records approval challe
 
 ## Permissions
 
-- `atomicnebula:meetings:read` for CRM meetings
-- `atomicnebula:calendar:read` for provider calendar reads and availability
-- `atomicnebula:calendar:write` for provider calendar create/update/delete
+- `synatra:meetings:read` for CRM meetings
+- `synatra:calendar:read` for provider calendar reads and availability
+- `synatra:calendar:write` for provider calendar create/update/delete

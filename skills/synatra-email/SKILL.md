@@ -1,6 +1,6 @@
 ---
 name: synatra-email
-description: "Read, search, send, reply, forward, and draft emails across all connected mailboxes (Exchange + Gmail). Drafts created via this skill are persisted in Synatra AND pushed to the user's Outlook/Gmail Drafts folder, with a shareable AN deep-link the user can open on desktop or mobile. Use when an assistant needs to compose, queue, or schedule outbound email, prepare drafts for human review, search inboxes, or perform mailbox operations like marking-read or deleting. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
+description: "Read, search, send, reply, forward, and draft emails across all connected mailboxes (Exchange + Gmail). Drafts created via this skill are persisted in Synatra AND pushed to the user's Outlook/Gmail Drafts folder, with a shareable Synatra deep-link the user can open on desktop or mobile. Use when an assistant needs to compose, queue, or schedule outbound email, prepare drafts for human review, search inboxes, or perform mailbox operations like marking-read or deleting. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
 metadata:
   {
     "openclaw":
@@ -35,7 +35,7 @@ This replaces the old `synatra-email-search` skill (read-only). All previous sea
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-env-list.sh` to inspect configured workspaces.
+Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
 | Workspace | Default | Flag |
 |---|---|---|
@@ -46,11 +46,11 @@ Use `--env <workspace>` to target a configured workspace. Run `skills/shared/an-
 
 | Operation | Required permission |
 |---|---|
-| Read (list / get / search / threads / unread) | `atomicnebula:emails:read` |
-| Write (send / reply / forward / mark / flag / delete / drafts) | `atomicnebula:emails:write` |
-| Promote sender to contact | `atomicnebula:contacts:write` |
+| Read (list / get / search / threads / unread) | `synatra:emails:read` |
+| Write (send / reply / forward / mark / flag / delete / drafts) | `synatra:emails:write` |
+| Promote sender to contact | `synatra:contacts:write` |
 
-If your API key was created before this skill update, request a new one with `atomicnebula:emails:write` to use the write/draft operations.
+If your API key was created before this skill update, request a new one with `synatra:emails:write` to use the write/draft operations.
 
 ## Quick Start
 
@@ -59,69 +59,69 @@ If your API key was created before this skill update, request a new one with `at
 # Always run this first if you don't already know the mailbox address. The
 # `address` value returned here is what you pass as --mailbox / mailboxAddress
 # everywhere else.
-skills/synatra-email/scripts/an-email.sh mailboxes
+skills/synatra-email/scripts/synatra-email.sh mailboxes
 
 # ── READ ───────────────────────────────────────────────────────────────────
-skills/synatra-email/scripts/an-email.sh search "invoice from Acme"
-skills/synatra-email/scripts/an-email.sh search --from "billing@acme.com" --has-attachments
-skills/synatra-email/scripts/an-email.sh hydrate --provider exchange --mailbox james@company.com --exchange-id AQMk...
-skills/synatra-email/scripts/an-email.sh hydrate --provider gmail --mailbox james@gmail.com --gmail-id 18f...
-skills/synatra-email/scripts/an-email.sh list --mailbox james@company.com --limit 25
-skills/synatra-email/scripts/an-email.sh get <emailId>
-skills/synatra-email/scripts/an-email.sh content <emailId>
-skills/synatra-email/scripts/an-email.sh thread <conversationId>
-skills/synatra-email/scripts/an-email.sh unread
+skills/synatra-email/scripts/synatra-email.sh search "invoice from Acme"
+skills/synatra-email/scripts/synatra-email.sh search --from "billing@acme.com" --has-attachments
+skills/synatra-email/scripts/synatra-email.sh hydrate --provider exchange --mailbox james@company.com --exchange-id AQMk...
+skills/synatra-email/scripts/synatra-email.sh hydrate --provider gmail --mailbox james@gmail.com --gmail-id 18f...
+skills/synatra-email/scripts/synatra-email.sh list --mailbox james@company.com --limit 25
+skills/synatra-email/scripts/synatra-email.sh get <emailId>
+skills/synatra-email/scripts/synatra-email.sh content <emailId>
+skills/synatra-email/scripts/synatra-email.sh thread <conversationId>
+skills/synatra-email/scripts/synatra-email.sh unread
 
 # ── SEND / REPLY / FORWARD ─────────────────────────────────────────────────
-skills/synatra-email/scripts/an-email.sh send --mailbox you@co.com --to alice@co.com --subject "Hi" --body "Hello"
-skills/synatra-email/scripts/an-email.sh reply <emailId> --mailbox you@co.com --body "Thanks!"
-skills/synatra-email/scripts/an-email.sh forward <emailId> --mailbox you@co.com --to bob@co.com --body "FYI"
+skills/synatra-email/scripts/synatra-email.sh send --mailbox you@co.com --to alice@co.com --subject "Hi" --body "Hello"
+skills/synatra-email/scripts/synatra-email.sh reply <emailId> --mailbox you@co.com --body "Thanks!"
+skills/synatra-email/scripts/synatra-email.sh forward <emailId> --mailbox you@co.com --to bob@co.com --body "FYI"
 
 # Multiple recipients use ';' (semicolon) as separator — comma is unsafe
 # because email display names like "Cook, James" legitimately contain commas.
-skills/synatra-email/scripts/an-email.sh send --mailbox you@co.com \
+skills/synatra-email/scripts/synatra-email.sh send --mailbox you@co.com \
   --to "alice@co.com;bob@co.com" --cc "manager@co.com" \
   --subject "Heads up" --body "Hello"
 
-# ── DRAFTS (synced to provider + AN deep-link) ─────────────────────────────
-skills/synatra-email/scripts/an-email.sh draft create --mailbox you@co.com --to alice@co.com --subject "Proposal" --body "<p>Hi Alice…</p>" --body-type html
-skills/synatra-email/scripts/an-email.sh draft reply <emailId> --mailbox you@co.com --body "Thanks for the update — here's my response…"
-skills/synatra-email/scripts/an-email.sh draft forward <emailId> --mailbox you@co.com --to bob@co.com --body "FYI"
-skills/synatra-email/scripts/an-email.sh draft list
-skills/synatra-email/scripts/an-email.sh draft get <draftId>
-skills/synatra-email/scripts/an-email.sh draft update <draftId> --subject "Updated subject"
-skills/synatra-email/scripts/an-email.sh draft send <draftId>
-skills/synatra-email/scripts/an-email.sh draft delete <draftId>
+# ── DRAFTS (synced to provider + Synatra deep-link) ─────────────────────────────
+skills/synatra-email/scripts/synatra-email.sh draft create --mailbox you@co.com --to alice@co.com --subject "Proposal" --body "<p>Hi Alice…</p>" --body-type html
+skills/synatra-email/scripts/synatra-email.sh draft reply <emailId> --mailbox you@co.com --body "Thanks for the update — here's my response…"
+skills/synatra-email/scripts/synatra-email.sh draft forward <emailId> --mailbox you@co.com --to bob@co.com --body "FYI"
+skills/synatra-email/scripts/synatra-email.sh draft list
+skills/synatra-email/scripts/synatra-email.sh draft get <draftId>
+skills/synatra-email/scripts/synatra-email.sh draft update <draftId> --subject "Updated subject"
+skills/synatra-email/scripts/synatra-email.sh draft send <draftId>
+skills/synatra-email/scripts/synatra-email.sh draft delete <draftId>
 
 # ── MAILBOX OPERATIONS ─────────────────────────────────────────────────────
-skills/synatra-email/scripts/an-email.sh mark-read <emailId>
-skills/synatra-email/scripts/an-email.sh mark-unread <emailId>
-skills/synatra-email/scripts/an-email.sh flag <emailId> --flag flagged   # or notFlagged | complete
-skills/synatra-email/scripts/an-email.sh delete <emailId>
-skills/synatra-email/scripts/an-email.sh delete-thread <conversationId>
-skills/synatra-email/scripts/an-email.sh promote-contact <emailId> --first-name "Jane" --last-name "Doe"
+skills/synatra-email/scripts/synatra-email.sh mark-read <emailId>
+skills/synatra-email/scripts/synatra-email.sh mark-unread <emailId>
+skills/synatra-email/scripts/synatra-email.sh flag <emailId> --flag flagged   # or notFlagged | complete
+skills/synatra-email/scripts/synatra-email.sh delete <emailId>
+skills/synatra-email/scripts/synatra-email.sh delete-thread <conversationId>
+skills/synatra-email/scripts/synatra-email.sh promote-contact <emailId> --first-name "Jane" --last-name "Doe"
 ```
 
 ## Drafts
 
 Drafts are the headline addition. When you create a draft via this skill:
 
-1. AN persists the draft locally (table `an_email_drafts`) and schedules an async sync to the user's Outlook (Microsoft Graph) or Gmail Drafts folder.
+1. Synatra persists the draft locally (table Synatra email draft storage) and schedules an async sync to the user's Outlook (Microsoft Graph) or Gmail Drafts folder.
 2. **The skill script auto-polls** the draft after the create call until `syncStatus` reaches `synced` or `failed`, so the JSON the assistant sees on stdout reflects the real provider outcome — not an optimistic "pending". On `failed` the script exits non-zero and prints `syncError` to stderr.
-3. If the supplied `mailboxAddress` isn't connected at all (no Convex `core_integration_oauth_resources` row), the create call returns `400 MAILBOX_NOT_CONNECTED` immediately — call `GET /api/v1/atomicnebula/mailboxes` to discover valid addresses and retry.
+3. If the supplied `mailboxAddress` isn't connected at all (no Convex `core_integration_oauth_resources` row), the create call returns `400 MAILBOX_NOT_CONNECTED` immediately — call `GET /api/v1/synatra/mailboxes` to discover valid addresses and retry.
 4. On success, the response includes:
-   - `draftId` — AN's local identifier.
-   - `appLink` — deep-link the user can open on **desktop or mobile** (`https://app.atomicnebula.com/workspace/{tenantId}/email/drafts/{draftId}`). The web app is responsive and the desktop Tauri build loads the same URL.
+   - `draftId` — Synatra's local identifier.
+   - `appLink` — deep-link the user can open on **desktop or mobile** (`https://go.synatra.app/workspace/{tenantId}/email/drafts/{draftId}`). The web app is responsive and the desktop Tauri build loads the same URL.
    - `syncStatus` — `synced` once the provider confirms. The skill script blocks until this is reached.
    - `providerDraftId` and `providerWebLink` — populated once synced.
    - `syncError` — populated when the provider rejects the draft for a non-discovery reason (the local draft is preserved so the user can fix and retry).
 
 ### Draft as reply
 
-When a user asks an assistant to "draft a reply for me," call `draft reply <originalEmailId>` rather than `reply`. This produces a draft in the user's Drafts folder and a clickable AN link, but does **not** send. The user clicks the link, reviews, and sends.
+When a user asks an assistant to "draft a reply for me," call `draft reply <originalEmailId>` rather than `reply`. This produces a draft in the user's Drafts folder and a clickable Synatra link, but does **not** send. The user clicks the link, reviews, and sends.
 
 ```bash
-skills/synatra-email/scripts/an-email.sh draft reply 9f3e1c7a... \
+skills/synatra-email/scripts/synatra-email.sh draft reply 9f3e1c7a... \
   --mailbox james@company.com \
   --body "<p>Hi Sarah,</p><p>Thanks for the brief. A few questions:</p><ul><li>…</li></ul>"
 # Script auto-polls until syncStatus is terminal. Returns (typical success):
@@ -129,14 +129,14 @@ skills/synatra-email/scripts/an-email.sh draft reply 9f3e1c7a... \
 #   "data": {
 #     "id": "...",
 #     "syncStatus": "synced",
-#     "appLink": "https://app.atomicnebula.com/workspace/{tenantId}/email/drafts/{draftId}",
+#     "appLink": "https://go.synatra.app/workspace/{tenantId}/email/drafts/{draftId}",
 #     "providerDraftId": "AAMkAD...",
 #     "providerWebLink": "https://outlook.office.com/mail/drafts/id/..."
 #   }
 # }
 ```
 
-The user then receives both the AN deep-link (where they can edit and send from Synatra) **and** sees the draft in their Outlook/Gmail Drafts folder (where they can also edit and send).
+The user then receives both the Synatra deep-link (where they can edit and send from Synatra) **and** sees the draft in their Outlook/Gmail Drafts folder (where they can also edit and send).
 
 ### Provider support
 
@@ -150,13 +150,13 @@ The user then receives both the AN deep-link (where they can edit and send from 
 
 > **Use the `id` field from search/list/get responses for every endpoint that takes `<emailId>`. Do not pass `exchangeId`, `gmailId`, or `internetMessageId`.**
 
-Every email object the API returns exposes several identifiers. Only `id` is canonical for Synatra endpoints — the others are provider-side identifiers exposed for cross-system reference, not as routing keys for AN.
+Every email object the API returns exposes several identifiers. Only `id` is canonical for Synatra endpoints — the others are provider-side identifiers exposed for cross-system reference, not as routing keys for Synatra.
 
 | Field | Format | Use it for |
 |---|---|---|
-| `id` | UUID — `9f3e1c7a-1a4b-4c2e-9f01-b0c1d2e3f4a5` | ✅ **All AN endpoints.** This is what `<emailId>` means in every URL path. |
-| `exchangeId` | Microsoft Graph immutable ID — long base64 string starting with `AQMk`, `AAMk`, or `AAAk` | Direct Microsoft Graph queries only. Do **not** pass to AN. |
-| `gmailId` | Gmail message ID — short hex string (≈16 chars) | Direct Gmail API queries only. Do **not** pass to AN. |
+| `id` | UUID — `9f3e1c7a-1a4b-4c2e-9f01-b0c1d2e3f4a5` | ✅ **All Synatra endpoints.** This is what `<emailId>` means in every URL path. |
+| `exchangeId` | Microsoft Graph immutable ID — long base64 string starting with `AQMk`, `AAMk`, or `AAAk` | Direct Microsoft Graph queries only. Do **not** pass to Synatra. |
+| `gmailId` | Gmail message ID — short hex string (≈16 chars) | Direct Gmail API queries only. Do **not** pass to Synatra. |
 | `internetMessageId` | RFC 2822 — `<abc@example.com>` | Threading / references. Not routable. |
 
 Search results, list results, and `GET /emails/:id` responses all include `id`. If a fresh search returns an item with no `id`, that email has not yet been ingested into Synatra — wait a few seconds, search again, then proceed.
@@ -176,21 +176,21 @@ If you call (e.g.) `POST /emails/AQMkAD…/draft-reply`, the response is HTTP 40
       "providedIdLikelyType": "graph_immutable",
       "expectedField": "id",
       "operation": "draft reply",
-      "hint": "Search/list responses include both `id` (canonical, AN UUID) and provider IDs (`exchangeId`, `gmailId`). Use `id` for every endpoint where the URL contains `<emailId>`.",
+      "hint": "Search/list responses include both `id` (canonical, Synatra UUID) and provider IDs (`exchangeId`, `gmailId`). Use `id` for every endpoint where the URL contains `<emailId>`.",
       "recoveryEndpoints": [
-        { "method": "GET", "path": "/api/v1/atomicnebula/emails", "description": "List emails (returns `id`)" },
-        { "method": "POST", "path": "/api/v1/atomicnebula/emails/search", "description": "Provider-native search (returns `id` once ingested)" }
+        { "method": "GET", "path": "/api/v1/synatra/emails", "description": "List emails (returns `id`)" },
+        { "method": "POST", "path": "/api/v1/synatra/emails/search", "description": "Provider-native search (returns `id` once ingested)" }
       ]
     }
   }
 }
 ```
 
-A genuine miss (the `id` is correctly formatted but the email no longer exists or was never ingested) returns the same shape with `code: "EMAIL_NOT_FOUND"` and `providedIdLikelyType: "an_uuid"` — in that case, re-fetching usually won't help.
+A genuine miss (the `id` is correctly formatted but the email no longer exists or was never ingested) returns the same shape with `code: "EMAIL_NOT_FOUND"` and `providedIdLikelyType: "synatra_uuid"` — in that case, re-fetching usually won't help.
 
 ## API Reference
 
-Endpoints are under `https://convex-actions.circeaura.com/api/v1/atomicnebula/`. Most live under `/emails/`; mailbox discovery is the one sibling endpoint.
+Endpoints are under `https://convex-actions.circeaura.com/api/v1/synatra/`. Most live under `/emails/`; mailbox discovery is the one sibling endpoint.
 
 ### Mailbox discovery
 
@@ -220,7 +220,7 @@ Response shape:
 }
 ```
 
-Always use the returned `address` value verbatim as `mailboxAddress` in send/reply/forward/draft calls. Other addresses (aliases, "send-as" addresses surfaced by the provider but never connected to AN) are rejected with `MAILBOX_NOT_CONNECTED`.
+Always use the returned `address` value verbatim as `mailboxAddress` in send/reply/forward/draft calls. Other addresses (aliases, "send-as" addresses surfaced by the provider but never connected to Synatra) are rejected with `MAILBOX_NOT_CONNECTED`.
 
 ### Read
 
@@ -232,7 +232,7 @@ Always use the returned `address` value verbatim as `mailboxAddress` in send/rep
 | GET | `/emails/thread/:conversationId` | query: `mailboxAddress`, `limit` | Get conversation thread |
 | GET | `/emails/unread` | query: `folderId`, `mailboxAddress` | Unread count |
 | POST | `/emails/search` | `{query, from, to, hasAttachments, after, before, mailboxAddress, limit}` | Provider-native deep search across all mailboxes |
-| POST | `/emails/hydrate` | `{provider, mailboxAddress, exchangeId? OR gmailId?, forceRefresh?}` | Fetch a provider-visible result into AN and return the canonical `id` |
+| POST | `/emails/hydrate` | `{provider, mailboxAddress, exchangeId? OR gmailId?, forceRefresh?}` | Fetch a provider-visible result into Synatra and return the canonical `id` |
 
 ### Write
 
@@ -280,8 +280,8 @@ Sample response:
       "challengeId": "<uuid>",
       "actionType": "write",
       "operationKey": "emails.draftReply",
-      "requiredPermission": "atomicnebula:emails:write",
-      "approvalUrl": "https://app.atomicnebula.com/a/<challengeId>"
+      "requiredPermission": "synatra:emails:write",
+      "approvalUrl": "https://go.synatra.app/a/<challengeId>"
     }
   }
 }
@@ -291,10 +291,9 @@ After the user clicks the approval URL and confirms, the assistant retries the
 same call and the action proceeds. Read operations (`emails:read`) are not
 gated.
 
-The `approvalUrl` host varies per environment (resolved server-side from the
-Synatra product domain table) — `dev.atomicnebula.com` on dev, the staging
-host on staging, `app.atomicnebula.com` on production. Always present the URL
-verbatim; do not rewrite the host.
+The `approvalUrl` host varies per environment and is resolved server-side from
+the Synatra product domain table. Always present the URL verbatim; do not
+rewrite the host.
 
 ## Send semantics
 
@@ -311,7 +310,7 @@ verbatim; do not rewrite the host.
 }
 ```
 
-The Convex outbound queue dispatches the email asynchronously with retry/backoff. If you need to confirm it actually went out, query the email by `mailboxAddress` and look for the new sent item, or watch the AN inbox UI.
+The Convex outbound queue dispatches the email asynchronously with retry/backoff. If you need to confirm it actually went out, query the email by `mailboxAddress` and look for the new sent item, or watch the Synatra inbox UI.
 
 `POST /emails/drafts/:draftId/send` is also async — the provider draft is dispatched server-side.
 
@@ -320,12 +319,12 @@ Draft bodies default to HTML when `bodyType` is omitted. Pass `--body-type text`
 ## Error responses
 
 ```json
-{ "error": { "code": "AUTHORIZATION_DENIED", "message": "API key does not have permission: atomicnebula:emails:write" } }
+{ "error": { "code": "AUTHORIZATION_DENIED", "message": "API key does not have permission: synatra:emails:write" } }
 ```
 
 Common codes:
 - `400` — bad request, missing field
-- `400 MAILBOX_NOT_CONNECTED` — the supplied `mailboxAddress` is not a mailbox AN syncs for this user. Call `GET /api/v1/atomicnebula/mailboxes` to discover valid `address` values, then retry with one of them. The error `details.triedAddress` echoes back what you sent so you can correlate logs; `details.discoveryEndpoint` names the discovery route.
+- `400 MAILBOX_NOT_CONNECTED` — the supplied `mailboxAddress` is not a mailbox Synatra syncs for this user. Call `GET /api/v1/synatra/mailboxes` to discover valid `address` values, then retry with one of them. The error `details.triedAddress` echoes back what you sent so you can correlate logs; `details.discoveryEndpoint` names the discovery route.
 - `401` — missing/invalid API key
 - `403` — wrong permission scope
 - `404` — email or draft not found
@@ -336,26 +335,26 @@ Common codes:
 
 ### `MAILBOX_NOT_CONNECTED` example
 
-A draft / send / reply / forward call where `mailboxAddress` does not match a mailbox AN currently syncs for the user returns:
+A draft / send / reply / forward call where `mailboxAddress` does not match a mailbox Synatra currently syncs for the user returns:
 
 ```json
 {
   "success": false,
   "error": {
     "code": "MAILBOX_NOT_CONNECTED",
-    "message": "Mailbox 'james.cook@spidergroup.com' is not connected to Synatra. Call GET /api/v1/atomicnebula/mailboxes to discover the addresses you can use, then retry with one of the returned 'address' values as 'mailboxAddress'.",
+    "message": "Mailbox 'james.cook@spidergroup.com' is not connected to Synatra. Call GET /api/v1/synatra/mailboxes to discover the addresses you can use, then retry with one of the returned 'address' values as 'mailboxAddress'.",
     "details": {
       "triedAddress": "james.cook@spidergroup.com",
       "discoveryEndpoint": {
         "method": "GET",
-        "path": "/api/v1/atomicnebula/mailboxes"
+        "path": "/api/v1/synatra/mailboxes"
       }
     }
   }
 }
 ```
 
-Recovery flow for an assistant: call `GET /api/v1/atomicnebula/mailboxes` (or `skills/synatra-email/scripts/an-email.sh mailboxes`), pick a row whose `address` matches what the user asked for (or whose `isPrimary` is `true` if the user did not specify), and retry the original call with that `address` as `mailboxAddress`.
+Recovery flow for an assistant: call `GET /api/v1/synatra/mailboxes` (or `skills/synatra-email/scripts/synatra-email.sh mailboxes`), pick a row whose `address` matches what the user asked for (or whose `isPrimary` is `true` if the user did not specify), and retry the original call with that `address` as `mailboxAddress`.
 
 ## Curl examples
 
@@ -371,7 +370,7 @@ curl -s -X POST \
     "bodyType": "html",
     "replyAll": false
   }' \
-  "https://convex-actions.circeaura.com/api/v1/atomicnebula/emails/9f3e1c7a-.../draft-reply" | jq .
+  "https://convex-actions.circeaura.com/api/v1/synatra/emails/9f3e1c7a-.../draft-reply" | jq .
 ```
 
 ### Poll until provider sync completes
@@ -385,7 +384,7 @@ curl, this is the loop:
 DRAFT_ID="..."
 while true; do
   STATUS=$(curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-    "https://convex-actions.circeaura.com/api/v1/atomicnebula/emails/drafts/$DRAFT_ID" \
+    "https://convex-actions.circeaura.com/api/v1/synatra/emails/drafts/$DRAFT_ID" \
     | jq -r '.data.syncStatus')
   echo "syncStatus=$STATUS"
   [ "$STATUS" = "synced" ] || [ "$STATUS" = "failed" ] && break
@@ -398,7 +397,7 @@ done
 ```bash
 curl -s -X POST \
   -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "https://convex-actions.circeaura.com/api/v1/atomicnebula/emails/drafts/$DRAFT_ID/send" | jq .
+  "https://convex-actions.circeaura.com/api/v1/synatra/emails/drafts/$DRAFT_ID/send" | jq .
 ```
 
 ## How search works
@@ -407,12 +406,12 @@ Search hits `POST /emails/search` and proxies to provider-native full-text searc
 - **Exchange**: `$search` (KQL) across subject/body/sender/recipients via `/users/{email}/messages`. Supports `from`/`to`/`hasAttachments`/`after`/`before`.
 - **Gmail**: maps to the `q` parameter with operators (`from:`, `to:`, `has:attachment`, `after:`, `before:`).
 
-Results across mailboxes are returned in parallel; per-mailbox failures (e.g. expired tokens) are returned in `metadata.errors` without failing the whole call. See `convex/products/atomicnebula/email/mailbox/search.ts` for full provider mapping.
+Results across mailboxes are returned in parallel; per-mailbox failures (e.g. expired tokens) are returned in `metadata.errors` without failing the whole call. See `convex/products/synatra/email/mailbox/search.ts` for full provider mapping.
 
 If a search result has no `id`, do **not** pass `exchangeId`/`gmailId` to `get`,
 `content`, `reply`, `forward`, `draft reply`, or `draft forward`. First run
 `hydrate` with the same mailbox and provider ID. Hydrate fetches the provider
-message, upserts it into AN, and returns the canonical `id` to use for follow-up
+message, upserts it into Synatra, and returns the canonical `id` to use for follow-up
 operations.
 
 ## Limitations
@@ -420,18 +419,18 @@ operations.
 - Search results capped at 50 across all mailboxes
 - Send and draft-send are queued (not synchronous) — confirm via UI/polling
 - IMAP drafts not implemented
-- Attachments must already exist in AN attachment storage; pass `attachmentIds`
-- The `appLink` route requires the AN web app — the desktop Tauri build loads the same URL
+- Attachments must already exist in Synatra attachment storage; pass `attachmentIds`
+- The `appLink` route requires the Synatra web app — the desktop Tauri build loads the same URL
 
 ## Implementation pointers
 
 For engineers extending this skill:
 - HTTP routes: `convex/platform/api/http/emails.ts` + `emails.operations.ts`
-- Convex draft sync: `convex/products/atomicnebula/email/mailbox/draftSync.ts`
-- Convex outbound queue (send/reply/forward): `convex/products/atomicnebula/email/mailbox/outboundQueue.ts`
+- Convex draft sync: `convex/products/synatra/email/mailbox/draftSync.ts`
+- Convex outbound queue (send/reply/forward): `convex/products/synatra/email/mailbox/outboundQueue.ts`
 - Microsoft Graph draft client: `api/src/integrations/microsoft/graph-client-email.ts` (search for `createDraft`, `createReplyDraft`, `createForwardDraft`)
 - Microsoft Graph S2S handlers: `api/src/s2s/v1/email/email.handlers.ts` + `email.http.ts`
 - Gmail draft service: `api/src/integrations/email/providers/gmail/gmail-drafts.service.ts`
 - Gmail draft S2S handlers: `api/src/s2s/v1/integrations/gmail-drafts.handlers.ts` + `integrations.http.ts`
-- Schema: `convex/schema/email.ts` — `an_email_drafts` table
-- Frontend draft route: `apps/web/src/experiences/atomicnebula/routes/app/workspace/email/drafts/[draftId]/`
+- Schema: `convex/schema/email.ts` — Synatra email draft storage
+- Frontend draft route: `apps/web/src/experiences/synatra/routes/app/workspace/email/drafts/[draftId]/`

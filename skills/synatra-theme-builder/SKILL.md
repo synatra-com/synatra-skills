@@ -1,6 +1,6 @@
 ---
 name: synatra-theme-builder
-description: "End-to-end workflow for spinning up a new Synatra-hosted marketing site by mirroring a live reference URL (Webflow, Framer, hand-rolled, …). Covers theme scaffold, brand mirroring, asset migration off the legacy CDN, content seeding, preview publish, and structured visual parity verification. Wraps the lower-level Synatra CMS HTTP API (see the synatra-cms skill — the API path prefix is still `/api/v1/atomicnebula/cms/...` during the rebrand)."
+description: "End-to-end workflow for spinning up a new Synatra-hosted marketing site by mirroring a live reference URL (Webflow, Framer, hand-rolled, …). Covers theme scaffold, brand mirroring, asset migration off the legacy CDN, content seeding, preview publish, and structured visual parity verification. Wraps the lower-level Synatra CMS HTTP API (see the synatra-cms skill — the API path prefix is still `/api/v1/synatra/cms/...` during the rebrand)."
 metadata:
   {
     "openclaw":
@@ -15,7 +15,7 @@ metadata:
 
 Build a brand-faithful Synatra marketing site by mirroring an existing live site and migrating it onto the platform. This skill is the higher-level workflow on top of the raw [`synatra-cms`](../synatra-cms/SKILL.md) HTTP primitives.
 
-> **Naming note.** Synatra is the new brand for the product that shipped as Atomic Nebula. The assistant skills are now named `synatra-*` (this builder wraps the `synatra-cms` primitives), but the backend CMS HTTP routes still mount under `/api/v1/atomicnebula/cms/...` and the `atomicnebula-webhook` plugin keeps its name until the API-side renames land.
+> **Naming note.** Synatra is the new brand for the product that shipped as Synatra. The assistant skills are now named `synatra-*` (this builder wraps the `synatra-cms` primitives), but the backend CMS HTTP routes still mount under `/api/v1/synatra/cms/...` and the `synatra-webhook` plugin keeps its name until the API-side renames land.
 
 ## When to use
 
@@ -158,7 +158,7 @@ which enqueues a compile in the renderer. Watch `packageCompiledStatus` go
 preview won't render the theme until `ready`:
 
 ```bash
-npx convex data an_cms_themes --env-file=.env.<env> --limit 5 | grep <slug>
+npx convex data synatra_cms_themes --env-file=.env.<env> --limit 5 | grep <slug>
 ```
 
 If it sticks at `building` or `failed`, see the debugging catalogue in the

@@ -33,7 +33,7 @@ fi
 source "${RESOLVE_ENV_SH}"
 
 eval "$(extract_env_flag "$@")"
-resolve_an_env "$ENV_ARG"
+resolve_synatra_env "$ENV_ARG"
 
 CURL_BASE=(-s -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json")
 ENV_PREFIX=$(print_env_prefix)
@@ -42,7 +42,7 @@ usage() {
   cat << 'USAGE'
 Synatra Capture CLI
 
-Usage: an-capture.sh [--env <workspace>] <command> [options]
+Usage: synatra-capture.sh [--env <workspace>] <command> [options]
 
 Commands:
   create                  Create a durable context capture
@@ -71,18 +71,18 @@ list Options:
   --limit <n>
 
 Examples:
-  an-capture.sh create --type decision --text "Use context captures for assistant memory."
-  an-capture.sh create --type session_summary --file ./summary.md
-  an-capture.sh create --type preference --text "Use concise status updates." --entity-type contact --entity-id CONTACT-ID
-  an-capture.sh list --type decision --limit 20
-  an-capture.sh get CAPTURE-ID
+  synatra-capture.sh create --type decision --text "Use context captures for assistant memory."
+  synatra-capture.sh create --type session_summary --file ./summary.md
+  synatra-capture.sh create --type preference --text "Use concise status updates." --entity-type contact --entity-id CONTACT-ID
+  synatra-capture.sh list --type decision --limit 20
+  synatra-capture.sh get CAPTURE-ID
 USAGE
 }
 
 require_api_key() {
   if [[ -z "${API_KEY:-}" ]]; then
-    echo "Error: No API key found for workspace '${AN_ENV}'." >&2
-    echo "Set SYNATRA_API_KEY or configure ${AN_ASSISTANT_CONFIG_FILE}." >&2
+    echo "Error: No API key found for workspace '${SYNATRA_ENV}'." >&2
+    echo "Set SYNATRA_API_KEY or configure ${SYNATRA_ASSISTANT_CONFIG_FILE}." >&2
     exit 1
   fi
 }
@@ -221,7 +221,7 @@ create_capture() {
     } | with_entries(select(.value != null))')
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Creating context capture in ${BASE_URL}" >&2
-  api_json POST "${BASE_URL}/api/v1/atomicnebula/context/captures" "$body"
+  api_json POST "${BASE_URL}/api/v1/synatra/context/captures" "$body"
 }
 
 list_captures() {
@@ -245,7 +245,7 @@ list_captures() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing context captures from ${BASE_URL}" >&2
-  api_json GET "${BASE_URL}/api/v1/atomicnebula/context/captures${query}"
+  api_json GET "${BASE_URL}/api/v1/synatra/context/captures${query}"
 }
 
 get_capture() {
@@ -256,7 +256,7 @@ get_capture() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting context capture from ${BASE_URL}" >&2
-  api_json GET "${BASE_URL}/api/v1/atomicnebula/context/captures/${capture_id}"
+  api_json GET "${BASE_URL}/api/v1/synatra/context/captures/${capture_id}"
 }
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:-}" ]]; then

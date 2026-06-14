@@ -4,15 +4,15 @@
 # Lists all configured workspaces with API key status and connectivity.
 #
 # Usage:
-#   an-env-list.sh              # List all workspaces
-#   an-env-list.sh --check      # List + health check each endpoint
-#   an-env-list.sh --json       # JSON output for programmatic use
+#   synatra-env-list.sh              # List all workspaces
+#   synatra-env-list.sh --check      # List + health check each endpoint
+#   synatra-env-list.sh --json       # JSON output for programmatic use
 #
 
 set -euo pipefail
 
-NEUTRAL_CONFIG_FILE="${AN_ASSISTANT_CONFIG_FILE:-${HOME}/.config/circeaura/assistant-workspaces.json}"
-OPENCLAW_CONFIG_FILE="${AN_OPENCLAW_CONFIG_FILE:-${HOME}/.openclaw/openclaw.json}"
+NEUTRAL_CONFIG_FILE="${SYNATRA_ASSISTANT_CONFIG_FILE:-${HOME}/.config/circeaura/assistant-workspaces.json}"
+OPENCLAW_CONFIG_FILE="${SYNATRA_OPENCLAW_CONFIG_FILE:-${HOME}/.openclaw/openclaw.json}"
 CHECK_MODE=false
 JSON_MODE=false
 CONFIG_SOURCE=""
@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
     --check) CHECK_MODE=true; shift ;;
     --json)  JSON_MODE=true; shift ;;
     -h|--help)
-      echo "Usage: an-env-list.sh [--check] [--json]"
+      echo "Usage: synatra-env-list.sh [--check] [--json]"
       echo "  --check   Health-check each endpoint (adds ~1s per workspace)"
       echo "  --json    Output as JSON"
       exit 0
@@ -42,7 +42,7 @@ if [[ -f "$NEUTRAL_CONFIG_FILE" ]]; then
   CONFIG_PAYLOAD=$(cat "$NEUTRAL_CONFIG_FILE")
 elif [[ -f "$OPENCLAW_CONFIG_FILE" ]]; then
   CONFIG_SOURCE="$OPENCLAW_CONFIG_FILE"
-  CONFIG_PAYLOAD=$(jq -r '.plugins.entries["atomicnebula-webhook"].config // empty' "$OPENCLAW_CONFIG_FILE" 2>/dev/null)
+  CONFIG_PAYLOAD=$(jq -r '.plugins.entries["synatra-webhook"].config // empty' "$OPENCLAW_CONFIG_FILE" 2>/dev/null)
 else
   echo "Error: no assistant workspace config found" >&2
   echo "Checked: $NEUTRAL_CONFIG_FILE and $OPENCLAW_CONFIG_FILE" >&2
