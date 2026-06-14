@@ -3,10 +3,9 @@
 This repository contains the Synatra assistant skills for agents that can
 load filesystem-based skills, including Codex, Claude Code, and OpenClaw.
 
-> Synatra is the rebrand of the assistant skill bundle formerly published as
-> `atomic-nebula-skills`. The skill IDs are now `synatra-*`. The backend API
-> host and the `atomicnebula-webhook` OpenClaw plugin keep their existing names
-> until the product-side rebrand lands, so existing credentials keep working.
+> The skill IDs are now `synatra-*`. The helper scripts read current workspace
+> config and existing OpenClaw workspace entries for compatibility, so existing
+> credentials keep working.
 
 The canonical source is the `skills/` directory in the private CirceAura
 monorepo. This repo is a published copy. Consumer-specific folders are included
@@ -105,8 +104,8 @@ export SYNATRA_API_KEY="..."
 export SYNATRA_BASE_URL="https://convex-actions.circeaura.com"
 ```
 
-The legacy `ATOMICNEBULA_API_KEY` / `ATOMICNEBULA_BASE_URL` variables are still
-honored as a fallback.
+Set both variables when using environment-based configuration. For multiple
+workspaces, prefer the workspace config file below.
 
 Workspace config:
 
@@ -117,7 +116,7 @@ Workspace config:
 After credentials are configured, list available workspaces with:
 
 ```bash
-~/.codex/skills/shared/an-env-list.sh
+~/.codex/skills/shared/synatra-env-list.sh
 ```
 
 Use the equivalent installed path for Claude Code or OpenClaw if you installed
@@ -134,7 +133,7 @@ Ask your agent to use a Synatra skill, for example:
 Most scripts accept `--env <workspace>` to target a configured workspace:
 
 ```bash
-~/.codex/skills/synatra-tasks/scripts/an-tasks.sh --env dev list
+~/.codex/skills/synatra-tasks/scripts/synatra-tasks.sh --env dev list
 ```
 
 ## Included Skills
@@ -143,6 +142,7 @@ Most scripts accept `--env <workspace>` to target a configured workspace:
 - `synatra-attention`
 - `synatra-calendar`
 - `synatra-capture`
+- `synatra-cms`
 - `synatra-companies`
 - `synatra-contacts`
 - `synatra-context`
@@ -159,3 +159,4 @@ Most scripts accept `--env <workspace>` to target a configured workspace:
 - `synatra-task-write`
 - `synatra-tasks`
 - `synatra-teams`
+- `synatra-theme-builder`

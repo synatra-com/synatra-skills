@@ -82,8 +82,8 @@ tmp="$(mktemp -d)"
 ./install.sh --dest "$tmp/codex-skills"
 find "$tmp/codex-skills" -maxdepth 2 -name SKILL.md | wc -l
 test -f "$tmp/codex-skills/shared/resolve-env.sh"
-"$tmp/codex-skills/synatra-tasks/scripts/an-tasks.sh" --help
-"$tmp/codex-skills/synatra-teams/scripts/an-teams.sh" --help
+"$tmp/codex-skills/synatra-tasks/scripts/synatra-tasks.sh" --help
+"$tmp/codex-skills/synatra-teams/scripts/synatra-teams.sh" --help
 ```
 
 Check executable modes:
@@ -107,7 +107,7 @@ The public bundle should only contain:
 - install and maintenance docs
 
 Users configure access locally through environment variables
-(`SYNATRA_API_KEY` / `SYNATRA_BASE_URL`, with the legacy `ATOMICNEBULA_*`
+(`SYNATRA_API_KEY` / `SYNATRA_BASE_URL`, with the legacy `SYNATRA_*`
 variables still honored) or:
 
 ```text
