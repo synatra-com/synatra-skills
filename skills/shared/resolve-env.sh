@@ -77,10 +77,13 @@ check_synatra_skills_update() {
   cache_file=$(_synatra_skills_cache_file)
   mkdir -p "$(dirname "$cache_file")" 2>/dev/null || return 0
 
-  # Show whatever the previous async probe left. Empty file = "no update";
-  # absent file = "never checked".
-  if [[ -s "$cache_file" ]]; then
-    cat "$cache_file" >&2
+  # Print the previous probe's result at most ONCE per process so a script
+  # that calls resolve_synatra_env in a loop doesn't repeat the nudge each
+  # iteration. Empty cache file = "no update"; absent file = "never checked".
+  # The guard is intentionally non-`local` so it persists across calls.
+  if [[ -z "${_SYNATRA_SKILLS_UPDATE_PRINTED:-}" ]]; then
+    [[ -s "$cache_file" ]] && cat "$cache_file" >&2
+    _SYNATRA_SKILLS_UPDATE_PRINTED=1
   fi
 
   # Skip the network probe if we re-checked within the TTL.
@@ -95,26 +98,65 @@ check_synatra_skills_update() {
   # result is what the NEXT invocation will read above.
   local local_clone
   if ! local_clone=$(_synatra_skills_local_clone); then
-    : > "$cache_file" 2>/dev/null || true
+    _synatra_skills_cache_write "$cache_file" ""
     return 0
   fi
 
   (
-    local remote_sha local_sha
+    # No `local` here: `()` is a subshell, not a function, so `local` is
+    # undefined per POSIX and rejected by some bash variants. Plain assignment
+    # is portable and the subshell's variables don't leak anyway.
     remote_sha=$(git ls-remote --quiet "$SYNATRA_SKILLS_UPDATE_REMOTE" HEAD 2>/dev/null \
       | awk 'NR==1 {print $1}')
-    local_sha=$(git -C "$local_clone" rev-parse HEAD 2>/dev/null)
-    if [[ -n "$remote_sha" && -n "$local_sha" && "$remote_sha" != "$local_sha" ]]; then
-      # Plain ASCII so the message renders cleanly in any console (incl.
-      # legacy Windows cmd.exe and captured-stderr in agent harnesses).
-      printf '[synatra-skills] update available — run: git -C %s pull\n  (silence with: export SYNATRA_SKILLS_NO_UPDATE_CHECK=1)\n' \
-        "$local_clone" > "$cache_file" 2>/dev/null || true
-    else
-      : > "$cache_file" 2>/dev/null || true
+
+    # Only nag when the user is on the remote's DEFAULT branch. On any other
+    # branch (feature/release/detached) `git pull` may not even fast-forward,
+    # so a "run git pull" nudge would be both annoying and wrong.
+    cur_branch=$(git -C "$local_clone" symbolic-ref --short HEAD 2>/dev/null)
+    default_branch=$(git -C "$local_clone" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
+
+    should_nag=0
+    if [[ -n "$remote_sha" && -n "$cur_branch" && -n "$default_branch" \
+          && "$cur_branch" == "$default_branch" ]]; then
+      # Two-stage check (avoids both the "have-the-object-but-HEAD-doesn't" and
+      # the "ahead/diverged" false positives):
+      #   1. We don't have remote_sha at all → strictly behind → nag.
+      #   2. We have it but HEAD is missing some of its commits (e.g. user
+      #      fetched without pulling) → behind → nag.
+      #   Otherwise (HEAD has all of remote_sha's commits, i.e. at-tip or
+      #   strictly ahead) → no nag.
+      if ! git -C "$local_clone" cat-file -e "$remote_sha" 2>/dev/null; then
+        should_nag=1
+      else
+        behind_count=$(git -C "$local_clone" rev-list --count "HEAD..$remote_sha" 2>/dev/null)
+        [[ "$behind_count" =~ ^[0-9]+$ && "$behind_count" -gt 0 ]] && should_nag=1
+      fi
     fi
+
+    msg=""
+    if (( should_nag )); then
+      # Plain ASCII (`-` instead of em-dash) so the message renders cleanly
+      # under legacy Windows cmd.exe codepages and in agent harnesses that
+      # capture stderr.
+      msg=$(printf '[synatra-skills] update available - run: git -C %s pull\n  (silence with: export SYNATRA_SKILLS_NO_UPDATE_CHECK=1)\n' "$local_clone")
+    fi
+    _synatra_skills_cache_write "$cache_file" "$msg"
   ) >/dev/null 2>&1 &
   disown 2>/dev/null || true
 
+  return 0
+}
+
+# Atomic cache write — tmp + mv so concurrent probes can't interleave a torn
+# read. $1 = cache path; $2 = contents (empty string = "no update" marker).
+_synatra_skills_cache_write() {
+  local target="$1" body="$2" tmp="$1.tmp.$$"
+  if [[ -n "$body" ]]; then
+    printf '%s' "$body" > "$tmp" 2>/dev/null || { rm -f "$tmp" 2>/dev/null; return 1; }
+  else
+    : > "$tmp" 2>/dev/null || { rm -f "$tmp" 2>/dev/null; return 1; }
+  fi
+  mv "$tmp" "$target" 2>/dev/null || { rm -f "$tmp" 2>/dev/null; return 1; }
   return 0
 }
 
