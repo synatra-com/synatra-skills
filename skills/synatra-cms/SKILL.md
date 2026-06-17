@@ -166,7 +166,14 @@ upload URL.
 **After confirm, the theme is compiled, not published immediately.** The
 renderer compiles the package into an importable runtime; track
 `packageCompiledStatus` (`pending` → `building` → `ready`, or `failed` with
-`packageCompiledError`). A theme only renders once `ready`. See the
+`packageCompiledError`). A theme only renders once `ready`.
+
+**Publish waits for the compile.** Publishing snapshots a *static* render using
+whatever compiled bundle exists at that moment, so `POST /sites/{id}/publish`
+refuses to snapshot a not-yet-compiled theme: it returns `409 COMPILE_NOT_READY`
+(retryable) — or `409 THEME_COMPILE_FAILED` — when the site's active theme isn't
+compiled-and-ready for its current package. Wait for
+`packageCompiledStatus === "ready"` and retry. See the
 [theme-authoring guide](../synatra-theme-builder/theme-authoring-guide.md)
 for the full contract, lifecycle, testing, and debugging — and
 `repo-themes/synatra-starter/` for a minimal conformant example.
@@ -195,6 +202,8 @@ curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
 ```
 
 Use preview first for all site and landing-page changes. Production publish requires the same endpoint with `{ "channel": "production" }` and the `synatra:cms:publish` permission.
+
+If you publish right after a theme upload, the endpoint may return `409 COMPILE_NOT_READY` — the active theme is still compiling. Wait for `packageCompiledStatus === "ready"` (see [Theme Package Upload](#theme-package-upload)) and retry.
 
 ## Core Routes
 

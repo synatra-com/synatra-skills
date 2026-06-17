@@ -1,0 +1,25 @@
+{
+  "name": "@synatra/site-mirror",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pixel-perfect Astro theme mirroring for the synatra-theme-builder skill. Self-contained: runs outside the circeaura repo with `bun install`.",
+  "bin": {
+    "site-mirror": "./cli.mjs"
+  },
+  "scripts": {
+    "verify": "bun cli.mjs verify",
+    "test": "bun test",
+    "sync-vendor": "./sync-vendor.sh"
+  },
+  "dependencies": {
+    "astro": "5.18.1",
+    "jszip": "^3.10.1",
+    "pixelmatch": "^7.2.0",
+    "playwright": "^1.61.0",
+    "pngjs": "^7.0.0"
+  },
+  "engines": {
+    "bun": ">=1.1.0"
+  }
+}

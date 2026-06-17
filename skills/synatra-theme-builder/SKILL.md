@@ -152,13 +152,30 @@ bun scripts/cms/sync-theme.ts \
   --publish preview
 ```
 
-**The theme compiles before it can render.** `sync-theme` uploads + confirms,
-which enqueues a compile in the renderer. Watch `packageCompiledStatus` go
-`pending → building → ready` (a `failed` carries `packageCompiledError`); the
-preview won't render the theme until `ready`:
+**The theme compiles before it can render, and publishing snapshots a static
+render of whatever bundle exists at that instant.** `sync-theme` uploads +
+confirms, which only *enqueues* a compile in the renderer — publishing before the
+compile finishes freezes the generic unthemed fallback (and the snapshot does
+**not** self-heal when the compile later finishes; you'd have to publish again).
+Two guards make the first publish correct:
+
+- **`sync-theme --publish preview|production` now waits for the compile
+  automatically.** After confirm it polls the theme until
+  `packageCompiledStatus === "ready"` *for the current package* before it calls
+  publish, and aborts with a clear error if the compile fails. You no longer need
+  to watch the status by hand on the publish path.
+- The publish endpoint is also guarded server-side: `POST /sites/{id}/publish`
+  rejects with `409 COMPILE_NOT_READY` (retryable) — or `409 THEME_COMPILE_FAILED`
+  — when the site's active theme isn't compiled-and-ready for its current package,
+  so the editor "Publish" button and the `synatra-cms` skill can't snapshot a
+  fallback either.
+
+For an upload-only run (`--publish none`) the compile still runs in the
+background — watch it reach `ready` yourself:
 
 ```bash
 npx convex data synatra_cms_themes --env-file=.env.<env> --limit 5 | grep <slug>
+#   packageCompiledStatus: pending → building → ready (or failed)
 ```
 
 If it sticks at `building` or `failed`, see the debugging catalogue in the
@@ -168,6 +185,50 @@ If it sticks at `building` or `failed`, see the debugging catalogue in the
 When changing seed structure (renaming a field, moving from `headlineLineOne` + `headlineLineTwo` to a single `headline`), always run apply-seed with `--wipe`. Without it the merge semantics leave stale fields in place and you'll keep rendering the old shape.
 
 To group blocks into A+ layout bands (full-bleed sections that own background/layout), give a page a `sections: [{ layout?, blocks: [...] }]` array instead of (or alongside) flat `blocks`. Page-level `blocks` render first as ungrouped bands, then each `section` in order. `--wipe` clears sections too. See the manifest shape in the [`synatra-cms`](../synatra-cms/SKILL.md) skill.
+
+**Full-bleed bands — flat `blocks` get a 1280px wrapper.** Page-level `blocks`
+are wrapped in the platform's default **1280px max-width container**
+(`BLOCK_LAYOUT_FALLBACK.maxWidth = 1280` in `repo-themes/_shared/blockLayout.ts`),
+so a block that paints a full-bleed background (gradient hero, coloured band)
+renders **inset** with ~80px gutters at a 1440 viewport — a visual-parity `rect`
+miss like `1280×… @(80,…)` vs the reference's `1440×… @(0,…)`. To span the
+viewport, wrap the band's blocks in a section with `layout.maxWidth: 0` (→ no
+max-width) and zero padding, and let the block's own inner container constrain
+the content:
+
+```ts
+const FULL_BLEED = { maxWidth: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 } };
+// wrap each page's blocks:  sections: [{ layout: FULL_BLEED, blocks }]
+```
+
+## 4b. Re-theming a site that already has a theme
+
+The `synatra-cms` "create a site" flow assumes a fresh site. When you are
+**migrating onto an existing site** — common: a workspace often already has a
+placeholder `<slug>` site bound to a different theme — the documented
+publish path is not enough. `apply-seed` validates every custom block against
+the site's **active** theme (`assertBlockTypeAllowedForSite`), and
+`sync-theme --site … --publish` snapshots whatever theme the site is bound to.
+So you must re-point the site at your new theme first. There is **no wrapper
+script** for this; use the `synatra-cms` `PATCH /sites/{siteId}` route (the only
+way to set the site→theme binding — the seed manifest has no `themeId` field):
+
+```bash
+curl -X PATCH -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -d '{"themeId":"<new-theme-id>"}' \
+  "$BASE/api/v1/synatra/cms/sites/<siteId>"
+```
+
+**Ordering trap.** `PATCH {themeId}` is rejected
+(`assertThemeSupportsExistingSiteBlocks`) while the site still holds **custom**
+blocks the new theme doesn't declare — which the old theme's pages always do.
+The guard *skips deleted pages*, so the clean sequence is:
+
+1. `sync-theme --theme <slug> --publish none` — creates + compiles the new theme; note its theme id.
+2. `DELETE /sites/{id}/pages/{pageId}` for each existing page (tombstones the old custom blocks). Standard/theme-agnostic blocks don't need this.
+3. `PATCH /sites/{id}` `{ "themeId": "<new-theme-id>" }`.
+4. `apply-seed --wipe` — custom blocks now validate against the new active theme.
+5. `sync-theme --theme <slug> --site <id> --publish preview`.
 
 ## 5. Preview publish lives at
 
@@ -185,6 +246,13 @@ bun scripts/cms/visual-parity.ts \
   --out parity-<slug>.md \
   [--screenshots --out-dir parity/]
 ```
+
+> Prereq: `visual-parity.ts` (and any Playwright render of a JS/SPA reference)
+> drives Playwright Chromium. If you see `Executable doesn't exist …
+> chromium_headless_shell-<n>`, run `npx playwright install chromium` once. A
+> JS-rendered reference (React/Vue SPA) renders fine under Playwright — and its
+> JS bundle is often the cleanest source of the exact copy + (Tailwind-class)
+> design spec, better than scraping the DOM.
 
 The manifest is a small JSON file naming selector pairs for each section you care about (hero, headline, eyebrow, primary CTA, video tile, creds row, header pill, …):
 
@@ -205,21 +273,51 @@ Output is a markdown report with one diff table per section: rect (w×h @ x,y), 
 
 When live's selector is unknown, start with a broad query like `header, [class*="nav"]` and refine after the first run shows which element matched.
 
+## 7. site-mirror — automated, pixel-verified mirroring (self-contained tool)
+
+`tools/site-mirror/` (in this skill) automates this whole loop and adds the
+pieces the manual flow lacks: **component generation**, a **fully-local Astro
+build** (no Convex), and **true pixel diffing**. It's the Option-C hybrid:
+deterministic capture + componentizer for the easy 90%, LLM repair only on the
+regions pixelmatch flags. See `tools/site-mirror/README.md` for the architecture.
+
+It is **self-contained and runs outside the circeaura repo** — it carries a
+committed `vendor/` snapshot (the bundled `@circeaura/cms-theme-compile` +
+`repo-themes/_shared`) and its own `package.json`, so `bun install` is the only
+setup. Refresh the snapshot from a checkout with `./sync-vendor.sh`.
+
+Working today (`verify`): render an existing theme + seed **locally** via the
+same `compileThemeSource` + `draftPage` path the platform uses, then pixelmatch
+every page against the live source and report per-region diffs.
+
+```bash
+cd tools/site-mirror && bun install
+bun cli.mjs verify --theme <theme-dir> --seed <seed.ts> --reference <live-url> --out ./out
+```
+
+Key finding baked into the tool: full-page pixelmatch is dominated by **cumulative
+vertical drift** (small per-band height diffs accumulate), so the actionable gate
+is **per-band anchored** comparison + the region clusters — not a single page %.
+Capture → componentize → repair → upload stages are specified in the README.
+
 ## Tooling reference
 
 | Script | Purpose |
 |---|---|
 | `scripts/cms/migrate-external-assets.ts` | Pull external CDN URLs into Synatra CMS, rewrite the seed |
 | `scripts/cms/apply-site-seed.ts`         | Push the content seed into Convex |
-| `scripts/cms/sync-theme.ts`              | Zip + upload the theme package, optionally trigger publish |
+| `scripts/cms/sync-theme.ts`              | Zip + upload the theme package; on `--publish`, wait for the compile to reach `ready`, then publish |
 | `scripts/cms/upload-asset.ts`            | One-off asset upload (when you don't want to edit the seed yet) |
 | `scripts/cms/visual-parity.ts`           | Side-by-side structured layout diff (Playwright) |
+| `tools/site-mirror/` (in this skill)     | Self-contained tool: local Astro build + pixel-diff (`verify`); generate/upload stages in progress. Runs outside the repo. |
 
-All scripts read API credentials from `~/.config/circeaura/assistant-workspaces.json`. The `dev` workspace key is the default.
+All `scripts/cms/*` read API credentials from `~/.config/circeaura/assistant-workspaces.json`. The `dev` workspace key is the default. `tools/site-mirror` needs no credentials for its local `verify` loop; only its (future) upload stage does.
 
 ## Failure modes worth remembering
 
 - **API key 401 on every endpoint** — assistant key was revoked or rotated server-side. Refresh `assistant-workspaces.json` before continuing.
+- **`apply-seed` 400 `ArgumentValidationError` / "Too small" on `.manifest.themeSettings`** — `cmsThemeSettingsValidator` is strict: `schemaVersion`, `headerLinks`, `headerPrimaryCta`, `footerColumns` (**≥1 entry**, each with `heading` + ≥1 link) and `footerLegalText` are **required**, and **unknown keys are rejected**. There is no slot for a footer tagline, social links, or arbitrary footer link lists — put socials in `brandSettings.socialLinks` and the tagline in `brandSettings.footerText`, and render any bespoke footer entirely inside the theme's `SiteFooter` (still send one throwaway `footerColumns` entry to satisfy the validator). See `convex/cms/validators.ts`.
+- **`PATCH {themeId}` 4xx "does not support existing custom block type(s)"** — re-pointing a site to a new theme is blocked while it still holds the old theme's custom blocks. Delete the existing pages first (the guard skips deleted pages). See *4b. Re-theming a site that already has a theme*.
 - **Published page renders old data** — apply-seed merged instead of replacing. Re-run with `--wipe`.
 - **Asset 404 after publish** — publisher couldn't find an `*AssetId` reference for that URL, so the blob wasn't copied to R2. Confirm the field name ends with `AssetId` and that the asset exists in `assets` storage (not stuck in the upload-pending state).
 - **CSS change didn't take effect** — Astro scoped CSS doesn't reach DOM elements created by inline `<script>`. Use inline `style` attributes on JS-created elements OR portal modals to `document.body` to escape transformed containing blocks.

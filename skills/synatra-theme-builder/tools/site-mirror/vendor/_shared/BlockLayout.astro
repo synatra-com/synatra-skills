@@ -1,0 +1,62 @@
+---
+/**
+ * Section layout wrapper, modelled on HubSpot's `dnd_section`.
+ *
+ * Wraps each block in a full-bleed band whose background (color / image
+ * `cover` / video) fills the SEGMENT — its natural content height — not the
+ * viewport. The block's content is centered inside a max-width container.
+ *
+ * Per-block values live in `block.data.layout`; unset values inherit the
+ * theme's `layoutDefaults`, which fall back to BLOCK_LAYOUT_FALLBACK. All
+ * cascade logic lives in `./blockLayout.ts` (a copy of the canonical
+ * shared-config module, drift-guarded by a test).
+ */
+import {
+  resolveBlockLayout,
+  blockLayoutToCss,
+  styleRecordToString,
+  type CmsBlockLayout,
+  type CmsLayoutDefaults,
+} from "./blockLayout";
+
+interface Props {
+  layout?: CmsBlockLayout;
+  defaults?: CmsLayoutDefaults;
+  /**
+   * A+ section id. Present only for real sections (not implicit single-block
+   * bands). Tags the band so the editor preview bridge can patch its inline
+   * styles in place on a section-layout edit, without an iframe reload.
+   */
+  sectionId?: string;
+}
+
+const { layout, defaults, sectionId } = Astro.props;
+const resolved = resolveBlockLayout(layout, defaults);
+const { section, content, overlay } = blockLayoutToCss(resolved);
+const sectionStyle = styleRecordToString(section);
+const contentStyle = styleRecordToString(content);
+const overlayStyle = overlay ? styleRecordToString(overlay) : null;
+const bgVideo = resolved.background.video;
+---
+
+<section class="sg-section" style={sectionStyle} data-cms-section data-cms-section-id={sectionId}>
+  {bgVideo ? (
+    <video
+      class="sg-section__bg-video"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="auto"
+      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;"
+    >
+      <source src={bgVideo.url} type="video/mp4" />
+    </video>
+  ) : null}
+  {overlayStyle ? (
+    <div class="sg-section__overlay" style={overlayStyle} data-cms-section-overlay aria-hidden="true"></div>
+  ) : null}
+  <div class="sg-section__content" style={`position:relative;z-index:1;${contentStyle}`} data-cms-section-content>
+    <slot />
+  </div>
+</section>

@@ -69,6 +69,11 @@ Key consequences:
 
 - **A theme only renders once `packageCompiledStatus === "ready"`.** `pending` /
   `building` means it hasn't finished; `failed` carries a `packageCompiledError`.
+- **Publishing is gated on `ready`.** A publish snapshots a *static* render of
+  whatever bundle exists at that instant, so publishing mid-compile would freeze
+  the unthemed fallback. `sync-theme --publish` waits for the compile first, and
+  `POST /sites/{id}/publish` returns `409 COMPILE_NOT_READY` until the site's
+  active theme is compiled-and-ready for its current package.
 - **Validation and compilation are different gates.** Validation (fast, at
   upload) checks the file/dependency contract. Compilation (in the renderer)
   actually builds your components. Both must pass.
@@ -263,10 +268,14 @@ Quicker structural checks:
 # Upload + compile into a workspace (no site publish yet):
 bun scripts/cms/sync-theme.ts --theme <slug> --workspace <dev|staging> --publish none
 
-# Watch it reach ready:
+# Watch it reach ready (only needed for --publish none; --publish preview waits for you):
 npx convex data synatra_cms_themes --env-file=.env.<staging> --limit 5 | grep <slug>
 #   packageCompiledStatus: pending → building → ready
 ```
+
+With `--publish preview` (or `production`), `sync-theme` polls the compile to
+`ready` for you before publishing — no manual `convex data` watch needed on the
+publish path.
 
 Then select the theme for a site in the editor, seed content, and publish to
 preview. Preview lives at `https://<env>--<site-slug>--preview.synatra.tech/`.

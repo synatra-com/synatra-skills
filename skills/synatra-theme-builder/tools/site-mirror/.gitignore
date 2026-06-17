@@ -1,0 +1,6 @@
+# Installed by the consumer via `bun install` — not committed.
+node_modules/
+# Transient compile work + render output.
+.work/
+out/
+tmp/
