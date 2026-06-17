@@ -14,6 +14,110 @@
 SYNATRA_ASSISTANT_CONFIG_FILE="${SYNATRA_ASSISTANT_CONFIG_FILE:-${HOME}/.config/circeaura/assistant-workspaces.json}"
 SYNATRA_OPENCLAW_CONFIG_FILE="${SYNATRA_OPENCLAW_CONFIG_FILE:-${HOME}/.openclaw/openclaw.json}"
 
+# ── synatra-skills update notifier ─────────────────────────────────────────
+# Prints "update available" on stderr when the local synatra-skills clone is
+# behind origin/HEAD. Follows the npm / gh / pip pattern: the network probe
+# runs detached in the background and the cached result is shown on the NEXT
+# invocation, so the current command is never blocked.
+#
+# Knobs (all optional):
+#   SYNATRA_SKILLS_NO_UPDATE_CHECK=1      hard-disable.
+#   SYNATRA_SKILLS_DIR=<path>             local clone to compare against; default
+#                                          is auto-detected from this script's
+#                                          location.
+#   SYNATRA_SKILLS_UPDATE_REMOTE=<url>    remote to probe (default: public repo).
+#   SYNATRA_SKILLS_UPDATE_CACHE_TTL=<sec> recheck interval (default: 86400 = 24h).
+#
+# Auto-skipped: CI environments ($CI / $GITHUB_ACTIONS / $GITLAB_CI), or when
+# `git` isn't on PATH. Portable across macOS, Linux, Git Bash, and WSL —
+# uses both BSD (`stat -f %m`) and GNU (`stat -c %Y`) stat syntax.
+SYNATRA_SKILLS_UPDATE_REMOTE="${SYNATRA_SKILLS_UPDATE_REMOTE:-https://git.circeaura.com/synatra/synatra-skills.git}"
+SYNATRA_SKILLS_UPDATE_CACHE_TTL="${SYNATRA_SKILLS_UPDATE_CACHE_TTL:-86400}"
+
+_synatra_skills_cache_file() {
+  printf '%s' "${XDG_CACHE_HOME:-$HOME/.cache}/synatra-skills/last-check"
+}
+
+_synatra_skills_mtime() {
+  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || printf 0
+}
+
+# Locate the synatra-skills clone this script lives inside. Honours the
+# SYNATRA_SKILLS_DIR override; otherwise asks git for the toplevel containing
+# this file AND verifies it's actually a synatra-skills checkout (not the
+# canonical CirceAura repo where this file is co-developed). Without that
+# verification, the canonical author would see a permanent "update available"
+# nag comparing CirceAura's HEAD against synatra-skills.git's HEAD.
+_synatra_skills_local_clone() {
+  if [[ -n "${SYNATRA_SKILLS_DIR:-}" && -d "${SYNATRA_SKILLS_DIR}/.git" ]]; then
+    printf '%s' "$SYNATRA_SKILLS_DIR"
+    return 0
+  fi
+  local here top origin
+  here=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd -P) || return 1
+  top=$(git -C "$here" rev-parse --show-toplevel 2>/dev/null) || return 1
+  # Only treat the toplevel as a synatra-skills clone when its origin actually
+  # points at a synatra-skills remote — protects authors editing this file in
+  # CirceAura from a meaningless self-comparison.
+  origin=$(git -C "$top" config --get remote.origin.url 2>/dev/null) || return 1
+  case "$origin" in
+    *synatra-skills*) ;;  # matches https://…/synatra-skills.git and SSH form
+    *) return 1 ;;
+  esac
+  printf '%s' "$top"
+}
+
+check_synatra_skills_update() {
+  # Hard opt-outs first — never spend cycles on a "no".
+  [[ -n "${SYNATRA_SKILLS_NO_UPDATE_CHECK:-}" ]] && return 0
+  [[ -n "${CI:-}" || -n "${GITHUB_ACTIONS:-}" || -n "${GITLAB_CI:-}" ]] && return 0
+  command -v git >/dev/null 2>&1 || return 0
+
+  local cache_file
+  cache_file=$(_synatra_skills_cache_file)
+  mkdir -p "$(dirname "$cache_file")" 2>/dev/null || return 0
+
+  # Show whatever the previous async probe left. Empty file = "no update";
+  # absent file = "never checked".
+  if [[ -s "$cache_file" ]]; then
+    cat "$cache_file" >&2
+  fi
+
+  # Skip the network probe if we re-checked within the TTL.
+  if [[ -f "$cache_file" ]]; then
+    local now mtime
+    now=$(date +%s)
+    mtime=$(_synatra_skills_mtime "$cache_file")
+    (( now - mtime < SYNATRA_SKILLS_UPDATE_CACHE_TTL )) && return 0
+  fi
+
+  # Detached background probe — never blocks the foreground command. Its
+  # result is what the NEXT invocation will read above.
+  local local_clone
+  if ! local_clone=$(_synatra_skills_local_clone); then
+    : > "$cache_file" 2>/dev/null || true
+    return 0
+  fi
+
+  (
+    local remote_sha local_sha
+    remote_sha=$(git ls-remote --quiet "$SYNATRA_SKILLS_UPDATE_REMOTE" HEAD 2>/dev/null \
+      | awk 'NR==1 {print $1}')
+    local_sha=$(git -C "$local_clone" rev-parse HEAD 2>/dev/null)
+    if [[ -n "$remote_sha" && -n "$local_sha" && "$remote_sha" != "$local_sha" ]]; then
+      # Plain ASCII so the message renders cleanly in any console (incl.
+      # legacy Windows cmd.exe and captured-stderr in agent harnesses).
+      printf '[synatra-skills] update available — run: git -C %s pull\n  (silence with: export SYNATRA_SKILLS_NO_UPDATE_CHECK=1)\n' \
+        "$local_clone" > "$cache_file" 2>/dev/null || true
+    else
+      : > "$cache_file" 2>/dev/null || true
+    fi
+  ) >/dev/null 2>&1 &
+  disown 2>/dev/null || true
+
+  return 0
+}
+
 read_neutral_workspace_entry() {
   local env="$1"
   local config_file="$2"
@@ -94,6 +198,10 @@ read_openclaw_workspace_entry() {
 
 resolve_synatra_env() {
   local env="${1:-}"
+
+  # Non-blocking: print any cached update nudge from the previous probe and
+  # kick off a fresh background probe at most once per cache-TTL.
+  check_synatra_skills_update
 
   # Environment variables are first so CI/session overrides are explicit.
   case "$env" in
