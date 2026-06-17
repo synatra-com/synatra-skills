@@ -10,6 +10,7 @@
   "scripts": {
     "verify": "bun cli.mjs verify",
     "test": "bun test",
+    "smoke": "bun smoke.mjs",
     "sync-vendor": "./sync-vendor.sh"
   },
   "dependencies": {

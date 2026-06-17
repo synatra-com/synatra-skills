@@ -1,0 +1,404 @@
+---
+/**
+ * MarketingBlockRenderer — REQUIRED. Renders every block on a page via
+ * `<MarketingBlockRenderer type={block.type} data={block.data} />`.
+ *
+ * Custom blocks (declared in cms-theme.manifest.json) are implemented here and
+ * reproduce the CirceAura source site's exact markup/computed styles. Anything
+ * else falls through to the shared StandardBlocks library.
+ */
+import StandardBlocks from "../../_shared/standard-blocks/StandardBlocks.astro";
+
+interface Props {
+  type: string;
+  data: Record<string, any>;
+}
+const { type, data } = Astro.props;
+
+type IconCard = {
+  iconPaths?: string[];
+  iconStroke?: number;
+  title?: string;
+  description?: string;
+  features?: string[];
+  highlighted?: boolean;
+};
+
+const cards: IconCard[] = Array.isArray(data?.cards) ? data.cards : [];
+// Source layout: first up-to-5 cards flow in the grid; a highlighted card is
+// pulled out and rendered last inside a spanning wrapper.
+const flowCards = cards.filter((c) => !c.highlighted).slice(0, 5);
+const highlightedCard = cards.find((c) => c.highlighted);
+
+const aboutParagraphs: string[] = Array.isArray(data?.paragraphs) ? data.paragraphs : [];
+const aboutHighlights: IconCard[] = Array.isArray(data?.highlights) ? data.highlights : [];
+
+const CHECK_PATH =
+  "M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z";
+---
+
+{type === "caHero" ? (
+  <section class="ca-hero" data-cms-block="caHero">
+    <div class="ca-container ca-hero__inner">
+      <h1 class="ca-hero__headline">{data?.headline}</h1>
+      {data?.subheadline ? <p class="ca-hero__sub">{data.subheadline}</p> : null}
+      {data?.ctaLabel && data?.ctaHref ? (
+        <a class="ca-btn ca-btn--lg ca-btn--onDark" href={data.ctaHref}>{data.ctaLabel}</a>
+      ) : null}
+    </div>
+  </section>
+) : type === "caFeatureGrid" ? (
+  <section class="ca-features" data-cms-block="caFeatureGrid">
+    <div class="ca-container">
+      {data?.sectionTitle ? (
+        <div class="ca-features__head">
+          <h2 class="ca-section-title">{data.sectionTitle}</h2>
+        </div>
+      ) : null}
+      <div class="ca-features__grid">
+        {flowCards.map((c) => (
+          <article class="ca-card">
+            <div class="ca-card__top">
+              <span class="ca-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={c.iconStroke ?? 1.5} class="ca-icon" aria-hidden="true">
+                  {(c.iconPaths ?? []).map((d) => (
+                    <path stroke-linecap="round" stroke-linejoin="round" d={d} />
+                  ))}
+                </svg>
+              </span>
+              <h3 class="ca-card__title">{c.title}</h3>
+            </div>
+            <p class="ca-card__desc">{c.description}</p>
+            <ul class="ca-card__list">
+              {(c.features ?? []).map((f) => (
+                <li class="ca-card__li">
+                  <svg viewBox="0 0 20 20" fill="currentColor" class="ca-card__check" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={CHECK_PATH} /></svg>
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+        {highlightedCard ? (
+          <div class="ca-features__highlight-wrap">
+            <article class="ca-card ca-card--highlight">
+              <div class="ca-card__top ca-card__top--highlight">
+                <span class="ca-card__icon ca-card__icon--highlight">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={highlightedCard.iconStroke ?? 1.5} class="ca-icon" aria-hidden="true">
+                    {(highlightedCard.iconPaths ?? []).map((d) => (
+                      <path stroke-linecap="round" stroke-linejoin="round" d={d} />
+                    ))}
+                  </svg>
+                </span>
+              </div>
+              <h3 class="ca-card__title ca-card__title--highlight">{highlightedCard.title}</h3>
+              <p class="ca-card__desc ca-card__desc--highlight">{highlightedCard.description}</p>
+              <ul class="ca-card__list">
+                {(highlightedCard.features ?? []).map((f) => (
+                  <li class="ca-card__li">
+                    <svg viewBox="0 0 20 20" fill="currentColor" class="ca-card__check ca-card__check--highlight" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={CHECK_PATH} /></svg>
+                    <span class="ca-card__litext--highlight">{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  </section>
+) : type === "caAbout" ? (
+  <section class="ca-about" data-cms-block="caAbout">
+    <div class="ca-container">
+      <div class="ca-about__head">
+        <h2 class="ca-section-title">{data?.heading}</h2>
+        {data?.subheading ? <p class="ca-about__sub">{data.subheading}</p> : null}
+      </div>
+      <div class="ca-about__grid">
+        <div>
+          {data?.imageUrl ? (
+            <img class="ca-about__img" src={data.imageUrl} alt={data?.imageAlt ?? ""} />
+          ) : null}
+        </div>
+        <div class="ca-about__copy">
+          {aboutParagraphs.map((p) => <p class="ca-about__p">{p}</p>)}
+          {aboutHighlights.length > 0 ? (
+            <ul class="ca-about__list">
+              {aboutHighlights.map((h) => (
+                <li class="ca-about__li">
+                  <span class="ca-about__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={h.iconStroke ?? 1.5} class="ca-about__iconsvg" aria-hidden="true">
+                      {(h.iconPaths ?? []).map((d) => (
+                        <path stroke-linecap="round" stroke-linejoin="round" d={d} />
+                      ))}
+                    </svg>
+                  </span>
+                  <span class="ca-about__litext">{h.title}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  </section>
+) : type === "caContact" ? (
+  <section class="ca-contact" data-cms-block="caContact">
+    <div class="ca-container">
+      <div class="ca-contact__head">
+        <h2 class="ca-section-title">{data?.heading}</h2>
+        {data?.subheading ? <p class="ca-contact__sub">{data.subheading}</p> : null}
+      </div>
+      <div class="ca-contact__card">
+        <form class="ca-contact__form" data-ca-contact>
+          <div>
+            <label class="ca-contact__label" for="ca-fullName">Full Name</label>
+            <input class="ca-contact__input" type="text" name="fullName" id="ca-fullName" placeholder="Your Name" required />
+          </div>
+          <div>
+            <label class="ca-contact__label" for="ca-email">Email Address</label>
+            <input class="ca-contact__input" type="email" name="email" id="ca-email" placeholder="you@example.com" required />
+          </div>
+          <div>
+            <label class="ca-contact__label" for="ca-message">Message</label>
+            <textarea class="ca-contact__input" name="message" id="ca-message" rows="4" placeholder="Your message..." required></textarea>
+          </div>
+          <div>
+            <button type="submit" class="ca-btn ca-btn--lg ca-btn--primary" style="width:100%">{data?.submitLabel ?? "Send Message"}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+) : type === "caProse" ? (
+  <section class="ca-prose-section" data-cms-block="caProse">
+    <div class="ca-prose-wrap">
+      {data?.title ? <h1 class="ca-prose__title">{data.title}</h1> : null}
+      {data?.lastUpdated ? <p class="ca-prose__updated"><strong>Last updated:</strong> {data.lastUpdated}</p> : null}
+      <div class="ca-prose" set:html={typeof data?.html === "string" ? data.html : ""} />
+    </div>
+  </section>
+) : (
+  <StandardBlocks type={type} data={data} />
+)}
+
+{type === "caContact" ? (
+  <script is:inline>
+    {`(function(){var f=document.querySelector('[data-ca-contact]');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();alert('Message sent! (This is a demo)');f.reset();});})();`}
+  </script>
+) : null}
+
+<style>
+  /* ───────── caHero ───────── */
+  .ca-hero {
+    background-image: linear-gradient(to bottom right, var(--ca-blue-700), var(--ca-blue-600), var(--ca-cyan));
+    color: #fff;
+    padding: 5rem 0;
+  }
+  @media (min-width: 768px) { .ca-hero { padding: 8rem 0; } }
+  .ca-hero__inner { text-align: center; }
+  .ca-hero__headline {
+    font-weight: 800;
+    font-size: 2.25rem;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    color: #fff;
+  }
+  .ca-hero__sub {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    color: var(--ca-blue-100);
+    margin: 0 auto 2.5rem;
+    max-width: 48rem;
+  }
+  @media (min-width: 640px) {
+    .ca-hero__headline { font-size: 3rem; }
+    .ca-hero__sub { font-size: 1.25rem; }
+  }
+  @media (min-width: 768px) {
+    .ca-hero__headline { font-size: 3.75rem; }
+    .ca-hero__sub { font-size: 1.5rem; line-height: 2rem; }
+  }
+
+  /* ───────── Shared section title ───────── */
+  .ca-section-title {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--ca-slate-800);
+  }
+  @media (min-width: 1024px) { .ca-section-title { font-size: 2.25rem; } }
+
+  /* ───────── caFeatureGrid ───────── */
+  .ca-features { padding: 4rem 0; background: var(--ca-slate-50); }
+  @media (min-width: 1024px) { .ca-features { padding: 6rem 0; } }
+  .ca-features__head { text-align: center; margin-bottom: 3rem; }
+  @media (min-width: 1024px) { .ca-features__head { margin-bottom: 4rem; } }
+  .ca-features__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  @media (min-width: 768px) { .ca-features__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .ca-features__grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 768px) { .ca-features__highlight-wrap { grid-column: span 2; } }
+  @media (min-width: 1024px) { .ca-features__highlight-wrap { grid-column: span 1; } }
+
+  .ca-card {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+    border: 1px solid var(--ca-slate-200);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .ca-card--highlight {
+    background: var(--ca-teal);
+    color: #fff;
+    border: none;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+  }
+  .ca-card__top { display: flex; align-items: center; margin-bottom: 1rem; }
+  .ca-card__top--highlight { gap: 0.75rem; }
+  .ca-card__icon {
+    display: inline-flex;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--ca-blue-50);
+    color: var(--ca-blue-600);
+  }
+  .ca-card__icon--highlight { background: rgba(255,255,255,0.2); color: #fff; }
+  .ca-icon { width: 1.5rem; height: 1.5rem; }
+  .ca-card__title {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: var(--ca-slate-800);
+    margin-left: 1rem;
+  }
+  .ca-card__title--highlight {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    color: #fff;
+    margin-left: 0;
+    margin-bottom: 0.5rem;
+  }
+  .ca-card__desc {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    margin-bottom: 1rem;
+    flex-grow: 1;
+    color: var(--ca-slate-600);
+  }
+  .ca-card__desc--highlight { color: var(--ca-teal-100); }
+  .ca-card__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .ca-card__li { display: flex; align-items: flex-start; }
+  .ca-card__check {
+    width: 1rem; height: 1rem;
+    margin-right: 0.5rem; margin-top: 0.25rem;
+    flex-shrink: 0;
+    color: var(--ca-blue-500);
+  }
+  .ca-card__check--highlight { color: #fff; }
+  .ca-card__li span { font-size: 0.875rem; line-height: 1.25rem; color: var(--ca-slate-500); }
+  .ca-card__litext--highlight { color: var(--ca-teal-50) !important; }
+
+  /* ───────── caAbout ───────── */
+  .ca-about { padding: 4rem 0; background: #fff; }
+  @media (min-width: 1024px) { .ca-about { padding: 6rem 0; } }
+  .ca-about__head { text-align: center; margin-bottom: 3rem; }
+  @media (min-width: 1024px) { .ca-about__head { margin-bottom: 4rem; } }
+  .ca-about__sub {
+    margin: 1rem auto 0;
+    font-size: 1.125rem;
+    color: var(--ca-slate-600);
+    max-width: 42rem;
+  }
+  .ca-about__grid { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .ca-about__grid { grid-template-columns: repeat(2, 1fr); } }
+  .ca-about__img {
+    width: 100%;
+    border-radius: 0.5rem;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .ca-about__copy { display: flex; flex-direction: column; gap: 1.5rem; }
+  .ca-about__p { font-size: 1.125rem; color: var(--ca-slate-700); }
+  .ca-about__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+  .ca-about__li { display: flex; align-items: center; }
+  .ca-about__icon {
+    flex-shrink: 0;
+    width: 2rem; height: 2rem;
+    background: var(--ca-blue-50);
+    border-radius: 9999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-right: 0.75rem;
+    color: var(--ca-blue-600);
+  }
+  .ca-about__iconsvg { width: 1.25rem; height: 1.25rem; }
+  .ca-about__litext { color: var(--ca-slate-700); font-weight: 500; }
+
+  /* ───────── caContact ───────── */
+  .ca-contact { padding: 4rem 0; background: var(--ca-slate-50); }
+  @media (min-width: 1024px) { .ca-contact { padding: 6rem 0; } }
+  .ca-contact__head { max-width: 42rem; margin: 0 auto 3rem; text-align: center; }
+  @media (min-width: 1024px) { .ca-contact__head { margin-bottom: 4rem; } }
+  .ca-contact__sub { margin-top: 1rem; font-size: 1.125rem; color: var(--ca-slate-600); }
+  .ca-contact__card {
+    max-width: 36rem;
+    margin: 0 auto;
+    background: #fff;
+    padding: 2rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+    border: 1px solid var(--ca-slate-200);
+  }
+  @media (min-width: 640px) { .ca-contact__card { padding: 2.5rem; } }
+  .ca-contact__form { display: flex; flex-direction: column; gap: 1.5rem; }
+  .ca-contact__label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--ca-slate-700); margin-bottom: 0.25rem; }
+  .ca-contact__input {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--ca-slate-300);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+    font-size: 0.875rem;
+    font-family: inherit;
+    color: var(--ca-slate-800);
+  }
+  .ca-contact__input:focus {
+    outline: none;
+    border-color: var(--ca-blue-500);
+    box-shadow: 0 0 0 1px var(--ca-blue-500);
+  }
+
+  /* ───────── caProse (legal pages) ───────── */
+  .ca-prose-section { background: #fff; }
+  .ca-prose-wrap {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 4rem 1rem;
+  }
+  @media (min-width: 640px) { .ca-prose-wrap { padding-left: 1.5rem; padding-right: 1.5rem; } }
+  @media (min-width: 1024px) { .ca-prose-wrap { padding: 6rem 2rem; } }
+  .ca-prose__title { font-size: 2.25rem; font-weight: 700; color: var(--ca-slate-800); margin-bottom: 2rem; }
+  .ca-prose__updated { color: var(--ca-slate-500); margin-bottom: 2rem; }
+  .ca-prose { color: var(--ca-slate-700); line-height: 1.7; }
+  .ca-prose :global(h2) {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--ca-slate-800);
+    margin: 2rem 0 1rem;
+    border-bottom: 2px solid var(--ca-slate-200);
+    padding-bottom: 0.5rem;
+  }
+  .ca-prose :global(h3) { font-size: 1.25rem; font-weight: 600; color: var(--ca-slate-800); margin: 1.5rem 0 0.75rem; }
+  .ca-prose :global(p) { margin: 0 0 1rem; color: var(--ca-slate-700); }
+  .ca-prose :global(ul) { list-style: disc; padding-left: 1.5rem; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .ca-prose :global(ol) { list-style: decimal; padding-left: 1.5rem; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .ca-prose :global(a) { color: var(--ca-blue-600); }
+  .ca-prose :global(a:hover) { color: var(--ca-blue-700); }
+  .ca-prose :global(strong) { font-weight: 600; color: var(--ca-slate-800); }
+</style>

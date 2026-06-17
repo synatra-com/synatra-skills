@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "themeSlug": "circeaura",
+  "themeVersion": "0.1.0",
+  "name": "CirceAura",
+  "description": "Marketing theme mirroring the CirceAura (Cook Solutions Limited) AI marketing site — gradient hero, blue/teal/cyan palette, Inter type, feature-card grids, about, contact, and prose legal pages.",
+  "category": "marketing",
+  "supportedBlockTypes": ["caHero", "caFeatureGrid", "caAbout", "caContact", "caProse"],
+  "customBlocks": [
+    {
+      "type": "caHero",
+      "label": "Gradient Hero",
+      "description": "Full-width blue→cyan gradient hero with headline, subheadline and a primary CTA.",
+      "fields": [
+        { "key": "headline", "label": "Headline", "type": "text" },
+        { "key": "subheadline", "label": "Subheadline", "type": "textarea" },
+        { "key": "ctaLabel", "label": "Button label", "type": "text" },
+        { "key": "ctaHref", "label": "Button link", "type": "text" }
+      ]
+    },
+    {
+      "type": "caFeatureGrid",
+      "label": "Feature Card Grid",
+      "description": "Responsive 3-column grid of feature cards with an optional highlighted (teal) card. Used for the home benefits grid and the Key Platform Areas section.",
+      "fields": [
+        { "key": "sectionTitle", "label": "Section title", "type": "text" },
+        { "key": "cards", "label": "Cards", "type": "json" }
+      ]
+    },
+    {
+      "type": "caAbout",
+      "label": "About Section",
+      "description": "Centered heading + subheading, then a two-column image / copy band with a checklist of highlights.",
+      "fields": [
+        { "key": "heading", "label": "Heading", "type": "text" },
+        { "key": "subheading", "label": "Subheading", "type": "textarea" },
+        { "key": "imageUrl", "label": "Image URL", "type": "text" },
+        { "key": "imageAssetId", "label": "Image asset id", "type": "text" },
+        { "key": "imageAlt", "label": "Image alt", "type": "text" },
+        { "key": "paragraphs", "label": "Paragraphs", "type": "json" },
+        { "key": "highlights", "label": "Highlights", "type": "json" }
+      ]
+    },
+    {
+      "type": "caContact",
+      "label": "Contact Form",
+      "description": "Centered heading + a card-wrapped contact form (name / email / message).",
+      "fields": [
+        { "key": "heading", "label": "Heading", "type": "text" },
+        { "key": "subheading", "label": "Subheading", "type": "textarea" },
+        { "key": "submitLabel", "label": "Submit button label", "type": "text" }
+      ]
+    },
+    {
+      "type": "caProse",
+      "label": "Prose / Legal",
+      "description": "A max-width prose container for long-form legal content (privacy, terms). Renders trusted HTML authored in the seed.",
+      "fields": [
+        { "key": "title", "label": "Title", "type": "text" },
+        { "key": "lastUpdated", "label": "Last updated", "type": "text" },
+        { "key": "html", "label": "Body HTML", "type": "textarea" }
+      ]
+    }
+  ],
+  "requiredSiteConfigVersion": 1
+}
