@@ -98,6 +98,7 @@ Conventions worth keeping:
   ```
   Any field whose key matches `assetId` or `*AssetId` is automatically copied to the published R2 bucket by the publisher.
 - The renderer template should treat block data as the source of truth. Never inline tenant copy in JSX.
+- **HTML output hygiene** — block/header/footer components must use `<style is:global>` with theme-prefixed (BEM) selectors, not Astro's default scoped `<style>` (which stamps `data-astro-cid-*` on every element including every `<svg>`/`<path>`); and repeated icons (a check used on every list item) belong in a single hidden `<symbol>` sprite in `BaseLayout`'s `<body>`, referenced from blocks via `<use href="#…" />`. See `theme-authoring-guide.md` §4.6 + the §8 anti-pattern. The bundled starter (`tools/site-mirror/templates/starter/`) ships these correctly.
 
 ## 2. Mirror brand + content
 

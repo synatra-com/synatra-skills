@@ -218,6 +218,66 @@ put `CmsText` *inside* it (Astro scopes styles to the owning component):
 
 See `docs/agents/cms-inline-editing.md` for the full inline-editing contract.
 
+### 4.6 HTML output hygiene
+
+The shipped HTML should be **clean**: no per-element `data-astro-cid-*` clutter
+and no repeated SVG icon paths inlined dozens of times per page. Two rules:
+
+**Use `<style is:global>` in block, header, and footer components.** Astro's
+default `<style>` is *scoped* — it stamps a `data-astro-cid-*` attribute on every
+element in the component's markup (including every `<svg>` and child `<path>`)
+to gate the scoped selectors. `BaseLayout` already uses `is:global`; the rest of
+your components must follow it. Without this, a single hero with a card grid can
+emit hundreds of `data-astro-cid-*` attributes for zero functional benefit.
+
+Going global means you lose Astro's selector auto-scoping, so **all selectors
+must be theme-prefixed** (BEM-style). That prefix is what prevents leaks into
+the `cms-*` standard-block library. For example:
+
+```astro
+<style is:global>
+  .ca-hero { /* … */ }
+  .ca-hero__headline { /* … */ }
+  /* NEVER: h1 { … } — would leak into every block on the page */
+</style>
+```
+
+When converting an existing scoped block, **unwrap any `:global(...)` to a bare
+selector** — global doesn't need it, and leaving it in is a syntax error in
+some Astro versions:
+
+```diff
+- .ca-prose :global(h2) { … }
++ .ca-prose h2          { … }
+```
+
+§4.5's "styled element in the block" rule still holds for `CmsText` —
+the styled element lives in your block; `CmsText` goes inside it.
+
+**Inline the same SVG path once via a sprite, reference it with `<use>`.** When
+your block renders the same icon for every item in a list (checkmarks in a
+feature card, arrows in a nav), defining it inline N times bloats the HTML.
+Define it once as a hidden `<symbol>` at the top of `BaseLayout`'s `<body>` and
+reference it from blocks:
+
+```astro
+{/* BaseLayout.astro */}
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="ca-icon-check" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M10 18a8 8 0 100-16 …" />
+    </symbol>
+  </svg>
+  <slot />
+</body>
+
+{/* MarketingBlockRenderer.astro */}
+<svg class="ca-card__check" aria-hidden="true"><use href="#ca-icon-check" /></svg>
+```
+
+Data-driven icons (a different icon per card) still go inline — the sprite is
+only for the *repeated* glyph case.
+
 ---
 
 ## 5. Pages, blocks & sections
@@ -346,6 +406,7 @@ is failing. Check `/render/site` (publish) and `/compile/theme` in Axiom for
 - ❌ Hard-coding brand colours in components. Use the `--brand-*` CSS variables.
 - ❌ Adding build deps or `postinstall` scripts. They're rejected.
 - ❌ Repointing an existing site to a theme that doesn't support its blocks.
+- ❌ Leaving block, header, or footer components on scoped `<style>` — they ship `data-astro-cid-*` on every element (incl. every `<svg>`/`<path>`) and bloat published HTML. Use `<style is:global>` with theme-prefixed selectors; see §4.6.
 
 ---
 
