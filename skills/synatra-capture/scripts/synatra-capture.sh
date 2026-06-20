@@ -48,6 +48,7 @@ Commands:
   create                  Create a durable context capture
   list                    List context captures
   get <captureId>         Get one context capture
+  delete <captureId>      Soft-delete one context capture (requires --confirm yes)
 
 create Options:
   --type <type>           thought|decision|session_summary|correction|preference|implementation_note|review_finding|rejected_approach|unresolved_question
@@ -221,7 +222,22 @@ create_capture() {
     } | with_entries(select(.value != null))')
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Creating context capture in ${BASE_URL}" >&2
-  api_json POST "${BASE_URL}/api/v1/synatra/context/captures" "$body"
+  local out
+  out=$(api_json POST "${BASE_URL}/api/v1/synatra/context/captures" "$body") || return 1
+  printf '%s\n' "$out"
+  # Loud, unmissable confirmation on stderr. The create response nests the id at
+  # .data.capture.captureId (NOT .data.id) with .data.deduped / .data.enrichmentQueued
+  # flags. Callers that misread the shape and blind-retry silently create DUPLICATE
+  # captures — and there is no delete in this tool. Print a parsed summary so success
+  # is never mistaken for failure.
+  printf '%s' "$out" | jq -r '
+    (.data.capture // .data) as $c
+    | "✓ capture " + ($c.captureId // $c.id // "?")
+      + " created (type=" + ($c.captureType // "?")
+      + ", deduped=" + (.data.deduped | if . == null then "?" else tostring end)
+      + ", enrichmentQueued=" + (.data.enrichmentQueued | if . == null then "?" else tostring end)
+      + "). Do NOT retry on a parse error — use `list`/`get` to verify; duplicates cannot be deleted via this tool."
+  ' >&2 2>/dev/null || true
 }
 
 list_captures() {
@@ -259,6 +275,32 @@ get_capture() {
   api_json GET "${BASE_URL}/api/v1/synatra/context/captures/${capture_id}"
 }
 
+delete_capture() {
+  local capture_id="${1:-}"
+  [[ $# -gt 0 ]] && shift
+  local confirm=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --confirm) confirm="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+
+  if [[ -z "$capture_id" ]]; then
+    echo "Error: capture ID is required" >&2
+    exit 1
+  fi
+  # Soft-delete is a destructive write and cannot be undone via this tool.
+  if [[ "$confirm" != "yes" ]]; then
+    echo "Error: 'delete' is a write operation; pass --confirm yes to proceed." >&2
+    echo "Note: this soft-deletes the capture and cannot be undone via this tool." >&2
+    exit 1
+  fi
+
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Deleting context capture in ${BASE_URL}" >&2
+  api_json DELETE "${BASE_URL}/api/v1/synatra/context/captures/${capture_id}"
+}
+
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:-}" ]]; then
   usage
   exit 0
@@ -270,5 +312,6 @@ case "${1:-}" in
   create) shift; create_capture "$@" ;;
   list) shift; list_captures "$@" ;;
   get) shift; get_capture "$@" ;;
+  delete) shift; delete_capture "$@" ;;
   *) echo "Error: unknown command '$1'" >&2; usage; exit 1 ;;
 esac

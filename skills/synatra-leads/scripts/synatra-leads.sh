@@ -63,13 +63,13 @@ Global Options:
 list Options:
   --pipeline-id <id>
   --stage-id <id>
+  --email <value>
   --owner-id <userId>
   --team-id <id>
   --territory-id <id>
   --contact-id <id>
   --form-id <id>
   --source <value>
-  --qualification-status <value>
   --search <term>
   --score-min <n>
   --score-max <n>
@@ -94,7 +94,6 @@ create Options:
   --territory-id <id>
   --source <value>
   --score <n>
-  --qualification-status <value>
   --form-id <id>
   --utm-source <text>
   --utm-medium <text>
@@ -116,7 +115,7 @@ Examples:
   synatra-leads.sh list --search acme --limit 20
   synatra-leads.sh get LEAD-ID
   synatra-leads.sh create --email "prospect@example.com" --first-name "Pat" --last-name "Lee"
-  synatra-leads.sh update LEAD-ID --qualification-status sql --score 75 --tag qualified
+  synatra-leads.sh update LEAD-ID --score 75 --tag qualified
   synatra-leads.sh delete LEAD-ID
 USAGE
 }
@@ -301,13 +300,13 @@ build_list_url() {
     case "$1" in
       --pipeline-id) add_query_param "lifecyclePipelineId" "$2"; shift 2 ;;
       --stage-id) add_query_param "lifecycleStageId" "$2"; shift 2 ;;
+      --email) add_query_param "email" "$2"; shift 2 ;;
       --owner-id) add_query_param "ownerId" "$2"; shift 2 ;;
       --team-id) add_query_param "teamId" "$2"; shift 2 ;;
       --territory-id) add_query_param "territoryId" "$2"; shift 2 ;;
       --contact-id) add_query_param "contactId" "$2"; shift 2 ;;
       --form-id) add_query_param "formId" "$2"; shift 2 ;;
       --source) add_query_param "source" "$2"; shift 2 ;;
-      --qualification-status) add_query_param "qualificationStatus" "$2"; shift 2 ;;
       --search) add_query_param "search" "$2"; shift 2 ;;
       --score-min) add_query_param "scoreMin" "$2"; shift 2 ;;
       --score-max) add_query_param "scoreMax" "$2"; shift 2 ;;
@@ -341,7 +340,6 @@ build_lead_payload() {
   local territory_id=""
   local source=""
   local score=""
-  local qualification_status=""
   local form_id=""
   local utm_source=""
   local utm_medium=""
@@ -367,7 +365,6 @@ build_lead_payload() {
       --territory-id) territory_id="$2"; shift 2 ;;
       --source) source="$2"; shift 2 ;;
       --score) score="$2"; shift 2 ;;
-      --qualification-status) qualification_status="$2"; shift 2 ;;
       --form-id) form_id="$2"; shift 2 ;;
       --utm-source) utm_source="$2"; shift 2 ;;
       --utm-medium) utm_medium="$2"; shift 2 ;;
@@ -415,7 +412,6 @@ build_lead_payload() {
   fi
   payload=$(add_string_field "$payload" "source" "$source")
   payload=$(add_number_field "$payload" "score" "$score")
-  payload=$(add_string_field "$payload" "qualificationStatus" "$qualification_status")
   payload=$(add_string_field "$payload" "formId" "$form_id")
   payload=$(add_string_field "$payload" "utmSource" "$utm_source")
   payload=$(add_string_field "$payload" "utmMedium" "$utm_medium")

@@ -15,6 +15,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { seedToPayload } from "./lib/seed-to-payload.mjs";
 import { serveDir, comparePages } from "./lib/compare.mjs";
 import { pagePathFor } from "./lib/page-path.mjs";
+import { renderTheme, runBehaviors } from "./behaviors.mjs";
+import { runStyles } from "./styles.mjs";
+import { runParity, reportParity } from "./parity.mjs";
 
 // Self-contained: the worker + vendored _shared travel with this dir, so the
 // tool runs outside the circeaura repo.
@@ -110,8 +113,11 @@ async function cmdVerify(args) {
   // Verdict is driven by the structural ratio; raw is informational.
   let worst = 0;
   for (const res of results) {
-    await writeFile(path.join(diffDir, `diff-${res.name}.png`), res.diffPng);
-    await writeFile(path.join(diffDir, `structural-${res.name}.png`), res.structuralDiffPng);
+    // Nested slugs (e.g. "solutions/productivity") contain "/" — flatten so the
+    // diff PNG lands as a single file, not a missing nested dir.
+    const safe = res.name.replace(/\//g, "__");
+    await writeFile(path.join(diffDir, `diff-${safe}.png`), res.diffPng);
+    await writeFile(path.join(diffDir, `structural-${safe}.png`), res.structuralDiffPng);
     const sPct = res.structuralRatio * 100;
     const rPct = res.diffRatio * 100;
     worst = Math.max(worst, sPct);
@@ -127,18 +133,98 @@ async function cmdVerify(args) {
   console.log(`\n${worst < 0.5 ? "✅ structurally pixel-perfect" : worst < 2 ? "⚠️ close — see regions" : "❌ divergent — see regions"} (worst structural ${worst.toFixed(2)}%)\n`);
 }
 
+// `behaviors` — the interaction gate the static pixel diff can't cover. Renders
+// the theme+seed, serves it, and drives real input (hover/click/keyboard/scroll)
+// asserting on interactive state. Deterministic (animations off + state-polling).
+async function cmdBehaviors(args) {
+  for (const req of ["theme", "seed"]) {
+    if (typeof args[req] !== "string") throw new Error(`missing required --${req} <value>`);
+  }
+  const outDir = path.resolve(typeof args.out === "string" ? args.out : "tmp/site-mirror/behaviors");
+  console.log(`\n▶ rendering ${path.basename(path.resolve(args.theme))} locally for behavior checks…`);
+  const siteDir = await renderTheme(args.theme, args.seed, outDir);
+  console.log(`\n▶ driving interactions (hover/click/keyboard/scroll)…\n`);
+  const srv = await serveDir(siteDir);
+  let results;
+  try { results = await runBehaviors(srv.origin); } finally { await srv.close(); }
+  let fails = 0;
+  for (const [ok, name] of results) { console.log(`  ${ok ? "✅" : "❌"} ${name}`); if (!ok) fails++; }
+  console.log(`\n${fails ? "❌" : "✅"} ${results.length - fails}/${results.length} behavior checks passed\n`);
+  if (fails) process.exitCode = 1;
+}
+
+// `styles` — computed-style + geometry parity vs live (HTML/style level).
+async function cmdStyles(args) {
+  for (const req of ["theme", "seed", "manifest"]) {
+    if (typeof args[req] !== "string") throw new Error(`missing required --${req} <value>`);
+  }
+  const pageKey = typeof args.page === "string" ? args.page : "about";
+  const outDir = path.resolve(typeof args.out === "string" ? args.out : "tmp/site-mirror/styles");
+  console.log(`\n▶ rendering for computed-style diff…`);
+  const siteDir = await renderTheme(args.theme, args.seed, outDir);
+  const srv = await serveDir(siteDir);
+  try {
+    const opts = { worklistPath: args.manifest, ...(typeof args.reference === "string" ? { reference: args.reference } : {}) };
+    const results = await runStyles(srv.origin, pageKey, opts);
+    console.log(`\nComputed-style + geometry parity — ${pageKey}  [ours ↔ live]\n`);
+    let bad = 0;
+    for (const r of results) {
+      if (r.status === "match") { console.log(`  ✅ ${r.name}`); continue; }
+      bad++;
+      if (r.status === "missing") { console.log(`  ■ ${r.name}: ${r.which} selector not found`); continue; }
+      console.log(`  ❌ ${r.name}`); r.diffs.forEach((d) => console.log(`       ${d}`));
+    }
+    console.log(`\n${results.length - bad}/${results.length} sections match live at the style level\n`);
+    if (bad) process.exitCode = 1;
+  } finally { await srv.close(); }
+}
+
+// `parity` — automated structure-first comparison: decompose both pages into
+// bands, align semantically (ignoring ids/auto-classes/numbering/exact-copy/
+// framework wrapper noise), gate on structure, then CSS/geometry per band.
+async function cmdParity(args) {
+  for (const req of ["theme", "seed", "manifest"]) {
+    if (typeof args[req] !== "string") throw new Error(`missing required --${req} <value>`);
+  }
+  const pageKey = typeof args.page === "string" ? args.page : "about";
+  const outDir = path.resolve(typeof args.out === "string" ? args.out : "tmp/site-mirror/parity");
+  console.log(`\n▶ rendering for the parity pipeline…`);
+  const siteDir = await renderTheme(args.theme, args.seed, outDir);
+  const srv = await serveDir(siteDir);
+  try {
+    const opts = { worklistPath: args.manifest, ...(typeof args.reference === "string" ? { reference: args.reference } : {}) };
+    const res = await runParity(srv.origin, pageKey, opts);
+    const bad = reportParity(res);
+    if (bad) process.exitCode = 1;
+  } finally { await srv.close(); }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const cmd = args._[0];
   if (cmd === "verify") return cmdVerify(args);
+  if (cmd === "behaviors") return cmdBehaviors(args);
+  if (cmd === "styles") return cmdStyles(args);
+  if (cmd === "parity") return cmdParity(args);
   console.log(`site-mirror — pixel-perfect Astro theme mirroring
 
 Usage:
-  bun tools/site-mirror/cli.mjs verify --theme <dir> --seed <file.ts> --reference <url> [--out <dir>] [--width 1440] [--slug <slug>]
+  bun tools/site-mirror/cli.mjs parity    --theme <dir> --seed <file.ts> --manifest <worklist.json> [--page <key>] [--reference <url>] [--out <dir>]
+  bun tools/site-mirror/cli.mjs styles    --theme <dir> --seed <file.ts> --manifest <worklist.json> [--page <key>] [--reference <url>] [--out <dir>]
+  bun tools/site-mirror/cli.mjs behaviors --theme <dir> --seed <file.ts> [--out <dir>]
+  bun tools/site-mirror/cli.mjs verify    --theme <dir> --seed <file.ts> --reference <url> [--out <dir>] [--width 1440] [--slug <slug>]
 
-Commands:
-  verify    Render a theme+seed locally and pixel-diff it against a live reference.
-            (generate / upload stages: see tools/site-mirror/README.md)
+The --manifest worklist is the per-page chunk-map: { pages: { <key>: { path, bands: [{ ours, theirs, ... }] } } }.
+Reference defaults to the live SpiderGroup site; pass --reference <url> for any other theme.
+
+Gates, structure-first (run in this order; each is more deterministic than the
+pixel diff that ends the chain):
+  parity     STRUCTURE+CSS — auto-decompose both pages into bands, align them
+             semantically (ignoring ids/auto-classes/numbering/exact-copy/framework
+             wrapper noise), then gate on right-chunks-in-order + per-band CSS.
+  styles     STYLES — computed-style + geometry diff per worklist selector pair.
+  behaviors  INTERACTIONS — drive hover/click/keyboard/scroll, assert on state.
+  verify     PIXELS — full-page diff vs live; confirmatory only (drift-dominated).
 `);
 }
 

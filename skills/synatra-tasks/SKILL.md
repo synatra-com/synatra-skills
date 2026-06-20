@@ -54,6 +54,9 @@ Use the bundled script for common operations:
 # List all tasks (production)
 skills/synatra-tasks/scripts/synatra-tasks.sh list
 
+# List open tasks in a project
+skills/synatra-tasks/scripts/synatra-tasks.sh list --project c6a0a128-0c43-4e9f-b95a-5f5f3747c267 --open
+
 # List high priority tasks on dev
 skills/synatra-tasks/scripts/synatra-tasks.sh --env dev list --priority high
 
@@ -105,8 +108,22 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `status` | string | Filter by status (e.g., `active`, `completed`) |
 | `ownerId` | string | Filter by owner |
+| `contactId` | string | Filter by linked contact |
+| `contactIdIsEmpty` | boolean | Filter to projects with/without a linked contact |
+| `companyId` | string | Filter by linked company |
+| `companyIdIsEmpty` | boolean | Filter to projects with/without a linked company |
+| `dealId` | string | Filter by linked deal |
+| `dealIdIsEmpty` | boolean | Filter to projects with/without a linked deal |
+| `parentProjectId` | string | Filter by parent project |
+| `parentProjectIdIsEmpty` | boolean | Filter to root/child projects |
+| `lifecyclePipelineId` | string | Filter by lifecycle pipeline |
+| `lifecycleStageId` | string | Filter by lifecycle stage |
+| `searchTerm` | string | Search project text |
+| `sortBy` | string | Sort field |
+| `sortOrder` | string | Sort direction, `asc` or `desc` |
+| `limit` | number | Max results |
+| `offset` | number | Pagination offset |
 
 ### List Tasks
 
@@ -122,17 +139,27 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `projectId` | string | Filter by project ID |
+| `projectIdIsEmpty` | boolean | Filter to tasks with/without a project |
+| `includeSubtasks` | boolean | Include subtasks in the result |
 | `ownerId` | string | Filter by assignee (owner) |
 | `reporterId` | string | Filter by reporter |
+| `reviewerId` | string | Filter by reviewer |
 | `category` | string | Filter by category |
 | `priority` | string | Filter by priority (e.g., `high`, `medium`, `low`) |
+| `sprintId` | string | Filter by sprint |
+| `parentTaskId` | string | Filter by parent task |
+| `lifecyclePipelineId` | string | Filter by lifecycle pipeline ID |
 | `lifecycleStageId` | string | Filter by status/stage ID |
+| `isClosed` | boolean | Filter by closed state. Use `false` for open tasks, `true` for closed tasks. |
 | `contactId` | string | Filter by contact |
 | `companyId` | string | Filter by company |
 | `dealId` | string | Filter by deal |
+| `leadId` | string | Filter by lead |
 | `dueBefore` | string | ISO date string |
 | `dueAfter` | string | ISO date string |
 | `searchTerm` | string | Search in title/description |
+| `sortBy` | string | Sort field, e.g. `updatedAt`, `dueDate`, `projectOrder` |
+| `sortOrder` | string | Sort direction, `asc` or `desc` |
 | `limit` | number | Max results (default: 50) |
 | `offset` | number | Pagination offset |
 
@@ -261,7 +288,13 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks?projectId={projectId}&limit=50" | jq '.items[] | {id, taskId, title, status: .lifecycleStageId}'
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks?projectId={projectId}&isClosed=false&limit=50" | jq '.items[] | {id, taskId, title, status: .lifecycleStageId, isClosed}'
+```
+
+Using the helper:
+
+```bash
+skills/synatra-tasks/scripts/synatra-tasks.sh list --project {projectId} --open --limit 50
 ```
 
 ### "Get the full details and comments for a task"

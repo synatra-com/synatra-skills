@@ -69,6 +69,23 @@ async function shoot(page, url, width) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(url, { waitUntil: "networkidle", timeout: 45000 });
   await page.evaluate(() => document.fonts && document.fonts.ready);
+  // Scroll-reveal themes (IntersectionObserver fade-ins — both our themes and
+  // most Webflow/Framer sources) keep below-the-fold bands at opacity:0 until
+  // they enter the viewport. A `fullPage` screenshot does NOT scroll, so those
+  // bands capture blank and dominate the diff. Step-scroll the whole page to
+  // trigger every observer, then return to the top before capturing.
+  await page.evaluate(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const step = Math.max(400, Math.floor(window.innerHeight * 0.8));
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await sleep(60);
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await sleep(120);
+    window.scrollTo(0, 0);
+    await sleep(120);
+  });
   await page.waitForTimeout(400);
   const buf = await page.screenshot({ fullPage: true });
   return PNG.sync.read(buf);
@@ -168,7 +185,12 @@ export function clusterRegions(diff, W, H, cell = 24) {
  */
 export async function comparePages({ ours, theirs, pages, width = 1440, threshold = 0.1 }) {
   const browser = await chromium.launch({ headless: true });
-  const ctx = await browser.newContext({ deviceScaleFactor: 1 });
+  // reducedMotion:'reduce' makes scroll-reveal themes that gate visibility on an
+  // IntersectionObserver fade-in (ours + most Webflow/Framer sources honour
+  // prefers-reduced-motion) paint their final, fully-revealed state immediately
+  // — so a no-scroll fullPage capture isn't blank below the fold — and removes
+  // animation non-determinism from the diff.
+  const ctx = await browser.newContext({ deviceScaleFactor: 1, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   const results = [];
   try {

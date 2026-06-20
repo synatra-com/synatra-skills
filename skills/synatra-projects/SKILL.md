@@ -54,7 +54,7 @@ Run `skills/shared/synatra-env-list.sh` to see configured workspaces.
 
 ```bash
 # List projects
-skills/synatra-projects/scripts/synatra-projects.sh list --status active
+skills/synatra-projects/scripts/synatra-projects.sh list --stage-id STAGE-ID --owner-id USER-ID
 
 # Get project types for AI/project categorization
 skills/synatra-projects/scripts/synatra-projects.sh types
@@ -109,8 +109,18 @@ Both `create` and `update` forward the following body fields to the internal mut
 
 `list` supports:
 
-- `--status <value>`
 - `--owner-id <userId>`
+- `--contact-id <id>`, `--contact-empty`, `--contact-not-empty`
+- `--company-id <id>`, `--company-empty`, `--company-not-empty`
+- `--deal-id <id>`, `--deal-empty`, `--deal-not-empty`
+- `--parent-project-id <id>`, `--parent-empty`, `--parent-not-empty`
+- `--pipeline-id <id>`
+- `--stage-id <id>`
+- `--search <term>`
+- `--sort-by <field>`
+- `--sort-order <asc|desc>`
+- `--limit <n>`
+- `--offset <n>`
 
 ## Write Behavior
 

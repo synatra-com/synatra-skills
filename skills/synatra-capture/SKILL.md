@@ -38,6 +38,7 @@ Use `--env <workspace>` to target a configured workspace. The Codex MCP server i
 - `POST /api/v1/synatra/context/captures`
 - `GET /api/v1/synatra/context/captures`
 - `GET /api/v1/synatra/context/captures/:id`
+- `DELETE /api/v1/synatra/context/captures/:id` soft-deletes a capture (requires `synatra:context:delete`)
 - `GET /api/v1/synatra/context/entity/:type/:id` includes linked captures when the key has `synatra:context:read`
 - `GET /api/v1/synatra/context-pack/domain/:domainKey` includes promoted capture memory after enrichment
 
@@ -56,11 +57,37 @@ skills/synatra-capture/scripts/synatra-capture.sh create --type correction --tex
 # List and inspect captures
 skills/synatra-capture/scripts/synatra-capture.sh list --type decision --limit 20
 skills/synatra-capture/scripts/synatra-capture.sh get CAPTURE-ID
+
+# Soft-delete a capture (e.g. to clear an accidental duplicate). Requires --confirm yes
+# and a key holding synatra:context:delete. This cannot be undone via this tool.
+skills/synatra-capture/scripts/synatra-capture.sh delete CAPTURE-ID --confirm yes
 ```
 
 The helper intentionally omits `captureType` unless `--type` is supplied. This
 prevents duplicate replays from downgrading an existing decision, preference, or
 session summary into a generic thought.
+
+## Create Response & Idempotency (read before retrying)
+
+A successful `create` returns the new capture nested under `data.capture`, plus
+top-level flags. The id is at **`data.capture.captureId`** (and the equal `.id`),
+**not** `data.id`:
+
+```jsonc
+{ "success": true,
+  "data": {
+    "capture": { "captureId": "…", "captureType": "…", "content": "…", "createdAt": 0 },
+    "deduped": false,          // true → matched existing content, nothing new written
+    "enrichmentQueued": true } }
+```
+
+**Never blind-retry a create because you "couldn't parse the response."** Dedup is
+by normalized content, so any change in wording (even whitespace) creates a NEW row,
+and **this tool has no delete/supersede** — duplicates are permanent without a manual
+Convex dashboard edit. If a create's result is unclear, run `list --type <t>` or
+`get <captureId>` to confirm before re-sending. The helper now prints a parsed
+`✓ capture <id> created (… deduped=…)` line to stderr precisely so success is not
+mistaken for failure.
 
 ## Capture Types
 
@@ -135,6 +162,13 @@ skills/synatra-capture/scripts/synatra-capture.sh create --type correction --tex
 
 - Read: `synatra:context:read`
 - Write: `synatra:context:write`
+- Delete: `synatra:context:delete`
+
+`synatra:context:delete` is a separate, more privileged scope (it does not follow
+from `:write`). A key needs it explicitly, or a wildcard such as
+`synatra:context:*` / `synatra:*`. Delete soft-deletes the capture (sets
+`deletedAt`), hiding it from all reads and stopping any pending enrichment; it
+returns `404` for an unknown or already-deleted capture.
 
 Create operations are assistant write operations and can trigger the existing
 Synatra approval gate. `synatra:context:write` does not imply

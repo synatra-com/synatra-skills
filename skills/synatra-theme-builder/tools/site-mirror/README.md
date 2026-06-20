@@ -84,6 +84,30 @@ Two corollaries, both validated:
   This is the next Gate-C refinement (it also needs the source-side segmentation
   the Capture stage produces). The region clusters already localize the drift.
 
+### The four verification gates (structure-first) ✅ built
+
+The per-band refinement above is now realized as four runnable gates. Run them
+in order — each is more deterministic than the pixel diff that ends the chain,
+so a failure is caught by the cheapest gate that can prove it:
+
+| Gate | Command | Level | What it proves |
+|---|---|---|---|
+| **parity** | `cli.mjs parity` | STRUCTURE + CSS | Auto-decomposes both pages into bands, aligns them **semantically** (Needleman–Wunsch over robust feature vectors), then gates on *right-chunks-in-order* + per-band heading CSS/geometry. Deliberately **ignores ids, auto-generated classes** (Webflow `w-*`, Astro cids), **numbering, exact copy, and framework wrapper noise** — only **hierarchy + CSS** count. The automated entry point; needs no hand-authored selectors. |
+| **styles** | `cli.mjs styles` | STYLES | Computed-style + geometry diff per **worklist selector pair** (the `--manifest` chunk-map). Precise where the ours↔live mapping is already known. |
+| **behaviors** | `cli.mjs behaviors` | INTERACTIONS | Drives real hover / click / keyboard / scroll with Playwright and asserts on resulting state (mega-menu hover-travel, plain-link items, click-outside close, scroll-shrink, slider nav, video modal) — the interaction surface a static diff can't see. |
+| **verify** | `cli.mjs verify` | PIXELS | Full-page pixelmatch vs live. **Confirmatory only** — the full-page % is dominated by cumulative vertical drift + text-AA, so it is the *last* word, not the gate you tune against. |
+
+Determinism is shared across the browser-driven gates: each context is created
+with `reducedMotion:"reduce"` plus an injected `*{transition:none;animation:none}`,
+and every assertion **polls until a condition holds** rather than sleeping a fixed
+time — so a slow ResizeObserver or reveal-on-scroll can't flake the result.
+
+The `--manifest` worklist is the per-page **chunk-map**:
+`{ pages: { <key>: { path, bands: [{ ours, theirs, ... }] } } }`. `parity` reads
+the page path from it and decomposes automatically; `styles` reads the explicit
+per-band `ours`/`theirs` selectors. `--reference` defaults to the live source and
+is overridable, so the gates are theme-agnostic (no machine paths baked in).
+
 ### Stages 1, 2, 5 — Capture / Componentize / Repair / Upload (specified)
 
 - **Capture** (`lib/capture.mjs`): per page + breakpoint, dump the DOM tree +
@@ -130,19 +154,29 @@ skills/synatra-theme-builder/tools/site-mirror/
 - `--theme` / `--seed` point at the content being mirrored (anywhere on disk),
   not at the repo.
 
-## Usage (working slice today)
+## Usage — the four gates (structure-first)
 
 ```bash
 cd skills/synatra-theme-builder/tools/site-mirror
 bun install                      # first time, or after copying the tool elsewhere
-bunx playwright install chromium # one-time: the tool's own browser (for pixel diff)
+bunx playwright install chromium # one-time: the tool's own browser
 
-bun cli.mjs verify \
-  --theme /path/to/repo-themes/circeaura \
-  --seed  /path/to/scripts/cms/seeds/circeaura.ts \
-  --reference https://www.circeaura.com \
-  --out ./out/circeaura
+# 1. Structure + CSS — the automated entry point (no hand-authored selectors)
+bun cli.mjs parity    --theme <theme-dir> --seed <seed.ts> --manifest <worklist.json> [--page <key>]
+
+# 2. Computed-style + geometry per worklist selector pair
+bun cli.mjs styles    --theme <theme-dir> --seed <seed.ts> --manifest <worklist.json> [--page <key>]
+
+# 3. Hover / click / keyboard / scroll assertions
+bun cli.mjs behaviors --theme <theme-dir> --seed <seed.ts>
+
+# 4. Full-page pixel diff vs live (confirmatory; drift-dominated)
+bun cli.mjs verify    --theme <theme-dir> --seed <seed.ts> --reference <url> [--width 1440]
 ```
+
+`--reference` defaults to the live SpiderGroup source for `parity`/`styles`;
+pass `--reference <url>` to aim any gate at a different site. Output lands under
+`tmp/site-mirror/<gate>` (git-ignored) unless `--out` is given.
 
 ## Files (all under `skills/synatra-theme-builder/tools/site-mirror/`)
 
@@ -150,8 +184,12 @@ bun cli.mjs verify \
 |---|---|---|
 | `render-worker.mjs` | 3 local render worker | ✅ |
 | `lib/seed-to-payload.mjs` | 3 seed → payload | ✅ |
-| `lib/compare.mjs` | 4 pixel compare + regions | ✅ |
-| `cli.mjs` | orchestrator (verify slice) | ✅ |
+| `lib/compare.mjs` | 4 pixel compare + regions (reduced-motion + step-scroll) | ✅ |
+| `parity.mjs` | gate: structure + CSS (auto-decompose + semantic align) | ✅ |
+| `styles.mjs` | gate: computed-style + geometry per selector pair | ✅ |
+| `behaviors.mjs` | gate: hover/click/keyboard/scroll assertions + `renderTheme()` | ✅ |
+| `quick.mjs` / `perband.mjs` | dev helpers: single-page + per-band anchored shots | ✅ |
+| `cli.mjs` | orchestrator (parity · styles · behaviors · verify) | ✅ |
 | `sync-vendor.sh` + `vendor/` | portability snapshot | ✅ |
 | `lib/capture.mjs` | 1 capture | ▢ specified |
 | `lib/componentize.mjs` | 2 componentizer | ▢ specified |

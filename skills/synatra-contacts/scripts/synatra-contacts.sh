@@ -52,7 +52,16 @@ Commands:
   delete <contactId>    Delete a contact (--confirm yes required)
 
 List Options:
-  --search <term>       Search contacts
+  --search <term>       Search contacts by name/email text
+  --email <value>
+  --owner-id <userId>
+  --team-id <id>
+  --territory-id <id>
+  --pipeline-id <id>
+  --stage-id <id>
+  --primary-company-id <id>
+  --sort-by <field>
+  --sort-order <asc|desc>
   --limit <n>           Page size (default: 50, max: 100)
   --cursor <token>      Opaque cursor from the previous response
 
@@ -143,12 +152,30 @@ parse_contact_fields() {
 
 list_contacts() {
   local search=""
+  local email=""
+  local owner_id=""
+  local team_id=""
+  local territory_id=""
+  local pipeline_id=""
+  local stage_id=""
+  local primary_company_id=""
+  local sort_by=""
+  local sort_order=""
   local limit="50"
   local cursor=""
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --search) search="$2"; shift 2 ;;
+      --email) email="$2"; shift 2 ;;
+      --owner-id) owner_id="$2"; shift 2 ;;
+      --team-id) team_id="$2"; shift 2 ;;
+      --territory-id) territory_id="$2"; shift 2 ;;
+      --pipeline-id) pipeline_id="$2"; shift 2 ;;
+      --stage-id) stage_id="$2"; shift 2 ;;
+      --primary-company-id) primary_company_id="$2"; shift 2 ;;
+      --sort-by) sort_by="$2"; shift 2 ;;
+      --sort-order) sort_order="$2"; shift 2 ;;
       --limit) limit="$2"; shift 2 ;;
       --cursor) cursor="$2"; shift 2 ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
@@ -159,6 +186,15 @@ list_contacts() {
   query=$(append_query_param "$query" "limit" "$limit")
   query=$(append_query_param "$query" "cursor" "$cursor")
   query=$(append_query_param "$query" "search" "$search")
+  query=$(append_query_param "$query" "email" "$email")
+  query=$(append_query_param "$query" "ownerId" "$owner_id")
+  query=$(append_query_param "$query" "teamId" "$team_id")
+  query=$(append_query_param "$query" "territoryId" "$territory_id")
+  query=$(append_query_param "$query" "lifecyclePipelineId" "$pipeline_id")
+  query=$(append_query_param "$query" "lifecycleStageId" "$stage_id")
+  query=$(append_query_param "$query" "primaryCompanyId" "$primary_company_id")
+  query=$(append_query_param "$query" "sortBy" "$sort_by")
+  query=$(append_query_param "$query" "sortOrder" "$sort_order")
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing contacts from ${BASE_URL}" >&2
   curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/contacts${query}" | jq .

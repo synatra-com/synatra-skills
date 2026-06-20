@@ -77,6 +77,8 @@ List options:
   --project-id <id>
   --lead-id <id>
   --owner-id <id>
+  --pipeline-id <id>
+  --stage-id <id>
   --start-after <iso>
   --start-before <iso>
   --search <term>
@@ -249,7 +251,7 @@ meeting_json_body() {
 
 list_meetings() {
   local query=""
-  local status="" outcome="" contact="" company="" deal="" project="" lead="" owner=""
+  local status="" outcome="" contact="" company="" deal="" project="" lead="" owner="" pipeline="" stage=""
   local start_after="" start_before="" search="" limit="50" cursor=""
 
   while [[ $# -gt 0 ]]; do
@@ -262,6 +264,8 @@ list_meetings() {
       --project-id) project="$2"; shift 2 ;;
       --lead-id) lead="$2"; shift 2 ;;
       --owner-id) owner="$2"; shift 2 ;;
+      --pipeline-id) pipeline="$2"; shift 2 ;;
+      --stage-id) stage="$2"; shift 2 ;;
       --start-after) start_after="$2"; shift 2 ;;
       --start-before) start_before="$2"; shift 2 ;;
       --search) search="$2"; shift 2 ;;
@@ -279,6 +283,8 @@ list_meetings() {
   query=$(append_query_param "$query" "projectId" "$project")
   query=$(append_query_param "$query" "leadId" "$lead")
   query=$(append_query_param "$query" "ownerId" "$owner")
+  query=$(append_query_param "$query" "lifecyclePipelineId" "$pipeline")
+  query=$(append_query_param "$query" "lifecycleStageId" "$stage")
   query=$(append_query_param "$query" "startAfter" "$start_after")
   query=$(append_query_param "$query" "startBefore" "$start_before")
   query=$(append_query_param "$query" "searchTerm" "$search")

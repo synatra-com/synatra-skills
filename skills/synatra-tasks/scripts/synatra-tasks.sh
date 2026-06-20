@@ -68,18 +68,50 @@ Global Options:
 
 List Options:
   --project <id>       Filter by project ID
+  --project-empty      Filter to tasks without a project
+  --project-not-empty  Filter to tasks with a project
   --owner <id>         Filter by owner/assignee ID
+  --reporter <id>      Filter by reporter ID
+  --reviewer <id>      Filter by reviewer ID
   --priority <value>   Filter by priority (high, medium, low)
   --status <id>        Filter by lifecycle stage ID
+  --pipeline <id>      Filter by lifecycle pipeline ID
+  --open               Filter to open tasks (isClosed=false)
+  --closed             Filter to closed tasks (isClosed=true)
+  --is-closed <bool>   Filter by closed state (true|false)
   --category <value>   Filter by category
+  --parent-task <id>   Filter by parent task ID
+  --sprint <id>        Filter by sprint ID
   --contact <id>       Filter by contact ID
   --company <id>       Filter by company ID
   --deal <id>          Filter by deal ID
+  --lead <id>          Filter by lead ID
   --due-before <date>  Filter by due date (ISO format)
   --due-after <date>   Filter by due date (ISO format)
   --search <term>      Search in title/description
+  --include-subtasks   Include subtasks in the result
+  --sort-by <field>    Sort field (e.g., updatedAt, dueDate, projectOrder)
+  --sort-order <dir>   Sort direction (asc|desc)
   --limit <n>          Max results (default: 50)
   --offset <n>         Pagination offset (default: 0)
+
+Project List Options (`projects` command):
+  --owner-id <id>      Filter by project owner
+  --contact-id <id>    Filter by linked contact
+  --contact-empty | --contact-not-empty
+  --company-id <id>    Filter by linked company
+  --company-empty | --company-not-empty
+  --deal-id <id>       Filter by linked deal
+  --deal-empty | --deal-not-empty
+  --parent-project-id <id>
+  --parent-empty | --parent-not-empty
+  --pipeline-id <id>   Filter by lifecycle pipeline
+  --stage-id <id>      Filter by lifecycle stage
+  --search <term>
+  --sort-by <field>
+  --sort-order <asc|desc>
+  --limit <n>
+  --offset <n>
 
 Write Options (create / update):
   --title <s>          Task title (required for create)
@@ -177,18 +209,50 @@ Global Options:
 
 List Options:
   --project <id>       Filter by project ID
+  --project-empty      Filter to tasks without a project
+  --project-not-empty  Filter to tasks with a project
   --owner <id>         Filter by owner/assignee ID
+  --reporter <id>      Filter by reporter ID
+  --reviewer <id>      Filter by reviewer ID
   --priority <value>   Filter by priority (high, medium, low)
   --status <id>        Filter by lifecycle stage ID
+  --pipeline <id>      Filter by lifecycle pipeline ID
+  --open               Filter to open tasks (isClosed=false)
+  --closed             Filter to closed tasks (isClosed=true)
+  --is-closed <bool>   Filter by closed state (true|false)
   --category <value>   Filter by category
+  --parent-task <id>   Filter by parent task ID
+  --sprint <id>        Filter by sprint ID
   --contact <id>       Filter by contact ID
   --company <id>       Filter by company ID
   --deal <id>          Filter by deal ID
+  --lead <id>          Filter by lead ID
   --due-before <date>  Filter by due date (ISO format)
   --due-after <date>   Filter by due date (ISO format)
   --search <term>      Search in title/description
+  --include-subtasks   Include subtasks in the result
+  --sort-by <field>    Sort field (e.g., updatedAt, dueDate, projectOrder)
+  --sort-order <dir>   Sort direction (asc|desc)
   --limit <n>          Max results (default: 50)
   --offset <n>         Pagination offset (default: 0)
+
+Project List Options (`projects` command):
+  --owner-id <id>      Filter by project owner
+  --contact-id <id>    Filter by linked contact
+  --contact-empty | --contact-not-empty
+  --company-id <id>    Filter by linked company
+  --company-empty | --company-not-empty
+  --deal-id <id>       Filter by linked deal
+  --deal-empty | --deal-not-empty
+  --parent-project-id <id>
+  --parent-empty | --parent-not-empty
+  --pipeline-id <id>   Filter by lifecycle pipeline
+  --stage-id <id>      Filter by lifecycle stage
+  --search <term>
+  --sort-by <field>
+  --sort-order <asc|desc>
+  --limit <n>
+  --offset <n>
 
 Write Options (create / update):
   --title <s>          Task title (required for create)
@@ -261,16 +325,30 @@ build_query_string() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --project) add_param "projectId" "$2"; shift 2 ;;
+      --project-empty) add_param "projectIdIsEmpty" "true"; shift ;;
+      --project-not-empty) add_param "projectIdIsEmpty" "false"; shift ;;
       --owner) add_param "ownerId" "$2"; shift 2 ;;
+      --reporter) add_param "reporterId" "$2"; shift 2 ;;
+      --reviewer) add_param "reviewerId" "$2"; shift 2 ;;
       --priority) add_param "priority" "$2"; shift 2 ;;
       --status) add_param "lifecycleStageId" "$2"; shift 2 ;;
+      --pipeline) add_param "lifecyclePipelineId" "$2"; shift 2 ;;
+      --open) add_param "isClosed" "false"; shift ;;
+      --closed) add_param "isClosed" "true"; shift ;;
+      --is-closed) add_param "isClosed" "$2"; shift 2 ;;
       --category) add_param "category" "$2"; shift 2 ;;
+      --parent-task) add_param "parentTaskId" "$2"; shift 2 ;;
+      --sprint) add_param "sprintId" "$2"; shift 2 ;;
       --contact) add_param "contactId" "$2"; shift 2 ;;
       --company) add_param "companyId" "$2"; shift 2 ;;
       --deal) add_param "dealId" "$2"; shift 2 ;;
+      --lead) add_param "leadId" "$2"; shift 2 ;;
       --due-before) add_param "dueBefore" "$2"; shift 2 ;;
       --due-after) add_param "dueAfter" "$2"; shift 2 ;;
       --search) add_param "searchTerm" "$2"; shift 2 ;;
+      --include-subtasks) add_param "includeSubtasks" "true"; shift ;;
+      --sort-by) add_param "sortBy" "$2"; shift 2 ;;
+      --sort-order) add_param "sortOrder" "$2"; shift 2 ;;
       --limit) add_param "limit" "$2"; shift 2 ;;
       --offset) add_param "offset" "$2"; shift 2 ;;
       *) shift ;;
@@ -467,23 +545,46 @@ delete_task() {
 
 list_projects() {
   local query=""
-  local status=""
-  local owner=""
+  local first=1
+
+  add_project_param() {
+    local key="$1"
+    local value="$2"
+    if [[ -n "$value" ]]; then
+      if [[ $first -eq 1 ]]; then
+        query="?${key}=$(printf '%s' "$value" | jq -sRr @uri)"
+        first=0
+      else
+        query+="&${key}=$(printf '%s' "$value" | jq -sRr @uri)"
+      fi
+    fi
+  }
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --status) status="$2"; shift 2 ;;
-      --owner) owner="$2"; shift 2 ;;
-      *) shift ;;
+      --owner|--owner-id) add_project_param "ownerId" "$2"; shift 2 ;;
+      --contact-id) add_project_param "contactId" "$2"; shift 2 ;;
+      --contact-empty) add_project_param "contactIdIsEmpty" "true"; shift ;;
+      --contact-not-empty) add_project_param "contactIdIsEmpty" "false"; shift ;;
+      --company-id) add_project_param "companyId" "$2"; shift 2 ;;
+      --company-empty) add_project_param "companyIdIsEmpty" "true"; shift ;;
+      --company-not-empty) add_project_param "companyIdIsEmpty" "false"; shift ;;
+      --deal-id) add_project_param "dealId" "$2"; shift 2 ;;
+      --deal-empty) add_project_param "dealIdIsEmpty" "true"; shift ;;
+      --deal-not-empty) add_project_param "dealIdIsEmpty" "false"; shift ;;
+      --parent-project-id) add_project_param "parentProjectId" "$2"; shift 2 ;;
+      --parent-empty) add_project_param "parentProjectIdIsEmpty" "true"; shift ;;
+      --parent-not-empty) add_project_param "parentProjectIdIsEmpty" "false"; shift ;;
+      --pipeline-id) add_project_param "lifecyclePipelineId" "$2"; shift 2 ;;
+      --stage-id) add_project_param "lifecycleStageId" "$2"; shift 2 ;;
+      --search) add_project_param "search" "$2"; shift 2 ;;
+      --sort-by) add_project_param "sortBy" "$2"; shift 2 ;;
+      --sort-order) add_project_param "sortOrder" "$2"; shift 2 ;;
+      --limit) add_project_param "limit" "$2"; shift 2 ;;
+      --offset) add_project_param "offset" "$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
   done
-
-  if [[ -n "$status" ]] || [[ -n "$owner" ]]; then
-    query="?"
-    [[ -n "$status" ]] && query+="status=$(printf '%s' "$status" | jq -sRr @uri)"
-    [[ -n "$status" ]] && [[ -n "$owner" ]] && query+="&"
-    [[ -n "$owner" ]] && query+="ownerId=$(printf '%s' "$owner" | jq -sRr @uri)"
-  fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing projects from ${BASE_URL}" >&2
   curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/projects${query}" | jq .

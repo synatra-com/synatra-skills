@@ -62,7 +62,7 @@ skills/synatra-leads/scripts/synatra-leads.sh get LEAD-ID
 skills/synatra-leads/scripts/synatra-leads.sh create --email "prospect@example.com" --first-name "Pat" --last-name "Lee"
 
 # Update a lead
-skills/synatra-leads/scripts/synatra-leads.sh update LEAD-ID --qualification-status sql --score 75 --tag qualified
+skills/synatra-leads/scripts/synatra-leads.sh update LEAD-ID --score 75 --tag qualified
 
 # Delete a lead
 skills/synatra-leads/scripts/synatra-leads.sh delete LEAD-ID
@@ -74,13 +74,13 @@ skills/synatra-leads/scripts/synatra-leads.sh delete LEAD-ID
 
 - `--pipeline-id <id>`
 - `--stage-id <id>`
+- `--email <value>`
 - `--owner-id <userId>`
 - `--team-id <id>`
 - `--territory-id <id>`
 - `--contact-id <id>`
 - `--form-id <id>`
 - `--source <value>`
-- `--qualification-status <value>`
 - `--search <term>`
 - `--score-min <n>`
 - `--score-max <n>`

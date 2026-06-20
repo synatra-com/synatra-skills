@@ -37,7 +37,7 @@ Run from the repository root:
 
 ```bash
 skills/synatra-companies/scripts/synatra-companies.sh list
-skills/synatra-companies/scripts/synatra-companies.sh --env dev list --search "Acme"
+skills/synatra-companies/scripts/synatra-companies.sh --env dev list --stage-id STAGE-ID
 skills/synatra-companies/scripts/synatra-companies.sh get <companyId>
 skills/synatra-companies/scripts/synatra-companies.sh create --name "Acme Ltd" --domain acme.com --confirm yes
 skills/synatra-companies/scripts/synatra-companies.sh update <companyId> --industry "Manufacturing" --confirm yes
@@ -46,7 +46,7 @@ skills/synatra-companies/scripts/synatra-companies.sh delete <companyId> --confi
 
 ## Commands
 
-- `list`: List companies. Options: `--search`, `--limit`, `--cursor`.
+- `list`: List companies. Options: `--search`, `--owner-id`, `--team-id`, `--territory-id`, `--pipeline-id`, `--stage-id`, `--sort-by`, `--sort-order`, `--limit`, `--cursor`.
 - `get <companyId>`: Fetch one company.
 - `create`: Create a company. Requires `--name` and `--confirm yes`.
 - `update <companyId>`: Update company fields. Requires `--confirm yes`.

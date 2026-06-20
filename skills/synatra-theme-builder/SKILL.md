@@ -287,19 +287,35 @@ committed `vendor/` snapshot (the bundled `@circeaura/cms-theme-compile` +
 `repo-themes/_shared`) and its own `package.json`, so `bun install` is the only
 setup. Refresh the snapshot from a checkout with `./sync-vendor.sh`.
 
-Working today (`verify`): render an existing theme + seed **locally** via the
-same `compileThemeSource` + `draftPage` path the platform uses, then pixelmatch
-every page against the live source and report per-region diffs.
+All gates render an existing theme + seed **locally** via the same
+`compileThemeSource` + `draftPage` path the platform uses (no Convex), then
+compare against the live source. **Run them structure-first** — each is more
+deterministic than the pixel diff that ends the chain, so a regression is caught
+by the cheapest gate that can prove it, and you tune against structure/CSS, not a
+drift-noisy page %:
 
 ```bash
-cd tools/site-mirror && bun install
-bun cli.mjs verify --theme <theme-dir> --seed <seed.ts> --reference <live-url> --out ./out
+cd tools/site-mirror && bun install && bunx playwright install chromium
+
+# 1. STRUCTURE + CSS — automated entry point; decompose both pages into bands,
+#    align semantically (ignores ids / auto-classes / numbering / exact copy /
+#    framework wrapper noise — only hierarchy + CSS count), gate on order + CSS.
+bun cli.mjs parity    --theme <theme-dir> --seed <seed.ts> --manifest <worklist.json> [--page <key>]
+# 2. STYLES — computed-style + geometry diff per worklist selector pair.
+bun cli.mjs styles    --theme <theme-dir> --seed <seed.ts> --manifest <worklist.json> [--page <key>]
+# 3. INTERACTIONS — drive hover/click/keyboard/scroll, assert on state.
+bun cli.mjs behaviors --theme <theme-dir> --seed <seed.ts>
+# 4. PIXELS — full-page diff vs live; confirmatory only (drift-dominated).
+bun cli.mjs verify    --theme <theme-dir> --seed <seed.ts> --reference <live-url>
 ```
 
 Key finding baked into the tool: full-page pixelmatch is dominated by **cumulative
-vertical drift** (small per-band height diffs accumulate), so the actionable gate
-is **per-band anchored** comparison + the region clusters — not a single page %.
-Capture → componentize → repair → upload stages are specified in the README.
+vertical drift** (small per-band height diffs accumulate), which is *why* `verify`
+is last and confirmatory. The actionable gates are **parity** (right chunks in
+order + per-band CSS, hand-selector-free) and **styles** (precise per-pair). All
+browser gates run with animations forced off + poll-until-state, so they don't
+flake. `--reference` is overridable, so the gates are theme-agnostic. Capture →
+componentize → repair → upload stages are specified in the README.
 
 ## Tooling reference
 
@@ -310,7 +326,7 @@ Capture → componentize → repair → upload stages are specified in the READM
 | `scripts/cms/sync-theme.ts`              | Zip + upload the theme package; on `--publish`, wait for the compile to reach `ready`, then publish |
 | `scripts/cms/upload-asset.ts`            | One-off asset upload (when you don't want to edit the seed yet) |
 | `scripts/cms/visual-parity.ts`           | Side-by-side structured layout diff (Playwright) |
-| `tools/site-mirror/` (in this skill)     | Self-contained tool: local Astro build + pixel-diff (`verify`); generate/upload stages in progress. Runs outside the repo. |
+| `tools/site-mirror/` (in this skill)     | Self-contained tool: local Astro build + four structure-first gates (`parity` · `styles` · `behaviors` · `verify`); generate/upload stages in progress. Runs outside the repo. |
 
 All `scripts/cms/*` read API credentials from `~/.config/circeaura/assistant-workspaces.json`. The `dev` workspace key is the default. `tools/site-mirror` needs no credentials for its local `verify` loop; only its (future) upload stage does.
 

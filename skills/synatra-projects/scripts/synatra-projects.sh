@@ -62,8 +62,22 @@ Global Options:
   --env <env>                  Target workspace slug (e.g., spider, dev, circeaurasupport)
 
 list Options:
-  --status <value>
   --owner-id <userId>
+  --contact-id <id>
+  --contact-empty | --contact-not-empty
+  --company-id <id>
+  --company-empty | --company-not-empty
+  --deal-id <id>
+  --deal-empty | --deal-not-empty
+  --parent-project-id <id>
+  --parent-empty | --parent-not-empty
+  --pipeline-id <id>
+  --stage-id <id>
+  --search <term>
+  --sort-by <field>
+  --sort-order <asc|desc>
+  --limit <n>
+  --offset <n>
 
 create Options:
   --name <text>                Required
@@ -107,7 +121,7 @@ archive Options:
   --reason <text>
 
 Examples:
-  synatra-projects.sh list --status active
+  synatra-projects.sh list --stage-id STAGE-ID --owner-id USER-ID
   synatra-projects.sh types
   synatra-projects.sh custom-fields
   synatra-projects.sh create --name "Content Backlog" --key "content-backlog"
@@ -278,8 +292,26 @@ build_list_url() {
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --status) add_query_param "status" "$2"; shift 2 ;;
       --owner-id) add_query_param "ownerId" "$2"; shift 2 ;;
+      --contact-id) add_query_param "contactId" "$2"; shift 2 ;;
+      --contact-empty) add_query_param "contactIdIsEmpty" "true"; shift ;;
+      --contact-not-empty) add_query_param "contactIdIsEmpty" "false"; shift ;;
+      --company-id) add_query_param "companyId" "$2"; shift 2 ;;
+      --company-empty) add_query_param "companyIdIsEmpty" "true"; shift ;;
+      --company-not-empty) add_query_param "companyIdIsEmpty" "false"; shift ;;
+      --deal-id) add_query_param "dealId" "$2"; shift 2 ;;
+      --deal-empty) add_query_param "dealIdIsEmpty" "true"; shift ;;
+      --deal-not-empty) add_query_param "dealIdIsEmpty" "false"; shift ;;
+      --parent-project-id) add_query_param "parentProjectId" "$2"; shift 2 ;;
+      --parent-empty) add_query_param "parentProjectIdIsEmpty" "true"; shift ;;
+      --parent-not-empty) add_query_param "parentProjectIdIsEmpty" "false"; shift ;;
+      --pipeline-id) add_query_param "lifecyclePipelineId" "$2"; shift 2 ;;
+      --stage-id) add_query_param "lifecycleStageId" "$2"; shift 2 ;;
+      --search) add_query_param "search" "$2"; shift 2 ;;
+      --sort-by) add_query_param "sortBy" "$2"; shift 2 ;;
+      --sort-order) add_query_param "sortOrder" "$2"; shift 2 ;;
+      --limit) add_query_param "limit" "$2"; shift 2 ;;
+      --offset) add_query_param "offset" "$2"; shift 2 ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
   done

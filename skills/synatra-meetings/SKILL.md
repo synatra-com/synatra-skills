@@ -69,7 +69,7 @@ Run from the repository root:
 ```bash
 # Read CRM meetings
 skills/synatra-meetings/scripts/synatra-meetings.sh list
-skills/synatra-meetings/scripts/synatra-meetings.sh list --start-after 2026-05-01 --start-before 2026-05-08
+skills/synatra-meetings/scripts/synatra-meetings.sh list --pipeline-id PIPELINE-ID --stage-id STAGE-ID
 skills/synatra-meetings/scripts/synatra-meetings.sh upcoming
 skills/synatra-meetings/scripts/synatra-meetings.sh get <meetingId>
 skills/synatra-meetings/scripts/synatra-meetings.sh loops list <meetingId>
@@ -96,7 +96,7 @@ skills/synatra-meetings/scripts/synatra-meetings.sh loops dismiss <loopId> --con
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/v1/synatra/meetings` | Filters: `status`, `outcome`, `contactId`, `companyId`, `dealId`, `projectId`, `leadId`, `ownerId`, `startAfter`, `startBefore`, `searchTerm`, `limit`, `cursor` |
+| GET | `/api/v1/synatra/meetings` | Filters: `status`, `outcome`, `contactId`, `companyId`, `dealId`, `projectId`, `leadId`, `ownerId`, `lifecyclePipelineId`, `lifecycleStageId`, `startAfter`, `startBefore`, `searchTerm`, `limit`, `cursor` |
 | GET | `/api/v1/synatra/meetings/upcoming` | `?limit`, `?ownerId` |
 | GET | `/api/v1/synatra/meetings/:id` | Full record incl. `body` (transcript) and `metadata` (vendor action items) |
 | GET | `/api/v1/synatra/meetings/:id/loops` | Open loops derived from this meeting, with `status`, `promotedToTaskId`, `actionIndex`, `actionText` |

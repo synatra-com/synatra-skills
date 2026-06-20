@@ -37,7 +37,7 @@ Run from the repository root:
 
 ```bash
 skills/synatra-contacts/scripts/synatra-contacts.sh list
-skills/synatra-contacts/scripts/synatra-contacts.sh --env dev list --search "Jane"
+skills/synatra-contacts/scripts/synatra-contacts.sh --env dev list --email "jane@example.com"
 skills/synatra-contacts/scripts/synatra-contacts.sh get <contactId>
 skills/synatra-contacts/scripts/synatra-contacts.sh create --email jane@example.com --first-name Jane --confirm yes
 skills/synatra-contacts/scripts/synatra-contacts.sh update <contactId> --job-title "Operations Lead" --confirm yes
@@ -45,7 +45,7 @@ skills/synatra-contacts/scripts/synatra-contacts.sh update <contactId> --job-tit
 
 ## Commands
 
-- `list`: List contacts. Options: `--search`, `--limit`, `--cursor`.
+- `list`: List contacts. Options: `--search` (name/email text), `--email` (exact), `--owner-id`, `--team-id`, `--territory-id`, `--pipeline-id`, `--stage-id`, `--primary-company-id`, `--sort-by`, `--sort-order`, `--limit`, `--cursor`.
 - `get <contactId>`: Fetch one contact.
 - `create`: Create a contact. Requires `--email` and `--confirm yes`.
 - `update <contactId>`: Update contact fields. Requires `--confirm yes`.
