@@ -27,7 +27,7 @@ Use the Synatra contacts REST API through the shared assistant workspace config.
 
 ## Configuration
 
-Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
+Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
 Use `--env <workspace>` to target a configured workspace.
 
@@ -76,7 +76,7 @@ A wrong-format ID returns HTTP 404 with this shape — **read `details.hint` and
   "success": false,
   "error": {
     "code": "CONTACT_ID_FORMAT_MISMATCH",
-    "message": "Contact 'AQMkAD…' was not found for this tenant. This looks like a Microsoft Graph immutable ID (`exchangeId`). Synatra write endpoints expect the canonical `id` field …",
+    "message": "Contact 'AQMkAD…' was not found for this tenant. This looks like a Microsoft Graph immutable ID (`providerMessageId`). Synatra write endpoints expect the canonical `id` field …",
     "details": {
       "providedId": "AQMkAD…",
       "providedIdLikelyType": "graph_immutable",

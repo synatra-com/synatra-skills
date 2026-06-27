@@ -3,7 +3,8 @@
 # Shared workspace resolver for Synatra assistant skill scripts.
 #
 # Resolves workspace-specific API keys and base URLs from environment
-# variables, neutral CirceAura assistant config, or legacy OpenClaw config.
+# variables, the native OS credential store, neutral CirceAura assistant config, or legacy
+# OpenClaw config.
 #
 # Usage:
 #   source "$(dirname "$0")/../../shared/resolve-env.sh"
@@ -13,6 +14,21 @@
 
 SYNATRA_ASSISTANT_CONFIG_FILE="${SYNATRA_ASSISTANT_CONFIG_FILE:-${HOME}/.config/circeaura/assistant-workspaces.json}"
 SYNATRA_OPENCLAW_CONFIG_FILE="${SYNATRA_OPENCLAW_CONFIG_FILE:-${HOME}/.openclaw/openclaw.json}"
+SYNATRA_CREDENTIAL_PROFILE="${SYNATRA_CREDENTIAL_PROFILE:-${SYNATRA_KEYCHAIN_PROFILE:-${SYNATRA_KEYCHAIN_ACCOUNT:-}}}"
+SYNATRA_CREDENTIAL_SERVICE_PREFIX="${SYNATRA_CREDENTIAL_SERVICE_PREFIX:-${SYNATRA_KEYCHAIN_SERVICE_PREFIX:-synatra}}"
+
+# Native credential-store convention:
+# macOS Keychain generic password:
+#   account: <credential-profile>, e.g. spider-production or spider-staging
+#   service: synatra:<baseUrl>, e.g. synatra:https://convex-actions.circeaura.com
+# Store once with:
+#   security add-generic-password -U -a spider-production \
+#     -s "synatra:https://convex-actions.circeaura.com" -w "$SYNATRA_API_KEY"
+# Windows Credential Manager generic credential:
+#   target: synatra:<credential-profile>:<baseUrl>
+# Store once with:
+#   cmdkey /generic:"synatra:spider-production:https://convex-actions.circeaura.com" /user:spider-production /pass:<api-key>
+# A SYNATRA_CREDENTIAL_PROFILE override is available for unusual local setups.
 
 # ── synatra-skills update notifier ─────────────────────────────────────────
 # Prints "update available" on stderr when the local synatra-skills clone is
@@ -238,6 +254,126 @@ read_openclaw_workspace_entry() {
   return 0
 }
 
+read_synatra_macos_keychain_secret() {
+  local base_url="$1"
+  local credential_profile="${2:-production}"
+  local account="${SYNATRA_CREDENTIAL_PROFILE:-$credential_profile}"
+
+  if [[ -z "$base_url" ]]; then
+    return 1
+  fi
+
+  case "$(uname -s 2>/dev/null || true)" in
+    Darwin) ;;
+    *) return 1 ;;
+  esac
+
+  if ! command -v security >/dev/null 2>&1; then
+    return 1
+  fi
+
+  local service api_key
+  service="${SYNATRA_CREDENTIAL_SERVICE_PREFIX}:${base_url%/}"
+  api_key=$(security find-generic-password -a "$account" -s "$service" -w 2>/dev/null || true)
+
+  if [[ -z "$api_key" ]]; then
+    return 1
+  fi
+
+  API_KEY="$api_key"
+  return 0
+}
+
+read_synatra_windows_credential_secret() {
+  local base_url="$1"
+  local credential_profile="${2:-production}"
+  local resolved_profile="${SYNATRA_CREDENTIAL_PROFILE:-$credential_profile}"
+
+  if [[ -z "$base_url" ]]; then
+    return 1
+  fi
+
+  local ps_bin=""
+  ps_bin=$(command -v powershell.exe 2>/dev/null || command -v pwsh 2>/dev/null || command -v powershell 2>/dev/null || true)
+  if [[ -z "$ps_bin" ]]; then
+    return 1
+  fi
+
+  local target api_key
+  target="${SYNATRA_WINDOWS_CREDENTIAL_TARGET:-${SYNATRA_CREDENTIAL_SERVICE_PREFIX}:${resolved_profile}:${base_url%/}}"
+  api_key=$("$ps_bin" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command '
+param([string]$Target)
+$ErrorActionPreference = "Stop"
+$source = @"
+using System;
+using System.Runtime.InteropServices;
+public static class SynatraCredMan {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+  public struct CREDENTIAL {
+    public UInt32 Flags;
+    public UInt32 Type;
+    public string TargetName;
+    public string Comment;
+    public System.Runtime.InteropServices.ComTypes.FILETIME LastWritten;
+    public UInt32 CredentialBlobSize;
+    public IntPtr CredentialBlob;
+    public UInt32 Persist;
+    public UInt32 AttributeCount;
+    public IntPtr Attributes;
+    public string TargetAlias;
+    public string UserName;
+  }
+  [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+  public static extern bool CredRead(string target, UInt32 type, UInt32 reservedFlag, out IntPtr credentialPtr);
+  [DllImport("advapi32.dll", SetLastError = true)]
+  public static extern void CredFree(IntPtr buffer);
+}
+"@
+Add-Type -TypeDefinition $source -ErrorAction SilentlyContinue | Out-Null
+$ptr = [IntPtr]::Zero
+if (-not [SynatraCredMan]::CredRead($Target, 1, 0, [ref]$ptr)) { exit 1 }
+try {
+  $credential = [Runtime.InteropServices.Marshal]::PtrToStructure($ptr, [type][SynatraCredMan+CREDENTIAL])
+  if ($credential.CredentialBlobSize -le 0) { exit 1 }
+  [Runtime.InteropServices.Marshal]::PtrToStringUni($credential.CredentialBlob, [int]($credential.CredentialBlobSize / 2))
+} finally {
+  [SynatraCredMan]::CredFree($ptr)
+}
+' "$target" 2>/dev/null | tr -d '\r' || true)
+
+  if [[ -z "$api_key" ]]; then
+    return 1
+  fi
+
+  API_KEY="$api_key"
+  return 0
+}
+
+read_synatra_native_credential_secret() {
+  local base_url="$1"
+  local credential_profile="${2:-production}"
+  local os_name
+  os_name="$(uname -s 2>/dev/null || true)"
+
+  case "$os_name" in
+    Darwin)
+      read_synatra_macos_keychain_secret "$base_url" "$credential_profile"
+      return
+      ;;
+    MINGW*|MSYS*|CYGWIN*|Windows_NT)
+      read_synatra_windows_credential_secret "$base_url" "$credential_profile"
+      return
+      ;;
+  esac
+
+  if command -v powershell.exe >/dev/null 2>&1; then
+    read_synatra_windows_credential_secret "$base_url" "$credential_profile"
+    return
+  fi
+
+  return 1
+}
+
 resolve_synatra_env() {
   local env="${1:-}"
 
@@ -252,27 +388,42 @@ resolve_synatra_env() {
       API_KEY="${SYNATRA_DEV_API_KEY:-}"
       SYNATRA_ENV="dev"
       [[ -n "$API_KEY" && -n "$BASE_URL" ]] && return
+      if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
+        return
+      fi
       ;;
     staging)
       BASE_URL="${SYNATRA_STAGING_BASE_URL:-https://staging.synatra.app}"
       API_KEY="${SYNATRA_STAGING_API_KEY:-}"
       SYNATRA_ENV="staging"
       [[ -n "$API_KEY" ]] && return
+      if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
+        return
+      fi
       ;;
     *)
       BASE_URL="${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}"
       API_KEY="${SYNATRA_API_KEY:-}"
       SYNATRA_ENV="${env:-production}"
       [[ -n "$API_KEY" ]] && return
+      if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
+        return
+      fi
       ;;
   esac
 
   if read_neutral_workspace_entry "$env" "$SYNATRA_ASSISTANT_CONFIG_FILE"; then
-    return
+    [[ -n "$API_KEY" ]] && return
+    if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
+      return
+    fi
   fi
 
   if read_openclaw_workspace_entry "$env" "$SYNATRA_OPENCLAW_CONFIG_FILE"; then
-    return
+    [[ -n "$API_KEY" ]] && return
+    if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
+      return
+    fi
   fi
 }
 
@@ -292,7 +443,7 @@ extract_env_flag() {
           env_arg="$2"
           shift 2
         else
-          echo "echo 'Error: --env requires a value (workspace slug or: dev, staging, production)' >&2; exit 1"
+          echo "echo 'Error: --env requires a value (workspace/credential profile, e.g. spider-production, spider-staging, dev)' >&2; exit 1"
           return
         fi
         ;;

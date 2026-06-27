@@ -74,7 +74,7 @@ Commands (write — registered, awaiting Azure REST routes):
   generate-media                        Generate image/video via AI
 
 Global Options:
-  --env <env>                           Target workspace slug
+  --env <env>                           Target workspace/credential profile
 
 accounts Options:
   --platform <facebook|instagram|linkedin>
@@ -159,7 +159,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
 fi
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check the native OS credential store, assistant workspace config, or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 

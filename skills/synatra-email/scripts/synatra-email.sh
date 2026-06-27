@@ -51,12 +51,16 @@ Usage: synatra-email.sh <subcommand> [args] [--env <workspace>]
 READ
   search [query] [--from X] [--to X] [--has-attachments] [--after DATE]
                  [--before DATE] [--mailbox X] [--limit N]
-  hydrate       --provider exchange --mailbox X --exchange-id ID [--force-refresh]
+  hydrate       --provider exchange --mailbox X --provider-message-id ID [--force-refresh]
   hydrate       --provider gmail --mailbox X --gmail-id ID [--force-refresh]
   list           [--mailbox X] [--folder ID] [--contact ID] [--deal ID]
                  [--is-read true|false] [--has-attachments] [--limit N]
-  get <emailId>
+  get <emailId>                       (response includes attachments[] when present)
   content <emailId>
+  attachments <emailId>               List attachments on an email (metadata)
+  attachment-url <emailId> <attId>    Get a signed download URL for an attachment
+  attachment-download <emailId> <attId> --out <path>
+                                      Download an attachment straight to a file
   thread <conversationId> [--mailbox X] [--limit N]
   unread [--folder ID] [--mailbox X]
 
@@ -125,7 +129,7 @@ eval "$(extract_env_flag "$@")"
 resolve_synatra_env "$ENV_ARG"
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "ERROR: No API key found for workspace '${SYNATRA_ENV:-default}'. Check assistant workspace config." >&2
+  echo "ERROR: No API key found for workspace '${SYNATRA_ENV:-default}'. Check the native OS credential store or assistant workspace config." >&2
   exit 1
 fi
 for bin in curl jq; do
@@ -166,7 +170,7 @@ declare_flag_map() {
   _add_flag --search         search            string
   _add_flag --query          query             string
   _add_flag --provider       provider          string
-  _add_flag --exchange-id    exchangeId        string
+  _add_flag --provider-message-id providerMessageId string
   _add_flag --gmail-id       gmailId           string
   _add_flag --force-refresh  forceRefresh      bool
   _add_flag --from           from              string
@@ -336,7 +340,7 @@ warn_missing_search_ids() {
   missing=$(printf '%s' "$body" | jq '[.data.results[]? | select((.id // "") == "")] | length' 2>/dev/null || echo 0)
   total=$(printf '%s' "$body" | jq '.data.results | length' 2>/dev/null || echo 0)
   if [[ "$missing" =~ ^[0-9]+$ ]] && [[ "$total" =~ ^[0-9]+$ ]] && [[ "$missing" -gt 0 ]]; then
-    echo "WARNING: $missing/$total search result(s) have no Synatra canonical id. Do not use exchangeId/gmailId with get/content/reply/forward/draft endpoints. Run hydrate --provider exchange --exchange-id <id> or hydrate --provider gmail --gmail-id <id> with the same --mailbox to create/refresh the Synatra row, then use the returned id for forward or draft forward." >&2
+    echo "WARNING: $missing/$total search result(s) have no Synatra canonical id. Do not use providerMessageId/gmailId with get/content/reply/forward/draft endpoints. Run hydrate --provider exchange --provider-message-id <id> or hydrate --provider gmail --gmail-id <id> with the same --mailbox to create/refresh the Synatra row, then use the returned id for forward or draft forward." >&2
   fi
 }
 
@@ -447,6 +451,39 @@ case "$SUB" in
   content)
     [[ -z "${1:-}" ]] && { echo "ERROR: content requires <emailId>" >&2; exit 1; }
     api_call GET "/api/v1/synatra/emails/$1/content"
+    ;;
+  attachments)
+    [[ -z "${1:-}" ]] && { echo "ERROR: attachments requires <emailId>" >&2; exit 1; }
+    api_call GET "/api/v1/synatra/emails/$1/attachments"
+    ;;
+  attachment-url)
+    [[ -z "${1:-}" || -z "${2:-}" ]] && { echo "ERROR: attachment-url requires <emailId> <attachmentId>" >&2; exit 1; }
+    api_call POST "/api/v1/synatra/emails/$1/attachments/$2/download-url" '{"disposition":"attachment"}'
+    ;;
+  attachment-download)
+    # attachment-download <emailId> <attachmentId> --out <path>
+    [[ -z "${1:-}" || -z "${2:-}" ]] && { echo "ERROR: attachment-download requires <emailId> <attachmentId> --out <path>" >&2; exit 1; }
+    ADL_EID="$1"; ADL_AID="$2"; shift 2
+    OUT_PATH=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --out) OUT_PATH="${2:-}"; shift 2 ;;
+        *) echo "ERROR: unknown option for attachment-download: $1" >&2; exit 1 ;;
+      esac
+    done
+    [[ -z "$OUT_PATH" ]] && { echo "ERROR: attachment-download requires --out <path>" >&2; exit 1; }
+    DL_JSON=$(api_call POST "/api/v1/synatra/emails/$ADL_EID/attachments/$ADL_AID/download-url" '{"disposition":"attachment"}')
+    DL_URL=$(printf '%s' "$DL_JSON" | jq -r '.data.url // empty')
+    [[ -z "$DL_URL" ]] && { echo "ERROR: no download URL returned" >&2; printf '%s\n' "$DL_JSON" >&2; exit 1; }
+    # -f: fail on HTTP >=400 (an expired/!found SAS otherwise writes the Azure
+    # error XML into the output file and curl still exits 0). Clean up the
+    # partial/error file on failure so we never report success with a bad file.
+    if ! curl -fsSL -o "$OUT_PATH" "$DL_URL"; then
+      echo "ERROR: download to $OUT_PATH failed (HTTP error or expired URL)" >&2
+      rm -f "$OUT_PATH" 2>/dev/null
+      exit 1
+    fi
+    jq -n --arg out "$OUT_PATH" '{ok: true, out: $out}'
     ;;
   thread)
     [[ -z "${1:-}" ]] && { echo "ERROR: thread requires <conversationId>" >&2; exit 1; }

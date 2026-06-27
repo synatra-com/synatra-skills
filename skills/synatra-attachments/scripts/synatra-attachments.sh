@@ -60,7 +60,7 @@ Commands:
   unlink <attachmentId>           Unlink attachment from an entity
 
 Global Options:
-  --env <env>                     Target workspace slug (e.g., spider, dev, circeaurasupport)
+  --env <env>                     Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
 
 Common Entity Options:
   --entity-type <type>            Entity type (task, contact, company, deal, etc.)
@@ -99,7 +99,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
 fi
 
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check the native OS credential store, assistant workspace config, or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 

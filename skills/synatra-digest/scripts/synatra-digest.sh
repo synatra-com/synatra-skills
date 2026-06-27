@@ -58,7 +58,7 @@ Commands:
   notified           Mark reminder notification keys as delivered (dedupe)
 
 Global Options:
-  --env <workspace>  Target workspace slug (e.g., spider, dev, circeaurasupport)
+  --env <workspace>  Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
 
 Today Options:
   --date <YYYY-MM-DD>    Target date (default: today)
@@ -131,7 +131,7 @@ USAGE
 fi
 
 if [[ -z "$API_KEY" ]]; then
-  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check the native OS credential store, assistant workspace config, or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 

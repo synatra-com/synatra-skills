@@ -33,7 +33,7 @@ This replaces the old `synatra-email-search` skill (read-only). All previous sea
 
 ## Configuration
 
-Credentials resolve via `skills/shared/resolve-env.sh` (env vars → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`).
+Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
 Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
 
@@ -46,11 +46,13 @@ Use `--env <workspace>` to target a configured workspace. Run `skills/shared/syn
 
 | Operation | Required permission |
 |---|---|
-| Read (list / get / search / threads / unread) | `synatra:emails:read` |
-| Write (send / reply / forward / mark / flag / delete / drafts) | `synatra:emails:write` |
+| Read (list / get / search / threads / unread / attachments) | `synatra:email:read` |
+| Write (send / reply / forward / mark / flag / delete / drafts) | `synatra:email:write` |
 | Promote sender to contact | `synatra:contacts:write` |
 
-If your API key was created before this skill update, request a new one with `synatra:emails:write` to use the write/draft operations.
+> **Slug is singular:** the permission is `synatra:email:read` / `synatra:email:write` (NOT `synatra:emails:*`). A key granted the plural form is silently denied. Attachment list/download is gated by `synatra:email:read` (email attachments are `mailbox_message` entity attachments).
+
+If your API key was created before this skill update, request a new one with `synatra:email:write` to use the write/draft operations.
 
 ## Quick Start
 
@@ -64,11 +66,14 @@ skills/synatra-email/scripts/synatra-email.sh mailboxes
 # ── READ ───────────────────────────────────────────────────────────────────
 skills/synatra-email/scripts/synatra-email.sh search "invoice from Acme"
 skills/synatra-email/scripts/synatra-email.sh search --from "billing@acme.com" --has-attachments
-skills/synatra-email/scripts/synatra-email.sh hydrate --provider exchange --mailbox james@company.com --exchange-id AQMk...
+skills/synatra-email/scripts/synatra-email.sh hydrate --provider exchange --mailbox james@company.com --provider-message-id AQMk...
 skills/synatra-email/scripts/synatra-email.sh hydrate --provider gmail --mailbox james@gmail.com --gmail-id 18f...
 skills/synatra-email/scripts/synatra-email.sh list --mailbox james@company.com --limit 25
-skills/synatra-email/scripts/synatra-email.sh get <emailId>
+skills/synatra-email/scripts/synatra-email.sh get <emailId>            # response includes attachments[] when present
 skills/synatra-email/scripts/synatra-email.sh content <emailId>
+skills/synatra-email/scripts/synatra-email.sh attachments <emailId>   # list attachments (id, fileName, contentType, sizeBytes)
+skills/synatra-email/scripts/synatra-email.sh attachment-url <emailId> <attachmentId>           # signed download URL
+skills/synatra-email/scripts/synatra-email.sh attachment-download <emailId> <attachmentId> --out ./brief.docx
 skills/synatra-email/scripts/synatra-email.sh thread <conversationId>
 skills/synatra-email/scripts/synatra-email.sh unread
 
@@ -148,14 +153,14 @@ The user then receives both the Synatra deep-link (where they can edit and send 
 
 ## Email IDs (`<emailId>`)
 
-> **Use the `id` field from search/list/get responses for every endpoint that takes `<emailId>`. Do not pass `exchangeId`, `gmailId`, or `internetMessageId`.**
+> **Use the `id` field from search/list/get responses for every endpoint that takes `<emailId>`. Do not pass `providerMessageId`, `gmailId`, or `internetMessageId` as URL ids.**
 
 Every email object the API returns exposes several identifiers. Only `id` is canonical for Synatra endpoints — the others are provider-side identifiers exposed for cross-system reference, not as routing keys for Synatra.
 
 | Field | Format | Use it for |
 |---|---|---|
 | `id` | UUID — `9f3e1c7a-1a4b-4c2e-9f01-b0c1d2e3f4a5` | ✅ **All Synatra endpoints.** This is what `<emailId>` means in every URL path. |
-| `exchangeId` | Microsoft Graph immutable ID — long base64 string starting with `AQMk`, `AAMk`, or `AAAk` | Direct Microsoft Graph queries only. Do **not** pass to Synatra. |
+| `providerMessageId` | Provider message ID — Graph immutable ID for Exchange, Gmail message ID for Gmail | Use only with `/emails/hydrate` for provider-visible search results that do not yet have a canonical `id`. |
 | `gmailId` | Gmail message ID — short hex string (≈16 chars) | Direct Gmail API queries only. Do **not** pass to Synatra. |
 | `internetMessageId` | RFC 2822 — `<abc@example.com>` | Threading / references. Not routable. |
 
@@ -170,13 +175,13 @@ If you call (e.g.) `POST /emails/AQMkAD…/draft-reply`, the response is HTTP 40
   "success": false,
   "error": {
     "code": "EMAIL_ID_FORMAT_MISMATCH",
-    "message": "Email 'AQMkAD…' was not found for this tenant. This looks like a Microsoft Graph immutable ID (`exchangeId`). Synatra write endpoints expect the canonical `id` field …",
+    "message": "Email 'AQMkAD…' was not found for this tenant. This looks like a Microsoft Graph immutable ID (`providerMessageId`). Synatra write endpoints expect the canonical `id` field …",
     "details": {
       "providedId": "AQMkAD…",
       "providedIdLikelyType": "graph_immutable",
       "expectedField": "id",
       "operation": "draft reply",
-      "hint": "Search/list responses include both `id` (canonical, Synatra UUID) and provider IDs (`exchangeId`, `gmailId`). Use `id` for every endpoint where the URL contains `<emailId>`.",
+      "hint": "Search/list responses include `id` (canonical, Synatra UUID) and may include provider IDs (`providerMessageId`, `gmailId`). Use `id` for every endpoint where the URL contains `<emailId>`.",
       "recoveryEndpoints": [
         { "method": "GET", "path": "/api/v1/synatra/emails", "description": "List emails (returns `id`)" },
         { "method": "POST", "path": "/api/v1/synatra/emails/search", "description": "Provider-native search (returns `id` once ingested)" }
@@ -227,12 +232,14 @@ Always use the returned `address` value verbatim as `mailboxAddress` in send/rep
 | Method | Path | Body / Params | Description |
 |---|---|---|---|
 | GET | `/emails` | query: `mailboxAddress`, `folderId`, `contactId`, `dealId`, `isRead`, `importance`, `hasAttachments`, `search`, `limit`, `cursor` | List emails with filters |
-| GET | `/emails/:id` | — | Get single email metadata |
+| GET | `/emails/:id` | — | Get single email metadata. Includes an `attachments[]` summary when the email has attachments. |
 | GET | `/emails/:id/content` | — | Get full email body (resolved from blob storage) |
+| GET | `/emails/:id/attachments` | — | List the email's attachments (`id`, `fileName`, `contentType`, `sizeBytes`). Backed by `mailbox_message` entity attachments. |
+| POST | `/emails/:id/attachments/:attachmentId/download-url` | `{ disposition?: "inline"｜"attachment" }` | Short-lived signed URL to download an attachment. Requires `synatra:email:read`. |
 | GET | `/emails/thread/:conversationId` | query: `mailboxAddress`, `limit` | Get conversation thread |
 | GET | `/emails/unread` | query: `folderId`, `mailboxAddress` | Unread count |
 | POST | `/emails/search` | `{query, from, to, hasAttachments, after, before, mailboxAddress, limit}` | Provider-native deep search across all mailboxes |
-| POST | `/emails/hydrate` | `{provider, mailboxAddress, exchangeId? OR gmailId?, forceRefresh?}` | Fetch a provider-visible result into Synatra and return the canonical `id` |
+| POST | `/emails/hydrate` | `{provider, mailboxAddress, providerMessageId? OR gmailId?, forceRefresh?}` | Fetch a provider-visible result into Synatra and return the canonical `id` |
 
 ### Write
 
@@ -280,7 +287,7 @@ Sample response:
       "challengeId": "<uuid>",
       "actionType": "write",
       "operationKey": "emails.draftReply",
-      "requiredPermission": "synatra:emails:write",
+      "requiredPermission": "synatra:email:write",
       "approvalUrl": "https://go.synatra.app/a/<challengeId>"
     }
   }
@@ -319,7 +326,7 @@ Draft bodies default to HTML when `bodyType` is omitted. Pass `--body-type text`
 ## Error responses
 
 ```json
-{ "error": { "code": "AUTHORIZATION_DENIED", "message": "API key does not have permission: synatra:emails:write" } }
+{ "error": { "code": "AUTHORIZATION_DENIED", "message": "API key does not have permission: synatra:email:write" } }
 ```
 
 Common codes:
@@ -408,7 +415,7 @@ Search hits `POST /emails/search` and proxies to provider-native full-text searc
 
 Results across mailboxes are returned in parallel; per-mailbox failures (e.g. expired tokens) are returned in `metadata.errors` without failing the whole call. See `convex/products/synatra/email/mailbox/search.ts` for full provider mapping.
 
-If a search result has no `id`, do **not** pass `exchangeId`/`gmailId` to `get`,
+If a search result has no `id`, do **not** pass `providerMessageId`/`gmailId` to `get`,
 `content`, `reply`, `forward`, `draft reply`, or `draft forward`. First run
 `hydrate` with the same mailbox and provider ID. Hydrate fetches the provider
 message, upserts it into Synatra, and returns the canonical `id` to use for follow-up

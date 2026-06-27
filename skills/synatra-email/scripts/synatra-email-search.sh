@@ -61,7 +61,7 @@ Options:
   --before <date>      Received before date (ISO 8601, e.g. 2026-03-01)
   --mailbox <addr>     Search only this specific mailbox
   --limit <n>          Max results (default: 25, max: 50)
-  --env <workspace>    Target workspace slug (e.g., spider, dev)
+  --env <workspace>    Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
   -h, --help           Show this help
 
 Examples:
@@ -75,7 +75,7 @@ fi
 
 # ── Validation ──────────────────────────────────────────────────────────────
 if [[ -z "${API_KEY:-}" ]]; then
-  echo "ERROR: No API key found for workspace '${SYNATRA_ENV:-default}'. Check assistant workspace config." >&2
+  echo "ERROR: No API key found for workspace '${SYNATRA_ENV:-default}'. Check the native OS credential store or assistant workspace config." >&2
   exit 1
 fi
 

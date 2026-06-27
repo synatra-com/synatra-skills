@@ -69,7 +69,7 @@ Commands:
   list-projects      List all projects
 
 Global Options:
-  --env <env>          Target workspace slug (e.g., spider, dev, circeaurasupport)
+  --env <env>          Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
 
 Create Options:
   --title <text>       Task title (required)
@@ -99,7 +99,7 @@ Create Project Options:
   --target-end <date>  Target end date (ISO format: YYYY-MM-DD)
 
 Workspace Config:
-  API keys resolve from env vars, assistant-workspaces.json, or legacy OpenClaw config.
+  API keys resolve from env vars, the native OS credential store, assistant-workspaces.json, or legacy OpenClaw config. macOS uses Keychain; Windows uses Credential Manager.
   Fallback env vars:
     SYNATRA_API_KEY / SYNATRA_BASE_URL (production)
     SYNATRA_DEV_API_KEY / SYNATRA_DEV_BASE_URL (dev)
@@ -128,7 +128,7 @@ USAGE
 fi
 
 if [[ -z "$API_KEY" ]]; then
-  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check assistant workspace config or run skills/shared/synatra-env-list.sh" >&2
+  echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check the native OS credential store, assistant workspace config, or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
