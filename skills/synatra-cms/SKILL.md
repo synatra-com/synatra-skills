@@ -43,6 +43,48 @@ CMS keys must include baseline `synatra:api:access` plus the route permission:
 
 Do not call the old Azure `/api/v1/public/cms` surface; this Convex API is canonical.
 
+## CLI Helper
+
+Prefer the bundled helper for routine CMS work:
+
+```bash
+skills/synatra-cms/scripts/synatra-cms.sh [--env <workspace>] <command> [options]
+```
+
+The helper uses the shared Synatra workspace resolver, sends the bearer API key, prints JSON through `jq`, and supports both first-class commands and a raw endpoint escape hatch:
+
+```bash
+# List sites.
+skills/synatra-cms/scripts/synatra-cms.sh sites-list
+
+# Create a route area and assign a landing page to it.
+route_area_id="$(skills/synatra-cms/scripts/synatra-cms.sh route-area-create SITE-ID \
+  --name "Landing pages" \
+  --slug landing-pages | jq -r .id)"
+
+skills/synatra-cms/scripts/synatra-cms.sh page-create SITE-ID \
+  --title "Iron Maiden" \
+  --slug iron-maiden \
+  --route-area-id "$route_area_id" \
+  --template-key landing/default \
+  --is-landing-page true \
+  --status published
+
+# Clear a page's route area.
+skills/synatra-cms/scripts/synatra-cms.sh page-update SITE-ID PAGE-ID --clear-route-area
+
+# Call any CMS endpoint that is not ergonomic as a named command.
+skills/synatra-cms/scripts/synatra-cms.sh request GET /sites/SITE-ID/route-areas
+```
+
+Run `skills/synatra-cms/scripts/synatra-cms.sh help` for the full command list. Production publish is guarded:
+
+```bash
+skills/synatra-cms/scripts/synatra-cms.sh site-publish SITE-ID \
+  --channel production \
+  --confirm production
+```
+
 ## Endpoint Order
 
 Typical site creation flow:
