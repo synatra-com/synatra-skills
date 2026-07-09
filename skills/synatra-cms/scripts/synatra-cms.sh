@@ -313,6 +313,19 @@ extract_json_override() {
   fi
 }
 
+restore_remaining_args() {
+  if ((${#REMAINING_ARGS[@]} > 0)); then
+    set -- "${REMAINING_ARGS[@]}"
+  else
+    set --
+  fi
+  printf 'set --'
+  for arg in "$@"; do
+    printf ' %q' "$arg"
+  done
+  printf '\n'
+}
+
 json_override_body() {
   if [[ -n "${JSON_FILE_OVERRIDE:-}" ]]; then
     read_json_file "$JSON_FILE_OVERRIDE"
@@ -342,7 +355,7 @@ site_create_body() {
   extract_json_override "$@"
   if json_override_body; then return; fi
   local name="" slug="" default_template_key=""
-  set -- "${REMAINING_ARGS[@]}"
+  eval "$(restore_remaining_args)"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --name) name="$2"; shift 2 ;;
@@ -364,7 +377,7 @@ site_update_body() {
   if json_override_body; then return; fi
   local name="" slug="" status="" default_template_key="" seo_title="" seo_description="" seo_image="" theme_id=""
   local brand_settings_json="" theme_settings_json=""
-  set -- "${REMAINING_ARGS[@]}"
+  eval "$(restore_remaining_args)"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --name) name="$2"; shift 2 ;;
@@ -400,7 +413,7 @@ route_area_body() {
   extract_json_override "$@"
   if json_override_body; then return; fi
   local name="" slug="" description="" show_in_navigation="" nav_label_override="" display_order=""
-  set -- "${REMAINING_ARGS[@]}"
+  eval "$(restore_remaining_args)"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --name) name="$2"; shift 2 ;;
@@ -433,7 +446,7 @@ page_body() {
   local title="" slug="" parent_page_id="" route_area_id="" template_key="" is_landing_page=""
   local description="" seo_title="" seo_description="" seo_image="" hide_from_nav="" nav_label_override="" status=""
   local clear_route_area="false"
-  set -- "${REMAINING_ARGS[@]}"
+  eval "$(restore_remaining_args)"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --title) title="$2"; shift 2 ;;
@@ -485,7 +498,7 @@ block_body() {
   extract_json_override "$@"
   if json_override_body; then return; fi
   local type="" data_json="" section_id="" display_order=""
-  set -- "${REMAINING_ARGS[@]}"
+  eval "$(restore_remaining_args)"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --type) type="$2"; shift 2 ;;
@@ -507,7 +520,7 @@ section_body() {
   extract_json_override "$@"
   if json_override_body; then return; fi
   local layout_json="" insert_at_order=""
-  set -- "${REMAINING_ARGS[@]}"
+  eval "$(restore_remaining_args)"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --layout-json) layout_json="$2"; shift 2 ;;
@@ -544,7 +557,7 @@ move_body() {
   extract_json_override "$@"
   if json_override_body; then return; fi
   local section_id="" display_order="" detach_section="false"
-  set -- "${REMAINING_ARGS[@]}"
+  eval "$(restore_remaining_args)"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --section-id) section_id="$2"; shift 2 ;;
@@ -570,7 +583,7 @@ asset_body() {
   extract_json_override "$@"
   if json_override_body; then return; fi
   local title="" alt_text="" filename="" content_type="" size=""
-  set -- "${REMAINING_ARGS[@]}"
+  eval "$(restore_remaining_args)"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --title) title="$2"; shift 2 ;;
@@ -849,6 +862,10 @@ dispatch() {
       site_id="${1:-}"; page_id="${2:-}"; section_id="${3:-}"
       require_arg "$site_id" "siteId"; require_arg "$page_id" "pageId"; require_arg "$section_id" "sectionId"; shift 3
       body=$(section_body "$@")
+      if [[ "$(echo "$body" | jq -r 'has("layout")')" != "true" ]]; then
+        echo "Error: section-update requires --layout-json, --json with layout, or --file with layout" >&2
+        exit 1
+      fi
       request_json PATCH "$(cms_url "sites/$(uri "$site_id")/pages/$(uri "$page_id")/sections/$(uri "$section_id")")" "$body"
       print_or_fail
       ;;
