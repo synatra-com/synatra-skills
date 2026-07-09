@@ -55,7 +55,7 @@ _synatra_skills_cache_file() {
 }
 
 _synatra_skills_mtime() {
-  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || printf 0
+  stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || printf 0
 }
 
 # Locate the synatra-skills clone this script lives inside. Honours the

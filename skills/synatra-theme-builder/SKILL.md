@@ -32,7 +32,8 @@ Build a brand-faithful Synatra marketing site by mirroring an existing live site
 ## Inputs
 
 - A **reference URL** the site should visually match (e.g. `https://go.spidergroup.com/`).
-- A **theme slug** for `repo-themes/<slug>/` (kebab-case).
+- A **theme slug** for `~/code/themes/<slug>/` (kebab-case). Pass
+  `--theme-dir <path>` when the source lives somewhere else.
 - A **CMS site** in the target Synatra workspace (slug + id). Create one via the `synatra-cms` skill if it doesn't exist yet.
 - API credentials in `~/.config/circeaura/assistant-workspaces.json` for the target workspace. `dev` (local) and `staging` (the beta deployment) are configured; `--workspace dev` is the default. Use `staging` for a pre-prod soak — still preview-only, never production.
 
@@ -64,12 +65,14 @@ Build a brand-faithful Synatra marketing site by mirroring an existing live site
 > scrape its pages into HTML. The renderer compiles your components into an
 > importable runtime and composes pages from blocks. Capturing HTML into
 > `src/pages/[...slug].astro` produces a static site that will **not** compile.
-> Copy `repo-themes/synatra-starter/` as your starting point.
+> Copy the bundled starter at
+> `skills/synatra-theme-builder/tools/site-mirror/templates/starter/` into
+> `~/code/themes/<slug>/` as your starting point.
 
 Create the on-disk theme package and content seed.
 
 ```
-repo-themes/<slug>/
+~/code/themes/<slug>/
   package.json                 # astro ^5.x only (+ allowlisted dev deps); no postinstall
   astro.config.mjs             # minimal — the renderer drives the real build
   cms-theme.manifest.json      # themeSlug, version, supportedBlockTypes, customBlocks
@@ -189,7 +192,7 @@ To group blocks into A+ layout bands (full-bleed sections that own background/la
 
 **Full-bleed bands — flat `blocks` get a 1280px wrapper.** Page-level `blocks`
 are wrapped in the platform's default **1280px max-width container**
-(`BLOCK_LAYOUT_FALLBACK.maxWidth = 1280` in `repo-themes/_shared/blockLayout.ts`),
+(`BLOCK_LAYOUT_FALLBACK.maxWidth = 1280` in the platform `_shared/blockLayout.ts`),
 so a block that paints a full-bleed background (gradient hero, coloured band)
 renders **inset** with ~80px gutters at a 1440 viewport — a visual-parity `rect`
 miss like `1280×… @(80,…)` vs the reference's `1440×… @(0,…)`. To span the
@@ -284,7 +287,7 @@ regions pixelmatch flags. See `tools/site-mirror/README.md` for the architecture
 
 It is **self-contained and runs outside the circeaura repo** — it carries a
 committed `vendor/` snapshot (the bundled `@circeaura/cms-theme-compile` +
-`repo-themes/_shared`) and its own `package.json`, so `bun install` is the only
+platform `_shared`) and its own `package.json`, so `bun install` is the only
 setup. Refresh the snapshot from a checkout with `./sync-vendor.sh`.
 
 All gates render an existing theme + seed **locally** via the same
@@ -323,7 +326,7 @@ componentize → repair → upload stages are specified in the README.
 |---|---|
 | `scripts/cms/migrate-external-assets.ts` | Pull external CDN URLs into Synatra CMS, rewrite the seed |
 | `scripts/cms/apply-site-seed.ts`         | Push the content seed into Convex |
-| `scripts/cms/sync-theme.ts`              | Zip + upload the theme package; on `--publish`, wait for the compile to reach `ready`, then publish |
+| `scripts/cms/sync-theme.ts`              | Zip + upload the theme package from `~/code/themes/<slug>` (or `--theme-dir`); on `--publish`, wait for the compile to reach `ready`, then publish |
 | `scripts/cms/upload-asset.ts`            | One-off asset upload (when you don't want to edit the seed yet) |
 | `scripts/cms/visual-parity.ts`           | Side-by-side structured layout diff (Playwright) |
 | `tools/site-mirror/` (in this skill)     | Self-contained tool: local Astro build + four structure-first gates (`parity` · `styles` · `behaviors` · `verify`); generate/upload stages in progress. Runs outside the repo. |

@@ -37,7 +37,7 @@ Content-Type: application/json
 CMS keys must include baseline `synatra:api:access` plus the route permission:
 
 - `synatra:cms:read` for reads.
-- `synatra:cms:write` for site, page, block, section, template, asset, and manifest writes.
+- `synatra:cms:write` for site, page, route area, block, section, template, asset, and manifest writes.
 - `synatra:cms:publish` for publish queueing.
 - `synatra:cms:themes:write` for theme CRUD and package uploads.
 
@@ -49,11 +49,12 @@ Typical site creation flow:
 
 1. Create or choose a theme: `POST /themes`, then package upload if needed.
 2. Create a site: `POST /sites`.
-3. Create pages: `POST /sites/{siteId}/pages`.
-4. Add blocks: `POST /sites/{siteId}/pages/{pageId}/blocks`, or apply a template.
-5. Upload media through `/assets` and reference asset IDs in block data.
-6. Publish preview first: `POST /sites/{siteId}/publish` with `{ "channel": "preview" }`.
-7. Publish production only after preview validation.
+3. Create any route areas: `POST /sites/{siteId}/route-areas`.
+4. Create pages: `POST /sites/{siteId}/pages`. For pages under a route area, send that top-level page's `routeAreaId`.
+5. Add blocks: `POST /sites/{siteId}/pages/{pageId}/blocks`, or apply a template.
+6. Upload media through `/assets` and reference asset IDs in block data.
+7. Publish preview first: `POST /sites/{siteId}/publish` with `{ "channel": "preview" }`.
+8. Publish production only after preview validation.
 
 For full bootstrap content, prefer `PUT /sites/{siteId}/content` with a manifest instead of many one-off page/block calls.
 
@@ -66,6 +67,7 @@ curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -d '{
     "title": "Spring Campaign",
     "slug": "spring-campaign",
+    "routeAreaId": "cms_route_area_id",
     "templateKey": "landing/default",
     "isLandingPage": true,
     "status": "draft"
@@ -121,6 +123,44 @@ Manifest pages may set `isLandingPage: true` for campaign pages. Do not combine 
 
 > **Sections in the manifest.** A page's `blocks` are ungrouped (each renders as its own implicit band); a page's `sections` group blocks into A+ layout bands that own the background/layout. Both are optional. Ordering shares one axis: page-level `blocks` render first, then `sections` in array order, and blocks inside a section keep their array order within that band. `wipeExisting: true` also clears existing sections. To retarget sections after seeding, use the imperative section endpoints below.
 
+## Route Areas
+
+A **route area** is a typed top-level URL prefix for CMS pages. Use it for content groups such as landing pages, blogs, case studies, or product areas. A route area with slug `landing-pages` makes a page with slug `iron-maiden` resolve under `/landing-pages/iron-maiden`.
+
+Routes (all scoped to a site; the API key's tenant always wins over any `tenantId` in the body):
+
+- `GET /sites/{siteId}/route-areas` — list active route areas in display order. Add `?includeArchived=true` to include archived records.
+- `POST /sites/{siteId}/route-areas` — create. Required body `{ "name": "Landing pages" }`. Optional fields: `slug`, `description`, `showInNavigation`.
+- `PATCH /sites/{siteId}/route-areas/{routeAreaId}` — update. Optional fields: `name`, `slug`, `description`, `showInNavigation`, `navLabelOverride`, `displayOrder`.
+- `DELETE /sites/{siteId}/route-areas/{routeAreaId}` — archive. This fails while active pages still reference the route area.
+
+Assigning pages to route areas:
+
+- On create: `POST /sites/{siteId}/pages` accepts optional `routeAreaId`.
+- On update: `PATCH /sites/{siteId}/pages/{pageId}` accepts `routeAreaId`; send JSON `null` to clear it.
+- Only top-level pages may set `routeAreaId`. Child pages inherit their parent path, so create or update the route area on the top-level page.
+- The route area must belong to the same site as the page.
+- Page slug uniqueness is scoped by site, parent, and route area. Moving a page into a route area can fail if another active page already uses the same slug there.
+
+```bash
+route_area_id="$(curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  -H "Content-Type: application/json" \
+  "$SYNATRA_BASE_URL/api/v1/synatra/cms/sites/{siteId}/route-areas" \
+  -d '{ "name": "Landing pages", "slug": "landing-pages" }' | jq -r .id)"
+
+curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
+  -H "Content-Type: application/json" \
+  "$SYNATRA_BASE_URL/api/v1/synatra/cms/sites/{siteId}/pages" \
+  -d "{
+    \"title\": \"Iron Maiden\",
+    \"slug\": \"iron-maiden\",
+    \"routeAreaId\": \"$route_area_id\",
+    \"templateKey\": \"landing/default\",
+    \"isLandingPage\": true,
+    \"status\": \"published\"
+  }" | jq .
+```
+
 ## Sections (A+ layout)
 
 A **section** is a full-bleed band that owns layout/background and groups an ordered run of blocks on a page. A block is assigned to a section via its `sectionId`; blocks with no (or a dangling) `sectionId` render as their own implicit single-block band, so content is never lost.
@@ -175,8 +215,9 @@ refuses to snapshot a not-yet-compiled theme: it returns `409 COMPILE_NOT_READY`
 compiled-and-ready for its current package. Wait for
 `packageCompiledStatus === "ready"` and retry. See the
 [theme-authoring guide](../synatra-theme-builder/theme-authoring-guide.md)
-for the full contract, lifecycle, testing, and debugging — and
-`repo-themes/synatra-starter/` for a minimal conformant example.
+for the full contract, lifecycle, testing, and debugging — and the bundled
+starter at `skills/synatra-theme-builder/tools/site-mirror/templates/starter/`
+for a minimal conformant example.
 
 Theme packages own custom block renderers, defaults, labels, and generic inspector field metadata.
 
@@ -211,6 +252,8 @@ If you publish right after a theme upload, the endpoint may return `409 COMPILE_
 - `GET/PATCH/DELETE /sites/{siteId}`
 - `POST /sites/{siteId}/publish`
 - `PUT /sites/{siteId}/content`
+- `GET/POST /sites/{siteId}/route-areas`
+- `PATCH/DELETE /sites/{siteId}/route-areas/{routeAreaId}`
 - `GET/POST /sites/{siteId}/pages`
 - `GET/PATCH/DELETE /sites/{siteId}/pages/{pageId}`
 - `GET/POST /sites/{siteId}/pages/{pageId}/blocks`

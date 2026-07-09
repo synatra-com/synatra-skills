@@ -11,8 +11,10 @@ status: canonical
 This is the canonical guide for building a **Synatra CMS theme** and creating
 pages with it. If you only read one CMS doc before building a theme, read this.
 
-Start from the worked example: **`repo-themes/synatra-starter/`** — a minimal,
-heavily-commented theme you can copy. This guide explains the *why* behind it.
+Start from the worked example bundled with the skill:
+**`skills/synatra-theme-builder/tools/site-mirror/templates/starter/`** — a
+minimal, heavily-commented theme you can copy into `~/code/themes/<slug>/`.
+This guide explains the *why* behind it.
 
 > **Naming.** Synatra is the new brand for Synatra. The backend CMS HTTP
 > routes still mount under `/api/v1/synatra/cms/...` during the rebrand.
@@ -44,7 +46,7 @@ compile through the renderer. **Mirror a design into blocks; never capture pages
 ## 2. The lifecycle: upload → validate → compile → render
 
 ```
-author theme on disk (repo-themes/<slug>/)
+author theme on disk (~/code/themes/<slug>/)
         │  bun scripts/cms/sync-theme.ts --theme <slug> --workspace <ws>
         ▼
 POST /themes  ──►  upload zip to Blob  ──►  POST …/package/confirm
@@ -131,7 +133,7 @@ theme to the host version, and astro-6-only APIs will break the build.
 Themes import shared platform components via the `_shared/` sibling:
 
 ```astro
-// from src/components/… (three levels up to repo-themes/_shared)
+// from src/components/… (three levels up to the platform _shared bundle)
 import StandardBlocks from "../../../_shared/standard-blocks/StandardBlocks.astro";
 import CmsText from "../../../_shared/CmsText.astro";
 ```
@@ -169,8 +171,9 @@ always available and need no manifest entry; `supportedBlockTypes` /
 
 ### 4.1 Scaffold
 
-Copy `repo-themes/synatra-starter/` to `repo-themes/<your-slug>/` and set the
-`themeSlug`/`name` in the manifest and `name` in `package.json`.
+Copy `skills/synatra-theme-builder/tools/site-mirror/templates/starter/` to
+`~/code/themes/<your-slug>/` and set the `themeSlug`/`name` in the manifest and
+`name` in `package.json`.
 
 ### 4.2 BaseLayout — the page shell
 
@@ -312,14 +315,14 @@ section endpoints.
 
 The most reliable local check is to run the *real* compiler on your theme. Zip
 the theme, validate it, and compile it via `packages/cms-theme-compile` with
-`sharedBundleDir` pointing at `repo-themes/_shared` and `astroVersion` pinned to
+`sharedBundleDir` pointing at the platform `_shared` directory and `astroVersion` pinned to
 the renderer's version. A passing run emits `dist/runtime.mjs` + CSS and returns
 `runtimeExports` including `blockRenderer`, `baseLayout`, `draftPage`. (This is
-exactly how `synatra-starter` was verified.)
+exactly how the bundled starter was verified.)
 
 Quicker structural checks:
 
-- `bun run --cwd repo-themes/<slug> check` — astro type-check your components.
+- `bun run --cwd ~/code/themes/<slug> check` — astro type-check your components.
 - Confirm the required files exist (BaseLayout + MarketingBlockRenderer).
 
 ### 6.2 On dev / staging — the real pipeline
@@ -412,7 +415,7 @@ is failing. Check `/render/site` (publish) and `/compile/theme` in Axiom for
 
 ## 9. Reference
 
-- **Example theme:** `repo-themes/synatra-starter/` (+ its README).
+- **Example theme:** `skills/synatra-theme-builder/tools/site-mirror/templates/starter/`.
 - **Compile contract source of truth:** `packages/cms-theme-compile/src/{safety,runtimeEntry,compile}.ts`.
 - **Skills:** `skills/synatra-theme-builder` (mirror-a-site workflow),
   `skills/synatra-cms` (HTTP API for sites/pages/blocks/themes).

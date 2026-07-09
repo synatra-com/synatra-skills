@@ -14,17 +14,17 @@ contribute their own additions and their own styling tokens.
 ## Layout
 
 ```
-repo-themes/
-  _shared/
-    CmsText.astro             # inline-editable plain-text field helper
-    standard-blocks/
-      StandardBlocks.astro    # 13-block switch — the shared renderer
-      types.ts                # STANDARD_BLOCK_TYPES + type guard
-      lib/
-        richText.ts           # ProseMirror → HTML helper
-  atomic-nebula-tenant-marketing/   # an example theme
-    src/components/
-      MarketingBlockRenderer.astro  # imports StandardBlocks via ../../../
+repo-themes/_shared/
+  CmsText.astro             # inline-editable plain-text field helper
+  standard-blocks/
+    StandardBlocks.astro    # 13-block switch — the shared renderer
+    types.ts                # STANDARD_BLOCK_TYPES + type guard
+    lib/
+      richText.ts           # ProseMirror → HTML helper
+
+~/code/themes/<slug>/      # example external theme workspace
+  src/components/
+    MarketingBlockRenderer.astro  # imports StandardBlocks via ../../../
 ```
 
 ## Theme contract
@@ -49,14 +49,15 @@ const THEME_OVERRIDES = ["hero"]; // optional — types the theme renders native
 ## Deployment requirement
 
 The publisher (`api/src/services/cms/cmsAstroRenderer.service.ts`) resolves
-`_shared/` at runtime relative to the theme project directory. **Any
-deployment that ships the API must also ship `repo-themes/_shared/`** at
-the matching relative location. If it doesn't, the publisher refuses to
-render pages that use standard blocks (it won't silently drop them).
+`_shared/` at runtime relative to the theme project directory. Any local
+theme workspace that uses standard blocks should either carry a sibling
+`_shared/` copy or bundle `_shared/` inside the theme zip. If it doesn't,
+the publisher refuses to render pages that use standard blocks (it won't
+silently drop them).
 
-For zip themes downloaded from blob storage, the zip should bundle
-`_shared/` inside the theme root so the publisher can pick it up from
-either `<projectDir>/../_shared/` or `<projectDir>/_shared/`.
+For uploaded zip themes, bundling `_shared/` inside the theme root is the
+most portable shape because the compile/publish workers can pick it up from
+`<projectDir>/_shared/` without relying on a repo checkout.
 
 ## Inline-editable text (`CmsText`)
 

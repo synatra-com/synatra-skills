@@ -40,6 +40,7 @@ skills/synatra-companies/scripts/synatra-companies.sh list
 skills/synatra-companies/scripts/synatra-companies.sh --env dev list --stage-id STAGE-ID
 skills/synatra-companies/scripts/synatra-companies.sh get <companyId>
 skills/synatra-companies/scripts/synatra-companies.sh create --name "Acme Ltd" --domain acme.com --confirm yes
+skills/synatra-companies/scripts/synatra-companies.sh upsert-by-external-id --source itglue --source-config-id pulse-import --external-id external_id:123 --name "Acme Ltd" --domain acme.com --confirm yes
 skills/synatra-companies/scripts/synatra-companies.sh update <companyId> --industry "Manufacturing" --confirm yes
 skills/synatra-companies/scripts/synatra-companies.sh delete <companyId> --confirm yes
 ```
@@ -49,6 +50,7 @@ skills/synatra-companies/scripts/synatra-companies.sh delete <companyId> --confi
 - `list`: List companies. Options: `--search`, `--owner-id`, `--team-id`, `--territory-id`, `--pipeline-id`, `--stage-id`, `--sort-by`, `--sort-order`, `--limit`, `--cursor`.
 - `get <companyId>`: Fetch one company.
 - `create`: Create a company. Requires `--name` and `--confirm yes`.
+- `upsert-by-external-id`: Idempotently create/update a company by indexed external identifiers. Requires `--source`, `--source-config-id`, at least one `--external-id <keyType:value>`, `--name`, and `--confirm yes`.
 - `update <companyId>`: Update company fields. Requires `--confirm yes`.
 - `delete <companyId>`: Delete a company. Requires `--confirm yes`.
 
@@ -80,6 +82,13 @@ Create accepts:
 - `--state`
 - `--country`
 - `--tag <value>` (repeatable to set multiple tags)
+
+External-ID upsert accepts the create fields plus:
+
+- `--source`
+- `--source-config-id`
+- `--external-id <keyType:value>` (repeatable; key types include `external_id`, `guid`, `code`, `email`, `domain`, `number`)
+- `--metadata-json <json>`
 
 Update accepts the same fields plus omits `--name` requirement; only the fields you pass are changed.
 

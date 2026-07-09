@@ -23,7 +23,7 @@ touches a workspace.
 |---|---|---|
 | Computed-style / geometry diff | `scripts/cms/visual-parity.ts` | Gate B — *why* pixels differ (font/padding/rect), per selector |
 | DOM/HTML capture | `lachlan-synatra-site-transition-lab` philosophy | Capture stage — never lose content |
-| Bundle/class extraction → bespoke components | the manual `repo-themes/circeaura` build | Componentizer — real Astro components |
+| Bundle/class extraction → bespoke components | the manual starter-theme build | Componentizer — real Astro components |
 | **Pixel diff** (pixelmatch + region clustering) | *new (`lib/compare.mjs`)* | Gate C — ground truth + *where* on screen |
 
 ## Pipeline (5 stages)
@@ -42,7 +42,8 @@ manifest to static HTML **entirely locally, no Convex**, by reusing the exact
 production path:
 
 - `compileThemeSource()` (the *same* compile `sync-theme` / the renderer run) —
-  packageHash is just `sha256(zip)`, `sharedBundleDir` points at `repo-themes/_shared`.
+  packageHash is just `sha256(zip)`, `sharedBundleDir` points at the vendored
+  platform `_shared` snapshot.
 - extract + `import()` the compiled `runtime.mjs`.
 - `AstroContainer.renderToString(runtime.draftPage, { props: { bundle } })` per
   page — the same `draftPage` wrapper the published site uses (`mode: "publish"`).
@@ -116,8 +117,9 @@ is overridable, so the gates are theme-agnostic (no machine paths baked in).
   the manual circeaura build).
 - **Componentize** (`lib/componentize.mjs`): cluster repeated DOM subtrees (the 6
   identical cards → one `Card` component + props/variants), lift text/icons/links
-  into seed fields, convert Tailwind classes → scoped CSS, emit a `repo-themes/<slug>`
-  theme + `scripts/cms/seeds/<slug>.ts`. Deterministic first pass.
+  into seed fields, convert Tailwind classes → scoped CSS, emit a theme workspace
+  at `~/code/themes/<slug>` (or another requested output dir) plus
+  `scripts/cms/seeds/<slug>.ts`. Deterministic first pass.
 - **Repair** (`lib/repair.mjs`): the Option-C agent loop — feed each failing
   Gate-C region (source crop + Gate-B style diff for that band) to an LLM for
   *component-scoped* fixes, rebuild via Stage 3, re-diff that band, regression-guard
@@ -140,7 +142,7 @@ skills/synatra-theme-builder/tools/site-mirror/
   sync-vendor.sh          # refresh vendor/* from an in-repo checkout
   vendor/
     cms-theme-compile.mjs  # bundled @circeaura/cms-theme-compile (@shared/types + zod inlined)
-    _shared/               # snapshot of repo-themes/_shared (standard blocks)
+    _shared/               # snapshot of platform repo-themes/_shared (standard blocks)
     PROVENANCE.json
 ```
 

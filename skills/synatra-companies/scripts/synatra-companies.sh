@@ -48,6 +48,7 @@ Commands:
   list                  List companies
   get <companyId>       Get one company
   create                Create a company (--confirm yes required)
+  upsert-by-external-id Create/update by external identity (--confirm yes required)
   update <companyId>    Update a company (--confirm yes required)
   delete <companyId>    Delete a company (--confirm yes required)
 
@@ -74,6 +75,10 @@ Write Options:
   --state <value>
   --country <value>
   --tag <value>         (repeatable)
+  --source <value>      (upsert-by-external-id required)
+  --source-config-id <value> (upsert-by-external-id required)
+  --external-id <keyType:value> (repeatable, e.g. external_id:123)
+  --metadata-json <json> (upsert-by-external-id only)
   --confirm yes
 USAGE
 }
@@ -141,6 +146,52 @@ json_body() {
     } | with_entries(select(.value != null))'
 }
 
+upsert_json_body() {
+  local tags_json="[]"
+  if [[ ${#TAGS[@]} -gt 0 ]]; then
+    tags_json=$(printf '%s\n' "${TAGS[@]}" | jq -R . | jq -s .)
+  fi
+  local external_ids_json="[]"
+  if [[ ${#EXTERNAL_IDS[@]} -gt 0 ]]; then
+    external_ids_json=$(printf '%s\n' "${EXTERNAL_IDS[@]}" | jq -R 'split(":") | {keyType: .[0], value: (.[1:] | join(":"))}' | jq -s .)
+  fi
+  local metadata_json="null"
+  if [[ -n "${METADATA_JSON:-}" ]]; then
+    metadata_json=$(printf '%s' "$METADATA_JSON" | jq .)
+  fi
+  jq -n \
+    --arg source "${SOURCE:-}" \
+    --arg sourceConfigId "${SOURCE_CONFIG_ID:-}" \
+    --arg name "${NAME:-}" \
+    --arg domain "${DOMAIN:-}" \
+    --arg website "${WEBSITE:-}" \
+    --arg phone "${PHONE:-}" \
+    --arg email "${EMAIL:-}" \
+    --arg industry "${INDUSTRY:-}" \
+    --arg city "${CITY:-}" \
+    --arg state "${STATE:-}" \
+    --arg country "${COUNTRY:-}" \
+    --argjson tags "$tags_json" \
+    --argjson externalIdentifiers "$external_ids_json" \
+    --argjson metadata "$metadata_json" \
+    '{
+      source: (if $source == "" then null else $source end),
+      sourceConfigId: (if $sourceConfigId == "" then null else $sourceConfigId end),
+      externalIdentifiers: $externalIdentifiers,
+      name: (if $name == "" then null else $name end),
+      domain: (if $domain == "" then null else $domain end),
+      website: (if $website == "" then null else $website end),
+      phone: (if $phone == "" then null else $phone end),
+      email: (if $email == "" then null else $email end),
+      industry: (if $industry == "" then null else $industry end),
+      city: (if $city == "" then null else $city end),
+      state: (if $state == "" then null else $state end),
+      country: (if $country == "" then null else $country end),
+      tags: (if ($tags | length) == 0 then null else $tags end),
+      metadata: (if $metadata == null then null else $metadata end)
+    } | with_entries(select(.value != null))'
+}
+
 parse_company_fields() {
   NAME=""
   DOMAIN=""
@@ -166,6 +217,45 @@ parse_company_fields() {
       --state) STATE="$2"; shift 2 ;;
       --country) COUNTRY="$2"; shift 2 ;;
       --tag) TAGS+=("$2"); shift 2 ;;
+      --confirm) CONFIRM="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+}
+
+parse_upsert_company_fields() {
+  NAME=""
+  DOMAIN=""
+  WEBSITE=""
+  PHONE=""
+  EMAIL=""
+  INDUSTRY=""
+  CITY=""
+  STATE=""
+  COUNTRY=""
+  TAGS=()
+  CONFIRM=""
+  SOURCE=""
+  SOURCE_CONFIG_ID=""
+  EXTERNAL_IDS=()
+  METADATA_JSON=""
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --name) NAME="$2"; shift 2 ;;
+      --domain) DOMAIN="$2"; shift 2 ;;
+      --website) WEBSITE="$2"; shift 2 ;;
+      --phone) PHONE="$2"; shift 2 ;;
+      --email) EMAIL="$2"; shift 2 ;;
+      --industry) INDUSTRY="$2"; shift 2 ;;
+      --city) CITY="$2"; shift 2 ;;
+      --state) STATE="$2"; shift 2 ;;
+      --country) COUNTRY="$2"; shift 2 ;;
+      --tag) TAGS+=("$2"); shift 2 ;;
+      --source) SOURCE="$2"; shift 2 ;;
+      --source-config-id) SOURCE_CONFIG_ID="$2"; shift 2 ;;
+      --external-id) EXTERNAL_IDS+=("$2"); shift 2 ;;
+      --metadata-json) METADATA_JSON="$2"; shift 2 ;;
       --confirm) CONFIRM="$2"; shift 2 ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
@@ -235,6 +325,28 @@ create_company() {
   json_body | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/companies" | jq .
 }
 
+upsert_company_by_external_id() {
+  parse_upsert_company_fields "$@"
+  require_confirm "$CONFIRM"
+  if [[ -z "$NAME" ]]; then
+    echo "Error: --name is required" >&2
+    exit 1
+  fi
+  if [[ -z "$SOURCE" ]]; then
+    echo "Error: --source is required" >&2
+    exit 1
+  fi
+  if [[ -z "$SOURCE_CONFIG_ID" ]]; then
+    echo "Error: --source-config-id is required" >&2
+    exit 1
+  fi
+  if [[ ${#EXTERNAL_IDS[@]} -lt 1 ]]; then
+    echo "Error: at least one --external-id keyType:value is required" >&2
+    exit 1
+  fi
+  upsert_json_body | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/companies/upsert-by-external-id" | jq .
+}
+
 update_company() {
   local company_id="${1:-}"
   if [[ -z "$company_id" ]]; then
@@ -276,6 +388,7 @@ case "${1:-}" in
   list) shift; list_companies "$@" ;;
   get) shift; get_company "$@" ;;
   create) shift; create_company "$@" ;;
+  upsert-by-external-id) shift; upsert_company_by_external_id "$@" ;;
   update) shift; update_company "$@" ;;
   delete) shift; delete_company "$@" ;;
   *) echo "Error: unknown command '$1'" >&2; usage; exit 1 ;;
