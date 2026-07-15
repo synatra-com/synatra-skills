@@ -20,6 +20,7 @@ SYNATRA_WORKSPACE_ID="${SYNATRA_WORKSPACE_ID:-}"
 SYNATRA_PRODUCT_SLUG="${SYNATRA_PRODUCT_SLUG:-synatra}"
 SYNATRA_RESOLVED_CREDENTIAL_PROFILE="${SYNATRA_CREDENTIAL_PROFILE:-}"
 SYNATRA_CLI_COMMAND=()
+SYNATRA_CLI_TRANSPORT_READY=0
 
 # Native credential-store convention:
 # macOS Keychain generic password:
@@ -563,16 +564,30 @@ _synatra_cli_exec() {
   command "${SYNATRA_CLI_COMMAND[@]}" "$@"
 }
 
+_synatra_cli_supports_skill_transport() {
+  [[ "${SYNATRA_CLI_TRANSPORT_READY:-0}" -eq 1 ]] && return 0
+  local probe
+  probe=$(_synatra_cli_exec operation resolve \
+    --method GET --path /api/v1/synatra/tasks --json 2>/dev/null) || return 1
+  printf '%s' "$probe" | jq -e '
+    .version == 1
+      and .command == "operation.resolve"
+      and .ok == true
+      and .data.resolved.operation.key == "tasks.list"
+  ' >/dev/null 2>&1 || return 1
+  SYNATRA_CLI_TRANSPORT_READY=1
+}
+
 # Select the dedicated CLI without reading a long-lived credential into this
 # shell process. The compatibility resolver remains available for legacy
 # entries, explicit environment overrides, and routes absent from the catalog.
 _synatra_configure_cli_transport() {
   local selected="${1:-}" entry
   [[ -z "${SYNATRA_DISABLE_DEDICATED_CLI:-}" ]] || return 1
+  _synatra_cli_overrides_present "$selected" && return 1
   _synatra_find_cli || return 1
   command -v jq >/dev/null 2>&1 || return 1
   [[ -f "$SYNATRA_ASSISTANT_CONFIG_FILE" ]] || return 1
-  _synatra_cli_overrides_present "$selected" && return 1
   if [[ -z "$selected" ]]; then
     selected=$(jq -r '.defaultWorkspace // .defaultEnvironment // empty' "$SYNATRA_ASSISTANT_CONFIG_FILE" 2>/dev/null || true)
   fi
@@ -590,6 +605,7 @@ _synatra_configure_cli_transport() {
     | select(((.password // "") | length) == 0)
   ' "$SYNATRA_ASSISTANT_CONFIG_FILE" 2>/dev/null || true)
   [[ -n "$entry" ]] || return 1
+  _synatra_cli_supports_skill_transport || return 1
   BASE_URL=$(printf '%s' "$entry" | jq -r '.baseUrl')
   SYNATRA_WORKSPACE_ID=$(printf '%s' "$entry" | jq -r '.workspaceId')
   SYNATRA_PRODUCT_SLUG=$(printf '%s' "$entry" | jq -r '.productSlug // "synatra"')
@@ -619,20 +635,21 @@ _synatra_cli_emit_curl_response() {
 _synatra_cli_curl() {
   local stdin_file="$1"
   shift
-  local method="GET" method_upper="GET" url="" body="" write_out="" operation_key="" arg data_file="" response="" cli_status=0 i
+  local method="GET" method_upper="GET" url="" body="" write_out="" operation_key="" run_id="" arg data_file="" response="" cli_status=0 i
   local args=("$@")
   for (( i=0; i<${#args[@]}; i++ )); do
     arg="${args[$i]}"
     case "$arg" in
-      -X|--request) ((i++)); method="${args[$i]:-GET}" ;;
+      -X|--request) i=$((i + 1)); method="${args[$i]:-GET}" ;;
       -X*) method="${arg#-X}" ;;
-      -d|--data|--data-raw|--data-binary) ((i++)); body="${args[$i]:-}" ;;
+      -d|--data|--data-raw|--data-binary) i=$((i + 1)); body="${args[$i]:-}" ;;
       --data=*|--data-raw=*|--data-binary=*) body="${arg#*=}" ;;
-      -w|--write-out) ((i++)); write_out="${args[$i]:-}" ;;
+      -w|--write-out) i=$((i + 1)); write_out="${args[$i]:-}" ;;
       -w*) write_out="${arg#-w}" ;;
       -H|--header)
-        ((i++))
+        i=$((i + 1))
         [[ "${args[$i]:-}" == "X-Synatra-Operation-Key: "* ]] && operation_key="${args[$i]#X-Synatra-Operation-Key: }"
+        [[ "${args[$i]:-}" == "X-Run-Id: "* ]] && run_id="${args[$i]#X-Run-Id: }"
         ;;
       http://*|https://*) url="$arg" ;;
     esac
@@ -653,6 +670,7 @@ _synatra_cli_curl() {
   fi
   local cli_args=(request-path --env "$SYNATRA_ENV" --method "$method" --path "$path" --json)
   [[ -n "$operation_key" ]] && cli_args+=(--operation "$operation_key")
+  [[ -n "$run_id" ]] && cli_args+=(--run-id "$run_id")
   (( allow_uncatalogued_read )) && cli_args+=(--allow-uncatalogued-read)
   [[ "$method_upper" != "GET" ]] && cli_args+=(--confirm yes)
   if [[ -n "$data_file" ]]; then
