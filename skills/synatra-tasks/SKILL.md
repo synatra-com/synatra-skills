@@ -1,6 +1,6 @@
 ---
 name: synatra-tasks
-description: "Query and manage Synatra tasks, projects, subtasks, and comments. Read operations: list, get, subtasks, comments, projects. Write operations (require --confirm yes): create, update, complete, delete. Use when a user asks about their tasks, project status, what's due, task details, subtasks, or comments — or wants to file, edit, complete, or remove a task. Supports filtering by project, status, assignee, priority, and date range. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
+description: "Query and manage Synatra tasks, projects, subtasks, and comments. Read operations: list, get, subtasks, comments, projects. Write operations (require --confirm yes): create, update, complete, delete. Use when a user asks about their tasks, project status, sprint or label scope, what's due, task details, subtasks, or comments — or wants to file, edit, complete, or remove a task. Supports filtering by project, sprint, exact label, status, assignee, priority, and date range. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
 metadata:
   {
     "openclaw":
@@ -57,6 +57,10 @@ skills/synatra-tasks/scripts/synatra-tasks.sh list
 # List open tasks in a project
 skills/synatra-tasks/scripts/synatra-tasks.sh list --project c6a0a128-0c43-4e9f-b95a-5f5f3747c267 --open
 
+# List all tasks in a sprint or with an exact label
+skills/synatra-tasks/scripts/synatra-tasks.sh list --sprint sprint-uuid
+skills/synatra-tasks/scripts/synatra-tasks.sh list --label "customer escalation"
+
 # List high priority tasks on dev
 skills/synatra-tasks/scripts/synatra-tasks.sh --env dev list --priority high
 
@@ -83,6 +87,10 @@ skills/synatra-tasks/scripts/synatra-tasks.sh create \
 # Update fields on a task (PATCH; only the provided fields change)
 skills/synatra-tasks/scripts/synatra-tasks.sh update f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
   --priority medium --confirm yes
+
+# Assign a task to a sprint (or remove it with --clear-sprint)
+skills/synatra-tasks/scripts/synatra-tasks.sh update f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
+  --sprint sprint-uuid --confirm yes
 
 # Mark a task complete (sets completedAt + auto-moves it to the Completed stage)
 skills/synatra-tasks/scripts/synatra-tasks.sh complete f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
@@ -157,6 +165,7 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 | `leadId` | string | Filter by lead |
 | `dueBefore` | string | ISO date string |
 | `dueAfter` | string | ISO date string |
+| `label` | string | Exact label match (case-insensitive) |
 | `searchTerm` | string | Search in title/description |
 | `sortBy` | string | Sort field, e.g. `updatedAt`, `dueDate`, `projectOrder` |
 | `sortOrder` | string | Sort direction, `asc` or `desc` |
@@ -229,12 +238,21 @@ Returns the created task (or, for bulk, the per-item results keyed by `clientRef
 
 ### Update Task
 
-`PATCH /api/v1/synatra/tasks/{uuid}` — partial update. Only the fields you send change; omit `completedAt` to leave completion state alone. Requires `tasks.update` on the API key.
+`PATCH /api/v1/synatra/tasks/{uuid}` — partial update. Only the fields you send change; omit `completedAt` to leave completion state alone. Set `sprintId` to a sprint UUID to assign the task, or `null` to remove it from the sprint. Requires `tasks.update` on the API key.
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" -H "Content-Type: application/json" \
   -X PATCH "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/{uuid}" \
   --data '{ "priority": "medium", "dueDate": "2026-06-30" }' | jq .
+```
+
+Using the helper:
+
+```bash
+skills/synatra-tasks/scripts/synatra-tasks.sh update {taskUuid} \
+  --sprint {sprintId} --confirm yes
+skills/synatra-tasks/scripts/synatra-tasks.sh update {taskUuid} \
+  --clear-sprint --confirm yes
 ```
 
 ### Complete Task

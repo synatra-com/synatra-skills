@@ -84,6 +84,7 @@ List Options:
   --category <value>   Filter by category
   --parent-task <id>   Filter by parent task ID
   --sprint <id>        Filter by sprint ID
+  --label <value>      Filter by exact label (case-insensitive)
   --contact <id>       Filter by contact ID
   --company <id>       Filter by company ID
   --deal <id>          Filter by deal ID
@@ -128,6 +129,8 @@ Write Options (create / update):
   --start-date <iso>   Start date
   --category <v>       Category
   --parent-task-id <id> Parent task (for subtasks)
+  --sprint <id>        Assign the task to a sprint
+  --clear-sprint       Remove the task from its sprint (update only)
   --contact-id <id>    Linked contact
   --company-id <id>    Linked company
   --deal-id <id>       Linked deal
@@ -225,6 +228,7 @@ List Options:
   --category <value>   Filter by category
   --parent-task <id>   Filter by parent task ID
   --sprint <id>        Filter by sprint ID
+  --label <value>      Filter by exact label (case-insensitive)
   --contact <id>       Filter by contact ID
   --company <id>       Filter by company ID
   --deal <id>          Filter by deal ID
@@ -269,6 +273,8 @@ Write Options (create / update):
   --start-date <iso>   Start date
   --category <v>       Category
   --parent-task-id <id>  Parent task (for subtasks)
+  --sprint <id>        Assign the task to a sprint
+  --clear-sprint       Remove the task from its sprint (update only)
   --contact-id <id>    Linked contact
   --company-id <id>    Linked company
   --deal-id <id>       Linked deal
@@ -341,6 +347,7 @@ build_query_string() {
       --category) add_param "category" "$2"; shift 2 ;;
       --parent-task) add_param "parentTaskId" "$2"; shift 2 ;;
       --sprint) add_param "sprintId" "$2"; shift 2 ;;
+      --label) add_param "label" "$2"; shift 2 ;;
       --contact) add_param "contactId" "$2"; shift 2 ;;
       --company) add_param "companyId" "$2"; shift 2 ;;
       --deal) add_param "dealId" "$2"; shift 2 ;;
@@ -391,6 +398,7 @@ build_task_query_json() {
       --category) add_json_param "category" "$2"; shift 2 ;;
       --parent-task) add_json_param "parentTaskId" "$2"; shift 2 ;;
       --sprint) add_json_param "sprintId" "$2"; shift 2 ;;
+      --label) add_json_param "label" "$2"; shift 2 ;;
       --contact) add_json_param "contactId" "$2"; shift 2 ;;
       --company) add_json_param "companyId" "$2"; shift 2 ;;
       --deal) add_json_param "dealId" "$2"; shift 2 ;;
@@ -484,6 +492,7 @@ parse_task_fields() {
   TITLE=""; DESCRIPTION=""; PROJECT_ID=""; PRIORITY=""; STAGE_ID=""; PIPELINE_ID=""
   OWNER_ID=""; REPORTER_ID=""; DUE_DATE=""; START_DATE=""; CATEGORY=""
   PARENT_TASK_ID=""; CONTACT_ID=""; COMPANY_ID=""; DEAL_ID=""; LEAD_ID=""
+  SPRINT_ID=""; CLEAR_SPRINT="false"
   CONFIRM=""
 
   while [[ $# -gt 0 ]]; do
@@ -500,6 +509,8 @@ parse_task_fields() {
       --start-date)      START_DATE="$2"; shift 2 ;;
       --category)        CATEGORY="$2"; shift 2 ;;
       --parent-task-id)  PARENT_TASK_ID="$2"; shift 2 ;;
+      --sprint)          SPRINT_ID="$2"; shift 2 ;;
+      --clear-sprint)    CLEAR_SPRINT="true"; shift ;;
       --contact-id)      CONTACT_ID="$2"; shift 2 ;;
       --company-id)      COMPANY_ID="$2"; shift 2 ;;
       --deal-id)         DEAL_ID="$2"; shift 2 ;;
@@ -527,6 +538,8 @@ task_json_body() {
     --arg startDate     "${START_DATE:-}" \
     --arg category      "${CATEGORY:-}" \
     --arg parentTaskId  "${PARENT_TASK_ID:-}" \
+    --arg sprintId      "${SPRINT_ID:-}" \
+    --arg clearSprint   "${CLEAR_SPRINT:-false}" \
     --arg contactId     "${CONTACT_ID:-}" \
     --arg companyId     "${COMPANY_ID:-}" \
     --arg dealId        "${DEAL_ID:-}" \
@@ -548,7 +561,11 @@ task_json_body() {
       companyId:           (if $companyId == "" then null else $companyId end),
       dealId:              (if $dealId == "" then null else $dealId end),
       leadId:              (if $leadId == "" then null else $leadId end)
-    } | with_entries(select(.value != null))'
+    }
+    | with_entries(select(.value != null))
+    | if $clearSprint == "true" then . + {sprintId: null}
+      elif $sprintId != "" then . + {sprintId: $sprintId}
+      else . end'
 }
 
 create_task() {
@@ -560,6 +577,10 @@ create_task() {
   fi
   if [[ -z "$PROJECT_ID" ]]; then
     echo "Error: --project is required to create a task" >&2
+    exit 1
+  fi
+  if [[ "$CLEAR_SPRINT" == "true" ]]; then
+    echo "Error: --clear-sprint is only valid when updating a task" >&2
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Creating task in ${BASE_URL}" >&2

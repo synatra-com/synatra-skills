@@ -1,6 +1,6 @@
 ---
 name: synatra-email
-description: "Read, search, send, reply, forward, and draft emails across all connected mailboxes (Exchange + Gmail). Drafts created via this skill are persisted in Synatra AND pushed to the user's Outlook/Gmail Drafts folder, with a shareable Synatra deep-link the user can open on desktop or mobile. Use when an assistant needs to compose, queue, or schedule outbound email, prepare drafts for human review, search inboxes, or perform mailbox operations like marking-read or deleting. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
+description: "Read, search, send, reply, forward, and draft emails across connected Exchange and Gmail mailboxes. Also inspect Inbox Intelligence, apply approval-gated PPP triage decisions (Do, Defer, Delegate, Done, Delete), decide rule candidates, and manage mail categories. Use for email composition, inbox cleanup, learning triage, spam or low-value feedback, delegation, deferral, and mailbox organisation. Use --env <workspace> to target a specific workspace."
 metadata:
   {
     "openclaw":
@@ -28,6 +28,9 @@ Full email feature parity with the Synatra web UI. Use this skill to:
 - **Read**: list / search / get-content / threads / unread counts across all mailboxes
 - **Write**: send, reply, forward, mark-read, flag, delete
 - **Drafts**: create drafts that appear in **both** the user's Outlook/Gmail Drafts folder **and** in Synatra, with a deep-link the user can open from desktop or mobile to review and send
+- **Triage**: read the email focus queue and Inbox Intelligence, then commit PPP decisions through the canonical engagement contract
+- **Learning**: mark harmful or low-value mail with sender/domain scope and decide approval-gated rule candidates
+- **Organisation**: discover settings/categories and apply categories to emails or threads
 
 This replaces the old `synatra-email-search` skill (read-only). All previous search functionality is still available — see [Search](#how-search-works) below.
 
@@ -46,8 +49,9 @@ Use `--env <workspace>` to target a configured workspace. Run `skills/shared/syn
 
 | Operation | Required permission |
 |---|---|
-| Read (list / get / search / threads / unread / attachments) | `synatra:email:read` |
-| Write (send / reply / forward / mark / flag / delete / drafts) | `synatra:email:write` |
+| Read (list / get / search / threads / unread / attachments / triage / intelligence / categories) | `synatra:email:read` |
+| Write (send / reply / forward / mark / flag / delete / drafts / rules / categories) | `synatra:email:write` |
+| PPP decisions | `synatra:attention:write` and `synatra:email:write` |
 | Promote sender to contact | `synatra:contacts:write` |
 
 > **Slug is singular:** the permission is `synatra:email:read` / `synatra:email:write` (NOT `synatra:emails:*`). A key granted the plural form is silently denied. Attachment list/download is gated by `synatra:email:read` (email attachments are `mailbox_message` entity attachments).
@@ -105,7 +109,45 @@ skills/synatra-email/scripts/synatra-email.sh flag <emailId> --flag flagged   # 
 skills/synatra-email/scripts/synatra-email.sh delete <emailId>
 skills/synatra-email/scripts/synatra-email.sh delete-thread <conversationId>
 skills/synatra-email/scripts/synatra-email.sh promote-contact <emailId> --first-name "Jane" --last-name "Doe"
+
+# ── PPP TRIAGE / INBOX INTELLIGENCE ───────────────────────────────────────
+skills/synatra-email/scripts/synatra-email.sh triage queue --limit 10
+skills/synatra-email/scripts/synatra-email.sh triage inspect --thread-id <threadId> --work-item-id <workItemId>
+skills/synatra-email/scripts/synatra-email.sh triage inspect --candidate-id <candidateId>
+skills/synatra-email/scripts/synatra-email.sh triage decide <threadId> --action defer \
+  --work-item-id <workItemId> --decision-version <decisionVersion> --return-at 1900000000000
+skills/synatra-email/scripts/synatra-email.sh triage decide <threadId> --action delete \
+  --work-item-id <workItemId> --decision-version <decisionVersion> \
+  --delete-reason harmful --scope sender --note "Repeated phishing"
+skills/synatra-email/scripts/synatra-email.sh rule decide <candidateId> --decision accepted
+
+# Marketing is categorisation, not spam feedback.
+skills/synatra-email/scripts/synatra-email.sh categories add-thread <threadId> \
+  --key marketing --label "Marketing"
+skills/synatra-email/scripts/synatra-email.sh categories list
+skills/synatra-email/scripts/synatra-email.sh categories settings
 ```
+
+## Inbox triage and intelligence
+
+Run `triage queue`, then `triage inspect` before committing a decision. Pass the returned `workItemId` and `decisionVersion` back as `--work-item-id` and `--decision-version`; the version rejects a decision if another client has triaged the thread since it was reviewed.
+
+PPP actions use the canonical engagement contract:
+
+| Action | Result |
+|---|---|
+| `do` | Set active. Default mode is `reply`; `ask_luna` and `schedule` are also accepted. |
+| `defer` | Set deferred. Requires `--return-at`; optional mode is `snooze_until_reply_or_date`. |
+| `delegate` | Set delegated. Requires exactly one assignee and optionally a deadline/watch mode. |
+| `done` | Set completed. Archives by default; pass `--archive false` to leave mail in place. |
+| `delete --delete-reason one_off` | Move only this message to Trash and learn nothing. |
+| `delete --delete-reason harmful` | Move to Junk and learn at sender/domain scope. |
+| `delete --delete-reason low_value` | Retain the mail but suppress/down-rank similar mail. |
+| `delete --delete-reason legitimate` | Restore a suppressed thread to the inbox. |
+
+Do not treat marketing as spam. Apply the workspace's marketing category instead. Discover canonical category keys with `categories list` before applying one.
+
+All decisions, learning changes, category writes, and rule-candidate decisions use the normal approval challenge. Never apply learning decisions in bulk without showing the user a bounded reviewed batch first.
 
 ## Drafts
 
@@ -254,6 +296,22 @@ Always use the returned `address` value verbatim as `mailboxAddress` in send/rep
 | DELETE | `/emails/thread/:conversationId` | query: `mailboxAddress?` | Soft-delete entire thread |
 | POST | `/emails/:id/promote-contact` | `{contactEmail?, firstName?, lastName?, primaryCompanyId?, jobTitle?, phone?, source?}` | Create CRM contact from sender |
 
+### Inbox triage and organisation
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/inbox/triage` | Read a bounded email-only triage queue. |
+| GET | `/inbox/intelligence` | Read the panel for `threadId`/`workItemId` or `candidateId`. |
+| POST | `/inbox/triage/decision` | Commit a canonical Do/Defer/Delegate/Done/Delete contract. |
+| POST | `/inbox/rule-candidates/:candidateId/decision` | Accept, reject, or snooze a candidate. |
+| GET | `/mail-organisation/categories` | List category definitions. |
+| POST | `/mail-organisation/categories` | Save a category definition. |
+| GET | `/mail-organisation/settings` | Read organisation settings. |
+| POST | `/emails/:id/categories/add` | Add categories to an email. |
+| POST | `/emails/:id/categories/remove` | Remove categories from an email. |
+| POST | `/emails/thread/:threadId/categories/add` | Add categories across a thread. |
+| POST | `/emails/thread/:threadId/categories/remove` | Remove categories across a thread. |
+
 ### Drafts
 
 | Method | Path | Body | Description |
@@ -362,50 +420,6 @@ A draft / send / reply / forward call where `mailboxAddress` does not match a ma
 ```
 
 Recovery flow for an assistant: call `GET /api/v1/synatra/mailboxes` (or `skills/synatra-email/scripts/synatra-email.sh mailboxes`), pick a row whose `address` matches what the user asked for (or whose `isPrimary` is `true` if the user did not specify), and retry the original call with that `address` as `mailboxAddress`.
-
-## Curl examples
-
-### Create a draft reply
-
-```bash
-curl -s -X POST \
-  -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "mailboxAddress": "james@company.com",
-    "body": "<p>Hi Sarah, thanks for the brief — here are my thoughts...</p>",
-    "bodyType": "html",
-    "replyAll": false
-  }' \
-  "https://convex-actions.circeaura.com/api/v1/synatra/emails/9f3e1c7a-.../draft-reply" | jq .
-```
-
-### Poll until provider sync completes
-
-The skill script's `draft create` / `draft reply` / `draft forward` commands
-already auto-poll and only print the final terminal state, so you don't
-need to do this yourself. If you call the HTTP endpoint directly via
-curl, this is the loop:
-
-```bash
-DRAFT_ID="..."
-while true; do
-  STATUS=$(curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-    "https://convex-actions.circeaura.com/api/v1/synatra/emails/drafts/$DRAFT_ID" \
-    | jq -r '.data.syncStatus')
-  echo "syncStatus=$STATUS"
-  [ "$STATUS" = "synced" ] || [ "$STATUS" = "failed" ] && break
-  sleep 1
-done
-```
-
-### Send a previously-created draft
-
-```bash
-curl -s -X POST \
-  -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "https://convex-actions.circeaura.com/api/v1/synatra/emails/drafts/$DRAFT_ID/send" | jq .
-```
 
 ## How search works
 

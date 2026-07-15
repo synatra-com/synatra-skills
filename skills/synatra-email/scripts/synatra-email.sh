@@ -99,6 +99,25 @@ MAILBOX
   promote-contact <emailId> [--first-name F] [--last-name L] [--email E]
                             [--company-id C] [--job-title J] [--phone P]
 
+INBOX TRIAGE (PPP)
+  triage queue [--energy low|medium|high] [--include-snoozed] [--limit N]
+  triage inspect (--thread-id ID [--work-item-id ID] | --candidate-id ID) [--mailbox X]
+  triage decide <threadId> --action do|defer|delegate|done|delete
+      [--work-item-id ID] [--mode MODE] [--return-at EPOCH_MS]
+      --decision-version VERSION
+      [--start-at EPOCH_MS] [--duration-minutes N] [--starter-prompt TEXT]
+      [--assignee-user ID | --assignee-team ID] [--due-at EPOCH_MS]
+      [--delete-reason one_off|harmful|low_value|legitimate]
+      [--scope sender|domain] [--note TEXT] [--archive true|false]
+  rule decide <candidateId> --decision accepted|rejected|snoozed
+
+CATEGORIES / MAIL ORGANISATION
+  categories list [--mailbox X]
+  categories settings
+  categories save --json '{"key":"marketing","label":"Marketing"}'
+  categories add-email|remove-email <emailId> --key KEY [--label LABEL]
+  categories add-thread|remove-thread <threadId> --key KEY [--label LABEL]
+
 GENERAL
   --env <workspace>  Target workspace (default: spider)
   -h, --help         Show this help
@@ -416,9 +435,211 @@ post_draft_and_wait() {
   echo "$body_str" | jq .
 }
 
+require_epoch_ms() {
+  local name="$1" value="$2"
+  [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: $name must be a positive epoch-millisecond integer" >&2; exit 1; }
+}
+
+require_positive_integer() {
+  local name="$1" value="$2"
+  [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: $name must be a positive integer" >&2; exit 1; }
+}
+
+require_future_epoch_ms() {
+  local name="$1" value="$2" now_ms
+  require_epoch_ms "$name" "$value"
+  now_ms=$(($(date +%s) * 1000))
+  [[ "$value" -gt "$now_ms" ]] || { echo "ERROR: $name must be in the future" >&2; exit 1; }
+}
+
+triage_decide() {
+  local thread_id="${1:-}"
+  [[ -n "$thread_id" ]] || { echo "ERROR: triage decide requires <threadId>" >&2; exit 1; }
+  shift
+  local action="" mode="" return_at="" start_at="" duration_minutes="" starter_prompt=""
+  local assignee_user="" assignee_team="" due_at=""
+  local delete_reason="" scope="" note="" archive="" work_item_id="" decision_version=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --action) action="${2:-}"; shift 2 ;;
+      --mode) mode="${2:-}"; shift 2 ;;
+      --return-at) return_at="${2:-}"; shift 2 ;;
+      --start-at) start_at="${2:-}"; shift 2 ;;
+      --duration-minutes) duration_minutes="${2:-}"; shift 2 ;;
+      --starter-prompt) starter_prompt="${2:-}"; shift 2 ;;
+      --assignee-user) assignee_user="${2:-}"; shift 2 ;;
+      --assignee-team) assignee_team="${2:-}"; shift 2 ;;
+      --due-at) due_at="${2:-}"; shift 2 ;;
+      --delete-reason) delete_reason="${2:-}"; shift 2 ;;
+      --scope) scope="${2:-}"; shift 2 ;;
+      --note) note="${2:-}"; shift 2 ;;
+      --archive) archive="${2:-}"; shift 2 ;;
+      --work-item-id) work_item_id="${2:-}"; shift 2 ;;
+      --decision-version) decision_version="${2:-}"; shift 2 ;;
+      *) echo "ERROR: Unknown triage decide option: $1" >&2; exit 1 ;;
+    esac
+  done
+  [[ -n "$action" ]] || { echo "ERROR: triage decide requires --action" >&2; exit 1; }
+  [[ -n "$decision_version" ]] || { echo "ERROR: triage decide requires --decision-version from triage queue" >&2; exit 1; }
+  local contract propagate=false
+  case "$action" in
+    do)
+      mode="${mode:-reply}"
+      [[ "$mode" == "reply" || "$mode" == "ask_luna" || "$mode" == "schedule" ]] || { echo "ERROR: do mode must be reply, ask_luna, or schedule" >&2; exit 1; }
+      [[ -z "$start_at" ]] || require_future_epoch_ms --start-at "$start_at"
+      [[ -z "$duration_minutes" ]] || require_positive_integer --duration-minutes "$duration_minutes"
+      contract=$(jq -n --arg mode "$mode" --arg startAt "$start_at" --arg durationMinutes "$duration_minutes" --arg starterPrompt "$starter_prompt" --arg note "$note" '{kind:"do",mode:$mode} + (if $startAt == "" then {} else {startAt:($startAt|tonumber)} end) + (if $durationMinutes == "" then {} else {durationMinutes:($durationMinutes|tonumber)} end) + (if $starterPrompt == "" then {} else {starterPrompt:$starterPrompt} end) + (if $note == "" then {} else {note:$note} end)')
+      ;;
+    defer)
+      mode="${mode:-snooze_until}"
+      [[ "$mode" == "snooze_until" || "$mode" == "snooze_until_reply_or_date" ]] || { echo "ERROR: defer mode is invalid" >&2; exit 1; }
+      [[ -n "$return_at" ]] || { echo "ERROR: defer requires --return-at EPOCH_MS" >&2; exit 1; }
+      require_future_epoch_ms --return-at "$return_at"
+      contract=$(jq -n --arg mode "$mode" --argjson returnAt "$return_at" --arg note "$note" '{kind:"defer",mode:$mode,returnAt:$returnAt} + (if $note == "" then {} else {note:$note} end)')
+      ;;
+    delegate)
+      mode="${mode:-handoff}"
+      [[ "$mode" == "handoff" || "$mode" == "handoff_with_deadline" || "$mode" == "handoff_and_watch" ]] || { echo "ERROR: delegate mode is invalid" >&2; exit 1; }
+      [[ -z "$assignee_user" || -z "$assignee_team" ]] || { echo "ERROR: choose only one of --assignee-user or --assignee-team" >&2; exit 1; }
+      [[ -n "$assignee_user" || -n "$assignee_team" ]] || { echo "ERROR: delegate requires --assignee-user or --assignee-team" >&2; exit 1; }
+      if [[ "$mode" == "handoff_with_deadline" ]]; then
+        [[ -n "$due_at" ]] || { echo "ERROR: handoff_with_deadline requires --due-at EPOCH_MS" >&2; exit 1; }
+        require_future_epoch_ms --due-at "$due_at"
+      fi
+      if [[ -n "$assignee_user" ]]; then
+        contract=$(jq -n --arg mode "$mode" --arg userId "$assignee_user" --arg dueAt "$due_at" --arg note "$note" '{kind:"delegate",mode:$mode,assignee:{kind:"user",userId:$userId}} + (if $dueAt == "" then {} else {dueAt:($dueAt|tonumber)} end) + (if $note == "" then {} else {note:$note} end)')
+      else
+        contract=$(jq -n --arg mode "$mode" --arg teamId "$assignee_team" --arg dueAt "$due_at" --arg note "$note" '{kind:"delegate",mode:$mode,assignee:{kind:"team",teamId:$teamId}} + (if $dueAt == "" then {} else {dueAt:($dueAt|tonumber)} end) + (if $note == "" then {} else {note:$note} end)')
+      fi
+      ;;
+    done)
+      [[ -z "$archive" || "$archive" == "true" || "$archive" == "false" ]] || { echo "ERROR: --archive must be true or false" >&2; exit 1; }
+      propagate="${archive:-true}"
+      contract=$(jq -n --arg note "$note" '{kind:"done"} + (if $note == "" then {} else {note:$note} end)')
+      ;;
+    delete)
+      [[ "$delete_reason" == "one_off" || "$delete_reason" == "harmful" || "$delete_reason" == "low_value" || "$delete_reason" == "legitimate" ]] || { echo "ERROR: delete requires --delete-reason one_off|harmful|low_value|legitimate" >&2; exit 1; }
+      if [[ "$delete_reason" == "harmful" || "$delete_reason" == "low_value" ]]; then
+        scope="${scope:-sender}"
+        [[ "$scope" == "sender" || "$scope" == "domain" ]] || { echo "ERROR: --scope must be sender or domain" >&2; exit 1; }
+      elif [[ -n "$scope" ]]; then
+        echo "ERROR: --scope is only valid for harmful or low_value" >&2; exit 1
+      fi
+      propagate=true
+      contract=$(jq -n --arg reason "$delete_reason" --arg scope "$scope" --arg note "$note" '{kind:"delete",protectionClass:$reason} + (if $scope == "" then {} else {scope:$scope} end) + (if $note == "" then {} else {note:$note} end)')
+      ;;
+    *) echo "ERROR: --action must be do, defer, delegate, done, or delete" >&2; exit 1 ;;
+  esac
+  local body
+  body=$(jq -n --arg threadId "$thread_id" --arg workItemId "$work_item_id" --arg decisionVersion "$decision_version" --argjson contract "$contract" --argjson propagate "$propagate" '{threadId:$threadId,contract:$contract,propagateToMailbox:$propagate} + (if $workItemId == "" then {} else {expectedWorkItemId:$workItemId} end) + (if $decisionVersion == "" then {} else {expectedDecisionVersion:$decisionVersion} end)')
+  api_call POST /api/v1/synatra/inbox/triage/decision "$body"
+}
+
+category_mutation() {
+  local target="$1" entity_id="${2:-}"
+  [[ -n "$entity_id" ]] || { echo "ERROR: categories $target requires an entity id" >&2; exit 1; }
+  shift 2
+  local key="" label=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --key) key="${2:-}"; shift 2 ;;
+      --label) label="${2:-}"; shift 2 ;;
+      *) echo "ERROR: Unknown categories option: $1" >&2; exit 1 ;;
+    esac
+  done
+  [[ -n "$key" ]] || { echo "ERROR: categories $target requires --key" >&2; exit 1; }
+  local body path
+  body=$(jq -n --arg key "$key" --arg label "$label" '{categoryKeys:[$key]} + (if $label == "" then {} else {categoryLabels:[$label]} end)')
+  case "$target" in
+    add-email) path="/api/v1/synatra/emails/${entity_id}/categories/add" ;;
+    remove-email) path="/api/v1/synatra/emails/${entity_id}/categories/remove" ;;
+    add-thread) path="/api/v1/synatra/emails/thread/${entity_id}/categories/add" ;;
+    remove-thread) path="/api/v1/synatra/emails/thread/${entity_id}/categories/remove" ;;
+    *) echo "ERROR: Unsupported category mutation: $target" >&2; exit 1 ;;
+  esac
+  api_call POST "$path" "$body"
+}
+
 # ── Subcommand dispatch ─────────────────────────────────────────────────────
 
 case "$SUB" in
+  triage)
+    TSUB="${1:-}"; shift || true
+    case "$TSUB" in
+      queue)
+        ENERGY="" LIMIT="10" INCLUDE_SNOOZED="false"
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --energy) ENERGY="${2:-}"; shift 2 ;;
+            --limit) LIMIT="${2:-}"; shift 2 ;;
+            --include-snoozed) INCLUDE_SNOOZED="true"; shift ;;
+            *) echo "ERROR: Unknown triage queue option: $1" >&2; exit 1 ;;
+          esac
+        done
+        [[ -z "$ENERGY" || "$ENERGY" == "low" || "$ENERGY" == "medium" || "$ENERGY" == "high" ]] || { echo "ERROR: --energy must be low, medium, or high" >&2; exit 1; }
+        require_positive_integer --limit "$LIMIT"
+        QS="limit=${LIMIT}&includeSnoozed=${INCLUDE_SNOOZED}"
+        [[ -z "$ENERGY" ]] || QS="${QS}&energy=${ENERGY}"
+        api_call GET "/api/v1/synatra/inbox/triage?${QS}"
+        ;;
+      inspect)
+        THREAD_ID="" WORK_ITEM_ID="" CANDIDATE_ID="" MAILBOX_SCOPE=""
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --thread-id) THREAD_ID="${2:-}"; shift 2 ;;
+            --work-item-id) WORK_ITEM_ID="${2:-}"; shift 2 ;;
+            --candidate-id) CANDIDATE_ID="${2:-}"; shift 2 ;;
+            --mailbox) MAILBOX_SCOPE="${2:-}"; shift 2 ;;
+            *) echo "ERROR: Unknown triage inspect option: $1" >&2; exit 1 ;;
+          esac
+        done
+        [[ -n "$THREAD_ID" || -n "$CANDIDATE_ID" ]] || { echo "ERROR: triage inspect requires --thread-id or --candidate-id" >&2; exit 1; }
+        [[ -z "$THREAD_ID" || -z "$CANDIDATE_ID" ]] || { echo "ERROR: choose only one of --thread-id or --candidate-id" >&2; exit 1; }
+        [[ -z "$WORK_ITEM_ID" || -n "$THREAD_ID" ]] || { echo "ERROR: --work-item-id requires --thread-id" >&2; exit 1; }
+        QUERY_JSON=$(jq -n --arg threadId "$THREAD_ID" --arg workItemId "$WORK_ITEM_ID" --arg candidateId "$CANDIDATE_ID" --arg mailboxScope "$MAILBOX_SCOPE" '(if $threadId == "" then {} else {threadId:$threadId} end) + (if $workItemId == "" then {} else {workItemId:$workItemId} end) + (if $candidateId == "" then {} else {candidateId:$candidateId} end) + (if $mailboxScope == "" then {} else {mailboxScope:$mailboxScope} end)')
+        QS=$(build_query_string "$QUERY_JSON")
+        api_call GET "/api/v1/synatra/inbox/intelligence?${QS}"
+        ;;
+      decide) triage_decide "$@" ;;
+      *) echo "ERROR: Unknown triage subcommand: $TSUB" >&2; exit 1 ;;
+    esac
+    ;;
+  rule)
+    RSUB="${1:-}"; shift || true
+    [[ "$RSUB" == "decide" ]] || { echo "ERROR: rule supports only 'decide'" >&2; exit 1; }
+    CANDIDATE_ID="${1:-}"; [[ -n "$CANDIDATE_ID" ]] || { echo "ERROR: rule decide requires <candidateId>" >&2; exit 1; }; shift
+    [[ "${1:-}" == "--decision" && -n "${2:-}" ]] || { echo "ERROR: rule decide requires --decision" >&2; exit 1; }
+    DECISION="$2"
+    shift 2
+    [[ $# -eq 0 ]] || { echo "ERROR: Unknown rule decide option: $1" >&2; exit 1; }
+    case "$DECISION" in accept) DECISION=accepted ;; reject) DECISION=rejected ;; snooze) DECISION=snoozed ;; esac
+    [[ "$DECISION" == "accepted" || "$DECISION" == "rejected" || "$DECISION" == "snoozed" ]] || { echo "ERROR: invalid rule decision" >&2; exit 1; }
+    api_call POST "/api/v1/synatra/inbox/rule-candidates/${CANDIDATE_ID}/decision" "$(jq -n --arg decision "$DECISION" '{decision:$decision}')"
+    ;;
+  categories)
+    CSUB="${1:-}"; shift || true
+    case "$CSUB" in
+      list)
+        MAILBOX_SCOPE=""
+        if [[ "${1:-}" == "--mailbox" ]]; then MAILBOX_SCOPE="${2:-}"; shift 2; fi
+        [[ $# -eq 0 ]] || { echo "ERROR: Unknown categories list option: $1" >&2; exit 1; }
+        if [[ -n "$MAILBOX_SCOPE" ]]; then
+          api_call GET "/api/v1/synatra/mail-organisation/categories?mailboxScope=$(printf '%s' "$MAILBOX_SCOPE" | jq -sRr @uri)"
+        else
+          api_call GET /api/v1/synatra/mail-organisation/categories
+        fi
+        ;;
+      settings) api_call GET /api/v1/synatra/mail-organisation/settings ;;
+      save)
+        [[ "${1:-}" == "--json" && -n "${2:-}" ]] || { echo "ERROR: categories save requires --json <object>" >&2; exit 1; }
+        [[ $# -eq 2 ]] || { echo "ERROR: categories save accepts only --json <object>" >&2; exit 1; }
+        echo "$2" | jq -e 'type == "object"' >/dev/null || { echo "ERROR: --json must be a JSON object" >&2; exit 1; }
+        api_call POST /api/v1/synatra/mail-organisation/categories "$2"
+        ;;
+      add-email|remove-email|add-thread|remove-thread) category_mutation "$CSUB" "$@" ;;
+      *) echo "ERROR: Unknown categories subcommand: $CSUB" >&2; exit 1 ;;
+    esac
+    ;;
   # ── MAILBOX DISCOVERY ────────────────────────────────────────────────────
   # List the connected mailbox addresses the API key can act on. The
   # `mailboxAddress` value passed to `send`, `reply`, `forward`, `draft *`
