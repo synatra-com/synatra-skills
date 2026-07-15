@@ -122,8 +122,8 @@ if [[ -z "$API_KEY" ]]; then
 fi
 
 # Check for required tools
-if ! command -v curl &> /dev/null; then
-  echo "Error: curl is required" >&2
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl &> /dev/null; then
+  echo "Error: synatra_curl is required" >&2
   exit 1
 fi
 
@@ -181,7 +181,7 @@ get_summary() {
   echo "${ENV_PREFIX}📊 Focus Queue Summary"
   echo ""
 
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/attention/summary${query}" | jq '{
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/attention/summary${query}" | jq '{
     sprint: (.data.sprint.name // "No active sprint"),
     counts: .data.counts,
     topPriority: .data.topPriority
@@ -193,7 +193,7 @@ get_focus() {
   query=$(build_query_string "$@")
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting focus queue from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/attention/focus${query}" | jq '{
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/attention/focus${query}" | jq '{
     scoreVersion: .data.scoreVersion,
     sprint: (.data.sprint.name // "No active sprint"),
     totalCount: .data.totalCount,

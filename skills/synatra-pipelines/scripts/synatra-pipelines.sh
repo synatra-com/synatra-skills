@@ -118,24 +118,24 @@ list_pipelines() {
   done
   local url="${BASE_URL}/api/v1/synatra/lifecycle-pipelines"
   [[ -n "$object_type" ]] && url="${url}?objectType=${object_type}"
-  curl "${CURL_BASE[@]}" "$url" | jq .
+  synatra_curl "${CURL_BASE[@]}" "$url" | jq .
 }
 
 get_pipeline() {
   local pid="${1:-}"; [[ -z "$pid" ]] && { echo "Missing pipelineId" >&2; exit 2; }
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}" | jq .
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}" | jq .
 }
 
 list_stages() {
   local pid="${1:-}"; [[ -z "$pid" ]] && { echo "Missing pipelineId" >&2; exit 2; }
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/lifecycle-pipelines" \
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/lifecycle-pipelines" \
     | jq --arg pid "$pid" '.data.items[] | select(.id == $pid) | .stages[] | {id, name, displayOrder, isClosed}'
 }
 
 resolve_stage_id() {
   local pid="${1:-}" sn="${2:-}"
   [[ -z "$pid" || -z "$sn" ]] && { echo "Usage: stage-id <pipelineId> <stageName>" >&2; exit 2; }
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/lifecycle-pipelines" \
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/lifecycle-pipelines" \
     | jq -r --arg pid "$pid" --arg sn "$sn" \
         '.data.items[] | select(.id == $pid) | .stages[] | select(.name == $sn) | .id'
 }
@@ -170,7 +170,7 @@ create_pipeline() {
      + (if $isDefault != null then { isDefault: $isDefault } else {} end)
      + (if $allowBackwardMoves != null then { allowBackwardMoves: $allowBackwardMoves } else {} end)')
 
-  curl "${CURL_JSON[@]}" -X POST -d "$body" \
+  synatra_curl "${CURL_JSON[@]}" -X POST -d "$body" \
     "${BASE_URL}/api/v1/synatra/lifecycle-pipelines" | jq .
 }
 
@@ -205,13 +205,13 @@ update_pipeline() {
      + (if $isDefault != null then { isDefault: $isDefault } else {} end)
      + (if $allowBackwardMoves != null then { allowBackwardMoves: $allowBackwardMoves } else {} end)')
 
-  curl "${CURL_JSON[@]}" -X PATCH -d "$body" \
+  synatra_curl "${CURL_JSON[@]}" -X PATCH -d "$body" \
     "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}" | jq .
 }
 
 delete_pipeline() {
   local pid="${1:-}"; [[ -z "$pid" ]] && { echo "Missing pipelineId" >&2; exit 2; }
-  curl "${CURL_JSON[@]}" -X DELETE \
+  synatra_curl "${CURL_JSON[@]}" -X DELETE \
     "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}" -w "\nHTTP %{http_code}\n"
 }
 
@@ -250,7 +250,7 @@ create_stage() {
      + (if $isWon != null then { isWon: $isWon } else {} end)
      + (if $reservesStock != null then { reservesStock: $reservesStock } else {} end)')
 
-  curl "${CURL_JSON[@]}" -X POST -d "$body" \
+  synatra_curl "${CURL_JSON[@]}" -X POST -d "$body" \
     "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}/stages" | jq .
 }
 
@@ -293,14 +293,14 @@ update_stage() {
      + (if $isWon != null then { isWon: $isWon } else {} end)
      + (if $reservesStock != null then { reservesStock: $reservesStock } else {} end)')
 
-  curl "${CURL_JSON[@]}" -X PATCH -d "$body" \
+  synatra_curl "${CURL_JSON[@]}" -X PATCH -d "$body" \
     "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}/stages/${sid}" | jq .
 }
 
 delete_stage() {
   local pid="${1:-}" sid="${2:-}"
   [[ -z "$pid" || -z "$sid" ]] && { echo "Usage: delete-stage <pipelineId> <stageId>" >&2; exit 2; }
-  curl "${CURL_JSON[@]}" -X DELETE \
+  synatra_curl "${CURL_JSON[@]}" -X DELETE \
     "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}/stages/${sid}" -w "\nHTTP %{http_code}\n"
 }
 
@@ -314,7 +314,7 @@ reorder_stages() {
   fi
   local body
   body=$(printf '%s\n' "${order_args[@]}" | jq -R . | jq -s '{ stageOrder: . }')
-  curl "${CURL_JSON[@]}" -X POST -d "$body" \
+  synatra_curl "${CURL_JSON[@]}" -X POST -d "$body" \
     "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}/stages/reorder" | jq .
 }
 

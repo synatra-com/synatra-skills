@@ -56,7 +56,10 @@ Sites:
   site-update <siteId> [site fields...] [--json <json> | --file <path>]
   site-delete <siteId>
   site-publish <siteId> --channel <preview|production> [--confirm production]
+  site-export <siteId> [--environment <preview|production>]
+  site-pull <siteId> --out <dir> [--environment <preview|production>] [--skip-theme-package]
   site-apply-content <siteId> (--manifest-file <path> | --json <json> | --file <path>) [--wipe-existing]
+  site-push-content <siteId> --dir <dir> [--wipe-existing]
   site-set-homepage <siteId> --page-id <pageId>
 
 Route areas:
@@ -102,6 +105,9 @@ Themes:
   theme-update <themeId> (--json <json> | --file <path>)
   theme-delete <themeId>
   theme-package-upload-url <themeId> [--content-type <type>]
+  theme-package-download-url <themeId>
+  theme-package-download <themeId> --out <path>
+  theme-package-upload <themeId> --zip <path>
   theme-package-confirm <themeId> --blob-path <path>
 
 Assets:
@@ -125,6 +131,8 @@ Examples:
   synatra-cms.sh route-area-create SITE-ID --name "Landing pages" --slug landing-pages
   synatra-cms.sh page-create SITE-ID --title "Iron Maiden" --slug iron-maiden --route-area-id ROUTE-AREA-ID --is-landing-page true --status published
   synatra-cms.sh page-update SITE-ID PAGE-ID --clear-route-area
+  synatra-cms.sh site-pull SITE-ID --out ./cms-site
+  synatra-cms.sh site-push-content SITE-ID --dir ./cms-site --wipe-existing
   synatra-cms.sh site-publish SITE-ID --channel preview
   synatra-cms.sh request GET /sites/SITE-ID/route-areas
 USAGE
@@ -141,7 +149,7 @@ if [[ -z "${API_KEY:-}" ]]; then
   exit 1
 fi
 
-if ! command -v curl >/dev/null 2>&1; then
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl >/dev/null 2>&1; then
   echo "Error: curl is required" >&2
   exit 1
 fi
@@ -187,9 +195,9 @@ request_json() {
 
   local response
   if [[ -n "$body" ]]; then
-    response=$(curl "${CURL_BASE[@]}" -w "\n%{http_code}" -X "$method" -d "$body" "$url")
+    response=$(synatra_curl "${CURL_BASE[@]}" -w "\n%{http_code}" -X "$method" -d "$body" "$url")
   else
-    response=$(curl "${CURL_BASE[@]}" -w "\n%{http_code}" -X "$method" "$url")
+    response=$(synatra_curl "${CURL_BASE[@]}" -w "\n%{http_code}" -X "$method" "$url")
   fi
   split_response "$response"
 }
@@ -201,6 +209,17 @@ print_or_fail() {
   if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
     exit 1
   fi
+}
+
+ensure_http_success() {
+  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+    print_or_fail
+    exit 1
+  fi
+}
+
+response_data() {
+  echo "$BODY" | jq '.data // .'
 }
 
 require_arg() {
@@ -663,6 +682,154 @@ apply_content_body() {
     '{manifest: $manifest, wipeExisting: $wipeExisting}'
 }
 
+site_export_data() {
+  local site_id="$1" environment="$2"
+  request_json GET "$(cms_url "sites/$(uri "$site_id")/export?environment=$(uri "$environment")")"
+  ensure_http_success
+  response_data
+}
+
+download_url_to_file() {
+  local download_url="$1" out_path="$2"
+  local code
+  command -v curl >/dev/null 2>&1 || { echo "Error: curl is required for CMS package downloads" >&2; exit 1; }
+  code=$(curl -sS -L -w "%{http_code}" -o "$out_path" "$download_url")
+  if [[ "$code" -lt 200 || "$code" -ge 300 ]]; then
+    echo "Error: download failed with HTTP $code" >&2
+    exit 1
+  fi
+}
+
+upload_zip_to_sas() {
+  local zip_path="$1" sas_url="$2"
+  local code
+  command -v curl >/dev/null 2>&1 || { echo "Error: curl is required for CMS package uploads" >&2; exit 1; }
+  code=$(curl -sS -X PUT \
+    -H "x-ms-blob-type: BlockBlob" \
+    -H "Content-Type: application/zip" \
+    --data-binary "@${zip_path}" \
+    -w "%{http_code}" \
+    -o /tmp/synatra-cms-upload-response.txt \
+    "$sas_url")
+  if [[ "$code" -lt 200 || "$code" -ge 300 ]]; then
+    echo "Error: upload failed with HTTP $code" >&2
+    cat /tmp/synatra-cms-upload-response.txt >&2 || true
+    exit 1
+  fi
+}
+
+theme_package_download() {
+  local theme_id="$1" out_path="$2"
+  request_json POST "$(cms_url "themes/$(uri "$theme_id")/package/download-url")" "{}"
+  ensure_http_success
+  local data download_url
+  data=$(response_data)
+  download_url=$(echo "$data" | jq -r '.downloadUrl')
+  require_arg "$download_url" "downloadUrl"
+  download_url_to_file "$download_url" "$out_path"
+}
+
+theme_package_upload() {
+  local theme_id="$1" zip_path="$2"
+  if [[ ! -f "$zip_path" ]]; then
+    echo "Error: zip file not found: $zip_path" >&2
+    exit 1
+  fi
+  request_json POST "$(cms_url "themes/$(uri "$theme_id")/package/upload-url")" '{"contentType":"application/zip"}'
+  ensure_http_success
+  local upload_data sas_url blob_path
+  upload_data=$(response_data)
+  sas_url=$(echo "$upload_data" | jq -r '.sasUrl')
+  blob_path=$(echo "$upload_data" | jq -r '.blobPath')
+  require_arg "$sas_url" "sasUrl"
+  require_arg "$blob_path" "blobPath"
+  upload_zip_to_sas "$zip_path" "$sas_url"
+  request_json POST "$(cms_url "themes/$(uri "$theme_id")/package/confirm")" \
+    "$(jq -n --arg blobPath "$blob_path" '{blobPath: $blobPath}')"
+  print_or_fail
+}
+
+write_site_pull_helpers() {
+  local out_dir="$1" site_id="$2" theme_id="$3"
+  local helper_path="${SCRIPT_DIR_PHYSICAL}/synatra-cms.sh"
+  cat > "${out_dir}/push-content.sh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="\$(cd "\$(dirname "\$0")" && pwd)"
+"${helper_path}" --env "\${SYNATRA_ENV:-${SYNATRA_ENV}}" site-apply-content "${site_id}" --manifest-file "\${SCRIPT_DIR}/content-manifest.json" --wipe-existing
+EOF
+  chmod +x "${out_dir}/push-content.sh"
+
+  if [[ -n "$theme_id" ]]; then
+    cat > "${out_dir}/push-theme.sh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="\$(cd "\$(dirname "\$0")" && pwd)"
+"${helper_path}" --env "\${SYNATRA_ENV:-${SYNATRA_ENV}}" theme-package-upload "${theme_id}" --zip "\${SCRIPT_DIR}/theme.zip"
+EOF
+    chmod +x "${out_dir}/push-theme.sh"
+  fi
+
+  cat > "${out_dir}/README.md" <<EOF
+# Synatra CMS Pull
+
+Edit \`content-manifest.json\`, then run:
+
+\`\`\`bash
+./push-content.sh
+\`\`\`
+
+If \`theme.zip\` is present, unzip/edit/re-zip the theme package and run:
+
+\`\`\`bash
+./push-theme.sh
+\`\`\`
+
+The raw export is in \`raw-export-bundle.json\`; \`content-manifest.json\` is the round-trippable content shape used by \`site-apply-content\`.
+EOF
+}
+
+site_pull() {
+  local site_id="$1"; shift
+  local out_dir="" environment="preview" skip_theme_package="false"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --out) out_dir="$2"; shift 2 ;;
+      --environment) environment="$2"; shift 2 ;;
+      --skip-theme-package) skip_theme_package="true"; shift ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  require_arg "$out_dir" "--out"
+  if [[ "$environment" != "preview" && "$environment" != "production" ]]; then
+    echo "Error: --environment must be preview or production" >&2
+    exit 1
+  fi
+  mkdir -p "$out_dir"
+
+  local export_data theme_id theme_data package_blob_path
+  export_data=$(site_export_data "$site_id" "$environment")
+  echo "$export_data" | jq . > "${out_dir}/raw-export-bundle.json"
+  echo "$export_data" | jq '.site' > "${out_dir}/site.json"
+  echo "$export_data" | jq '.contentManifest' > "${out_dir}/content-manifest.json"
+
+  theme_id=$(echo "$export_data" | jq -r '.site.themeId // .themeId // "system-default"')
+  if [[ -n "$theme_id" && "$theme_id" != "null" ]]; then
+    request_json GET "$(cms_url "themes/$(uri "$theme_id")")"
+    ensure_http_success
+    theme_data=$(response_data)
+    echo "$theme_data" | jq . > "${out_dir}/theme.json"
+    package_blob_path=$(echo "$theme_data" | jq -r '.packageBlobPath // empty')
+    if [[ "$skip_theme_package" != "true" && -n "$package_blob_path" ]]; then
+      theme_package_download "$theme_id" "${out_dir}/theme.zip"
+    fi
+  fi
+
+  write_site_pull_helpers "$out_dir" "$site_id" "${theme_id:-}"
+  jq -n --arg out "$out_dir" --arg siteId "$site_id" --arg themeId "${theme_id:-}" \
+    '{ok: true, out: $out, siteId: $siteId, themeId: $themeId}'
+}
+
 dispatch() {
   local command="$1"
   shift
@@ -719,9 +886,47 @@ dispatch() {
       request_json POST "$(cms_url "sites/$(uri "$site_id")/publish")" "$body"
       print_or_fail
       ;;
+    site-export)
+      site_id="${1:-}"; require_arg "$site_id" "siteId"; shift
+      local environment="preview"
+      while [[ $# -gt 0 ]]; do
+        case "$1" in
+          --environment) environment="$2"; shift 2 ;;
+          *) echo "Unknown option: $1" >&2; exit 1 ;;
+        esac
+      done
+      if [[ "$environment" != "preview" && "$environment" != "production" ]]; then
+        echo "Error: --environment must be preview or production" >&2
+        exit 1
+      fi
+      site_export_data "$site_id" "$environment" | jq .
+      ;;
+    site-pull)
+      site_id="${1:-}"; require_arg "$site_id" "siteId"; shift
+      site_pull "$site_id" "$@"
+      ;;
     site-apply-content)
       site_id="${1:-}"; require_arg "$site_id" "siteId"; shift
       body=$(apply_content_body "$@")
+      request_json PUT "$(cms_url "sites/$(uri "$site_id")/content")" "$body"
+      print_or_fail
+      ;;
+    site-push-content)
+      site_id="${1:-}"; require_arg "$site_id" "siteId"; shift
+      local dir="" wipe_existing=""
+      while [[ $# -gt 0 ]]; do
+        case "$1" in
+          --dir) dir="$2"; shift 2 ;;
+          --wipe-existing) wipe_existing="true"; shift ;;
+          *) echo "Unknown option: $1" >&2; exit 1 ;;
+        esac
+      done
+      require_arg "$dir" "--dir"
+      if [[ "$wipe_existing" == "true" ]]; then
+        body=$(apply_content_body --manifest-file "${dir}/content-manifest.json" --wipe-existing)
+      else
+        body=$(apply_content_body --manifest-file "${dir}/content-manifest.json")
+      fi
       request_json PUT "$(cms_url "sites/$(uri "$site_id")/content")" "$body"
       print_or_fail
       ;;
@@ -945,6 +1150,36 @@ dispatch() {
       body=$(content_type_body "$@")
       request_json POST "$(cms_url "themes/$(uri "$theme_id")/package/upload-url")" "$body"
       print_or_fail
+      ;;
+    theme-package-download-url)
+      theme_id="${1:-}"; require_arg "$theme_id" "themeId"
+      request_json POST "$(cms_url "themes/$(uri "$theme_id")/package/download-url")" "{}"
+      print_or_fail
+      ;;
+    theme-package-download)
+      theme_id="${1:-}"; require_arg "$theme_id" "themeId"; shift
+      local out_path=""
+      while [[ $# -gt 0 ]]; do
+        case "$1" in
+          --out) out_path="$2"; shift 2 ;;
+          *) echo "Unknown option: $1" >&2; exit 1 ;;
+        esac
+      done
+      require_arg "$out_path" "--out"
+      theme_package_download "$theme_id" "$out_path"
+      jq -n --arg out "$out_path" '{ok: true, out: $out}'
+      ;;
+    theme-package-upload)
+      theme_id="${1:-}"; require_arg "$theme_id" "themeId"; shift
+      local zip_path=""
+      while [[ $# -gt 0 ]]; do
+        case "$1" in
+          --zip) zip_path="$2"; shift 2 ;;
+          *) echo "Unknown option: $1" >&2; exit 1 ;;
+        esac
+      done
+      require_arg "$zip_path" "--zip"
+      theme_package_upload "$theme_id" "$zip_path"
       ;;
     theme-package-confirm)
       theme_id="${1:-}"; require_arg "$theme_id" "themeId"; shift

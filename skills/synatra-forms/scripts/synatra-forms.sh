@@ -115,8 +115,8 @@ if [[ -z "$API_KEY" ]]; then
 fi
 
 # Check for required tools
-if ! command -v curl &> /dev/null; then
-  echo "Error: curl is required" >&2
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl &> /dev/null; then
+  echo "Error: synatra_curl is required" >&2
   exit 1
 fi
 
@@ -164,7 +164,7 @@ list_forms() {
   done
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing forms from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${FORMS_URL}${query}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${FORMS_URL}${query}" | jq .
 }
 
 get_form() {
@@ -174,7 +174,7 @@ get_form() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting form ${form_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${FORMS_URL}/${form_id}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${FORMS_URL}/${form_id}" | jq .
 }
 
 create_form() {
@@ -232,7 +232,7 @@ create_form() {
     + (if $type != "" then {type: $type} else {} end)')
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Creating form '${name}' on ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" -X POST "${FORMS_URL}" -d "$body" | jq .
+  synatra_curl "${CURL_OPTS[@]}" -X POST "${FORMS_URL}" -d "$body" | jq .
 }
 
 update_form() {
@@ -289,7 +289,7 @@ update_form() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Updating form ${form_id} on ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" -X PATCH "${FORMS_URL}/${form_id}" -d "$body" | jq .
+  synatra_curl "${CURL_OPTS[@]}" -X PATCH "${FORMS_URL}/${form_id}" -d "$body" | jq .
 }
 
 publish_form() {
@@ -299,7 +299,7 @@ publish_form() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Publishing form ${form_id} on ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" -X POST "${FORMS_URL}/${form_id}/publish" | jq .
+  synatra_curl "${CURL_OPTS[@]}" -X POST "${FORMS_URL}/${form_id}/publish" | jq .
 }
 
 unpublish_form() {
@@ -309,7 +309,7 @@ unpublish_form() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Unpublishing form ${form_id} on ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" -X POST "${FORMS_URL}/${form_id}/unpublish" | jq .
+  synatra_curl "${CURL_OPTS[@]}" -X POST "${FORMS_URL}/${form_id}/unpublish" | jq .
 }
 
 delete_form() {
@@ -319,7 +319,7 @@ delete_form() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Deleting form ${form_id} on ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" -X DELETE "${FORMS_URL}/${form_id}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" -X DELETE "${FORMS_URL}/${form_id}" | jq .
 }
 
 list_responses() {
@@ -356,7 +356,7 @@ list_responses() {
   done
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing responses for form ${form_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${FORMS_URL}/${form_id}/responses${query}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${FORMS_URL}/${form_id}/responses${query}" | jq .
 }
 
 get_response() {
@@ -370,7 +370,7 @@ get_response() {
   # path segment being under /responses/, we use a placeholder form ID and
   # the actual response ID.
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting response ${response_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${FORMS_URL}/_/responses/${response_id}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${FORMS_URL}/_/responses/${response_id}" | jq .
 }
 
 # Main command parser

@@ -79,12 +79,16 @@ if [[ -z "${API_KEY:-}" ]]; then
   exit 1
 fi
 
-for bin in curl jq; do
+for bin in jq; do
   if ! command -v "$bin" &>/dev/null; then
     echo "ERROR: Required binary '$bin' not found. Install it first." >&2
     exit 1
   fi
 done
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl >/dev/null 2>&1; then
+  echo "ERROR: Required binary 'curl' not found. Install it first." >&2
+  exit 1
+fi
 
 # ── Parse arguments ─────────────────────────────────────────────────────────
 QUERY=""
@@ -167,7 +171,7 @@ BODY=$(jq -n \
 # ── Execute search ──────────────────────────────────────────────────────────
 PREFIX="$(print_env_prefix)"
 
-RESPONSE=$(curl -s -w "\n%{http_code}" \
+RESPONSE=$(synatra_curl -s -w "\n%{http_code}" \
   -X POST \
   -H "Authorization: Bearer ${API_KEY}" \
   -H "Content-Type: application/json" \

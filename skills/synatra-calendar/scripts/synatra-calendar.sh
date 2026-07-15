@@ -164,8 +164,8 @@ if [[ -z "$API_KEY" ]]; then
 fi
 
 # Check for required tools
-if ! command -v curl &> /dev/null; then
-  echo "Error: curl is required" >&2
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl &> /dev/null; then
+  echo "Error: synatra_curl is required" >&2
   exit 1
 fi
 
@@ -186,9 +186,9 @@ api_request() {
   local body="${3:-}"
 
   if [[ -n "$body" ]]; then
-    curl "${CURL_OPTS[@]}" -X "$method" -d "$body" "${BASE_URL}${path}"
+    synatra_curl "${CURL_OPTS[@]}" -X "$method" -d "$body" "${BASE_URL}${path}"
   else
-    curl "${CURL_OPTS[@]}" -X "$method" "${BASE_URL}${path}"
+    synatra_curl "${CURL_OPTS[@]}" -X "$method" "${BASE_URL}${path}"
   fi
 }
 
@@ -250,9 +250,9 @@ request_json() {
 
   local response
   if [[ -n "$body" ]]; then
-    response=$(curl "${headers[@]}" -w "\n%{http_code}" -X "$method" -d "$body" "${BASE_URL}${path}")
+    response=$(synatra_curl "${headers[@]}" -w "\n%{http_code}" -X "$method" -d "$body" "${BASE_URL}${path}")
   else
-    response=$(curl "${headers[@]}" -w "\n%{http_code}" -X "$method" "${BASE_URL}${path}")
+    response=$(synatra_curl "${headers[@]}" -w "\n%{http_code}" -X "$method" "${BASE_URL}${path}")
   fi
 
   split_response "$response"
@@ -345,7 +345,7 @@ list_meetings() {
   local query
   query=$(build_query_string "$@")
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing meetings from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings${query}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings${query}" | jq .
 }
 
 list_events() {
@@ -392,7 +392,7 @@ list_events() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Calendar events from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/events${query}" | jq '{
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/events${query}" | jq '{
     success: .success,
     count: (.data.items | length),
     events: [.data.items[] | {
@@ -586,14 +586,14 @@ get_upcoming() {
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting upcoming events from ${BASE_URL}" >&2
 
   local events_json
-  events_json=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/events?startDateTime=$(printf '%s' "$now_iso" | jq -sRr @uri)&endDateTime=$(printf '%s' "$end_iso" | jq -sRr @uri)" 2>/dev/null || echo '{"data":{"items":[]}}')
+  events_json=$(synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/events?startDateTime=$(printf '%s' "$now_iso" | jq -sRr @uri)&endDateTime=$(printf '%s' "$end_iso" | jq -sRr @uri)" 2>/dev/null || echo '{"data":{"items":[]}}')
 
   local meetings_query="?limit=${limit}"
   if [[ -n "$owner" ]]; then
     meetings_query+="&ownerId=$(printf '%s' "$owner" | jq -sRr @uri)"
   fi
   local meetings_json
-  meetings_json=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings/upcoming${meetings_query}" 2>/dev/null || echo '{"data":[]}')
+  meetings_json=$(synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings/upcoming${meetings_query}" 2>/dev/null || echo '{"data":[]}')
 
   # Merge calendar events and CRM meetings into a unified view
   jq -n \
@@ -627,7 +627,7 @@ get_meeting() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting meeting ${meeting_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings/${meeting_id}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings/${meeting_id}" | jq .
 }
 
 calculate_availability() {
@@ -655,7 +655,7 @@ calculate_availability() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Checking availability from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/availability${query}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/availability${query}" | jq .
 }
 
 # Main command parser

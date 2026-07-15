@@ -107,7 +107,7 @@ if ! command -v jq >/dev/null 2>&1; then
   echo "Error: jq is required" >&2
   exit 1
 fi
-if ! command -v curl >/dev/null 2>&1; then
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl >/dev/null 2>&1; then
   echo "Error: curl is required" >&2
   exit 1
 fi
@@ -171,12 +171,15 @@ request_json() {
   local method="$1"
   local url="$2"
   local body="${3:-}"
+  local operation_key="${4:-}"
+  local -a operation_header=()
+  [[ -n "$operation_key" ]] && operation_header=(-H "X-Synatra-Operation-Key: $operation_key")
 
   local response
   if [[ -n "$body" ]]; then
-    response=$(curl "${CURL_BASE[@]}" -H "X-Run-Id: $RUN_ID" -w "\n%{http_code}" -X "$method" -d "$body" "$url")
+    response=$(synatra_curl "${CURL_BASE[@]}" "${operation_header[@]}" -H "X-Run-Id: $RUN_ID" -w "\n%{http_code}" -X "$method" -d "$body" "$url")
   else
-    response=$(curl "${CURL_BASE[@]}" -H "X-Run-Id: $RUN_ID" -w "\n%{http_code}" -X "$method" "$url")
+    response=$(synatra_curl "${CURL_BASE[@]}" "${operation_header[@]}" -H "X-Run-Id: $RUN_ID" -w "\n%{http_code}" -X "$method" "$url")
   fi
 
   split_response "$response"
@@ -203,7 +206,7 @@ command_list() {
     url+="&includePending=true"
   fi
 
-  request_json "GET" "$url"
+  request_json "GET" "$url" "" "attachments.${entity_type}.list"
   if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
     echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
     exit 1
@@ -264,7 +267,8 @@ command_upload() {
     '{entityType:$entityType, entityId:$entityId, fileName:$fileName, contentType:$contentType, sizeBytes:$sizeBytes} + (if $checksum != "" then {checksumSha256:$checksum} else {} end)')
 
   echo "${ENV_PREFIX}Requesting upload URL..."
-  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/upload-url" "$payload"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/upload-url" "$payload" \
+    "attachments.${entity_type}.upload_url.create"
 
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "upload" "$BODY"
@@ -296,6 +300,7 @@ command_upload() {
   done < <(echo "$BODY" | jq -r '.data.upload.headers | to_entries[] | "\(.key)\t\(.value)"')
 
   echo "Uploading file bytes to SAS URL..."
+  command -v curl >/dev/null 2>&1 || { echo "Error: curl is required for attachment uploads" >&2; exit 1; }
   local upload_status
   upload_status=$(curl -s -o /tmp/synatra-attachment-upload-response.$$ -w "%{http_code}" -X PUT "${upload_headers[@]}" --data-binary "@$file_path" "$upload_url")
   rm -f /tmp/synatra-attachment-upload-response.$$ || true
@@ -313,7 +318,8 @@ command_upload() {
     '{entityType:$entityType, entityId:$entityId, confirmToken:$confirmToken}')
 
   echo "Confirming upload..."
-  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/confirm" "$confirm_payload"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/confirm" "$confirm_payload" \
+    "attachments.${entity_type}.confirm"
 
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "upload-confirm" "$BODY"
@@ -352,7 +358,8 @@ command_download_url() {
     --arg disposition "$disposition" \
     '{entityType:$entityType, entityId:$entityId, disposition:$disposition}')
 
-  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/download-url" "$payload"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/download-url" "$payload" \
+    "attachments.${entity_type}.download_url.get"
   if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
     echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
     exit 1
@@ -389,7 +396,8 @@ command_link() {
     --arg order "$order" \
     '{entityType:$entityType, entityId:$entityId} + (if $relationship != "" then {relationship:$relationship} else {} end) + (if $order != "" then {displayOrder:($order|tonumber)} else {} end)')
 
-  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/link" "$payload"
+  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/link" "$payload" \
+    "attachments.${entity_type}.link"
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "link" "$BODY"
     return
@@ -427,7 +435,8 @@ command_unlink() {
     --arg hardDelete "$hard_delete_if_orphan" \
     '{entityType:$entityType, entityId:$entityId} + (if $hardDelete != "" then {hardDeleteIfOrphan: ($hardDelete == "true")} else {} end)')
 
-  request_json "DELETE" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/link" "$payload"
+  request_json "DELETE" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/link" "$payload" \
+    "attachments.${entity_type}.unlink"
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "unlink" "$BODY"
     return

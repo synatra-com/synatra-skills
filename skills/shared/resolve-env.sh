@@ -16,6 +16,10 @@ SYNATRA_ASSISTANT_CONFIG_FILE="${SYNATRA_ASSISTANT_CONFIG_FILE:-${HOME}/.config/
 SYNATRA_OPENCLAW_CONFIG_FILE="${SYNATRA_OPENCLAW_CONFIG_FILE:-${HOME}/.openclaw/openclaw.json}"
 SYNATRA_CREDENTIAL_PROFILE="${SYNATRA_CREDENTIAL_PROFILE:-${SYNATRA_KEYCHAIN_PROFILE:-${SYNATRA_KEYCHAIN_ACCOUNT:-}}}"
 SYNATRA_CREDENTIAL_SERVICE_PREFIX="${SYNATRA_CREDENTIAL_SERVICE_PREFIX:-${SYNATRA_KEYCHAIN_SERVICE_PREFIX:-synatra}}"
+SYNATRA_WORKSPACE_ID="${SYNATRA_WORKSPACE_ID:-}"
+SYNATRA_PRODUCT_SLUG="${SYNATRA_PRODUCT_SLUG:-synatra}"
+SYNATRA_RESOLVED_CREDENTIAL_PROFILE="${SYNATRA_CREDENTIAL_PROFILE:-}"
+SYNATRA_CLI_COMMAND=()
 
 # Native credential-store convention:
 # macOS Keychain generic password:
@@ -198,9 +202,12 @@ read_neutral_workspace_entry() {
     return 1
   fi
 
-  local cfg_base_url cfg_api_key
+  local cfg_base_url cfg_api_key cfg_workspace_id cfg_product_slug cfg_credential_profile
   cfg_base_url=$(echo "$ws_entry" | jq -r '.baseUrl // empty' 2>/dev/null || true)
   cfg_api_key=$(echo "$ws_entry" | jq -r '.apiKey // empty' 2>/dev/null || true)
+  cfg_workspace_id=$(echo "$ws_entry" | jq -r '.workspaceId // .tenantId // empty' 2>/dev/null || true)
+  cfg_product_slug=$(echo "$ws_entry" | jq -r '.productSlug // empty' 2>/dev/null || true)
+  cfg_credential_profile=$(echo "$ws_entry" | jq -r '.credentialProfile // empty' 2>/dev/null || true)
 
   if [[ -z "$cfg_base_url" && -z "$cfg_api_key" ]]; then
     return 1
@@ -208,6 +215,9 @@ read_neutral_workspace_entry() {
 
   BASE_URL="${cfg_base_url:-}"
   API_KEY="${cfg_api_key:-}"
+  SYNATRA_WORKSPACE_ID="${cfg_workspace_id:-}"
+  SYNATRA_PRODUCT_SLUG="${cfg_product_slug:-synatra}"
+  SYNATRA_RESOLVED_CREDENTIAL_PROFILE="${cfg_credential_profile:-$env}"
   SYNATRA_ENV="$env"
   return 0
 }
@@ -240,9 +250,12 @@ read_openclaw_workspace_entry() {
     return 1
   fi
 
-  local cfg_base_url cfg_api_key
+  local cfg_base_url cfg_api_key cfg_workspace_id cfg_product_slug cfg_credential_profile
   cfg_base_url=$(echo "$ws_entry" | jq -r '.baseUrl // empty' 2>/dev/null || true)
   cfg_api_key=$(echo "$ws_entry" | jq -r '.apiKey // empty' 2>/dev/null || true)
+  cfg_workspace_id=$(echo "$ws_entry" | jq -r '.workspaceId // .tenantId // empty' 2>/dev/null || true)
+  cfg_product_slug=$(echo "$ws_entry" | jq -r '.productSlug // empty' 2>/dev/null || true)
+  cfg_credential_profile=$(echo "$ws_entry" | jq -r '.credentialProfile // empty' 2>/dev/null || true)
 
   if [[ -z "$cfg_base_url" && -z "$cfg_api_key" ]]; then
     return 1
@@ -250,6 +263,9 @@ read_openclaw_workspace_entry() {
 
   BASE_URL="${cfg_base_url:-}"
   API_KEY="${cfg_api_key:-}"
+  SYNATRA_WORKSPACE_ID="${cfg_workspace_id:-}"
+  SYNATRA_PRODUCT_SLUG="${cfg_product_slug:-synatra}"
+  SYNATRA_RESOLVED_CREDENTIAL_PROFILE="${cfg_credential_profile:-$env}"
   SYNATRA_ENV="$env"
   return 0
 }
@@ -374,6 +390,371 @@ read_synatra_native_credential_secret() {
   return 1
 }
 
+_synatra_sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum | awk '{print $1}'
+  else
+    shasum -a 256 | awk '{print $1}'
+  fi
+}
+
+_synatra_epoch_from_iso() {
+  local value="$1" bsd_value
+  bsd_value=$(printf '%s' "$value" | sed -E 's/\.[0-9]+Z$/Z/')
+  date -d "$value" +%s 2>/dev/null \
+    || date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$bsd_value" +%s 2>/dev/null \
+    || printf 0
+}
+
+_synatra_lock_is_stale() {
+  local lock_dir="$1" now mtime
+  [[ -d "$lock_dir" ]] || return 1
+  now=$(date +%s)
+  mtime=$(_synatra_skills_mtime "$lock_dir")
+  (( mtime > 0 && now - mtime > ${SYNATRA_TOKEN_LOCK_STALE_SECONDS:-30} ))
+}
+
+_synatra_acquire_token_lock() {
+  local lock_dir="$1" attempt
+  if _synatra_lock_is_stale "$lock_dir"; then rmdir "$lock_dir" 2>/dev/null || true; fi
+  if mkdir "$lock_dir" 2>/dev/null; then return 0; fi
+  # The exchange itself may take up to 15 seconds. Wait slightly longer so a
+  # follower never gives up while the process holding the lock is still live.
+  for attempt in {1..200}; do
+    sleep 0.1
+    if _synatra_lock_is_stale "$lock_dir"; then rmdir "$lock_dir" 2>/dev/null || true; fi
+    if mkdir "$lock_dir" 2>/dev/null; then return 0; fi
+  done
+  return 1
+}
+
+_synatra_cached_workspace_token() {
+  local cache_file="$1" now threshold token expires_at expires_epoch jitter
+  [[ -f "$cache_file" ]] || return 1
+  token=$(jq -r '.accessToken // empty' "$cache_file" 2>/dev/null || true)
+  expires_at=$(jq -r '.expiresAt // empty' "$cache_file" 2>/dev/null || true)
+  [[ -n "$token" && -n "$expires_at" ]] || return 1
+  expires_epoch=$(_synatra_epoch_from_iso "$expires_at")
+  now=$(date +%s)
+  if [[ -n "${SYNATRA_RENEWAL_JITTER_SECONDS:-}" ]]; then
+    jitter="$SYNATRA_RENEWAL_JITTER_SECONDS"
+  else
+    _SYNATRA_PROCESS_RENEWAL_JITTER_SECONDS="${_SYNATRA_PROCESS_RENEWAL_JITTER_SECONDS:-$(( RANDOM % 60 ))}"
+    jitter="$_SYNATRA_PROCESS_RENEWAL_JITTER_SECONDS"
+  fi
+  threshold=$(( now + 300 + jitter ))
+  (( expires_epoch > threshold )) || return 1
+  API_KEY="$token"
+  SYNATRA_ACCESS_TOKEN_EXPIRES_AT="$expires_at"
+  return 0
+}
+
+_synatra_exchange_workspace_token() {
+  local long_lived_credential="$1" cache_file="$2" response code token expires_at
+  response=$(curl -sS --max-time 15 \
+    -H "Authorization: Bearer ${long_lived_credential}" \
+    -H 'Content-Type: application/json' \
+    -X POST "${BASE_URL%/}/api/v1/workspace-tokens" \
+    --data "$(jq -cn --arg workspaceId "$SYNATRA_WORKSPACE_ID" --arg productSlug "$SYNATRA_PRODUCT_SLUG" '{workspaceId:$workspaceId,productSlug:$productSlug}')") || return 1
+  code=$(printf '%s' "$response" | jq -r '.error.code // empty' 2>/dev/null || true)
+  token=$(printf '%s' "$response" | jq -r '.data.accessToken // empty' 2>/dev/null || true)
+  expires_at=$(printf '%s' "$response" | jq -r '.data.expiresAt // empty' 2>/dev/null || true)
+  if [[ -z "$token" || -z "$expires_at" ]]; then
+    echo "Error: workspace token exchange failed${code:+ ($code)}" >&2
+    return 1
+  fi
+  umask 077
+  mkdir -p "$(dirname "$cache_file")"
+  jq -cn --arg accessToken "$token" --arg expiresAt "$expires_at" '{accessToken:$accessToken,expiresAt:$expiresAt}' > "${cache_file}.tmp.$$"
+  chmod 600 "${cache_file}.tmp.$$"
+  mv "${cache_file}.tmp.$$" "$cache_file"
+  API_KEY="$token"
+  SYNATRA_ACCESS_TOKEN_EXPIRES_AT="$expires_at"
+}
+
+_synatra_finalize_auth() {
+  # Legacy workspace entries keep their direct API key behavior. A workspaceId
+  # opts the entry into personal/scoped credential exchange.
+  [[ -n "${API_KEY:-}" ]] || return 1
+  [[ -n "${SYNATRA_WORKSPACE_ID:-}" ]] || return 0
+  command -v jq >/dev/null 2>&1 || { echo 'Error: jq is required for workspace token exchange' >&2; return 1; }
+
+  local long_lived_credential="$API_KEY" cache_root cache_key cache_file lock_dir result
+  SYNATRA_LONG_LIVED_CREDENTIAL="$long_lived_credential"
+  cache_root="${SYNATRA_TOKEN_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/circeaura/workspace-tokens}"
+  cache_key=$(printf '%s' "${BASE_URL%/}|${SYNATRA_WORKSPACE_ID}|${SYNATRA_PRODUCT_SLUG}|${long_lived_credential}" | _synatra_sha256)
+  cache_file="${cache_root}/${cache_key}.json"
+  SYNATRA_WORKSPACE_TOKEN_CACHE_FILE="$cache_file"
+  if _synatra_cached_workspace_token "$cache_file"; then return 0; fi
+
+  lock_dir="${cache_file}.lock"
+  mkdir -p "$cache_root"
+  _synatra_acquire_token_lock "$lock_dir" || return 1
+  # Recheck after acquiring: a process that held the lock before us may have
+  # completed the exchange while we waited.
+  if _synatra_cached_workspace_token "$cache_file"; then
+    rmdir "$lock_dir" 2>/dev/null || true
+    return 0
+  fi
+  _synatra_exchange_workspace_token "$long_lived_credential" "$cache_file"
+  result=$?
+  rmdir "$lock_dir" 2>/dev/null || true
+  return $result
+}
+
+# Force a fresh exchange after a server returns WORKSPACE_TOKEN_EXPIRED. Callers
+# may retry the original request once after this succeeds; they must not loop.
+refresh_synatra_workspace_token() {
+  [[ -n "${SYNATRA_LONG_LIVED_CREDENTIAL:-}" && -n "${SYNATRA_WORKSPACE_TOKEN_CACHE_FILE:-}" ]] || return 1
+  local expired_token="${1:-${API_KEY:-}}" cache_file="$SYNATRA_WORKSPACE_TOKEN_CACHE_FILE"
+  local lock_dir="${cache_file}.lock" result
+  if _synatra_cached_workspace_token "$cache_file" && [[ "$API_KEY" != "$expired_token" ]]; then return 0; fi
+  _synatra_acquire_token_lock "$lock_dir" || return 1
+  if _synatra_cached_workspace_token "$cache_file" && [[ "$API_KEY" != "$expired_token" ]]; then
+    rmdir "$lock_dir" 2>/dev/null || true
+    return 0
+  fi
+  rm -f "$cache_file"
+  _synatra_exchange_workspace_token "$SYNATRA_LONG_LIVED_CREDENTIAL" "$cache_file"
+  result=$?
+  rmdir "$lock_dir" 2>/dev/null || true
+  return $result
+}
+
+_synatra_cli_overrides_present() {
+  local env="${1:-}"
+  [[ -n "${SYNATRA_CREDENTIAL_PROFILE:-}" || -n "${SYNATRA_WORKSPACE_ID:-}" ]] && return 0
+  case "$env" in
+    dev|development)
+      [[ -n "${SYNATRA_DEV_API_KEY:-}" || -n "${SYNATRA_DEV_BASE_URL:-}" ]]
+      ;;
+    staging)
+      [[ -n "${SYNATRA_STAGING_API_KEY:-}" || -n "${SYNATRA_STAGING_BASE_URL:-}" ]]
+      ;;
+    *)
+      [[ -n "${SYNATRA_API_KEY:-}" || -n "${SYNATRA_BASE_URL:-}" ]]
+      ;;
+  esac
+}
+
+_synatra_find_cli() {
+  SYNATRA_CLI_COMMAND=()
+  if [[ -n "${SYNATRA_CLI_BIN:-}" && -x "${SYNATRA_CLI_BIN}" ]]; then
+    SYNATRA_CLI_COMMAND=("${SYNATRA_CLI_BIN}")
+    return 0
+  fi
+  if command -v synatra >/dev/null 2>&1; then
+    SYNATRA_CLI_COMMAND=(synatra)
+    return 0
+  fi
+  local shared_dir repo_root source_cli
+  shared_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd -P) || return 1
+  repo_root=$(cd "${shared_dir}/../.." 2>/dev/null && pwd -P) || return 1
+  source_cli="${repo_root}/packages/synatra-cli/src/cli.ts"
+  if [[ -f "$source_cli" ]] && command -v bun >/dev/null 2>&1; then
+    SYNATRA_CLI_COMMAND=(bun "$source_cli")
+    return 0
+  fi
+  return 1
+}
+
+_synatra_cli_exec() {
+  [[ ${#SYNATRA_CLI_COMMAND[@]} -gt 0 ]] || _synatra_find_cli || return 127
+  command "${SYNATRA_CLI_COMMAND[@]}" "$@"
+}
+
+# Select the dedicated CLI without reading a long-lived credential into this
+# shell process. The compatibility resolver remains available for legacy
+# entries, explicit environment overrides, and routes absent from the catalog.
+_synatra_configure_cli_transport() {
+  local selected="${1:-}" entry
+  [[ -z "${SYNATRA_DISABLE_DEDICATED_CLI:-}" ]] || return 1
+  _synatra_find_cli || return 1
+  command -v jq >/dev/null 2>&1 || return 1
+  [[ -f "$SYNATRA_ASSISTANT_CONFIG_FILE" ]] || return 1
+  _synatra_cli_overrides_present "$selected" && return 1
+  if [[ -z "$selected" ]]; then
+    selected=$(jq -r '.defaultWorkspace // .defaultEnvironment // empty' "$SYNATRA_ASSISTANT_CONFIG_FILE" 2>/dev/null || true)
+  fi
+  [[ -n "$selected" ]] || return 1
+  entry=$(jq -c --arg env "$selected" '
+    (.workspaces[$env] // .environments[$env] // null)
+    | select(type == "object")
+    | select(((.workspaceId // "") | length) > 0)
+    | select(((.baseUrl // "") | length) > 0)
+    | select(((.credentialProfile // "") | length) > 0)
+    | select((.productSlug // "synatra") == "synatra")
+    | select(((.apiKey // "") | length) == 0)
+    | select(((.accessToken // "") | length) == 0)
+    | select(((.secret // "") | length) == 0)
+    | select(((.password // "") | length) == 0)
+  ' "$SYNATRA_ASSISTANT_CONFIG_FILE" 2>/dev/null || true)
+  [[ -n "$entry" ]] || return 1
+  BASE_URL=$(printf '%s' "$entry" | jq -r '.baseUrl')
+  SYNATRA_WORKSPACE_ID=$(printf '%s' "$entry" | jq -r '.workspaceId')
+  SYNATRA_PRODUCT_SLUG=$(printf '%s' "$entry" | jq -r '.productSlug // "synatra"')
+  SYNATRA_RESOLVED_CREDENTIAL_PROFILE=$(printf '%s' "$entry" | jq -r '.credentialProfile')
+  SYNATRA_ENV="$selected"
+  SYNATRA_USE_DEDICATED_CLI=1
+  # Compatibility scripts commonly gate on a non-empty API_KEY. This marker is
+  # never sent: synatra_curl intercepts every API request while CLI mode is set.
+  API_KEY="managed-by-synatra-cli"
+  return 0
+}
+
+_synatra_cli_emit_curl_response() {
+  local response="$1" write_out="$2" body status rendered
+  status=$(printf '%s' "$response" | jq -r '.data.status // empty' 2>/dev/null || true)
+  [[ "$status" =~ ^[0-9]+$ ]] || return 1
+  body=$(printf '%s' "$response" | jq -cj '.data.body' 2>/dev/null) || return 1
+  printf '%s' "$body"
+  if [[ -n "$write_out" ]]; then
+    rendered="${write_out//\%\{http_code\}/$status}"
+    printf '%b' "$rendered"
+  fi
+}
+
+# Return 42 only when the method/path is not catalog-resolvable. Callers may
+# then activate the legacy resolver before any network request has occurred.
+_synatra_cli_curl() {
+  local stdin_file="$1"
+  shift
+  local method="GET" method_upper="GET" url="" body="" write_out="" operation_key="" arg data_file="" response="" cli_status=0 i
+  local args=("$@")
+  for (( i=0; i<${#args[@]}; i++ )); do
+    arg="${args[$i]}"
+    case "$arg" in
+      -X|--request) ((i++)); method="${args[$i]:-GET}" ;;
+      -X*) method="${arg#-X}" ;;
+      -d|--data|--data-raw|--data-binary) ((i++)); body="${args[$i]:-}" ;;
+      --data=*|--data-raw=*|--data-binary=*) body="${arg#*=}" ;;
+      -w|--write-out) ((i++)); write_out="${args[$i]:-}" ;;
+      -w*) write_out="${arg#-w}" ;;
+      -H|--header)
+        ((i++))
+        [[ "${args[$i]:-}" == "X-Synatra-Operation-Key: "* ]] && operation_key="${args[$i]#X-Synatra-Operation-Key: }"
+        ;;
+      http://*|https://*) url="$arg" ;;
+    esac
+  done
+  [[ -n "$url" ]] || return 42
+  method_upper=$(printf '%s' "$method" | tr '[:lower:]' '[:upper:]')
+  local path="${url#*://}"
+  path="/${path#*/}"
+  local allow_uncatalogued_read=0
+  if [[ -z "$operation_key" ]] && ! _synatra_cli_exec operation resolve --method "$method" --path "$path" --json >/dev/null 2>&1; then
+    [[ "$method_upper" == "GET" ]] || return 42
+    allow_uncatalogued_read=1
+  fi
+  if [[ "$body" == "@-" ]]; then
+    data_file="$stdin_file"
+  elif [[ "$body" == @* ]]; then
+    data_file="${body#@}"
+  fi
+  local cli_args=(request-path --env "$SYNATRA_ENV" --method "$method" --path "$path" --json)
+  [[ -n "$operation_key" ]] && cli_args+=(--operation "$operation_key")
+  (( allow_uncatalogued_read )) && cli_args+=(--allow-uncatalogued-read)
+  [[ "$method_upper" != "GET" ]] && cli_args+=(--confirm yes)
+  if [[ -n "$data_file" ]]; then
+    cli_args+=(--body-stdin)
+    response=$(_synatra_cli_exec "${cli_args[@]}" < "$data_file" 2>"${stdin_file}.stderr") || cli_status=$?
+  elif [[ -n "$body" ]]; then
+    cli_args+=(--body-stdin)
+    response=$(printf '%s' "$body" | _synatra_cli_exec "${cli_args[@]}" 2>"${stdin_file}.stderr") || cli_status=$?
+  else
+    response=$(_synatra_cli_exec "${cli_args[@]}" 2>"${stdin_file}.stderr") || cli_status=$?
+  fi
+  if _synatra_cli_emit_curl_response "$response" "$write_out"; then
+    # Match curl: HTTP 4xx/5xx still return transport status 0 unless --fail was
+    # requested. Skill helpers inspect the appended status/body themselves.
+    return 0
+  fi
+  cat "${stdin_file}.stderr" >&2 2>/dev/null || true
+  return "${cli_status:-1}"
+}
+
+_synatra_activate_legacy_transport() {
+  local env="${SYNATRA_ENV:-}" previous_disable="${SYNATRA_DISABLE_DEDICATED_CLI:-}"
+  SYNATRA_USE_DEDICATED_CLI=0
+  SYNATRA_DISABLE_DEDICATED_CLI=1
+  resolve_synatra_env "$env"
+  if [[ -n "$previous_disable" ]]; then
+    SYNATRA_DISABLE_DEDICATED_CLI="$previous_disable"
+  else
+    unset SYNATRA_DISABLE_DEDICATED_CLI
+  fi
+  [[ -n "${API_KEY:-}" ]]
+}
+
+# Execute a JSON API request and retry it exactly once when the platform says
+# the short-lived workspace token expired. Request bodies supplied as @- are
+# buffered so the retry sends the identical payload. Do not use this helper for
+# binary downloads/uploads that write through curl's --output option.
+synatra_curl() {
+  local old_token="${API_KEY:-}" sent_token tmp_dir response_file stdin_file status=0 arg needs_stdin=0
+  local request_args=("$@") retry_args=()
+  tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/synatra-curl.XXXXXX") || return 1
+  response_file="${tmp_dir}/response"
+  stdin_file="${tmp_dir}/stdin"
+  if [[ -n "${SYNATRA_WORKSPACE_TOKEN_CACHE_FILE:-}" ]]; then
+    if ! _synatra_cached_workspace_token "$SYNATRA_WORKSPACE_TOKEN_CACHE_FILE"; then
+      API_KEY="$old_token"
+      if [[ -n "${SYNATRA_LONG_LIVED_CREDENTIAL:-}" ]]; then
+        refresh_synatra_workspace_token "$old_token" || API_KEY="$old_token"
+      fi
+    fi
+  fi
+  sent_token="${API_KEY:-$old_token}"
+  for arg in "${request_args[@]}"; do [[ "$arg" == "@-" ]] && needs_stdin=1; done
+  if (( needs_stdin )); then cat > "$stdin_file"; fi
+  for arg in "${request_args[@]}"; do
+    [[ "$arg" == "@-" && -s "$stdin_file" ]] && arg="@${stdin_file}"
+    [[ "$arg" == "Authorization: Bearer "* ]] && arg="Authorization: Bearer ${sent_token}"
+    retry_args+=("$arg")
+  done
+  if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -eq 1 ]]; then
+    status=0
+    _synatra_cli_curl "$stdin_file" "${request_args[@]}" || status=$?
+    if (( status != 42 )); then
+      rm -rf "$tmp_dir"
+      return $status
+    fi
+    # An unresolved route is known locally and no request has been sent. Only
+    # now read the legacy credential and replay through the compatibility path.
+    _synatra_activate_legacy_transport || { rm -rf "$tmp_dir"; return 1; }
+    sent_token="${API_KEY:-}"
+    retry_args=()
+    for arg in "${request_args[@]}"; do
+      [[ "$arg" == "@-" && -s "$stdin_file" ]] && arg="@${stdin_file}"
+      [[ "$arg" == "Authorization: Bearer "* ]] && arg="Authorization: Bearer ${sent_token}"
+      retry_args+=("$arg")
+    done
+  fi
+  command curl "${retry_args[@]}" > "$response_file" || status=$?
+  local error_code
+  error_code=$(jq -r '.error.code // empty' "$response_file" 2>/dev/null \
+    || sed '$d' "$response_file" | jq -r '.error.code // empty' 2>/dev/null \
+    || true)
+  if (( status == 0 )) && [[ "$error_code" == "WORKSPACE_TOKEN_EXPIRED" ]] \
+      && [[ -n "${SYNATRA_LONG_LIVED_CREDENTIAL:-}" ]]; then
+    if refresh_synatra_workspace_token "$sent_token"; then
+      retry_args=()
+      for arg in "${request_args[@]}"; do
+        [[ "$arg" == "@-" && -s "$stdin_file" ]] && arg="@${stdin_file}"
+        if [[ "$arg" == "Authorization: Bearer "* ]]; then
+          arg="Authorization: Bearer ${API_KEY}"
+        fi
+        retry_args+=("$arg")
+      done
+      status=0
+      command curl "${retry_args[@]}" > "$response_file" || status=$?
+    fi
+  fi
+  cat "$response_file"
+  rm -rf "$tmp_dir"
+  return $status
+}
+
 resolve_synatra_env() {
   local env="${1:-}"
 
@@ -381,48 +762,53 @@ resolve_synatra_env() {
   # kick off a fresh background probe at most once per cache-TTL.
   check_synatra_skills_update
 
+  SYNATRA_USE_DEDICATED_CLI=0
+  if _synatra_configure_cli_transport "$env"; then
+    return 0
+  fi
+
   # Environment variables are first so CI/session overrides are explicit.
   case "$env" in
     dev|development)
       BASE_URL="${SYNATRA_DEV_BASE_URL:-}"
       API_KEY="${SYNATRA_DEV_API_KEY:-}"
       SYNATRA_ENV="dev"
-      [[ -n "$API_KEY" && -n "$BASE_URL" ]] && return
+      [[ -n "$API_KEY" && -n "$BASE_URL" ]] && _synatra_finalize_auth && return
       if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
-        return
+        _synatra_finalize_auth && return
       fi
       ;;
     staging)
       BASE_URL="${SYNATRA_STAGING_BASE_URL:-https://staging.synatra.app}"
       API_KEY="${SYNATRA_STAGING_API_KEY:-}"
       SYNATRA_ENV="staging"
-      [[ -n "$API_KEY" ]] && return
+      [[ -n "$API_KEY" ]] && _synatra_finalize_auth && return
       if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
-        return
+        _synatra_finalize_auth && return
       fi
       ;;
     *)
       BASE_URL="${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}"
       API_KEY="${SYNATRA_API_KEY:-}"
       SYNATRA_ENV="${env:-production}"
-      [[ -n "$API_KEY" ]] && return
+      [[ -n "$API_KEY" ]] && _synatra_finalize_auth && return
       if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
-        return
+        _synatra_finalize_auth && return
       fi
       ;;
   esac
 
   if read_neutral_workspace_entry "$env" "$SYNATRA_ASSISTANT_CONFIG_FILE"; then
-    [[ -n "$API_KEY" ]] && return
-    if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
-      return
+    [[ -n "$API_KEY" ]] && _synatra_finalize_auth && return
+    if read_synatra_native_credential_secret "$BASE_URL" "${SYNATRA_RESOLVED_CREDENTIAL_PROFILE:-$SYNATRA_ENV}"; then
+      _synatra_finalize_auth && return
     fi
   fi
 
   if read_openclaw_workspace_entry "$env" "$SYNATRA_OPENCLAW_CONFIG_FILE"; then
-    [[ -n "$API_KEY" ]] && return
-    if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
-      return
+    [[ -n "$API_KEY" ]] && _synatra_finalize_auth && return
+    if read_synatra_native_credential_secret "$BASE_URL" "${SYNATRA_RESOLVED_CREDENTIAL_PROFILE:-$SYNATRA_ENV}"; then
+      _synatra_finalize_auth && return
     fi
   fi
 }

@@ -292,7 +292,7 @@ list_meetings() {
   query=$(append_query_param "$query" "cursor" "$cursor")
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing CRM meetings from ${BASE_URL}" >&2
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings${query}" | jq .
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings${query}" | jq .
 }
 
 upcoming_meetings() {
@@ -307,19 +307,19 @@ upcoming_meetings() {
   local query=""
   query=$(append_query_param "$query" "limit" "$limit")
   query=$(append_query_param "$query" "ownerId" "$owner")
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/upcoming${query}" | jq .
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/upcoming${query}" | jq .
 }
 
 get_meeting() {
   local id="${1:-}"
   if [[ -z "$id" ]]; then echo "Error: meeting ID is required" >&2; exit 1; fi
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
 }
 
 list_loops_for_meeting() {
   local id="${1:-}"
   if [[ -z "$id" ]]; then echo "Error: meeting ID is required" >&2; exit 1; fi
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/${id}/loops" | jq .
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/${id}/loops" | jq .
 }
 
 # ----- Write commands -----------------------------------------------------
@@ -329,7 +329,7 @@ create_meeting() {
   require_confirm "$CONFIRM"
   if [[ -z "${SUBJECT}" ]]; then echo "Error: --subject is required" >&2; exit 1; fi
   if [[ -z "${START}" ]]; then echo "Error: --start is required" >&2; exit 1; fi
-  meeting_json_body 1 | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/meetings" | jq .
+  meeting_json_body 1 | synatra_curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/meetings" | jq .
 }
 
 attach_transcript_meeting() {
@@ -339,7 +339,7 @@ attach_transcript_meeting() {
   parse_meeting_fields "$@"
   require_confirm "$CONFIRM"
   if [[ -z "${TRANSCRIPT}" ]]; then echo "Error: --transcript or --transcript-file is required" >&2; exit 1; fi
-  jq -n --arg body "${TRANSCRIPT}" '{ body: $body }' | curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
+  jq -n --arg body "${TRANSCRIPT}" '{ body: $body }' | synatra_curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
 }
 
 update_meeting() {
@@ -348,7 +348,7 @@ update_meeting() {
   shift
   parse_meeting_fields "$@"
   require_confirm "$CONFIRM"
-  meeting_json_body 0 | curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
+  meeting_json_body 0 | synatra_curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
 }
 
 cancel_meeting() {
@@ -365,7 +365,7 @@ cancel_meeting() {
   done
   require_confirm "$confirm"
   jq -n --arg reason "$reason" '{ reason: (if $reason == "" then null else $reason end) } | with_entries(select(.value != null))' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/meetings/${id}/cancel" | jq .
+    | synatra_curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/meetings/${id}/cancel" | jq .
 }
 
 delete_meeting() {
@@ -380,7 +380,7 @@ delete_meeting() {
     esac
   done
   require_confirm "$confirm"
-  curl "${CURL_BASE[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/meetings/${id}"
+  synatra_curl "${CURL_BASE[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/meetings/${id}"
 }
 
 # ----- Open loop verbs ----------------------------------------------------
@@ -418,7 +418,7 @@ loop_promote() {
       projectId: (if $projectId == "" then null else $projectId end),
       assigneeUserId: (if $assigneeUserId == "" then null else $assigneeUserId end)
     } | with_entries(select(.value != null))' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/openloops/${id}/promote" | jq .
+    | synatra_curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/openloops/${id}/promote" | jq .
 }
 
 loop_resolve() {
@@ -435,7 +435,7 @@ loop_resolve() {
   done
   require_confirm "$confirm"
   jq -n --arg reason "$reason" '{ reason: (if $reason == "" then null else $reason end) } | with_entries(select(.value != null))' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/openloops/${id}/resolve" | jq .
+    | synatra_curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/openloops/${id}/resolve" | jq .
 }
 
 loop_snooze() {
@@ -454,7 +454,7 @@ loop_snooze() {
   if [[ -z "$until" ]]; then echo "Error: --until <iso|epochMs> is required" >&2; exit 1; fi
   jq -n --arg until "$until" \
     '{ until: (if ($until | test("^[0-9]+$")) then ($until | tonumber) else $until end) }' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/openloops/${id}/snooze" | jq .
+    | synatra_curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/openloops/${id}/snooze" | jq .
 }
 
 loop_dismiss() {
@@ -469,7 +469,7 @@ loop_dismiss() {
     esac
   done
   require_confirm "$confirm"
-  curl "${CURL_BASE[@]}" -X POST -d '{}' "${BASE_URL}/api/v1/synatra/openloops/${id}/dismiss" | jq .
+  synatra_curl "${CURL_BASE[@]}" -X POST -d '{}' "${BASE_URL}/api/v1/synatra/openloops/${id}/dismiss" | jq .
 }
 
 dispatch_loops() {

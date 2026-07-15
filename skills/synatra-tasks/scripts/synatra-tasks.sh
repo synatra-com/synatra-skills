@@ -40,7 +40,9 @@ source "${RESOLVE_ENV_SH}"
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
 
-# Resolve workspace (sets BASE_URL, API_KEY, SYNATRA_ENV)
+# The shared resolver selects the dedicated CLI for every compatible
+# catalog-backed request and activates the legacy transport only for a route
+# that cannot be resolved locally.
 resolve_synatra_env "$ENV_ARG"
 
 # Handle help early before requiring API key
@@ -163,14 +165,14 @@ USAGE
   exit 0
 fi
 
-if [[ -z "$API_KEY" ]]; then
+if [[ "$SYNATRA_USE_DEDICATED_CLI" -eq 0 && -z "$API_KEY" ]]; then
   echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check the native OS credential store, assistant workspace config, or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
 
 # Check for required tools
-if ! command -v curl &> /dev/null; then
-  echo "Error: curl is required" >&2
+if [[ "$SYNATRA_USE_DEDICATED_CLI" -eq 0 ]] && ! command -v curl &> /dev/null; then
+  echo "Error: synatra_curl is required" >&2
   exit 1
 fi
 
@@ -358,11 +360,72 @@ build_query_string() {
   echo "$query"
 }
 
+build_task_query_json() {
+  local json='{}'
+  add_json_param() {
+    json=$(printf '%s' "$json" | jq -c --arg key "$1" --arg value "$2" '. + {($key): $value}')
+  }
+  add_json_boolean() {
+    [[ "$2" == "true" || "$2" == "false" ]] || { echo "Error: $1 must be true or false" >&2; exit 1; }
+    json=$(printf '%s' "$json" | jq -c --arg key "$1" --argjson value "$2" '. + {($key): $value}')
+  }
+  add_json_number() {
+    [[ "$2" =~ ^[0-9]+$ ]] || { echo "Error: $1 must be a non-negative integer" >&2; exit 1; }
+    json=$(printf '%s' "$json" | jq -c --arg key "$1" --argjson value "$2" '. + {($key): $value}')
+  }
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --project) add_json_param "projectId" "$2"; shift 2 ;;
+      --project-empty) add_json_boolean "projectIdIsEmpty" "true"; shift ;;
+      --project-not-empty) add_json_boolean "projectIdIsEmpty" "false"; shift ;;
+      --owner) add_json_param "ownerId" "$2"; shift 2 ;;
+      --reporter) add_json_param "reporterId" "$2"; shift 2 ;;
+      --reviewer) add_json_param "reviewerId" "$2"; shift 2 ;;
+      --priority) add_json_param "priority" "$2"; shift 2 ;;
+      --status) add_json_param "lifecycleStageId" "$2"; shift 2 ;;
+      --pipeline) add_json_param "lifecyclePipelineId" "$2"; shift 2 ;;
+      --open) add_json_boolean "isClosed" "false"; shift ;;
+      --closed) add_json_boolean "isClosed" "true"; shift ;;
+      --is-closed) add_json_boolean "isClosed" "$2"; shift 2 ;;
+      --category) add_json_param "category" "$2"; shift 2 ;;
+      --parent-task) add_json_param "parentTaskId" "$2"; shift 2 ;;
+      --sprint) add_json_param "sprintId" "$2"; shift 2 ;;
+      --contact) add_json_param "contactId" "$2"; shift 2 ;;
+      --company) add_json_param "companyId" "$2"; shift 2 ;;
+      --deal) add_json_param "dealId" "$2"; shift 2 ;;
+      --lead) add_json_param "leadId" "$2"; shift 2 ;;
+      --due-before) add_json_param "dueBefore" "$2"; shift 2 ;;
+      --due-after) add_json_param "dueAfter" "$2"; shift 2 ;;
+      --search) add_json_param "searchTerm" "$2"; shift 2 ;;
+      --include-subtasks) add_json_boolean "includeSubtasks" "true"; shift ;;
+      --sort-by) add_json_param "sortBy" "$2"; shift 2 ;;
+      --sort-order) add_json_param "sortOrder" "$2"; shift 2 ;;
+      --limit) add_json_number "limit" "$2"; shift 2 ;;
+      --offset) add_json_number "offset" "$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  printf '%s\n' "$json"
+}
+
+dedicated_cli_request() {
+  local operation="$1" input="$2"
+  local env_args=()
+  [[ -n "${ENV_ARG:-}" ]] && env_args=(--env "$ENV_ARG")
+  _synatra_cli_exec request "${env_args[@]}" --operation "$operation" --input "$input" --json \
+    | jq 'if .version == 1 and .command == "request" and has("data") then .data.body else . end'
+}
+
 list_tasks() {
   local query
+  if [[ "$SYNATRA_USE_DEDICATED_CLI" -eq 1 ]]; then
+    dedicated_cli_request "tasks.list" "$(build_task_query_json "$@")"
+    return
+  fi
   query=$(build_query_string "$@")
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing tasks from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks${query}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks${query}" | jq .
 }
 
 get_task() {
@@ -371,8 +434,12 @@ get_task() {
     echo "Error: task id or number (e.g. TASK-0345) is required" >&2
     exit 1
   fi
+  if [[ "$SYNATRA_USE_DEDICATED_CLI" -eq 1 ]]; then
+    dedicated_cli_request "tasks.get" "$(jq -cn --arg taskId "$task_id" '{taskId:$taskId}')"
+    return
+  fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting task ${task_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks/${task_id}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks/${task_id}" | jq .
 }
 
 get_subtasks() {
@@ -381,8 +448,12 @@ get_subtasks() {
     echo "Error: task id or number (e.g. TASK-0345) is required" >&2
     exit 1
   fi
+  if [[ "$SYNATRA_USE_DEDICATED_CLI" -eq 1 ]]; then
+    dedicated_cli_request "tasks.subtasks.list" "$(jq -cn --arg taskId "$task_id" '{taskId:$taskId}')"
+    return
+  fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting subtasks for ${task_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks/${task_id}/subtasks" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks/${task_id}/subtasks" | jq .
 }
 
 get_comments() {
@@ -392,7 +463,10 @@ get_comments() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting comments for ${task_id} from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks/${task_id}/comments" | jq .
+  local encoded_task_id
+  encoded_task_id=$(printf '%s' "$task_id" | jq -sRr @uri)
+  synatra_curl "${CURL_OPTS[@]}" \
+    "${BASE_URL}/api/v1/synatra/comments?entityType=task&entityId=${encoded_task_id}" | jq .
 }
 
 require_confirm() {
@@ -489,7 +563,7 @@ create_task() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Creating task in ${BASE_URL}" >&2
-  task_json_body | curl "${CURL_OPTS[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/tasks" | jq .
+  task_json_body | synatra_curl "${CURL_OPTS[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/tasks" | jq .
 }
 
 update_task() {
@@ -502,7 +576,7 @@ update_task() {
   parse_task_fields "$@"
   require_confirm "$CONFIRM" "update"
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Updating task ${task_id} in ${BASE_URL}" >&2
-  task_json_body | curl "${CURL_OPTS[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/tasks/${task_id}" | jq .
+  task_json_body | synatra_curl "${CURL_OPTS[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/tasks/${task_id}" | jq .
 }
 
 complete_task() {
@@ -521,7 +595,7 @@ complete_task() {
   done
   require_confirm "$confirm" "complete"
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Completing task ${task_id} in ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" -X POST --data '{}' "${BASE_URL}/api/v1/synatra/tasks/${task_id}/complete" | jq .
+  synatra_curl "${CURL_OPTS[@]}" -X POST --data '{}' "${BASE_URL}/api/v1/synatra/tasks/${task_id}/complete" | jq .
 }
 
 delete_task() {
@@ -540,17 +614,19 @@ delete_task() {
   done
   require_confirm "$confirm" "delete"
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Deleting task ${task_id} in ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/tasks/${task_id}"
+  synatra_curl "${CURL_OPTS[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/tasks/${task_id}"
 }
 
 list_projects() {
   local query=""
+  local input='{}'
   local first=1
 
   add_project_param() {
     local key="$1"
     local value="$2"
     if [[ -n "$value" ]]; then
+      input=$(printf '%s' "$input" | jq -c --arg key "$key" --arg value "$value" '. + {($key): $value}')
       if [[ $first -eq 1 ]]; then
         query="?${key}=$(printf '%s' "$value" | jq -sRr @uri)"
         first=0
@@ -560,34 +636,54 @@ list_projects() {
     fi
   }
 
+  add_project_boolean() {
+    local key="$1" value="$2"
+    [[ "$value" == "true" || "$value" == "false" ]] || { echo "Error: $key must be true or false" >&2; exit 1; }
+    input=$(printf '%s' "$input" | jq -c --arg key "$key" --argjson value "$value" '. + {($key): $value}')
+    if [[ $first -eq 1 ]]; then query="?${key}=${value}"; first=0; else query+="&${key}=${value}"; fi
+  }
+
+  add_project_number() {
+    local key="$1" value="$2"
+    [[ "$value" =~ ^[0-9]+$ ]] || { echo "Error: $key must be a non-negative integer" >&2; exit 1; }
+    if [[ -n "$value" ]]; then
+      input=$(printf '%s' "$input" | jq -c --arg key "$key" --argjson value "$value" '. + {($key): $value}')
+      if [[ $first -eq 1 ]]; then query="?${key}=${value}"; first=0; else query+="&${key}=${value}"; fi
+    fi
+  }
+
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --owner|--owner-id) add_project_param "ownerId" "$2"; shift 2 ;;
       --contact-id) add_project_param "contactId" "$2"; shift 2 ;;
-      --contact-empty) add_project_param "contactIdIsEmpty" "true"; shift ;;
-      --contact-not-empty) add_project_param "contactIdIsEmpty" "false"; shift ;;
+      --contact-empty) add_project_boolean "contactIdIsEmpty" "true"; shift ;;
+      --contact-not-empty) add_project_boolean "contactIdIsEmpty" "false"; shift ;;
       --company-id) add_project_param "companyId" "$2"; shift 2 ;;
-      --company-empty) add_project_param "companyIdIsEmpty" "true"; shift ;;
-      --company-not-empty) add_project_param "companyIdIsEmpty" "false"; shift ;;
+      --company-empty) add_project_boolean "companyIdIsEmpty" "true"; shift ;;
+      --company-not-empty) add_project_boolean "companyIdIsEmpty" "false"; shift ;;
       --deal-id) add_project_param "dealId" "$2"; shift 2 ;;
-      --deal-empty) add_project_param "dealIdIsEmpty" "true"; shift ;;
-      --deal-not-empty) add_project_param "dealIdIsEmpty" "false"; shift ;;
+      --deal-empty) add_project_boolean "dealIdIsEmpty" "true"; shift ;;
+      --deal-not-empty) add_project_boolean "dealIdIsEmpty" "false"; shift ;;
       --parent-project-id) add_project_param "parentProjectId" "$2"; shift 2 ;;
-      --parent-empty) add_project_param "parentProjectIdIsEmpty" "true"; shift ;;
-      --parent-not-empty) add_project_param "parentProjectIdIsEmpty" "false"; shift ;;
+      --parent-empty) add_project_boolean "parentProjectIdIsEmpty" "true"; shift ;;
+      --parent-not-empty) add_project_boolean "parentProjectIdIsEmpty" "false"; shift ;;
       --pipeline-id) add_project_param "lifecyclePipelineId" "$2"; shift 2 ;;
       --stage-id) add_project_param "lifecycleStageId" "$2"; shift 2 ;;
       --search) add_project_param "search" "$2"; shift 2 ;;
       --sort-by) add_project_param "sortBy" "$2"; shift 2 ;;
       --sort-order) add_project_param "sortOrder" "$2"; shift 2 ;;
-      --limit) add_project_param "limit" "$2"; shift 2 ;;
-      --offset) add_project_param "offset" "$2"; shift 2 ;;
+      --limit) add_project_number "limit" "$2"; shift 2 ;;
+      --offset) add_project_number "offset" "$2"; shift 2 ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
   done
 
+  if [[ "$SYNATRA_USE_DEDICATED_CLI" -eq 1 ]]; then
+    dedicated_cli_request "projects.list" "$input"
+    return
+  fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing projects from ${BASE_URL}" >&2
-  curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/projects${query}" | jq .
+  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/projects${query}" | jq .
 }
 
 # Main command parser

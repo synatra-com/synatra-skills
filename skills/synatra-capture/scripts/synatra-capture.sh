@@ -101,10 +101,10 @@ api_json() {
 
   set +e
   if [[ -n "$body" ]]; then
-    response=$(curl "${CURL_BASE[@]}" -S -w $'\n%{http_code}' -X "$method" --data "$body" "$url")
+    response=$(synatra_curl "${CURL_BASE[@]}" -S -w $'\n%{http_code}' -X "$method" --data "$body" "$url")
     curl_status=$?
   else
-    response=$(curl "${CURL_BASE[@]}" -S -w $'\n%{http_code}' -X "$method" "$url")
+    response=$(synatra_curl "${CURL_BASE[@]}" -S -w $'\n%{http_code}' -X "$method" "$url")
     curl_status=$?
   fi
   set -e

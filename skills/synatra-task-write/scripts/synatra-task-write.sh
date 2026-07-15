@@ -133,8 +133,8 @@ if [[ -z "$API_KEY" ]]; then
 fi
 
 # Check for required tools
-if ! command -v curl &> /dev/null; then
-  echo "Error: curl is required" >&2
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl &> /dev/null; then
+  echo "Error: synatra_curl is required" >&2
   exit 1
 fi
 
@@ -246,7 +246,7 @@ create_task() {
   echo ""
 
   local response
-  response=$(curl "${CURL_OPTS[@]}" \
+  response=$(synatra_curl "${CURL_OPTS[@]}" \
     -H "X-Idempotency-Key: $idempotency_key" \
     -w "\n%{http_code}" \
     -X POST \
@@ -278,7 +278,7 @@ update_task() {
   echo ""
 
   local response
-  response=$(curl "${CURL_OPTS[@]}" \
+  response=$(synatra_curl "${CURL_OPTS[@]}" \
     -w "\n%{http_code}" \
     -X PATCH \
     -d "$json" \
@@ -302,7 +302,7 @@ complete_task() {
   echo ""
 
   local response
-  response=$(curl "${CURL_OPTS[@]}" \
+  response=$(synatra_curl "${CURL_OPTS[@]}" \
     -w "\n%{http_code}" \
     -X PATCH \
     -d "$json" \
@@ -323,7 +323,7 @@ delete_task() {
   echo ""
 
   local response
-  response=$(curl "${CURL_OPTS[@]}" \
+  response=$(synatra_curl "${CURL_OPTS[@]}" \
     -w "\n%{http_code}" \
     -X DELETE \
     "${BASE_URL}/api/v1/synatra/tasks/${task_id}")
@@ -336,7 +336,7 @@ list_projects() {
   echo ""
 
   local response
-  response=$(curl "${CURL_OPTS[@]}" \
+  response=$(synatra_curl "${CURL_OPTS[@]}" \
     -w "\n%{http_code}" \
     -X GET \
     "${BASE_URL}/api/v1/synatra/projects")
@@ -388,7 +388,7 @@ create_project() {
   echo ""
 
   local response
-  response=$(curl "${CURL_OPTS[@]}" \
+  response=$(synatra_curl "${CURL_OPTS[@]}" \
     -w "\n%{http_code}" \
     -X POST \
     -d "$json" \

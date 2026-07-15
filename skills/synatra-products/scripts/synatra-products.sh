@@ -97,8 +97,8 @@ if ! command -v jq >/dev/null 2>&1; then
   echo "Error: jq is required" >&2
   exit 1
 fi
-if ! command -v curl >/dev/null 2>&1; then
-  echo "Error: curl is required" >&2
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl >/dev/null 2>&1; then
+  echo "Error: synatra_curl is required" >&2
   exit 1
 fi
 
@@ -127,7 +127,7 @@ build_query() {
 request_json() {
   local url="$1"
   local response
-  response=$(curl "${CURL_BASE[@]}" -w "\n%{http_code}" "$url")
+  response=$(synatra_curl "${CURL_BASE[@]}" -w "\n%{http_code}" "$url")
   local code
   local body
   code=$(echo "$response" | tail -1)

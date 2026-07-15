@@ -132,9 +132,13 @@ if [[ -z "${API_KEY:-}" ]]; then
   echo "ERROR: No API key found for workspace '${SYNATRA_ENV:-default}'. Check the native OS credential store or assistant workspace config." >&2
   exit 1
 fi
-for bin in curl jq; do
+for bin in jq; do
   command -v "$bin" >/dev/null 2>&1 || { echo "ERROR: '$bin' not installed." >&2; exit 1; }
 done
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl >/dev/null 2>&1; then
+  echo "ERROR: 'curl' not installed." >&2
+  exit 1
+fi
 
 # Reset positional params to the stripped-of-env list. Guard against unbound
 # array expansion (Bash 3.2 + `set -u` quirk when the array is empty).
@@ -308,12 +312,12 @@ api_call() {
   local method="$1" path="$2" body="${3:-}"
   local resp http_code body_str
   if [[ -n "$body" ]]; then
-    resp=$(curl -s -w "\n%{http_code}" -X "$method" \
+    resp=$(synatra_curl -s -w "\n%{http_code}" -X "$method" \
       -H "Authorization: Bearer $API_KEY" \
       -H "Content-Type: application/json" \
       -d "$body" "${BASE_URL}${path}")
   else
-    resp=$(curl -s -w "\n%{http_code}" -X "$method" \
+    resp=$(synatra_curl -s -w "\n%{http_code}" -X "$method" \
       -H "Authorization: Bearer $API_KEY" \
       "${BASE_URL}${path}")
   fi
@@ -358,7 +362,7 @@ warn_missing_search_ids() {
 post_draft_and_wait() {
   local method="$1" path="$2" body="$3"
   local resp http_code body_str draft_id status sync_error attempt
-  resp=$(curl -s -w "\n%{http_code}" -X "$method" \
+  resp=$(synatra_curl -s -w "\n%{http_code}" -X "$method" \
     -H "Authorization: Bearer $API_KEY" \
     -H "Content-Type: application/json" \
     -d "$body" "${BASE_URL}${path}")
@@ -382,7 +386,7 @@ post_draft_and_wait() {
   while [[ $attempt -le 15 ]]; do
     sleep 1
     local poll_resp poll_code poll_body
-    poll_resp=$(curl -s -w "\n%{http_code}" \
+    poll_resp=$(synatra_curl -s -w "\n%{http_code}" \
       -H "Authorization: Bearer $API_KEY" \
       "${BASE_URL}/api/v1/synatra/emails/drafts/${draft_id}")
     poll_code=$(echo "$poll_resp" | tail -1)
@@ -478,6 +482,7 @@ case "$SUB" in
     # -f: fail on HTTP >=400 (an expired/!found SAS otherwise writes the Azure
     # error XML into the output file and curl still exits 0). Clean up the
     # partial/error file on failure so we never report success with a bad file.
+    command -v curl >/dev/null 2>&1 || { echo "ERROR: 'curl' is required for attachment downloads." >&2; exit 1; }
     if ! curl -fsSL -o "$OUT_PATH" "$DL_URL"; then
       echo "ERROR: download to $OUT_PATH failed (HTTP error or expired URL)" >&2
       rm -f "$OUT_PATH" 2>/dev/null
@@ -619,7 +624,7 @@ case "$SUB" in
         while [[ $ATTEMPT -le 10 ]]; do
           # Capture HTTP code separately so we can break early on auth /
           # not-found rather than silently looping all 10 attempts.
-          POLL_RESP=$(curl -s -w "\n%{http_code}" -H "Authorization: Bearer $API_KEY" \
+          POLL_RESP=$(synatra_curl -s -w "\n%{http_code}" -H "Authorization: Bearer $API_KEY" \
             "${BASE_URL}/api/v1/synatra/emails/drafts/$DID")
           POLL_CODE=$(echo "$POLL_RESP" | tail -1)
           POLL_BODY=$(echo "$POLL_RESP" | sed '$d')

@@ -66,6 +66,13 @@ Start with these groups:
 
 Existing shell helpers remain supported. They are useful for agents that cannot load typed tools and for humans debugging locally.
 
+The dedicated `synatra` CLI and its reusable TypeScript client core are the
+canonical local transport implementation. Shell helpers should detect and use
+the CLI for migrated catalog-backed operations, while retaining
+`resolve-env.sh` only as a compatibility fallback. The two implementations
+must preserve the same cache schema or use explicitly versioned cache
+directories; they must never write incompatible records to one cache path.
+
 Typed adapters should call the same REST endpoints or lower-level domain functions as the CLI helpers and should preserve:
 
 - workspace resolution through the neutral assistant workspace config

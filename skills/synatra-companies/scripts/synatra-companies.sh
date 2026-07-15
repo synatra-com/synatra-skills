@@ -303,7 +303,7 @@ list_companies() {
   query=$(append_query_param "$query" "sortOrder" "$sort_order")
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing companies from ${BASE_URL}" >&2
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/companies${query}" | jq .
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/companies${query}" | jq .
 }
 
 get_company() {
@@ -312,7 +312,7 @@ get_company() {
     echo "Error: company ID is required" >&2
     exit 1
   fi
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/companies/${company_id}" | jq .
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/companies/${company_id}" | jq .
 }
 
 create_company() {
@@ -322,7 +322,7 @@ create_company() {
     echo "Error: --name is required" >&2
     exit 1
   fi
-  json_body | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/companies" | jq .
+  json_body | synatra_curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/companies" | jq .
 }
 
 upsert_company_by_external_id() {
@@ -344,7 +344,7 @@ upsert_company_by_external_id() {
     echo "Error: at least one --external-id keyType:value is required" >&2
     exit 1
   fi
-  upsert_json_body | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/companies/upsert-by-external-id" | jq .
+  upsert_json_body | synatra_curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/companies/upsert-by-external-id" | jq .
 }
 
 update_company() {
@@ -356,7 +356,7 @@ update_company() {
   shift
   parse_company_fields "$@"
   require_confirm "$CONFIRM"
-  json_body | curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/companies/${company_id}" | jq .
+  json_body | synatra_curl "${CURL_BASE[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/companies/${company_id}" | jq .
 }
 
 delete_company() {
@@ -374,7 +374,7 @@ delete_company() {
     esac
   done
   require_confirm "$confirm"
-  curl "${CURL_BASE[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/companies/${company_id}"
+  synatra_curl "${CURL_BASE[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/companies/${company_id}"
 }
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:-}" ]]; then

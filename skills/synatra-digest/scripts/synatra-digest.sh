@@ -136,8 +136,8 @@ if [[ -z "$API_KEY" ]]; then
 fi
 
 # Check for required tools
-if ! command -v curl &> /dev/null; then
-  echo "Error: curl is required" >&2
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl &> /dev/null; then
+  echo "Error: synatra_curl is required" >&2
   exit 1
 fi
 
@@ -161,7 +161,7 @@ api_call() {
   local response_body
 
   # Capture both response body and HTTP status code
-  response_with_status=$(curl "${CURL_OPTS[@]}" -w '\n%{http_code}' "$url" 2>&1)
+  response_with_status=$(synatra_curl "${CURL_OPTS[@]}" -w '\n%{http_code}' "$url" 2>&1)
   http_code=$(echo "$response_with_status" | tail -n 1)
   response_body=$(echo "$response_with_status" | sed '$d')
 
@@ -193,7 +193,7 @@ api_call_post() {
   local http_code
   local response_body
 
-  response_with_status=$(curl "${CURL_OPTS[@]}" -X POST -d "$payload" -w '\n%{http_code}' "$url" 2>&1)
+  response_with_status=$(synatra_curl "${CURL_OPTS[@]}" -X POST -d "$payload" -w '\n%{http_code}' "$url" 2>&1)
   http_code=$(echo "$response_with_status" | tail -n 1)
   response_body=$(echo "$response_with_status" | sed '$d')
 

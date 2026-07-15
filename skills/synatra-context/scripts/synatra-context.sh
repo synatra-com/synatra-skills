@@ -76,7 +76,7 @@ get_context() {
     exit 1
   fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting ${noun} context from ${BASE_URL}" >&2
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/graph/${noun}/${id}" | jq .
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/graph/${noun}/${id}" | jq .
 }
 
 bridge() {
@@ -113,7 +113,7 @@ bridge() {
       to: { nodeType: $toType, nodeId: $toId },
       maxHops: (if $maxHops == "" then null else ($maxHops | tonumber) end)
     } | with_entries(select(.value != null))' \
-    | curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/graph/bridge" \
+    | synatra_curl "${CURL_BASE[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/graph/bridge" \
     | jq .
 }
 

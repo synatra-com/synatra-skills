@@ -98,6 +98,9 @@ if $JSON_MODE; then
             label: .value.label,
             baseUrl: .value.baseUrl,
             hasApiKey: (.value.apiKey != null),
+            hasCredentialProfile: (.value.credentialProfile != null),
+            workspaceId: .value.workspaceId,
+            productSlug: (.value.productSlug // "synatra"),
             hasAuthToken: (.value.authToken != null),
             hasSigningSecret: (.value.signingSecret != null),
             isDefault: (.key == $def),
@@ -115,7 +118,10 @@ if $JSON_MODE; then
         value: {
           label: .value.label,
           baseUrl: .value.baseUrl,
-          hasApiKey: (.value.apiKey != null),
+        hasApiKey: (.value.apiKey != null),
+        hasCredentialProfile: (.value.credentialProfile != null),
+        workspaceId: .value.workspaceId,
+        productSlug: (.value.productSlug // "synatra"),
           hasAuthToken: (.value.authToken != null),
           hasSigningSecret: (.value.signingSecret != null),
           isDefault: (.key == $def)
@@ -125,20 +131,20 @@ if $JSON_MODE; then
   fi
 else
   # Table output
-  header_fmt="%-18s %-30s %-7s %-8s %-8s %-8s %s"
+  header_fmt="%-18s %-30s %-7s %-8s %-10s %-8s %-8s %s"
   if $CHECK_MODE; then
-    header_fmt="%-18s %-30s %-7s %-8s %-8s %-8s %-12s %s"
+    header_fmt="%-18s %-30s %-7s %-8s %-10s %-8s %-8s %-12s %s"
   fi
 
   echo ""
   echo "Config: $CONFIG_SOURCE"
   echo ""
   if $CHECK_MODE; then
-    printf "$header_fmt\n" "WORKSPACE" "LABEL" "DEFAULT" "API_KEY" "AUTH" "SIGNING" "HEALTH" "BASE_URL"
-    printf "$header_fmt\n" "---" "---" "---" "---" "---" "---" "---" "---"
+    printf "$header_fmt\n" "WORKSPACE" "LABEL" "DEFAULT" "API_KEY" "CREDENTIAL" "AUTH" "SIGNING" "HEALTH" "BASE_URL"
+    printf "$header_fmt\n" "---" "---" "---" "---" "---" "---" "---" "---" "---"
   else
-    printf "$header_fmt\n" "WORKSPACE" "LABEL" "DEFAULT" "API_KEY" "AUTH" "SIGNING" "BASE_URL"
-    printf "$header_fmt\n" "---" "---" "---" "---" "---" "---" "---"
+    printf "$header_fmt\n" "WORKSPACE" "LABEL" "DEFAULT" "API_KEY" "CREDENTIAL" "AUTH" "SIGNING" "BASE_URL"
+    printf "$header_fmt\n" "---" "---" "---" "---" "---" "---" "---" "---"
   fi
 
   echo "$CONFIG_PAYLOAD" | jq -r ".[\"${WS_KEY}\"] // {} | keys[]" | sort | while read -r slug; do
@@ -146,6 +152,7 @@ else
     label=$(echo "$entry" | jq -r '.label // "—"')
     base_url=$(echo "$entry" | jq -r '.baseUrl // "—"')
     has_api_key=$(echo "$entry" | jq -r 'if .apiKey then "yes" else "no" end')
+    has_credential=$(echo "$entry" | jq -r 'if .credentialProfile then "yes" else "no" end')
     has_auth=$(echo "$entry" | jq -r 'if .authToken then "yes" else "no" end')
     has_signing=$(echo "$entry" | jq -r 'if .signingSecret then "yes" else "no" end')
     is_default="no"
@@ -153,9 +160,9 @@ else
 
     if $CHECK_MODE; then
       health=$(check_health "$(echo "$entry" | jq -r '.baseUrl // empty')")
-      printf "$header_fmt\n" "$slug" "$label" "$is_default" "$has_api_key" "$has_auth" "$has_signing" "$health" "$base_url"
+      printf "$header_fmt\n" "$slug" "$label" "$is_default" "$has_api_key" "$has_credential" "$has_auth" "$has_signing" "$health" "$base_url"
     else
-      printf "$header_fmt\n" "$slug" "$label" "$is_default" "$has_api_key" "$has_auth" "$has_signing" "$base_url"
+      printf "$header_fmt\n" "$slug" "$label" "$is_default" "$has_api_key" "$has_credential" "$has_auth" "$has_signing" "$base_url"
     fi
   done
 

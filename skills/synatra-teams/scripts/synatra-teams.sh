@@ -101,8 +101,8 @@ if ! command -v jq >/dev/null 2>&1; then
   echo "Error: jq is required" >&2
   exit 1
 fi
-if ! command -v curl >/dev/null 2>&1; then
-  echo "Error: curl is required" >&2
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl >/dev/null 2>&1; then
+  echo "Error: synatra_curl is required" >&2
   exit 1
 fi
 
@@ -164,9 +164,9 @@ request_json() {
 
   local response
   if [[ -n "$body" ]]; then
-    response=$(curl "${headers[@]}" -w "\n%{http_code}" -X "$method" -d "$body" "${BASE_URL}${path}")
+    response=$(synatra_curl "${headers[@]}" -w "\n%{http_code}" -X "$method" -d "$body" "${BASE_URL}${path}")
   else
-    response=$(curl "${headers[@]}" -w "\n%{http_code}" -X "$method" "${BASE_URL}${path}")
+    response=$(synatra_curl "${headers[@]}" -w "\n%{http_code}" -X "$method" "${BASE_URL}${path}")
   fi
 
   split_response "$response"
@@ -260,7 +260,7 @@ get_chat() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting Teams chat ${chat_id} from ${BASE_URL}" >&2
-  curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/teams/chats/$(uri "$chat_id")" | jq .
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/teams/chats/$(uri "$chat_id")" | jq .
 }
 
 list_messages() {

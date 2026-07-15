@@ -167,8 +167,8 @@ if ! command -v jq >/dev/null 2>&1; then
   echo "Error: jq is required" >&2
   exit 1
 fi
-if ! command -v curl >/dev/null 2>&1; then
-  echo "Error: curl is required" >&2
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl >/dev/null 2>&1; then
+  echo "Error: synatra_curl is required" >&2
   exit 1
 fi
 
@@ -230,9 +230,9 @@ request_json() {
 
   local response
   if [[ -n "$body" ]]; then
-    response=$(curl "${headers[@]}" -w "\n%{http_code}" -X "$method" -d "$body" "$url")
+    response=$(synatra_curl "${headers[@]}" -w "\n%{http_code}" -X "$method" -d "$body" "$url")
   else
-    response=$(curl "${headers[@]}" -w "\n%{http_code}" -X "$method" "$url")
+    response=$(synatra_curl "${headers[@]}" -w "\n%{http_code}" -X "$method" "$url")
   fi
 
   split_response "$response"

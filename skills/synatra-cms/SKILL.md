@@ -57,6 +57,21 @@ The helper uses the shared Synatra workspace resolver, sends the bearer API key,
 # List sites.
 skills/synatra-cms/scripts/synatra-cms.sh sites-list
 
+# Pull a full editable site workspace: metadata, active theme metadata, content
+# manifest, raw export bundle, update scripts, and theme.zip when available.
+skills/synatra-cms/scripts/synatra-cms.sh --env dev site-pull SITE-ID \
+  --out ./cms-site
+
+# Push edited content back into the site. This uses the exported
+# content-manifest.json and can wipe/recreate all CMS pages/blocks/sections.
+skills/synatra-cms/scripts/synatra-cms.sh --env dev site-push-content SITE-ID \
+  --dir ./cms-site \
+  --wipe-existing
+
+# Push an edited theme package back to the same tenant-owned theme.
+skills/synatra-cms/scripts/synatra-cms.sh --env dev theme-package-upload THEME-ID \
+  --zip ./cms-site/theme.zip
+
 # Create a route area and assign a landing page to it.
 route_area_id="$(skills/synatra-cms/scripts/synatra-cms.sh route-area-create SITE-ID \
   --name "Landing pages" \
@@ -99,6 +114,17 @@ Typical site creation flow:
 8. Publish production only after preview validation.
 
 For full bootstrap content, prefer `PUT /sites/{siteId}/content` with a manifest instead of many one-off page/block calls.
+
+For a full edit round trip, prefer `site-pull` over ad hoc reads. It writes:
+
+- `site.json` — current site metadata.
+- `theme.json` — current active theme metadata (`system-default` if the site has no explicit theme).
+- `theme.zip` — current active theme package when the theme has an uploaded package.
+- `content-manifest.json` — editable content shape accepted by `site-apply-content` / `site-push-content`.
+- `raw-export-bundle.json` — renderer/export diagnostics, including flat pages, blocks, sections, route areas, navigation, assets, and theme package fields.
+- `push-content.sh` and `push-theme.sh` — local convenience scripts for pushing the pulled artifacts back.
+
+Use preview export by default. Pass `--environment production` only when you specifically want the published-page subset rather than the current draft+published editor view.
 
 For campaign landing pages, create the page with `isLandingPage: true`. Landing pages are excluded from homepage eligibility and site navigation trees:
 
@@ -162,6 +188,8 @@ curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
 Standard block types are validated by platform schemas. Custom block types are accepted only when the selected active theme declares them in its `customBlocks` metadata.
 
 Manifest pages may set `isLandingPage: true` for campaign pages. Do not combine `isLandingPage: true` with `isHomepage: true`; if no page is explicitly marked as the homepage, the seeder chooses the first top-level non-landing page. A manifest containing only landing pages will not create a homepage automatically.
+
+Manifest pages may set `routeAreaSlug` to attach a top-level page to a route area exported in `manifest.routeAreas`. Only top-level pages can set `routeAreaSlug`; child pages inherit normal parent paths through `parentSlug`.
 
 > **Sections in the manifest.** A page's `blocks` are ungrouped (each renders as its own implicit band); a page's `sections` group blocks into A+ layout bands that own the background/layout. Both are optional. Ordering shares one axis: page-level `blocks` render first, then `sections` in array order, and blocks inside a section keep their array order within that band. `wipeExisting: true` also clears existing sections. To retarget sections after seeding, use the imperative section endpoints below.
 
@@ -293,6 +321,7 @@ If you publish right after a theme upload, the endpoint may return `409 COMPILE_
 - `GET/POST /sites`
 - `GET/PATCH/DELETE /sites/{siteId}`
 - `POST /sites/{siteId}/publish`
+- `GET /sites/{siteId}/export`
 - `PUT /sites/{siteId}/content`
 - `GET/POST /sites/{siteId}/route-areas`
 - `PATCH/DELETE /sites/{siteId}/route-areas/{routeAreaId}`
@@ -311,6 +340,7 @@ If you publish right after a theme upload, the endpoint may return `409 COMPILE_
 - `GET/POST /themes`
 - `GET/PATCH/DELETE /themes/{themeId}`
 - `POST /themes/{themeId}/package/upload-url`
+- `POST /themes/{themeId}/package/download-url`
 - `POST /themes/{themeId}/package/confirm`
 - `GET/POST /assets`
 - `POST /assets/{assetId}/upload-url`
