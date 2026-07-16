@@ -62,6 +62,10 @@ Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS c
 
 Use `--env <workspace>` to target a configured workspace.
 
+## Resolve Owners and Follow-up Assignees
+
+Use `synatra-directory` in the same workspace when a meeting owner or promoted open-loop assignee is supplied by name/email. Pass the unique active result's `userId` as `ownerId` or `assigneeUserId`; ask for clarification when matches are ambiguous and verify the assignment after the write.
+
 ## Helper Script
 
 Run from the repository root:

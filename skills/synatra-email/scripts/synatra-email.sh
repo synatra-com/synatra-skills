@@ -94,8 +94,14 @@ MAILBOX
   mark-read   <emailId>
   mark-unread <emailId>
   flag        <emailId> --flag notFlagged|flagged|complete
-  delete      <emailId>
-  delete-thread <conversationId> [--mailbox X]
+  delete      <emailId>                         Permanently delete from Outlook/Gmail
+  delete-thread <conversationId> [--mailbox X]  Permanently delete the provider thread
+  archive     <emailId> [--mailbox X]
+  trash       <emailId> [--mailbox X]       Move to provider Trash (reversible; not spam)
+  archive-thread <conversationId> [--mailbox X]
+  trash-thread   <conversationId> [--mailbox X]
+  bulk-archive --email-ids "ID1;ID2" [--mailbox X]
+  bulk-trash   --email-ids "ID1;ID2" [--mailbox X]
   promote-contact <emailId> [--first-name F] [--last-name L] [--email E]
                             [--company-id C] [--job-title J] [--phone P]
 
@@ -117,6 +123,16 @@ CATEGORIES / MAIL ORGANISATION
   categories save --json '{"key":"marketing","label":"Marketing"}'
   categories add-email|remove-email <emailId> --key KEY [--label LABEL]
   categories add-thread|remove-thread <threadId> --key KEY [--label LABEL]
+  domain-rules list [--mailbox X]
+  domain-rules save --json '{"domain":"example.com","categoryKeys":["marketing"]}'
+  domain-rules delete <ruleId> [--mailbox X] [--domain DOMAIN]
+  routing-policies list [--mailbox X]
+  routing-policies create --json '{...}'
+  routing-policies update <policyId> --json '{...}'
+  routing-policies delete <policyId>
+  organise-domain preview --domain DOMAIN [--mailbox X] [--limit N]
+  organise-domain apply --domain DOMAIN --category-key KEY --placement archive|trash
+      [--category-label LABEL] [--mailbox X] [--email-ids "ID1;ID2"]
 
 GENERAL
   --env <workspace>  Target workspace (default: spider)
@@ -220,6 +236,11 @@ declare_flag_map() {
   _add_flag --company-id     primaryCompanyId  string
   _add_flag --job-title      jobTitle          string
   _add_flag --phone          phone             string
+  _add_flag --domain         domain            string
+  _add_flag --category-key   categoryKey       string
+  _add_flag --category-label categoryLabel     string
+  _add_flag --placement      placement         string
+  _add_flag --email-ids      emailIds          array
 }
 
 # Looks up a flag by name. On match, sets globals FLAG_KEY and FLAG_TYPE
@@ -640,6 +661,88 @@ case "$SUB" in
       *) echo "ERROR: Unknown categories subcommand: $CSUB" >&2; exit 1 ;;
     esac
     ;;
+  domain-rules)
+    DRSUB="${1:-}"; shift || true
+    case "$DRSUB" in
+      list)
+        MAILBOX_SCOPE=""
+        if [[ "${1:-}" == "--mailbox" ]]; then MAILBOX_SCOPE="${2:-}"; shift 2; fi
+        [[ $# -eq 0 ]] || { echo "ERROR: Unknown domain-rules list option: $1" >&2; exit 1; }
+        if [[ -n "$MAILBOX_SCOPE" ]]; then
+          api_call GET "/api/v1/synatra/mail-organisation/domain-rules?mailboxScope=$(printf '%s' "$MAILBOX_SCOPE" | jq -sRr @uri)"
+        else
+          api_call GET /api/v1/synatra/mail-organisation/domain-rules
+        fi
+        ;;
+      save)
+        [[ "${1:-}" == "--json" && -n "${2:-}" && $# -eq 2 ]] || { echo "ERROR: domain-rules save requires --json <object>" >&2; exit 1; }
+        echo "$2" | jq -e 'type == "object"' >/dev/null || { echo "ERROR: --json must be a JSON object" >&2; exit 1; }
+        api_call POST /api/v1/synatra/mail-organisation/domain-rules "$2"
+        ;;
+      delete)
+        RULE_ID="${1:-}"; [[ -n "$RULE_ID" ]] || { echo "ERROR: domain-rules delete requires <ruleId>" >&2; exit 1; }; shift
+        MAILBOX_SCOPE=""; DOMAIN=""
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --mailbox) MAILBOX_SCOPE="${2:-}"; shift 2 ;;
+            --domain) DOMAIN="${2:-}"; shift 2 ;;
+            *) echo "ERROR: Unknown domain-rules delete option: $1" >&2; exit 1 ;;
+          esac
+        done
+        QUERY_JSON=$(jq -n --arg mailboxScope "$MAILBOX_SCOPE" --arg domain "$DOMAIN" '(if $mailboxScope == "" then {} else {mailboxScope:$mailboxScope} end) + (if $domain == "" then {} else {domain:$domain} end)')
+        QS=$(build_query_string "$QUERY_JSON")
+        if [[ -n "$QS" ]]; then
+          api_call DELETE "/api/v1/synatra/mail-organisation/domain-rules/${RULE_ID}?$QS"
+        else
+          api_call DELETE "/api/v1/synatra/mail-organisation/domain-rules/${RULE_ID}"
+        fi
+        ;;
+      *) echo "ERROR: Unknown domain-rules subcommand: $DRSUB" >&2; exit 1 ;;
+    esac
+    ;;
+  routing-policies)
+    RPSUB="${1:-}"; shift || true
+    case "$RPSUB" in
+      list)
+        MAILBOX_SCOPE=""
+        if [[ "${1:-}" == "--mailbox" ]]; then MAILBOX_SCOPE="${2:-}"; shift 2; fi
+        [[ $# -eq 0 ]] || { echo "ERROR: Unknown routing-policies list option: $1" >&2; exit 1; }
+        if [[ -n "$MAILBOX_SCOPE" ]]; then
+          api_call GET "/api/v1/synatra/email-routing/policies?mailboxId=$(printf '%s' "$MAILBOX_SCOPE" | jq -sRr @uri)"
+        else
+          api_call GET /api/v1/synatra/email-routing/policies
+        fi
+        ;;
+      create)
+        [[ "${1:-}" == "--json" && -n "${2:-}" && $# -eq 2 ]] || { echo "ERROR: routing-policies create requires --json <object>" >&2; exit 1; }
+        echo "$2" | jq -e 'type == "object"' >/dev/null || { echo "ERROR: --json must be a JSON object" >&2; exit 1; }
+        api_call POST /api/v1/synatra/email-routing/policies "$2"
+        ;;
+      update)
+        POLICY_ID="${1:-}"; [[ -n "$POLICY_ID" ]] || { echo "ERROR: routing-policies update requires <policyId>" >&2; exit 1; }; shift
+        [[ "${1:-}" == "--json" && -n "${2:-}" && $# -eq 2 ]] || { echo "ERROR: routing-policies update requires --json <object>" >&2; exit 1; }
+        echo "$2" | jq -e 'type == "object"' >/dev/null || { echo "ERROR: --json must be a JSON object" >&2; exit 1; }
+        api_call PATCH "/api/v1/synatra/email-routing/policies/${POLICY_ID}" "$2"
+        ;;
+      delete)
+        POLICY_ID="${1:-}"; [[ -n "$POLICY_ID" && $# -eq 1 ]] || { echo "ERROR: routing-policies delete requires <policyId>" >&2; exit 1; }
+        api_call DELETE "/api/v1/synatra/email-routing/policies/${POLICY_ID}"
+        ;;
+      *) echo "ERROR: Unknown routing-policies subcommand: $RPSUB" >&2; exit 1 ;;
+    esac
+    ;;
+  organise-domain)
+    ODSUB="${1:-}"; shift || true
+    [[ "$ODSUB" == "preview" || "$ODSUB" == "apply" ]] || { echo "ERROR: organise-domain supports preview or apply" >&2; exit 1; }
+    build_json_body query "$@"
+    [[ "$(echo "$JSON_BODY" | jq -r '.domain // empty')" != "" ]] || { echo "ERROR: organise-domain $ODSUB requires --domain" >&2; exit 1; }
+    if [[ "$ODSUB" == "apply" ]]; then
+      [[ "$(echo "$JSON_BODY" | jq -r '.categoryKey // empty')" != "" ]] || { echo "ERROR: organise-domain apply requires --category-key" >&2; exit 1; }
+      PLACEMENT=$(echo "$JSON_BODY" | jq -r '.placement // empty')
+      [[ "$PLACEMENT" == "archive" || "$PLACEMENT" == "trash" ]] || { echo "ERROR: --placement must be archive or trash" >&2; exit 1; }
+    fi
+    api_call POST "/api/v1/synatra/mail-organisation/domain-plan/${ODSUB}" "$JSON_BODY"
+    ;;
   # ── MAILBOX DISCOVERY ────────────────────────────────────────────────────
   # List the connected mailbox addresses the API key can act on. The
   # `mailboxAddress` value passed to `send`, `reply`, `forward`, `draft *`
@@ -777,6 +880,25 @@ case "$SUB" in
     else
       api_call DELETE "/api/v1/synatra/emails/thread/$CONV_ID"
     fi
+    ;;
+  archive|trash)
+    [[ -n "${1:-}" ]] || { echo "ERROR: $SUB requires <emailId>" >&2; exit 1; }
+    EID="$1"; shift
+    build_json_body query "$@"
+    api_call POST "/api/v1/synatra/emails/${EID}/${SUB}" "$JSON_BODY"
+    ;;
+  archive-thread|trash-thread)
+    [[ -n "${1:-}" ]] || { echo "ERROR: $SUB requires <conversationId>" >&2; exit 1; }
+    CONV_ID="$1"; shift
+    PLACEMENT="${SUB%-thread}"
+    build_json_body query "$@"
+    api_call POST "/api/v1/synatra/emails/thread/${CONV_ID}/${PLACEMENT}" "$JSON_BODY"
+    ;;
+  bulk-archive|bulk-trash)
+    PLACEMENT="${SUB#bulk-}"
+    build_json_body query "$@"
+    [[ "$(echo "$JSON_BODY" | jq '.emailIds | length // 0')" -gt 0 ]] || { echo "ERROR: $SUB requires --email-ids \"ID1;ID2\"" >&2; exit 1; }
+    api_call POST "/api/v1/synatra/emails/bulk/${PLACEMENT}" "$JSON_BODY"
     ;;
   promote-contact)
     [[ -z "${1:-}" ]] && { echo "ERROR: promote-contact requires <emailId>" >&2; exit 1; }

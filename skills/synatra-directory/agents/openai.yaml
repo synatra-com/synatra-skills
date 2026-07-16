@@ -1,0 +1,8 @@
+interface:
+  display_name: "Directory"
+  short_description: "Find workspace users for assignments."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-directory to find a workspace user and return the correct assignment ID."
+
+policy:
+  allow_implicit_invocation: true

@@ -2,7 +2,7 @@
 #
 # Synatra Projects CLI Helper
 #
-# Supports project list/create/update/archive and schema discovery endpoints
+# Supports project and project-phase management plus schema discovery endpoints
 # through the Synatra external REST API. Write calls send X-Run-Id and log
 # approval challenges for webhook correlation.
 #
@@ -57,6 +57,11 @@ Commands:
   create                       Create a project
   update <projectId>           Update a project
   archive <projectId>          Archive a project
+  phases <projectId>           List a project's phases and closing milestones
+  phase-create <projectId>     Create a project phase
+  phase-update <phaseId>       Update a project phase
+  phase-reorder <projectId>    Reorder project phases
+  phase-delete <phaseId>       Delete a project phase
 
 Global Options:
   --env <env>                  Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
@@ -120,6 +125,31 @@ update Options:
 archive Options:
   --reason <text>
 
+phase-create Options:
+  --name <text>                Required
+  --description <text>
+  --exit-criteria <text>
+  --sort-order <number>
+  --start-date <date>
+  --end-date <date>
+  --owner-id <userId>
+  --team-id <id>
+  --color <value>              teal|terracotta|gold|steel|sage|plum|indigo|slate
+  --icon <value>               flag|map|compass|hammer|rocket|check-circle|archive|sparkles
+  --lifecycle-pipeline-id <id>
+  --lifecycle-stage-id <id>
+  --without-closing-milestone  Do not create the normal closing milestone
+  --closing-milestone-title <text>
+
+phase-update accepts the same descriptive fields. Pass an empty string to clear
+description, exit criteria, dates, owner, team, or lifecycle fields.
+
+phase-reorder Options:
+  --phase-id <id>              Repeat in the desired leading order
+
+phase-delete Options:
+  --confirm yes                Required because deletion also changes the phase's tasks
+
 Examples:
   synatra-projects.sh list --stage-id STAGE-ID --owner-id USER-ID
   synatra-projects.sh types
@@ -127,6 +157,10 @@ Examples:
   synatra-projects.sh create --name "Content Backlog" --key "content-backlog"
   synatra-projects.sh update PROJECT-ID --status active --description "Current work backlog"
   synatra-projects.sh archive PROJECT-ID --reason "Completed"
+  synatra-projects.sh phases PROJECT-ID
+  synatra-projects.sh phase-create PROJECT-ID --name "Delivery"
+  synatra-projects.sh phase-reorder PROJECT-ID --phase-id PHASE-2 --phase-id PHASE-1
+  synatra-projects.sh phase-delete PHASE-ID --confirm yes
 USAGE
 }
 
@@ -135,7 +169,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || "${1:-}" == "help" || -z "${1:
   exit 0
 fi
 
-if [[ -z "${API_KEY:-}" ]]; then
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -eq 0 && -z "${API_KEY:-}" ]]; then
   echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check the native OS credential store, assistant workspace config, or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
@@ -270,6 +304,18 @@ add_string_array_field() {
     echo "$json"
   else
     echo "$json" | jq --arg k "$key" --arg v "$csv" '. + {($k): ($v | split(",") | map(select(length > 0)))}'
+  fi
+}
+
+add_number_field() {
+  local json="$1" key="$2" value="$3"
+  if [[ -z "$value" ]]; then
+    echo "$json"
+  elif [[ "$value" =~ ^-?([0-9]+([.][0-9]+)?|[.][0-9]+)$ ]]; then
+    echo "$json" | jq --arg k "$key" --argjson v "$value" '. + {($k): $v}'
+  else
+    echo "Error: --sort-order must be a finite number" >&2
+    return 1
   fi
 }
 
@@ -508,6 +554,157 @@ command_archive() {
   print_or_fail "archive"
 }
 
+command_phases() {
+  local project_id="${1:-}"
+  shift || true
+  if [[ -z "$project_id" ]]; then
+    echo "Error: projectId is required" >&2
+    exit 1
+  fi
+  local url="${BASE_URL}/api/v1/synatra/project-phases?projectId=$(uri "$project_id")"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --include-deleted) url+="&includeDeleted=true"; shift ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  request_json "GET" "$url"
+  print_or_fail "phases"
+}
+
+command_phase_mutation() {
+  local mode="$1" entity_id="$2"
+  shift 2
+  if [[ -z "$entity_id" ]]; then
+    echo "Error: ${mode} identifier is required" >&2
+    exit 1
+  fi
+
+  local name="" name_set="false" description="" description_set="false"
+  local exit_criteria="" exit_criteria_set="false" sort_order=""
+  local start_date="" start_date_set="false" end_date="" end_date_set="false"
+  local owner_id="" owner_id_set="false" team_id="" team_id_set="false"
+  local color="" icon="" pipeline_id="" pipeline_id_set="false"
+  local stage_id="" stage_id_set="false" without_milestone="false"
+  local closing_milestone_title="" payload='{}'
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --name) name="$2"; name_set="true"; shift 2 ;;
+      --description) description="$2"; description_set="true"; shift 2 ;;
+      --exit-criteria) exit_criteria="$2"; exit_criteria_set="true"; shift 2 ;;
+      --sort-order) sort_order="$2"; shift 2 ;;
+      --start-date) start_date="$2"; start_date_set="true"; shift 2 ;;
+      --end-date) end_date="$2"; end_date_set="true"; shift 2 ;;
+      --owner-id) owner_id="$2"; owner_id_set="true"; shift 2 ;;
+      --team-id) team_id="$2"; team_id_set="true"; shift 2 ;;
+      --color) color="$2"; shift 2 ;;
+      --icon) icon="$2"; shift 2 ;;
+      --lifecycle-pipeline-id) pipeline_id="$2"; pipeline_id_set="true"; shift 2 ;;
+      --lifecycle-stage-id) stage_id="$2"; stage_id_set="true"; shift 2 ;;
+      --without-closing-milestone) without_milestone="true"; shift ;;
+      --closing-milestone-title) closing_milestone_title="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+
+  if [[ "$mode" == "create" ]]; then
+    if [[ "$name_set" != "true" || -z "$name" ]]; then
+      echo "Error: --name is required" >&2
+      exit 1
+    fi
+    payload=$(add_string_field "$payload" "projectId" "$entity_id")
+    payload=$(add_string_field "$payload" "name" "$name")
+    payload=$(add_string_field "$payload" "description" "$description")
+    payload=$(add_string_field "$payload" "exitCriteria" "$exit_criteria")
+    payload=$(add_string_field "$payload" "startDate" "$start_date")
+    payload=$(add_string_field "$payload" "endDate" "$end_date")
+    payload=$(add_string_field "$payload" "ownerId" "$owner_id")
+    payload=$(add_string_field "$payload" "teamId" "$team_id")
+    payload=$(add_string_field "$payload" "lifecyclePipelineId" "$pipeline_id")
+    payload=$(add_string_field "$payload" "lifecycleStageId" "$stage_id")
+  else
+    payload=$(add_clearable_string_field "$payload" "name" "$name_set" "$name")
+    payload=$(add_clearable_string_field "$payload" "description" "$description_set" "$description")
+    payload=$(add_clearable_string_field "$payload" "exitCriteria" "$exit_criteria_set" "$exit_criteria")
+    payload=$(add_clearable_string_field "$payload" "startDate" "$start_date_set" "$start_date")
+    payload=$(add_clearable_string_field "$payload" "endDate" "$end_date_set" "$end_date")
+    payload=$(add_clearable_string_field "$payload" "ownerId" "$owner_id_set" "$owner_id")
+    payload=$(add_clearable_string_field "$payload" "teamId" "$team_id_set" "$team_id")
+    payload=$(add_clearable_string_field "$payload" "lifecyclePipelineId" "$pipeline_id_set" "$pipeline_id")
+    payload=$(add_clearable_string_field "$payload" "lifecycleStageId" "$stage_id_set" "$stage_id")
+  fi
+  payload=$(add_number_field "$payload" "sortOrder" "$sort_order")
+  payload=$(add_string_field "$payload" "color" "$color")
+  payload=$(add_string_field "$payload" "icon" "$icon")
+
+  if [[ "$mode" == "create" ]]; then
+    payload=$(add_string_field "$payload" "closingMilestoneTitle" "$closing_milestone_title")
+    if [[ "$without_milestone" == "true" ]]; then
+      payload=$(echo "$payload" | jq '. + {createClosingMilestone: false}')
+    fi
+    request_json "POST" "${BASE_URL}/api/v1/synatra/project-phases" "$payload" "true"
+    print_or_fail "phase-create"
+  else
+    if [[ "$without_milestone" == "true" || -n "$closing_milestone_title" ]]; then
+      echo "Error: closing milestone options are only valid when creating a phase" >&2
+      exit 1
+    fi
+    if [[ "$payload" == "{}" ]]; then
+      echo "Error: no phase update fields provided" >&2
+      exit 1
+    fi
+    request_json "PATCH" "${BASE_URL}/api/v1/synatra/project-phases/${entity_id}" "$payload" "true"
+    print_or_fail "phase-update"
+  fi
+}
+
+command_phase_reorder() {
+  local project_id="${1:-}"
+  shift || true
+  if [[ -z "$project_id" ]]; then
+    echo "Error: projectId is required" >&2
+    exit 1
+  fi
+  local phase_ids='[]'
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --phase-id) phase_ids=$(echo "$phase_ids" | jq --arg id "$2" '. + [$id]'); shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  if [[ "$(echo "$phase_ids" | jq 'length')" -eq 0 ]]; then
+    echo "Error: pass at least one --phase-id" >&2
+    exit 1
+  fi
+  local payload
+  payload=$(jq -n --arg projectId "$project_id" --argjson orderedPhaseIds "$phase_ids" '{projectId:$projectId, orderedPhaseIds:$orderedPhaseIds}')
+  request_json "POST" "${BASE_URL}/api/v1/synatra/project-phases/reorder" "$payload" "true"
+  print_or_fail "phase-reorder"
+}
+
+command_phase_delete() {
+  local phase_id="${1:-}"
+  shift || true
+  if [[ -z "$phase_id" ]]; then
+    echo "Error: phaseId is required" >&2
+    exit 1
+  fi
+  local confirm=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --confirm) confirm="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  if [[ "$confirm" != "yes" ]]; then
+    echo "Error: phase-delete is destructive; pass --confirm yes to proceed." >&2
+    exit 1
+  fi
+  request_json "DELETE" "${BASE_URL}/api/v1/synatra/project-phases/${phase_id}" "" "true"
+  print_or_fail "phase-delete"
+}
+
 case "${1:-}" in
   list)
     shift
@@ -532,6 +729,26 @@ case "${1:-}" in
   archive)
     shift
     command_archive "$@"
+    ;;
+  phases)
+    shift
+    command_phases "$@"
+    ;;
+  phase-create)
+    shift
+    command_phase_mutation "create" "${1:-}" "${@:2}"
+    ;;
+  phase-update)
+    shift
+    command_phase_mutation "update" "${1:-}" "${@:2}"
+    ;;
+  phase-reorder)
+    shift
+    command_phase_reorder "$@"
+    ;;
+  phase-delete)
+    shift
+    command_phase_delete "$@"
     ;;
   *)
     echo "Error: Unknown command '${1:-}'" >&2

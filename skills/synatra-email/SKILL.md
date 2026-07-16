@@ -1,6 +1,6 @@
 ---
 name: synatra-email
-description: "Read, search, send, reply, forward, and draft emails across connected Exchange and Gmail mailboxes. Also inspect Inbox Intelligence, apply approval-gated PPP triage decisions (Do, Defer, Delegate, Done, Delete), decide rule candidates, and manage mail categories. Use for email composition, inbox cleanup, learning triage, spam or low-value feedback, delegation, deferral, and mailbox organisation. Use --env <workspace> to target a specific workspace."
+description: "Read, search, send, reply, forward, draft, and permanently delete emails across connected Exchange and Gmail mailboxes. Also inspect Inbox Intelligence, apply approval-gated PPP triage decisions (Do, Defer, Delegate, Done, Delete), decide rule candidates, and manage mail categories. Use for email composition, inbox cleanup, provider-side deletion, learning triage, spam or low-value feedback, delegation, deferral, and mailbox organisation. Use --env WORKSPACE to target a specific workspace."
 metadata:
   {
     "openclaw":
@@ -26,11 +26,11 @@ metadata:
 Full email feature parity with the Synatra web UI. Use this skill to:
 
 - **Read**: list / search / get-content / threads / unread counts across all mailboxes
-- **Write**: send, reply, forward, mark-read, flag, delete
+- **Write**: send, reply, forward, mark-read, flag, and permanently delete from Outlook/Gmail
 - **Drafts**: create drafts that appear in **both** the user's Outlook/Gmail Drafts folder **and** in Synatra, with a deep-link the user can open from desktop or mobile to review and send
 - **Triage**: read the email focus queue and Inbox Intelligence, then commit PPP decisions through the canonical engagement contract
 - **Learning**: mark harmful or low-value mail with sender/domain scope and decide approval-gated rule candidates
-- **Organisation**: discover settings/categories and apply categories to emails or threads
+- **Organisation**: manage categories, domain rules, category-aware routing policies, and Archive/Trash placement
 
 This replaces the old `synatra-email-search` skill (read-only). All previous search functionality is still available — see [Search](#how-search-works) below.
 
@@ -39,6 +39,10 @@ This replaces the old `synatra-email-search` skill (read-only). All previous sea
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
 Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
+
+## Resolve Delegates
+
+Before a PPP `delegate` decision, use `synatra-directory` in the same workspace when the assignee is given by name or email. Pass the unique active result's `userId` as `--assignee-user`. Do not guess between duplicate names. This lookup is for internal delegation only; normal `--to`, `--cc`, and `--bcc` recipients continue to use email addresses directly.
 
 | Workspace | Default | Flag |
 |---|---|---|
@@ -106,8 +110,11 @@ skills/synatra-email/scripts/synatra-email.sh draft delete <draftId>
 skills/synatra-email/scripts/synatra-email.sh mark-read <emailId>
 skills/synatra-email/scripts/synatra-email.sh mark-unread <emailId>
 skills/synatra-email/scripts/synatra-email.sh flag <emailId> --flag flagged   # or notFlagged | complete
-skills/synatra-email/scripts/synatra-email.sh delete <emailId>
-skills/synatra-email/scripts/synatra-email.sh delete-thread <conversationId>
+skills/synatra-email/scripts/synatra-email.sh delete <emailId>               # irreversible provider delete
+skills/synatra-email/scripts/synatra-email.sh delete-thread <conversationId> # irreversible provider delete
+skills/synatra-email/scripts/synatra-email.sh archive <emailId>
+skills/synatra-email/scripts/synatra-email.sh trash <emailId> # reversible provider Trash; does not mark spam
+skills/synatra-email/scripts/synatra-email.sh bulk-archive --email-ids "<emailId1>;<emailId2>"
 skills/synatra-email/scripts/synatra-email.sh promote-contact <emailId> --first-name "Jane" --last-name "Doe"
 
 # ── PPP TRIAGE / INBOX INTELLIGENCE ───────────────────────────────────────
@@ -126,6 +133,11 @@ skills/synatra-email/scripts/synatra-email.sh categories add-thread <threadId> \
   --key marketing --label "Marketing"
 skills/synatra-email/scripts/synatra-email.sh categories list
 skills/synatra-email/scripts/synatra-email.sh categories settings
+skills/synatra-email/scripts/synatra-email.sh organise-domain preview \
+  --domain ipv4.global --mailbox you@co.com
+skills/synatra-email/scripts/synatra-email.sh organise-domain apply \
+  --domain ipv4.global --category-key marketing --category-label "Marketing" \
+  --placement trash --mailbox you@co.com --email-ids "<emailId1>;<emailId2>"
 ```
 
 ## Inbox triage and intelligence
@@ -145,9 +157,15 @@ PPP actions use the canonical engagement contract:
 | `delete --delete-reason low_value` | Retain the mail but suppress/down-rank similar mail. |
 | `delete --delete-reason legitimate` | Restore a suppressed thread to the inbox. |
 
-Do not treat marketing as spam. Apply the workspace's marketing category instead. Discover canonical category keys with `categories list` before applying one.
+Do not treat marketing as spam. Apply the workspace's marketing category instead. Marketing can still have a routing policy whose canonical placement is `trash`; that moves messages to Outlook Deleted Items or Gmail Trash and does not create spam feedback. Use `junk` only for spam/harmful-mail semantics.
 
 All decisions, learning changes, category writes, and rule-candidate decisions use the normal approval challenge. Never apply learning decisions in bulk without showing the user a bounded reviewed batch first.
+
+## Permanent deletion
+
+Treat `delete` and `delete-thread` as irreversible. After approval, Synatra hard-deletes the message from the connected Outlook or Gmail provider first, then records the local tombstone. Return an error instead of hiding the message locally when the provider delete fails.
+
+Do not use these commands when the user only wants recoverable cleanup. Use a PPP triage delete decision for Trash/Junk behavior, or use archive for mail that should remain recoverable. Never infer permanent deletion from “clean up,” “remove from inbox,” or similar wording; require an explicit delete request.
 
 ## Drafts
 
@@ -201,12 +219,12 @@ Every email object the API returns exposes several identifiers. Only `id` is can
 
 | Field | Format | Use it for |
 |---|---|---|
-| `id` | UUID — `9f3e1c7a-1a4b-4c2e-9f01-b0c1d2e3f4a5` | ✅ **All Synatra endpoints.** This is what `<emailId>` means in every URL path. |
+| `id` | Opaque canonical ID, normally `EML-…` (legacy rows may be UUIDs) | ✅ **All Synatra endpoints.** This is what `<emailId>` means in every URL path. |
 | `providerMessageId` | Provider message ID — Graph immutable ID for Exchange, Gmail message ID for Gmail | Use only with `/emails/hydrate` for provider-visible search results that do not yet have a canonical `id`. |
 | `gmailId` | Gmail message ID — short hex string (≈16 chars) | Direct Gmail API queries only. Do **not** pass to Synatra. |
 | `internetMessageId` | RFC 2822 — `<abc@example.com>` | Threading / references. Not routable. |
 
-Search results, list results, and `GET /emails/:id` responses all include `id`. If a fresh search returns an item with no `id`, that email has not yet been ingested into Synatra — wait a few seconds, search again, then proceed.
+List results and `GET /emails/:id` responses include `id`. A provider search result may omit `id` when it has not been ingested yet; call `/emails/hydrate` with its provider identity. Hydrate returns only after re-resolving and verifying the canonical `id`. Treat the value as opaque.
 
 ### What you'll see if you get this wrong
 
@@ -292,8 +310,14 @@ Always use the returned `address` value verbatim as `mailboxAddress` in send/rep
 | POST | `/emails/:id/forward` | `{mailboxAddress, to, cc?, body?, attachmentIds?}` | Queue a forward |
 | POST | `/emails/:id/read` | `{isRead: boolean}` | Mark read/unread |
 | POST | `/emails/:id/flag` | `{flag: "notFlagged"\|"flagged"\|"complete"}` | Set flag |
-| DELETE | `/emails/:id` | — | Soft-delete |
-| DELETE | `/emails/thread/:conversationId` | query: `mailboxAddress?` | Soft-delete entire thread |
+| POST | `/emails/:id/archive` | `{mailboxAddress?}` | Move one email to provider Archive |
+| POST | `/emails/:id/trash` | `{mailboxAddress?}` | Move one email to provider Trash/Deleted Items (reversible; not spam) |
+| POST | `/emails/bulk/archive` | `{emailIds, mailboxAddress?}` | Archive up to 100 reviewed canonical email IDs |
+| POST | `/emails/bulk/trash` | `{emailIds, mailboxAddress?}` | Trash up to 100 reviewed canonical email IDs |
+| POST | `/emails/thread/:conversationId/archive` | `{mailboxAddress?}` | Archive a thread |
+| POST | `/emails/thread/:conversationId/trash` | `{mailboxAddress?}` | Trash a thread |
+| DELETE | `/emails/:id` | — | Permanently delete from Outlook/Gmail, then tombstone locally |
+| DELETE | `/emails/thread/:conversationId` | query: `mailboxAddress?` | Permanently delete every provider-backed message in the thread, then tombstone locally |
 | POST | `/emails/:id/promote-contact` | `{contactEmail?, firstName?, lastName?, primaryCompanyId?, jobTitle?, phone?, source?}` | Create CRM contact from sender |
 
 ### Inbox triage and organisation
@@ -307,6 +331,12 @@ Always use the returned `address` value verbatim as `mailboxAddress` in send/rep
 | GET | `/mail-organisation/categories` | List category definitions. |
 | POST | `/mail-organisation/categories` | Save a category definition. |
 | GET | `/mail-organisation/settings` | Read organisation settings. |
+| GET/POST | `/mail-organisation/domain-rules` | List or save exact domain-to-category rules. |
+| DELETE | `/mail-organisation/domain-rules/:ruleId` | Delete a domain rule. |
+| GET/POST | `/email-routing/policies` | List or create routing policies. Conditions include `senderDomains` and `matchCategoryKeys`; `categoryKeys` are output categories. |
+| PATCH/DELETE | `/email-routing/policies/:policyId` | Update or delete a routing policy. `placementIntent: "trash"` is supported. |
+| POST | `/mail-organisation/domain-plan/preview` | Preview exact domain matches and identify which results already have canonical IDs. |
+| POST | `/mail-organisation/domain-plan/apply` | Upsert the category, domain rule, and category placement policy; optionally place reviewed `emailIds`. |
 | POST | `/emails/:id/categories/add` | Add categories to an email. |
 | POST | `/emails/:id/categories/remove` | Remove categories from an email. |
 | POST | `/emails/thread/:threadId/categories/add` | Add categories across a thread. |
@@ -449,6 +479,7 @@ For engineers extending this skill:
 - HTTP routes: `convex/platform/api/http/emails.ts` + `emails.operations.ts`
 - Convex draft sync: `convex/products/synatra/email/mailbox/draftSync.ts`
 - Convex outbound queue (send/reply/forward): `convex/products/synatra/email/mailbox/outboundQueue.ts`
+- Provider-aware message/thread deletion: `convex/products/synatra/email/mailbox/actions.ts`
 - Microsoft Graph draft client: `api/src/integrations/microsoft/graph-client-email.ts` (search for `createDraft`, `createReplyDraft`, `createForwardDraft`)
 - Microsoft Graph S2S handlers: `api/src/s2s/v1/email/email.handlers.ts` + `email.http.ts`
 - Gmail draft service: `api/src/integrations/email/providers/gmail/gmail-drafts.service.ts`

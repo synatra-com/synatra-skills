@@ -1,6 +1,6 @@
 ---
 name: synatra-tasks
-description: "Query and manage Synatra tasks, projects, subtasks, and comments. Read operations: list, get, subtasks, comments, projects. Write operations (require --confirm yes): create, update, complete, delete. Use when a user asks about their tasks, project status, sprint or label scope, what's due, task details, subtasks, or comments — or wants to file, edit, complete, or remove a task. Supports filtering by project, sprint, exact label, status, assignee, priority, and date range. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
+description: "Query and manage Synatra tasks, project-phase assignments, milestones, projects, subtasks, and comments. Read operations: list, get, subtasks, comments, projects. Write operations (require --confirm yes): create, update, complete, delete. Use when a user asks about tasks, project phases, milestones, project status, sprint or label scope, what's due, task details, subtasks, or comments — or wants to file, edit, complete, or remove a task. Supports filtering by project, phase, task type, sprint, exact label, status, assignee, priority, and date range. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
 metadata:
   {
     "openclaw":
@@ -30,6 +30,10 @@ Query and manage tasks, projects, subtasks, and comments in Synatra through the 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
 Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
+
+## Resolve People Before Assignment
+
+When the user names an assignee, reporter, or reviewer instead of supplying a canonical user ID, use `synatra-directory` in the same workspace first. Pass its selected `userId` as `ownerId`, `reporterId`, or `reviewerId`. Require a unique active match; never guess between duplicate names, and verify the selected ID after the write.
 
 ## Workspace Targeting
 
@@ -61,6 +65,10 @@ skills/synatra-tasks/scripts/synatra-tasks.sh list --project c6a0a128-0c43-4e9f-
 skills/synatra-tasks/scripts/synatra-tasks.sh list --sprint sprint-uuid
 skills/synatra-tasks/scripts/synatra-tasks.sh list --label "customer escalation"
 
+# List tasks in one project phase, or list only milestones
+skills/synatra-tasks/scripts/synatra-tasks.sh list --project PROJECT-ID --phase PHASE-ID
+skills/synatra-tasks/scripts/synatra-tasks.sh list --project PROJECT-ID --task-type milestone
+
 # List high priority tasks on dev
 skills/synatra-tasks/scripts/synatra-tasks.sh --env dev list --priority high
 
@@ -80,6 +88,7 @@ skills/synatra-tasks/scripts/synatra-tasks.sh projects
 # Create a task (requires --confirm yes; --project is required)
 skills/synatra-tasks/scripts/synatra-tasks.sh create \
   --project c6a0a128-0c43-4e9f-b95a-5f5f3747c267 \
+  --phase PHASE-ID \
   --title "Fix mailbox webhook renewal" \
   --priority high \
   --confirm yes
@@ -91,6 +100,12 @@ skills/synatra-tasks/scripts/synatra-tasks.sh update f7388c6a-c718-4584-bfe3-c5b
 # Assign a task to a sprint (or remove it with --clear-sprint)
 skills/synatra-tasks/scripts/synatra-tasks.sh update f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
   --sprint sprint-uuid --confirm yes
+
+# Move a task into a phase (or leave it unphased)
+skills/synatra-tasks/scripts/synatra-tasks.sh update TASK-UUID \
+  --phase PHASE-ID --confirm yes
+skills/synatra-tasks/scripts/synatra-tasks.sh update TASK-UUID \
+  --clear-phase --confirm yes
 
 # Mark a task complete (sets completedAt + auto-moves it to the Completed stage)
 skills/synatra-tasks/scripts/synatra-tasks.sh complete f7388c6a-c718-4584-bfe3-c5b6b4a8fe41 \
@@ -148,6 +163,8 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 |-----------|------|-------------|
 | `projectId` | string | Filter by project ID |
 | `projectIdIsEmpty` | boolean | Filter to tasks with/without a project |
+| `phaseId` | string | Filter by project phase ID |
+| `taskType` | string | Filter by `task` or `milestone` |
 | `includeSubtasks` | boolean | Include subtasks in the result |
 | `ownerId` | string | Filter by assignee (owner) |
 | `reporterId` | string | Filter by reporter |
@@ -222,7 +239,7 @@ Returns array of comments with: id, commentId, author, content, type, metadata, 
 
 `POST /api/v1/synatra/tasks` — create one task. Requires `tasks.create` on the API key.
 
-Required field: `title`. Common optional fields: `projectId`, `description`, `priority`, `category`, `lifecyclePipelineId`, `lifecycleStageId`, `ownerId`, `reporterId`, `reviewerId`, `dueDate`, `startDate`, `reminderAt`, `estimatedHours`, `parentTaskId`, `contactId`, `companyId`, `dealId`, `leadId`, `labels`, `tags`, `dependencies`, `blocks`, `acceptanceCriteria`. Pass `{ "tasks": [ ... ] }` to bulk-create.
+Required field: `title`. Common optional fields: `projectId`, `phaseId`, `taskType`, `description`, `priority`, `category`, `lifecyclePipelineId`, `lifecycleStageId`, `ownerId`, `reporterId`, `reviewerId`, `dueDate`, `startDate`, `reminderAt`, `estimatedHours`, `parentTaskId`, `contactId`, `companyId`, `dealId`, `leadId`, `labels`, `tags`, `dependencies`, `blocks`, `acceptanceCriteria`. Pass `{ "tasks": [ ... ] }` to bulk-create.
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" -H "Content-Type: application/json" \
@@ -238,7 +255,7 @@ Returns the created task (or, for bulk, the per-item results keyed by `clientRef
 
 ### Update Task
 
-`PATCH /api/v1/synatra/tasks/{uuid}` — partial update. Only the fields you send change; omit `completedAt` to leave completion state alone. Set `sprintId` to a sprint UUID to assign the task, or `null` to remove it from the sprint. Requires `tasks.update` on the API key.
+`PATCH /api/v1/synatra/tasks/{uuid}` — partial update. Only the fields you send change; omit `completedAt` to leave completion state alone. Set `phaseId` or `sprintId` to an ID to assign it, or to `null` to remove that assignment. `taskType` accepts `task` or `milestone`. Requires `tasks.update` on the API key.
 
 ```bash
 curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" -H "Content-Type: application/json" \
@@ -254,6 +271,21 @@ skills/synatra-tasks/scripts/synatra-tasks.sh update {taskUuid} \
 skills/synatra-tasks/scripts/synatra-tasks.sh update {taskUuid} \
   --clear-sprint --confirm yes
 ```
+
+## Project Phases, Milestones, Stages, and Sprints
+
+These fields represent different concepts:
+
+- `phaseId` places a task inside an ordered phase of its project; subtasks inherit their parent's project and phase scope.
+- `taskType` is `task` or `milestone`. A milestone is a top-level checkpoint and cannot be a subtask.
+- `lifecycleStageId` is workflow status, such as Planned, Active, Blocked, Complete, or Archived. It is not a phase ID.
+- `sprintId` is a time-box assignment and is independent of project phase.
+
+New projects normally start with a **Planning** phase and a canonical **Planning complete** milestone. Older projects can legitimately have unphased tasks. Before assigning work, use the `synatra-projects` skill's `phases PROJECT-ID` command to resolve a real phase ID; never infer one from the phase name.
+
+Assigning `phaseId` requires a matching `projectId`, and the phase must belong to that project. A subtask inherits project context from its parent and cannot be a milestone. The canonical closing milestone is managed with the phase; ordinary task updates must not be used to move it to another project/phase, convert it to a task, or make it a subtask.
+
+Use `--phase PHASE-ID` and `--task-type task|milestone` on create/update. Use `--clear-phase` on update to leave an ordinary task unphased. Use `list --phase PHASE-ID` or `list --task-type milestone` to inspect the resulting scope.
 
 ### Complete Task
 

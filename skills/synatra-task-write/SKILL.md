@@ -1,6 +1,6 @@
 ---
 name: synatra-task-write
-description: "Create, update, and complete tasks and projects in Synatra with human-in-the-loop approval. Use when a user wants to create a new task, update task details, change status, assign tasks, mark tasks complete, create projects, or list projects. Write operations are risk-classified and may require approval. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
+description: "Create, update, and complete tasks and projects in Synatra with human-in-the-loop approval, including project-phase assignment and milestones. Use when a user wants to create a new task, update task details, place work in a project phase, create a milestone, change status, assign tasks, mark tasks complete, create projects, or list projects. Write operations are risk-classified and may require approval. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
 metadata:
   {
     "openclaw":
@@ -30,6 +30,10 @@ Create, update, and complete tasks in Synatra with risk-based approval gates.
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
 Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
+
+## Resolve People Before Assignment
+
+If the user supplies a person's name or email rather than a user ID, call `synatra-directory` against the same `--env` workspace before creating or updating the task. Use the unique active result's `userId` for `ownerId`, `reporterId`, or `reviewerId`. Stop for disambiguation when multiple candidates remain, and verify the ID on the updated task.
 
 ## Workspace Targeting
 
@@ -90,6 +94,7 @@ curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
     "category": "review",
     "priority": "high",
     "projectId": "proj_abc123",
+    "phaseId": "phase_abc123",
     "ownerId": "user_xyz",
     "dueDate": "2026-02-28"
   }' | jq .
@@ -106,6 +111,8 @@ curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
 | `component` | string | No | Free-form component tag |
 | `priority` | string | No | Priority: high, medium, low (default: "medium") |
 | `projectId` | string | No | Project ID to link |
+| `phaseId` | string | No | Phase in that project; resolve it with the `synatra-projects` skill |
+| `taskType` | string | No | `task` (default) or `milestone` |
 | `sprintId` | string | No | Sprint ID to link |
 | `lifecyclePipelineId` | string | No | Lifecycle pipeline ID. Discover via `GET /lifecycle-pipelines?objectType=task` |
 | `lifecycleStageId` | string | No | Lifecycle stage ID within the chosen pipeline |
@@ -168,7 +175,7 @@ curl -s -X PATCH -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 #### Update Parameters
 
-PATCH accepts the same fields as create (all optional), plus the ability to **clear** linked references by passing `null` for `projectId`, `sprintId`, `ownerId`, `reporterId`, `reviewerId`, `dueDate`, `startDate`, `parentTaskId`, `contactId`, `companyId`, `dealId`, or `leadId`. Pass `completedAt` (epoch ms) to mark complete, or use the `/complete` endpoint.
+PATCH accepts the same fields as create (all optional), plus the ability to **clear** linked references by passing `null` for `projectId`, `phaseId`, `sprintId`, `ownerId`, `reporterId`, `reviewerId`, `dueDate`, `startDate`, `parentTaskId`, `contactId`, `companyId`, `dealId`, or `leadId`. Pass `completedAt` (epoch ms) to mark complete, or use the `/complete` endpoint.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -179,6 +186,8 @@ PATCH accepts the same fields as create (all optional), plus the ability to **cl
 | `component` | string | Free-form component tag |
 | `priority` | string | New priority |
 | `projectId` | string\|null | New project (null = unlink) |
+| `phaseId` | string\|null | New project phase (null = leave unphased) |
+| `taskType` | string | `task` or `milestone` |
 | `sprintId` | string\|null | New sprint (null = unlink) |
 | `lifecyclePipelineId` | string | New lifecycle pipeline |
 | `lifecycleStageId` | string | New lifecycle stage |
@@ -201,6 +210,16 @@ PATCH accepts the same fields as create (all optional), plus the ability to **cl
 | `leadId` | string\|null | New linked lead |
 | `labels` | array | New labels |
 | `tags` | array | New tags |
+
+### Project phases and milestones
+
+A project phase is an ordered container inside a project. It is separate from the task's lifecycle stage (`lifecycleStageId`) and sprint (`sprintId`). New projects normally have a **Planning** phase and a canonical **Planning complete** milestone; older projects may have unphased work.
+
+List phases with `skills/synatra-projects/scripts/synatra-projects.sh phases PROJECT-ID`, then pass the returned phase `id` as `phaseId` or `--phase`. Never substitute a phase name for its ID. The selected phase must belong to the task's `projectId`.
+
+The helper accepts `--clear-phase` on `update` to send `phaseId: null`; it rejects that flag on create and rejects combining it with `--phase`.
+
+Milestones are tasks with `taskType: "milestone"` (or `--task-type milestone`) and cannot be subtasks. A phase's `closingMilestoneTaskId` is canonical: manage that relationship through the `synatra-projects` skill rather than moving or converting the milestone with an ordinary task update.
 
 ### Complete Task
 

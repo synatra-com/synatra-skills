@@ -70,6 +70,8 @@ Global Options:
 
 List Options:
   --project <id>       Filter by project ID
+  --phase <id>         Filter by project phase ID
+  --task-type <value>  Filter by task type (task|milestone)
   --project-empty      Filter to tasks without a project
   --project-not-empty  Filter to tasks with a project
   --owner <id>         Filter by owner/assignee ID
@@ -120,6 +122,9 @@ Write Options (create / update):
   --title <s>          Task title (required for create)
   --description <s>    Task description
   --project <id>       projectId (required for create)
+  --phase <id>         Assign the task to a project phase
+  --clear-phase        Remove the task from its phase (update only)
+  --task-type <value>  task | milestone
   --priority <v>       high | medium | low
   --status <id>        lifecycleStageId (task pipeline)
   --pipeline <id>      lifecyclePipelineId
@@ -214,6 +219,8 @@ Global Options:
 
 List Options:
   --project <id>       Filter by project ID
+  --phase <id>         Filter by project phase ID
+  --task-type <value>  Filter by task type (task|milestone)
   --project-empty      Filter to tasks without a project
   --project-not-empty  Filter to tasks with a project
   --owner <id>         Filter by owner/assignee ID
@@ -264,6 +271,9 @@ Write Options (create / update):
   --title <s>          Task title (required for create)
   --description <s>    Task description
   --project <id>       projectId (required for create)
+  --phase <id>         Assign the task to a project phase
+  --clear-phase        Remove the task from its phase (update only)
+  --task-type <value>  task | milestone
   --priority <v>       high | medium | low
   --status <id>        lifecycleStageId
   --pipeline <id>      lifecyclePipelineId
@@ -333,6 +343,8 @@ build_query_string() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --project) add_param "projectId" "$2"; shift 2 ;;
+      --phase) add_param "phaseId" "$2"; shift 2 ;;
+      --task-type) add_param "taskType" "$2"; shift 2 ;;
       --project-empty) add_param "projectIdIsEmpty" "true"; shift ;;
       --project-not-empty) add_param "projectIdIsEmpty" "false"; shift ;;
       --owner) add_param "ownerId" "$2"; shift 2 ;;
@@ -384,6 +396,8 @@ build_task_query_json() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --project) add_json_param "projectId" "$2"; shift 2 ;;
+      --phase) add_json_param "phaseId" "$2"; shift 2 ;;
+      --task-type) add_json_param "taskType" "$2"; shift 2 ;;
       --project-empty) add_json_boolean "projectIdIsEmpty" "true"; shift ;;
       --project-not-empty) add_json_boolean "projectIdIsEmpty" "false"; shift ;;
       --owner) add_json_param "ownerId" "$2"; shift 2 ;;
@@ -492,7 +506,7 @@ parse_task_fields() {
   TITLE=""; DESCRIPTION=""; PROJECT_ID=""; PRIORITY=""; STAGE_ID=""; PIPELINE_ID=""
   OWNER_ID=""; REPORTER_ID=""; DUE_DATE=""; START_DATE=""; CATEGORY=""
   PARENT_TASK_ID=""; CONTACT_ID=""; COMPANY_ID=""; DEAL_ID=""; LEAD_ID=""
-  SPRINT_ID=""; CLEAR_SPRINT="false"
+  SPRINT_ID=""; CLEAR_SPRINT="false"; PHASE_ID=""; CLEAR_PHASE="false"; TASK_TYPE=""
   CONFIRM=""
 
   while [[ $# -gt 0 ]]; do
@@ -500,6 +514,9 @@ parse_task_fields() {
       --title)           TITLE="$2"; shift 2 ;;
       --description)     DESCRIPTION="$2"; shift 2 ;;
       --project)         PROJECT_ID="$2"; shift 2 ;;
+      --phase)           PHASE_ID="$2"; shift 2 ;;
+      --clear-phase)     CLEAR_PHASE="true"; shift ;;
+      --task-type)       TASK_TYPE="$2"; shift 2 ;;
       --priority)        PRIORITY="$2"; shift 2 ;;
       --status)          STAGE_ID="$2"; shift 2 ;;
       --pipeline)        PIPELINE_ID="$2"; shift 2 ;;
@@ -529,6 +546,9 @@ task_json_body() {
     --arg title         "${TITLE:-}" \
     --arg description   "${DESCRIPTION:-}" \
     --arg projectId     "${PROJECT_ID:-}" \
+    --arg phaseId       "${PHASE_ID:-}" \
+    --arg clearPhase    "${CLEAR_PHASE:-false}" \
+    --arg taskType      "${TASK_TYPE:-}" \
     --arg priority      "${PRIORITY:-}" \
     --arg stageId       "${STAGE_ID:-}" \
     --arg pipelineId    "${PIPELINE_ID:-}" \
@@ -548,6 +568,7 @@ task_json_body() {
       title:               (if $title == "" then null else $title end),
       description:         (if $description == "" then null else $description end),
       projectId:           (if $projectId == "" then null else $projectId end),
+      taskType:            (if $taskType == "" then null else $taskType end),
       priority:            (if $priority == "" then null else $priority end),
       lifecycleStageId:    (if $stageId == "" then null else $stageId end),
       lifecyclePipelineId: (if $pipelineId == "" then null else $pipelineId end),
@@ -563,6 +584,9 @@ task_json_body() {
       leadId:              (if $leadId == "" then null else $leadId end)
     }
     | with_entries(select(.value != null))
+    | if $clearPhase == "true" then . + {phaseId: null}
+      elif $phaseId != "" then . + {phaseId: $phaseId}
+      else . end
     | if $clearSprint == "true" then . + {sprintId: null}
       elif $sprintId != "" then . + {sprintId: $sprintId}
       else . end'
@@ -583,6 +607,14 @@ create_task() {
     echo "Error: --clear-sprint is only valid when updating a task" >&2
     exit 1
   fi
+  if [[ "$CLEAR_PHASE" == "true" ]]; then
+    echo "Error: --clear-phase is only valid when updating a task" >&2
+    exit 1
+  fi
+  if [[ -n "$TASK_TYPE" && "$TASK_TYPE" != "task" && "$TASK_TYPE" != "milestone" ]]; then
+    echo "Error: --task-type must be task or milestone" >&2
+    exit 1
+  fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Creating task in ${BASE_URL}" >&2
   task_json_body | synatra_curl "${CURL_OPTS[@]}" -X POST --data @- "${BASE_URL}/api/v1/synatra/tasks" | jq .
 }
@@ -596,6 +628,10 @@ update_task() {
   shift
   parse_task_fields "$@"
   require_confirm "$CONFIRM" "update"
+  if [[ -n "$TASK_TYPE" && "$TASK_TYPE" != "task" && "$TASK_TYPE" != "milestone" ]]; then
+    echo "Error: --task-type must be task or milestone" >&2
+    exit 1
+  fi
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Updating task ${task_id} in ${BASE_URL}" >&2
   task_json_body | synatra_curl "${CURL_OPTS[@]}" -X PATCH --data @- "${BASE_URL}/api/v1/synatra/tasks/${task_id}" | jq .
 }

@@ -77,6 +77,9 @@ Create Options:
   --category <value>   Category (default: general)
   --priority <value>   Priority: high, medium, low (default: medium)
   --project <id>       Project ID
+  --phase <id>         Project phase ID
+  --clear-phase        Remove the task from its phase (update only)
+  --task-type <value>  task | milestone
   --owner <id>         Assignee user ID
   --reporter <id>      Reporter user ID
   --due <date>         Due date (ISO format: YYYY-MM-DD)
@@ -127,7 +130,7 @@ USAGE
   exit 0
 fi
 
-if [[ -z "$API_KEY" ]]; then
+if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -eq 0 && -z "$API_KEY" ]]; then
   echo "Error: No API key found for workspace '${SYNATRA_ENV}'. Check the native OS credential store, assistant workspace config, or run skills/shared/synatra-env-list.sh" >&2
   exit 1
 fi
@@ -162,6 +165,8 @@ handle_response() {
 # Build JSON for create/update
 build_task_json() {
   local json="{}"
+  local phase_set="false"
+  local clear_phase="false"
 
   add_field() {
     local key="$1"
@@ -198,6 +203,26 @@ build_task_json() {
       --category) add_field "category" "$2"; shift 2 ;;
       --priority) add_field "priority" "$2"; shift 2 ;;
       --project) add_field "projectId" "$2"; shift 2 ;;
+      --phase)
+        if [[ "$clear_phase" == "true" ]]; then
+          echo "Error: --phase and --clear-phase cannot be used together" >&2
+          exit 1
+        fi
+        phase_set="true"; add_field "phaseId" "$2"; shift 2 ;;
+      --clear-phase)
+        if [[ "$phase_set" == "true" ]]; then
+          echo "Error: --phase and --clear-phase cannot be used together" >&2
+          exit 1
+        fi
+        clear_phase="true"
+        json=$(echo "$json" | jq '. + {phaseId: null}')
+        shift ;;
+      --task-type)
+        if [[ "$2" != "task" && "$2" != "milestone" ]]; then
+          echo "Error: --task-type must be task or milestone" >&2
+          exit 1
+        fi
+        add_field "taskType" "$2"; shift 2 ;;
       --owner) add_field "ownerId" "$2"; shift 2 ;;
       --reporter) add_field "reporterId" "$2"; shift 2 ;;
       --due) add_field "dueDate" "$2"; shift 2 ;;
@@ -221,11 +246,14 @@ build_task_json() {
 create_task() {
   local title=""
   local json
+  local clear_phase="false"
+  local create_args=("$@")
 
   # Check for title
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --title) title="$2"; break ;;
+      --title) title="$2"; shift 2 ;;
+      --clear-phase) clear_phase="true"; shift ;;
       *) shift ;;
     esac
   done
@@ -234,8 +262,12 @@ create_task() {
     echo "Error: --title is required for create" >&2
     exit 1
   fi
+  if [[ "$clear_phase" == "true" ]]; then
+    echo "Error: --clear-phase is only valid when updating a task" >&2
+    exit 1
+  fi
 
-  json=$(build_task_json "$@")
+  json=$(build_task_json "${create_args[@]}")
   local idempotency_key
   idempotency_key=$(generate_idempotency_key)
 
