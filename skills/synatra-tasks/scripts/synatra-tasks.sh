@@ -536,6 +536,10 @@ parse_task_fields() {
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
   done
+  if [[ -n "$PHASE_ID" && "$CLEAR_PHASE" == "true" ]]; then
+    echo "Error: --phase and --clear-phase cannot be used together" >&2
+    exit 1
+  fi
 }
 
 # Builds the JSON request body from the globals set by parse_task_fields.

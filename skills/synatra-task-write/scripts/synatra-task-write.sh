@@ -62,9 +62,9 @@ Usage: synatra-task-write.sh [--env <workspace>] <command> [options]
 
 Commands:
   create             Create a new task
-  update <taskId>    Update an existing task
-  complete <taskId>  Mark a task as completed
-  delete <taskId>    Soft delete a task
+  update <uuid>      Update an existing task
+  complete <uuid>    Mark a task as completed
+  delete <uuid>      Soft delete a task
   create-project     Create a new project
   list-projects      List all projects
 
@@ -115,13 +115,13 @@ Examples:
   synatra-task-write.sh --env dev create --title "Test task" --priority low
 
   # Assign a task
-  synatra-task-write.sh update TASK-0042 --owner user_xyz
+  synatra-task-write.sh update TASK-UUID --owner user_xyz
 
   # Complete a task
-  synatra-task-write.sh complete TASK-0042
+  synatra-task-write.sh complete TASK-UUID
 
   # Delete a task
-  synatra-task-write.sh delete TASK-0042
+  synatra-task-write.sh delete TASK-UUID
 
 Approval Workflow:
   All write operations require human approval before execution.

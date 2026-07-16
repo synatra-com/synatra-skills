@@ -162,10 +162,12 @@ Bulk items accept the same fields as `Create Task`, plus optional `clientRef`. T
 
 Update an existing task:
 
+Write endpoints require the task's UUID `id`. A display/entity number such as `TASK-0042` is accepted by read endpoints but not by update, complete, or delete.
+
 ```bash
 curl -s -X PATCH -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -H "Content-Type: application/json" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/TASK-0042" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/TASK-UUID" \
   -d '{
     "priority": "high",
     "ownerId": "user_xyz",
@@ -228,7 +230,7 @@ Mark a task as completed:
 ```bash
 curl -s -X PATCH -H "Authorization: Bearer $SYNATRA_API_KEY" \
   -H "Content-Type: application/json" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/TASK-0042" \
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/TASK-UUID" \
   -d '{"completedAt": '$(date +%s000)'}' | jq .
 ```
 
@@ -238,7 +240,7 @@ Soft delete a task (**requires approval** — high_write risk):
 
 ```bash
 curl -s -X DELETE -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/TASK-0042" | jq .
+  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/tasks/TASK-UUID" | jq .
 ```
 
 ### List Projects
@@ -288,13 +290,13 @@ skills/synatra-task-write/scripts/synatra-task-write.sh create --title "Review r
 skills/synatra-task-write/scripts/synatra-task-write.sh --env dev create --title "Test task" --priority low
 
 # Update a task
-skills/synatra-task-write/scripts/synatra-task-write.sh update TASK-0042 --priority high --owner user_xyz
+skills/synatra-task-write/scripts/synatra-task-write.sh update TASK-UUID --priority high --owner user_xyz
 
 # Complete a task
-skills/synatra-task-write/scripts/synatra-task-write.sh complete TASK-0042
+skills/synatra-task-write/scripts/synatra-task-write.sh complete TASK-UUID
 
 # Delete a task (will require approval)
-skills/synatra-task-write/scripts/synatra-task-write.sh delete TASK-0042
+skills/synatra-task-write/scripts/synatra-task-write.sh delete TASK-UUID
 
 # List all projects
 skills/synatra-task-write/scripts/synatra-task-write.sh list-projects
