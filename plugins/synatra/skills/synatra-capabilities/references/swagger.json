@@ -117198,7 +117198,7 @@
       "name": "synatra-segments"
     },
     {
-      "description": "Synatra task-only read/write workflow; projects, phases, and entity comments remain with their owning skills.",
+      "description": "Synatra task read/write workflow, including coordination with the owning project, comment, directory, and attachment skills.",
       "name": "synatra-tasks"
     },
     {

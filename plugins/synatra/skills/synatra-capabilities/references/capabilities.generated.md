@@ -75,7 +75,6 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 
 ## Workflow skills
 
-- `synatra-task-write` composes `synatra-tasks`, `synatra-projects`.
 - `synatra-theme-builder` composes `synatra-cms`.
 
 ## Operations

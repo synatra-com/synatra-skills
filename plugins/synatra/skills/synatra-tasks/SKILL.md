@@ -1,6 +1,6 @@
 ---
 name: synatra-tasks
-description: "Read and manage Synatra tasks, subtasks, milestones, assignments, status, dates, dependencies, labels, and linked CRM records through synatra-cli. Use for ordinary task queries and task writes. Use synatra-projects for projects or phases, synatra-entity-comments for task comment threads, and synatra-task-write only when a workflow must compose task changes with project structure."
+description: "Read and manage Synatra tasks, subtasks, milestones, assignments, status, dates, dependencies, labels, and linked CRM records through synatra-cli. Use for task queries and writes, including multi-step work that combines task changes with project phases or other Synatra entities. Compose with synatra-projects for projects or phases and synatra-entity-comments for task comment threads."
 metadata:
   {
     "openclaw":
@@ -29,6 +29,8 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 4. Show the workspace and exact proposed payload. Obtain explicit user approval before adding `--confirm yes`, regardless of the server's risk classification.
 5. Execute through the canonical CLI, preserve any approval challenge, then re-read the task and verify the requested fields.
 
+For a workflow spanning Tasks and another owning skill, use the same verified workspace for every step. Present the complete ordered plan, payloads, relationships, and expected results before requesting approval. Execute each operation through its owning skill, stop on an approval challenge, validation failure, ambiguous identity, or partial result, and re-read every affected entity before reporting completion.
+
 ## CLI pattern
 
 Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Path parameters stay at the top level. Add `--confirm yes` only after approval for a write.
@@ -43,5 +45,13 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 Use `taskType: "milestone"` only when the user intends a milestone. Let `synatra-projects` own project phases and a phase's closing-milestone relationship. Do not treat a phase, task lifecycle stage, and sprint as interchangeable.
 
 For task comments, hand the canonical task UUID to `synatra-entity-comments` in the same workspace. For projects or phases, use `synatra-projects`. For attachments, create or resolve the task first and then use `synatra-attachments`.
+
+When composing a task with project structure:
+
+- confirm the required task and project operations are CLI-live;
+- create or resolve the task first, then pass its canonical ID to the project operation;
+- let `synatra-projects` own phase membership and closing-milestone relationships;
+- verify both the task and project after all writes complete;
+- never put credentials, customer secrets, or production data into task bodies or workflow evidence.
 
 If the generated operation reference does not expose a required field or operation, report the capability gap. Do not fall back to raw `curl` or infer an undocumented endpoint.

@@ -69,7 +69,7 @@ skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSP
 
 When a user asks to "create a task with files", do this in order:
 
-1. Create the task (`synatra-task-write`).
+1. Create the task (`synatra-tasks`).
 2. Upload files to that task (`synatra-attachments upload --entity-type task --entity-id <taskId>`).
 3. Confirm with `list` that attachments are present.
 

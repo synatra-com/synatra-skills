@@ -65,7 +65,7 @@ This is the most important distinction in this skill. Get it wrong and the data 
 2. Acts on the loops via `loops promote|resolve|snooze|dismiss`.
 3. `promote` creates a real task linked to the meeting + loop. The other verbs change the loop status without creating a task.
 
-Use `synatra-task-write` if Luna needs to author a task that isn't derived from an existing open loop.
+Use `synatra-tasks` if Luna needs to author a task that isn't derived from an existing open loop.
 
 ## Configuration
 

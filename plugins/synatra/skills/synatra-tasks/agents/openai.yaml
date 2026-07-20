@@ -2,7 +2,7 @@ interface:
   display_name: "Tasks"
   short_description: "Query and manage Synatra tasks."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-tasks for ordinary task and subtask reads or writes. Use $synatra-projects for projects and phases, and $synatra-entity-comments for comments attached to tasks."
+  default_prompt: "Use $synatra-tasks for task and subtask reads or writes, $synatra-projects for project phases, and $synatra-entity-comments for comments attached to tasks."
 
 policy:
   allow_implicit_invocation: true
