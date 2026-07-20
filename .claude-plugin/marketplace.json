@@ -1,0 +1,16 @@
+{
+  "name": "synatra",
+  "owner": {
+    "name": "CirceAura",
+    "email": "support@synatra.app"
+  },
+  "description": "Synatra CRM and operations skills for assistant clients.",
+  "plugins": [
+    {
+      "name": "synatra",
+      "source": "./plugins/synatra",
+      "description": "Manage Synatra CRM, tasks, projects, communications, content, and operational context.",
+      "category": "Productivity"
+    }
+  ]
+}

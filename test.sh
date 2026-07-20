@@ -14,9 +14,9 @@ if [[ "$manifest_count" != "29" ]]; then
 fi
 
 test -x "$test_root/bin/synatra"
-test -x "$test_root/skills/shared/synatra-cli.sh"
+test -x "$test_root/skills/.shared/synatra-cli.sh"
 
-"$test_root/skills/shared/synatra-cli.sh" capabilities list --json | node -e '
+"$test_root/skills/.shared/synatra-cli.sh" capabilities list --json | node -e '
 let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => input += chunk);
@@ -29,5 +29,31 @@ process.stdin.on("end", () => {
   }
 });
 '
+
+node - "$repo_root" <<'NODE'
+const fs = require("node:fs");
+const path = require("node:path");
+const root = process.argv[2];
+const plugin = path.join(root, "plugins", "synatra");
+const codex = JSON.parse(fs.readFileSync(path.join(plugin, ".codex-plugin", "plugin.json"), "utf8"));
+const claude = JSON.parse(fs.readFileSync(path.join(plugin, ".claude-plugin", "plugin.json"), "utf8"));
+if (codex.name !== "synatra" || claude.name !== "synatra" || codex.version !== claude.version) {
+  throw new Error("Codex and Claude plugin identity/version mismatch");
+}
+for (const asset of [codex.interface.composerIcon, codex.interface.logo, codex.interface.logoDark]) {
+  if (!fs.existsSync(path.resolve(plugin, asset))) throw new Error(`Missing marketplace asset: ${asset}`);
+}
+for (const manifest of [
+  ".agents/plugins/marketplace.json",
+  ".claude-plugin/marketplace.json",
+]) {
+  JSON.parse(fs.readFileSync(path.join(root, manifest), "utf8"));
+}
+NODE
+
+if command -v claude >/dev/null 2>&1; then
+  claude plugin validate "$repo_root" >/dev/null
+  claude plugin validate "$repo_root/plugins/synatra" >/dev/null
+fi
 
 echo "Synatra skills clean-install smoke passed."

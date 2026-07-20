@@ -1,0 +1,20 @@
+{
+  "name": "synatra",
+  "interface": {
+    "displayName": "Synatra"
+  },
+  "plugins": [
+    {
+      "name": "synatra",
+      "source": {
+        "source": "local",
+        "path": "./plugins/synatra"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

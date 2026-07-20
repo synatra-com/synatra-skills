@@ -1,0 +1,45 @@
+{
+  "name": "synatra",
+  "version": "0.1.0",
+  "description": "Synatra operational skills for CRM, workspace directory, tasks, calendar, email, contacts, projects, forms, and context workflows.",
+  "author": {
+    "name": "CirceAura",
+    "url": "https://synatra.app"
+  },
+  "homepage": "https://synatra.app",
+  "repository": "https://git.circeaura.com/synatra/synatra-skills",
+  "license": "UNLICENSED",
+  "keywords": [
+    "synatra",
+    "crm",
+    "operations",
+    "productivity"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Synatra",
+    "shortDescription": "CRM and operations skills for Synatra.",
+    "longDescription": "Use Synatra skills to find workspace users and manage contacts, leads, projects, tasks, forms, content, email, Teams, calendar events, attachments, attention items, durable context, and daily briefings.",
+    "developerName": "CirceAura",
+    "category": "Productivity",
+    "capabilities": [
+      "CRM",
+      "Tasks",
+      "Directory",
+      "Email",
+      "Calendar",
+      "Teams",
+      "Context"
+    ],
+    "websiteURL": "https://synatra.app",
+    "defaultPrompt": [
+      "Give me my Synatra briefing.",
+      "Show what needs attention in Synatra.",
+      "Create a draft reply from Synatra email."
+    ],
+    "brandColor": "#0B1326",
+    "composerIcon": "./assets/synatra-logo-tile.png",
+    "logo": "./assets/synatra-logo-navy.png",
+    "logoDark": "./assets/synatra-logo-light.png"
+  }
+}

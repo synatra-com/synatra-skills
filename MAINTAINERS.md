@@ -1,12 +1,13 @@
 # Maintainers
 
-This repository is the public/shareable packaging repo for Synatra agent
-skills. It is not the primary product repository.
+This repository is the public/shareable Codex and Claude plugin marketplace
+for Synatra. It is not the primary product repository.
 
 ## Purpose
 
-The repo lets external users install Synatra skills into filesystem-based
-agents without cloning the full CirceAura product repository.
+The repo lets external users install the versioned Synatra plugin without
+cloning the full CirceAura product repository, while retaining a compatibility
+path for filesystem-only agents.
 
 Supported consumers:
 
@@ -17,19 +18,21 @@ Supported consumers:
 ## Source Of Truth
 
 The canonical skill sources live in the private CirceAura repository under
-`skills/synatra-*` and `skills/shared`. This repository contains a copied
-release bundle under `skills/`.
+`skills/synatra-*` and `skills/shared`. This repository contains a copied,
+self-contained release bundle under `plugins/synatra/`.
 
 Do **not** edit skills directly in this repo. Make skill changes in CirceAura
-first, then sync. The `skills/.sync-provenance.json` file records that this is a
-generated copy.
+first, then sync. The `plugins/synatra/skills/.sync-provenance.json` file
+records that this is a generated copy.
 
 The consumer folders are views over that bundle:
 
 ```text
-.agents/skills/     Codex-style view
-.claude/skills/     Claude Code-style view
-openclaw-skills/    OpenClaw-style view
+.agents/plugins/    Codex marketplace catalog
+.claude-plugin/     Claude marketplace catalog
+.agents/skills/     Codex compatibility view
+.claude/skills/     Claude compatibility view
+openclaw-skills/    OpenClaw compatibility view
 ```
 
 ## Update Workflow
@@ -46,18 +49,23 @@ bun run skills:sync
 bun run skills:validate
 bun run skills:test
 
-# 2. Copy the listed synatra-* skills into this repo and commit there
-bun run skills:sync:external
+# 2. Bump the plugin version once for the release
+bun run skills:version:synatra -- patch
 
-# 3. Push this repo (opt-in, remote-gated)
-bun run skills:sync:external --push
+# 3. Copy the complete package here for review without committing
+bun run skills:sync:external --target synatra --no-commit
+
+# 4. Validate this checkout, then commit and publish only after approval
+cd ../synatra-skills
+./test.sh
 ```
 
-`skills:sync:external` clean-copies each listed skill into `skills/<name>/`,
-copies the generated standalone CLI into `bin/synatra`, rebuilds all three
-consumer views, writes `skills/.sync-provenance.json`, and commits in this repo
-only if there are changes. `--push` then pushes to `origin/main`. Use
-`--no-commit` when the result needs local review first.
+`skills:sync:external` clean-copies each listed skill into
+`plugins/synatra/skills/`, copies both plugin manifests, both marketplace
+catalogs, the canonical logo assets, and the generated standalone CLI, then
+rebuilds all three compatibility views. It rejects substantive changes when
+the published manifest version has not changed. Push remains opt-in and must
+only happen after review.
 
 To add or drop a published skill, edit the `synatra.skills` list in CirceAura's
 `skills/external-targets.json` — not here.
@@ -79,7 +87,7 @@ Before pushing, run a local install smoke test:
 tmp="$(mktemp -d)"
 ./install.sh --dest "$tmp/codex-skills"
 find "$tmp/codex-skills" -maxdepth 2 -name SKILL.md | wc -l
-test -f "$tmp/codex-skills/shared/resolve-env.sh"
+test -f "$tmp/codex-skills/.shared/resolve-env.sh"
 test -x "$tmp/bin/synatra"
 "$tmp/bin/synatra" capabilities list --json >/dev/null
 "$tmp/codex-skills/synatra-tasks/scripts/synatra-tasks.sh" --help
@@ -89,7 +97,7 @@ test -x "$tmp/bin/synatra"
 Check executable modes:
 
 ```bash
-find skills -path '*/scripts/*.sh' -type f ! -perm -111 -print
+find plugins/synatra/skills -path '*/scripts/*.sh' -type f ! -perm -111 -print
 ```
 
 If that command prints any script paths, fix them with `chmod +x`.
@@ -120,7 +128,7 @@ that first clone. WSL has none of this restriction — symlinks just work.
 
 ### Update notifier
 
-`skills/shared/resolve-env.sh` ships a non-blocking update notifier that prints
+`plugins/synatra/skills/.shared/resolve-env.sh` ships a non-blocking update notifier that prints
 `[synatra-skills] update available — run: git -C <clone> pull` on stderr when
 the local clone is behind `origin/HEAD`. The probe runs at most once per 24h
 and never blocks the foreground command.
@@ -137,7 +145,9 @@ Override knobs (set in your shell rc):
 CI environments (`$CI`, `$GITHUB_ACTIONS`, `$GITLAB_CI`) auto-skip with no
 config. Authors editing this code in the CirceAura source repo also auto-skip
 — the notifier verifies the toplevel's origin actually points at a
-synatra-skills remote before running.
+synatra-skills remote before running. Native Codex and Claude plugin caches do
+not contain the marketplace repository's `.git` directory, so the Git notifier
+also skips there; native plugin update handling remains authoritative.
 
 ## Credential Notes
 

@@ -1,0 +1,19 @@
+{
+  "name": "synatra",
+  "version": "0.1.0",
+  "description": "Synatra operational skills for CRM, workspace directory, tasks, calendar, email, contacts, projects, forms, and context workflows.",
+  "author": {
+    "name": "CirceAura",
+    "email": "support@synatra.app",
+    "url": "https://synatra.app"
+  },
+  "homepage": "https://synatra.app",
+  "repository": "https://git.circeaura.com/synatra/synatra-skills",
+  "license": "UNLICENSED",
+  "keywords": [
+    "synatra",
+    "crm",
+    "operations",
+    "productivity"
+  ]
+}

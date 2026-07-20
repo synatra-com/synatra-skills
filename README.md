@@ -1,16 +1,17 @@
 # Synatra Skills
 
-This repository contains the Synatra assistant skills for agents that can
-load filesystem-based skills, including Codex, Claude Code, and OpenClaw.
+This repository is the official Synatra plugin marketplace for Codex and
+Claude Code. It also contains a compatibility installer for OpenClaw and other
+agents that load filesystem-based skills directly.
 
 > The skill IDs are now `synatra-*`. The helper scripts read current workspace
 > config and existing OpenClaw workspace entries for compatibility, so existing
 > credentials keep working.
 
 The canonical source is the `skills/` directory in the private CirceAura
-monorepo. This repo is a published copy. Consumer-specific folders are included
-as convenience views so agents can install from the layout they expect without
-maintaining separate copies.
+monorepo. The self-contained published package lives at `plugins/synatra/`.
+Consumer-specific folders are convenience views over that package rather than
+separate copies.
 
 Maintainers should read `MAINTAINERS.md` before changing this repository. It
 documents how this public bundle is synced from the private CirceAura assistant
@@ -19,31 +20,44 @@ skill sources and what validation should run before each push.
 ## Layout
 
 ```text
-skills/                 Canonical Synatra skills and shared helpers
-bin/synatra             Bundled standalone CLI used by the skills
-.agents/skills/         Codex-style view, linked to skills/
-.claude/skills/         Claude Code-style view, linked to skills/
-openclaw-skills/        OpenClaw-style view, linked to skills/
-install.sh              Local installer for Codex, Claude Code, or OpenClaw
+plugins/synatra/        Versioned Codex and Claude plugin package
+  skills/               Synatra skills plus hidden shared support
+  bin/synatra           Bundled standalone CLI used by the skills
+  assets/               Canonical Synatra marketplace artwork
+.agents/plugins/        Codex marketplace catalog
+.claude-plugin/         Claude marketplace catalog
+.agents/skills/         Compatibility view linked to the plugin skills
+.claude/skills/         Compatibility view linked to the plugin skills
+openclaw-skills/        OpenClaw view linked to the plugin skills
+install.sh              Compatibility installer for filesystem-only agents
 MAINTAINERS.md          Update workflow for this public bundle
-test.sh                 Clean-install and bundled-CLI smoke test
+test.sh                 Plugin, clean-install, and bundled-CLI smoke test
 ```
 
 ## Install
 
-Clone the repository, then install for the agent you use.
+Install the marketplace and plugin using your agent's native plugin manager.
 
 Codex:
 
 ```bash
-./install.sh --target codex
+codex plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git
+codex plugin add synatra@synatra
 ```
 
 Claude Code:
 
 ```bash
-./install.sh --target claude
+claude plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git
+claude plugin install synatra@synatra
 ```
+
+Restart the agent or begin a new session after installation or upgrade.
+
+### Compatibility installer
+
+Clone the repository and use `install.sh` only when the agent does not support
+native plugins or when testing the filesystem-only fallback.
 
 OpenClaw:
 
@@ -51,7 +65,7 @@ OpenClaw:
 ./install.sh --target openclaw
 ```
 
-Install to all default locations:
+Install loose skills to all legacy default locations:
 
 ```bash
 ./install.sh --target all
@@ -84,25 +98,25 @@ Validate a checkout before publishing with:
 
 ## Install From A Repo Path
 
-Agents that can install skills directly from a repo path can use the canonical
-paths under `skills/`. Always include `skills/shared` with any Synatra skill,
+Agents that can install skills directly from a repo path can use paths under
+`plugins/synatra/skills/`. Always include the hidden `.shared` support folder,
 because the shell helpers resolve workspace and API configuration through
-`shared/resolve-env.sh`.
+`.shared/resolve-env.sh`.
 
 For example, install Tasks with:
 
 ```text
-skills/synatra-tasks
-skills/shared
+plugins/synatra/skills/synatra-tasks
+plugins/synatra/skills/.shared
 ```
 
 Or install multiple skills from the same repository:
 
 ```text
-skills/synatra-tasks
-skills/synatra-calendar
-skills/synatra-email
-skills/shared
+plugins/synatra/skills/synatra-tasks
+plugins/synatra/skills/synatra-calendar
+plugins/synatra/skills/synatra-email
+plugins/synatra/skills/.shared
 ```
 
 ## Configure Access
@@ -129,7 +143,7 @@ Workspace config:
 After credentials are configured, list available workspaces with:
 
 ```bash
-~/.codex/skills/shared/synatra-env-list.sh
+~/.codex/skills/.shared/synatra-env-list.sh
 ```
 
 Use the equivalent installed path for Claude Code or OpenClaw if you installed

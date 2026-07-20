@@ -2,6 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+plugin_root="$repo_root/plugins/synatra"
 force="false"
 target="codex"
 custom_dest=""
@@ -10,7 +11,7 @@ usage() {
   cat <<'EOF'
 Usage: ./install.sh [--target codex|claude|openclaw|all] [--force] [--dest <skills-dir>]
 
-Installs the Synatra skills into a local agent skills directory.
+Compatibility installer for agents that cannot install the Synatra plugin.
 
 Options:
   --target <name>     Target agent. Defaults to codex.
@@ -48,7 +49,7 @@ default_dest_for_target() {
 
 install_to_dest() {
   local dest_root="$1"
-  local cli_source="$repo_root/bin/synatra"
+  local cli_source="$plugin_root/bin/synatra"
   local cli_dest="$(dirname "$dest_root")/bin/synatra"
   if [[ ! -f "$cli_source" ]]; then
     echo "Error: bundled Synatra CLI is missing at $cli_source." >&2
@@ -61,10 +62,15 @@ install_to_dest() {
 
   mkdir -p "$dest_root"
 
-  for source_dir in "$repo_root"/skills/synatra-* "$repo_root"/skills/shared; do
+  for source_dir in "$plugin_root"/skills/synatra-* "$plugin_root"/skills/.shared; do
     local name
     name="$(basename "$source_dir")"
     local dest_dir="$dest_root/$name"
+
+    if [[ "$name" == ".shared" && -e "$dest_root/shared" && "$force" == "true" ]]; then
+      rm -rf "$dest_root/shared"
+      echo "Removed legacy shared support -> $dest_root/shared"
+    fi
 
     if [[ -e "$dest_dir" ]]; then
       if [[ "$force" != "true" ]]; then
@@ -143,3 +149,4 @@ fi
 
 echo
 echo "Done. Restart or reload the target agent to pick up the Synatra skills."
+echo "For Codex or Claude Code, prefer the versioned Synatra marketplace plugin."
