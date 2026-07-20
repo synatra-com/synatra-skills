@@ -206,7 +206,6 @@ Validate a checkout before publishing with:
 - `synatra-projects`
 - `synatra-segments`
 - `synatra-social`
-- `synatra-task-write`
 - `synatra-tasks`
 - `synatra-teams`
 - `synatra-theme-builder`
