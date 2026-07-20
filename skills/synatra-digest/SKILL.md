@@ -6,7 +6,7 @@ metadata:
     "openclaw":
       {
         "emoji": "📰",
-        "requires": { "bins": ["curl", "jq"] },
+        "requires": { "bins": ["jq"] },
         "install":
           [
             {
@@ -22,6 +22,17 @@ metadata:
 ---
 
 # Synatra Digest Skill
+
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-digest --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
 Get a comprehensive, layered workspace digest for AI assistants. This skill provides four views: Completed (what happened), Pending (what needs attention), Upcoming (what's coming), and Strategic (project context).
 
@@ -40,48 +51,46 @@ When presenting digest output, use `data.meta.timezone`, `data.meta.localTime`, 
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
+After the shared preflight, use `--env <workspace>` to target the selected routing alias. `skills/shared/synatra-env-list.sh` only inspects cached aliases and cannot determine remote access.
 
-To see available workspaces: `skills/shared/synatra-env-list.sh`
+To inspect cached routing aliases only: `skills/shared/synatra-env-list.sh`. Use authoritative discovery from the shared preflight to determine available workspaces.
 
 ## Workspace Targeting
 
-All commands accept `--env <workspace>` to target a specific workspace:
-
-- **spider** (default, no flag needed) — SpiderGroup production workspace
-- `--env dev` — James's development workspace
-- `--env circeaurasupport` — CirceAura Support production workspace
+Every command requires `--env <workspace>`. Select the workspace from the
+user's request or ask before proceeding; never infer it from configured
+defaults. After authoritative discovery, set `SYNATRA_WORKSPACE` to the selected local routing alias for
+the examples below.
 
 Each workspace has its own API key, base URL, and webhook credentials configured in the `synatra-webhook` plugin config.
 
 ### When to Use Which Workspace
 
-- **spider** (default): SpiderGroup production data. Use for all normal operations.
-- **dev** (`--env dev`): Development workspace for testing and verification. Use when the user asks to "test on dev" or "check dev digest".
-- **circeaurasupport** (`--env circeaurasupport`): CirceAura Support production data.
+- Use an explicitly selected production workspace only for approved real-data operations.
+- Use an explicitly selected development workspace for testing and verification.
 
 ## Helper Script
 
 Use the bundled script for common operations:
 
 ```bash
-# Get full daily digest (production)
-skills/synatra-digest/scripts/synatra-digest.sh today
+# Get a daily digest from the explicitly selected workspace
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" today
 
 # Get briefing on dev
 skills/synatra-digest/scripts/synatra-digest.sh --env dev briefing
 
 # Get briefing for an explicit IANA timezone override
-skills/synatra-digest/scripts/synatra-digest.sh briefing --timezone Europe/London
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" briefing --timezone Europe/London
 
 # Get due items within 30 minutes
-skills/synatra-digest/scripts/synatra-digest.sh due --within 30
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" due --within 30
 
 # Get upcoming horizon for next 7 days
-skills/synatra-digest/scripts/synatra-digest.sh upcoming --days 7
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" upcoming --days 7
 
 # Mark reminder keys as notified (dedupe)
-skills/synatra-digest/scripts/synatra-digest.sh notified --keys "task:abc,meeting:def" --channel openclaw
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" notified --keys "task:abc,meeting:def" --channel openclaw
 ```
 
 ## Commands
@@ -91,7 +100,7 @@ skills/synatra-digest/scripts/synatra-digest.sh notified --keys "task:abc,meetin
 Get the full daily digest with all four layers:
 
 ```bash
-skills/synatra-digest/scripts/synatra-digest.sh today
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" today
 ```
 
 Returns:
@@ -111,7 +120,7 @@ Options:
 Get a concise briefing summary:
 
 ```bash
-skills/synatra-digest/scripts/synatra-digest.sh briefing
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" briefing
 ```
 
 Returns a condensed view with:
@@ -128,7 +137,7 @@ Options:
 Get items due within a time window:
 
 ```bash
-skills/synatra-digest/scripts/synatra-digest.sh due --within 30
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" due --within 30
 ```
 
 Returns items (tasks, meetings, SLAs) due within the specified minutes.
@@ -143,7 +152,7 @@ Options:
 Get the upcoming horizon view:
 
 ```bash
-skills/synatra-digest/scripts/synatra-digest.sh upcoming --days 7
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" upcoming --days 7
 ```
 
 Returns a day-by-day view of upcoming tasks, meetings, and flagged days.
@@ -157,7 +166,7 @@ Options:
 Mark reminder notification keys as delivered so future `due` calls can exclude already-sent items.
 
 ```bash
-skills/synatra-digest/scripts/synatra-digest.sh notified --keys "task:abc,meeting:def" --channel openclaw
+skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" notified --keys "task:abc,meeting:def" --channel openclaw
 ```
 
 Options:
@@ -170,10 +179,6 @@ Options:
 
 ### Get Full Digest
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/digest" | jq .
-```
 
 #### Query Parameters
 
@@ -187,10 +192,6 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ### Get Due Items
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/reminders/due?withinMinutes=30" | jq .
-```
 
 #### Query Parameters
 
@@ -203,16 +204,6 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ### Mark Notification Keys as Notified
 
-```bash
-curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  -H "Content-Type: application/json" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/reminders/notified" \
-  -d '{
-    "notificationKeys": ["task:abc", "meeting:def"],
-    "channel": "openclaw",
-    "expiresAfter": 86400000
-  }' | jq .
-```
 
 #### Request Fields
 
@@ -225,28 +216,9 @@ curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ### Example: What's my day look like?
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/digest?includeDetails=true" | jq '{
-    completed: .data.completed.summary,
-    pending: .data.pending.byUrgency,
-    today: .data.upcoming.horizon[0],
-    projects: .data.strategic.activeProjects | length
-  }'
-```
 
 ### Example: What's due in the next hour?
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/reminders/due?withinMinutes=60&minUrgency=soon" | jq '.data.items[] | {
-    type,
-    title,
-    minutesUntil,
-    urgency,
-    notificationText
-  }'
-```
 
 ## Response Structure
 
@@ -364,7 +336,7 @@ Error responses have format:
 {
   "error": {
     "code": "AUTHORIZATION_DENIED",
-    "message": "API key does not have permission: synatra:attention:read"
+    "message": "API key does not have permission: <generated-permission>"
   }
 }
 ```

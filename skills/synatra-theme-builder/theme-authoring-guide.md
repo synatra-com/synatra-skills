@@ -165,6 +165,13 @@ Standard blocks (`hero`, `richText`, `image`, `cta`, `gallery`, `form`, …) are
 always available and need no manifest entry; `supportedBlockTypes` /
 `customBlocks` are how you *add* block types.
 
+**Field `type` values** — each renders its own inspector control:
+
+`text`, `textarea`, `url`, `image`, `number`, `boolean`, `json`, `select`
+(needs `options`), `asset` (media picker — see §4.7 and use this for any
+uploaded media), and `array` (a repeater; needs `itemFields`, which may use any
+of the above except `array` — no nested arrays).
+
 ---
 
 ## 4. Authoring workflow
@@ -280,6 +287,61 @@ reference it from blocks:
 
 Data-driven icons (a different icon per card) still go inline — the sprite is
 only for the *repeated* glyph case.
+
+---
+
+### 4.7 Images & assets — use `type: "asset"`
+
+Uploaded media (logos, photos, background videos) lives in the tenant's CMS
+asset library. Assets have **no permanent public URL**: the editor preview mints
+a short-lived signed URL per asset, and publishing copies the blob into the
+site's R2 bucket at `/assets/<id><ext>`. The two are different URLs for the same
+asset, so a block must reference the asset *by id* and let the platform resolve
+the URL for the surface it is rendering on.
+
+`type: "asset"` is the supported mechanism. It renders a media picker in the
+inspector and writes **two** keys onto the surrounding object:
+
+| Key | Contains | Default |
+| --- | --- | --- |
+| `urlKey` | the resolved URL to render | `<key>Url` |
+| `assetIdKey` | the CMS asset id — this is what makes publish copy the blob | `<key>AssetId` |
+
+```jsonc
+{ "key": "logo", "label": "Logo", "type": "asset" }
+// → writes data.logoUrl (render this) + data.logoAssetId (declares the reference)
+```
+
+```astro
+{data?.logoUrl && <img src={data.logoUrl} alt="" />}
+```
+
+Override the defaults only to fit an existing data shape:
+
+```jsonc
+{ "key": "background", "label": "Background", "type": "asset",
+  "urlKey": "backgroundImageUrl", "assetIdKey": "backgroundImageAssetId" }
+```
+
+`asset` works at the top level and inside `array` → `itemFields`, so repeaters
+(team members, logo walls) can each carry their own image.
+
+**Always render `urlKey`, never rebuild the path by hand.** A hard-coded
+`/assets/<id>.png` happens to work today — it is the published R2 layout, and
+the platform copies any asset it finds referenced that way — but it is a bare
+string the platform can only infer, and it cannot be resolved to a signed URL
+the same way an id can. `assetIdKey` is the declaration that a publish will fail
+loudly on if it breaks; a URL typed into a plain `text` field is a guess that
+can only warn.
+
+> **Why this matters:** a `/assets/<id>` URL in a plain `text` field used to
+> render in the editor and 404 on the published site, because only `assetId` /
+> `*AssetId` keys made the publisher copy the blob. Both sides now collect both
+> forms, so this no longer breaks — but the id-bearing field is still the only
+> reference the platform can verify.
+
+Assets referenced only by external absolute URL (`https://cdn.example.com/x.png`)
+are left untouched and never copied — they stay hotlinked to their origin.
 
 ---
 

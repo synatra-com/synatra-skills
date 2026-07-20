@@ -6,7 +6,7 @@ metadata:
     "openclaw":
       {
         "emoji": "📝",
-        "requires": { "bins": ["curl", "jq"] },
+        "requires": { "bins": ["jq"] },
         "install":
           [
             {
@@ -23,21 +23,31 @@ metadata:
 
 # Synatra Forms Skill
 
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-forms --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+
 Create, manage, publish, and query forms and submissions in Synatra through the HTTP API.
 
 ## Configuration
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
+After the shared preflight, use `--env <workspace>` to target the selected routing alias. `skills/shared/synatra-env-list.sh` only inspects cached aliases and cannot determine remote access.
 
 ## Workspace Targeting
 
-All commands accept `--env <workspace>` to target a specific workspace:
-
-- **spider** (default, no flag needed) — SpiderGroup production workspace
-- `--env dev` — James's development workspace
-- `--env circeaurasupport` — CirceAura Support production workspace
+Every command requires `--env <workspace>`. Select the workspace from the
+user's request or ask before proceeding; never infer it from configured
+defaults. After authoritative discovery, set `SYNATRA_WORKSPACE` to the selected local routing alias for
+the examples below.
 
 Each workspace has its own API key in the shared assistant workspace config.
 
@@ -47,41 +57,41 @@ Use the bundled script for common operations:
 
 ```bash
 # List all forms
-skills/synatra-forms/scripts/synatra-forms.sh list
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" list
 
 # List published forms only
-skills/synatra-forms/scripts/synatra-forms.sh list --published
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" list --published
 
 # Get form details (use UUID from list output)
-skills/synatra-forms/scripts/synatra-forms.sh get <form-uuid>
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" get <form-uuid>
 
 # Create a simple one-step form
-skills/synatra-forms/scripts/synatra-forms.sh create --name "Feedback Form" --steps-json '[{"id":"step1","title":"Your Feedback","position":0,"fields":[{"id":"name","type":"text","label":"Your Name","required":true},{"id":"email","type":"email","label":"Email","required":true},{"id":"message","type":"textarea","label":"Message","required":true}]}]'
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --name "Feedback Form" --steps-json '[{"id":"step1","title":"Your Feedback","position":0,"fields":[{"id":"name","type":"text","label":"Your Name","required":true},{"id":"email","type":"email","label":"Email","required":true},{"id":"message","type":"textarea","label":"Message","required":true}]}]'
 
 # Create a form from a JSON file
-skills/synatra-forms/scripts/synatra-forms.sh create --name "Event Registration" --steps-file ./my-form-steps.json
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --name "Event Registration" --steps-file ./my-form-steps.json
 
 # Update a form
-skills/synatra-forms/scripts/synatra-forms.sh update <form-uuid> --name "Updated Form Name"
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confirm yes update <form-uuid> --name "Updated Form Name"
 
 # Publish a form (makes it publicly accessible)
-skills/synatra-forms/scripts/synatra-forms.sh publish <form-uuid>
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confirm yes publish <form-uuid>
 
 # Unpublish a form
-skills/synatra-forms/scripts/synatra-forms.sh unpublish <form-uuid>
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confirm yes unpublish <form-uuid>
 
 # Delete a form (soft delete)
-skills/synatra-forms/scripts/synatra-forms.sh delete <form-uuid>
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confirm yes delete <form-uuid>
 
 # List submissions for a form
-skills/synatra-forms/scripts/synatra-forms.sh responses <form-uuid>
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" responses <form-uuid>
 
 # Get a single submission
-skills/synatra-forms/scripts/synatra-forms.sh response <response-uuid>
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" response <response-uuid>
 
 # All commands support --env for workspace targeting
 skills/synatra-forms/scripts/synatra-forms.sh --env dev list
-skills/synatra-forms/scripts/synatra-forms.sh --env dev create --name "Test Form" --steps-file ./steps.json
+skills/synatra-forms/scripts/synatra-forms.sh --env dev --confirm yes create --name "Test Form" --steps-file ./steps.json
 ```
 
 ## Operations
@@ -90,10 +100,6 @@ skills/synatra-forms/scripts/synatra-forms.sh --env dev create --name "Test Form
 
 Query forms with optional filters:
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/forms?limit=20" | jq .
-```
 
 #### Filter Parameters
 
@@ -108,10 +114,6 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 Retrieve a single form with full configuration and backend-owned delivery metadata:
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/forms/{uuid}" | jq .
-```
 
 Key blocks returned by `get <form-uuid>`:
 
@@ -146,69 +148,16 @@ Use these API-owned blocks instead of reconstructing live URLs, embed code, subm
 Examples:
 
 ```bash
-skills/synatra-forms/scripts/synatra-forms.sh get <form-uuid> | jq '.delivery'
-skills/synatra-forms/scripts/synatra-forms.sh get <form-uuid> | jq '.submission'
-skills/synatra-forms/scripts/synatra-forms.sh get <form-uuid> | jq '.publication'
-skills/synatra-forms/scripts/synatra-forms.sh get <form-uuid> | jq '.schema.steps[].fields[] | {id, label, storageMode}'
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" get <form-uuid> | jq '.delivery'
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" get <form-uuid> | jq '.submission'
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" get <form-uuid> | jq '.publication'
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" get <form-uuid> | jq '.schema.steps[].fields[] | {id, label, storageMode}'
 ```
 
 ### Create Form
 
 Create a new form with multi-step configuration:
 
-```bash
-curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  -H "Content-Type: application/json" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/forms" \
-  -d '{
-    "name": "Customer Feedback",
-    "description": "Collect customer feedback",
-    "type": "multi-step",
-    "steps": [
-      {
-        "id": "step1",
-        "title": "About You",
-        "position": 0,
-        "fields": [
-          {
-            "id": "name",
-            "type": "text",
-            "label": "Full Name",
-            "required": true,
-            "placeholder": "Enter your name"
-          },
-          {
-            "id": "email",
-            "type": "email",
-            "label": "Email Address",
-            "required": true
-          }
-        ]
-      },
-      {
-        "id": "step2",
-        "title": "Your Feedback",
-        "position": 1,
-        "fields": [
-          {
-            "id": "rating",
-            "type": "select",
-            "label": "How would you rate us?",
-            "required": true,
-            "options": ["Excellent", "Good", "Average", "Poor"]
-          },
-          {
-            "id": "comments",
-            "type": "textarea",
-            "label": "Additional Comments",
-            "required": false,
-            "placeholder": "Tell us more..."
-          }
-        ]
-      }
-    ]
-  }' | jq .
-```
 
 #### Create Parameters
 
@@ -290,15 +239,6 @@ curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 Update an existing form (partial update):
 
-```bash
-curl -s -X PATCH -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  -H "Content-Type: application/json" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/forms/{uuid}" \
-  -d '{
-    "name": "Updated Form Name",
-    "description": "Updated description"
-  }' | jq .
-```
 
 #### Update Parameters
 
@@ -316,10 +256,6 @@ curl -s -X PATCH -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 Make a form publicly accessible. Increments the version number and syncs to Azure for public hosting:
 
-```bash
-curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/forms/{uuid}/publish" | jq .
-```
 
 Returns: `{ id, version, publishedAt }`
 
@@ -327,10 +263,6 @@ Returns: `{ id, version, publishedAt }`
 
 Remove public access for a form:
 
-```bash
-curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/forms/{uuid}/unpublish" | jq .
-```
 
 Returns: `{ id, isPublished: false }`
 
@@ -338,19 +270,11 @@ Returns: `{ id, isPublished: false }`
 
 Soft delete a form:
 
-```bash
-curl -s -X DELETE -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/forms/{uuid}" | jq .
-```
 
 ### List Form Responses
 
 Query submissions for a form:
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/forms/{uuid}/responses?limit=20" | jq .
-```
 
 #### Response Filter Parameters
 
@@ -365,28 +289,14 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 Retrieve a single submission with full detail:
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/forms/{formUuid}/responses/{responseUuid}" | jq .
-```
 
 Returns: responseData, responseBreakdown, stepResponses, UTM data, referrer, contact/lead linkage, etc.
 
 ## Approval Workflow
 
-Write operations go through the Assistant Gateway with risk-based approval:
-
-| Action | Risk Tier | Approval Status |
-|--------|-----------|-----------------|
-| `forms.list` | read | Auto-accepted |
-| `forms.get` | read | Auto-accepted |
-| `forms.responses.list` | read | Auto-accepted |
-| `forms.responses.get` | read | Auto-accepted |
-| `forms.create` | `low_write` | Auto-accepted |
-| `forms.update` | `low_write` | Auto-accepted |
-| `forms.publish` | `low_write` | Auto-accepted |
-| `forms.unpublish` | `low_write` | Auto-accepted |
-| `forms.delete` | `high_write` | **Requires review** |
+Read the generated reference for each operation's current approval policy.
+Regardless of server policy, obtain user approval and pass `--confirm yes` for
+every write or delete. Preserve any server-side approval challenge.
 
 ## Common Use Cases
 
@@ -397,29 +307,29 @@ Write operations go through the Assistant Gateway with risk-based approval:
 
 ```bash
 # Create
-skills/synatra-forms/scripts/synatra-forms.sh create --name "Customer Feedback" --steps-json '[{"id":"s1","title":"Feedback","position":0,"fields":[{"id":"name","type":"text","label":"Name","required":true},{"id":"email","type":"email","label":"Email","required":true},{"id":"rating","type":"select","label":"Rating","required":true,"options":["5 - Excellent","4 - Good","3 - Average","2 - Poor","1 - Terrible"]},{"id":"feedback","type":"textarea","label":"Comments","required":false}]}]'
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --name "Customer Feedback" --steps-json '[{"id":"s1","title":"Feedback","position":0,"fields":[{"id":"name","type":"text","label":"Name","required":true},{"id":"email","type":"email","label":"Email","required":true},{"id":"rating","type":"select","label":"Rating","required":true,"options":["5 - Excellent","4 - Good","3 - Average","2 - Poor","1 - Terrible"]},{"id":"feedback","type":"textarea","label":"Comments","required":false}]}]'
 
 # Publish (use the returned form ID)
-skills/synatra-forms/scripts/synatra-forms.sh publish <form-uuid>
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confirm yes publish <form-uuid>
 ```
 
 ### "What forms do we have?"
 
 ```bash
-skills/synatra-forms/scripts/synatra-forms.sh list
-skills/synatra-forms/scripts/synatra-forms.sh list --published  # Only published forms
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" list
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" list --published  # Only published forms
 ```
 
 ### "How many submissions did the contact form get?"
 
 ```bash
-skills/synatra-forms/scripts/synatra-forms.sh responses <form-uuid>
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" responses <form-uuid>
 ```
 
 ### "Create an event registration form"
 
 ```bash
-skills/synatra-forms/scripts/synatra-forms.sh create --name "Event Registration" --steps-json '[
+skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --name "Event Registration" --steps-json '[
   {"id":"s1","title":"Personal Details","position":0,"fields":[
     {"id":"name","type":"text","label":"Full Name","required":true},
     {"id":"email","type":"email","label":"Email","required":true},
@@ -459,8 +369,6 @@ Error responses have format:
 
 ## Security
 
-- Read operations require the `synatra:forms:read` permission
-- Write operations require the `synatra:forms:write` permission
-- Operations are scoped to the tenant associated with the API key
-- Cross-tenant access is blocked
-- Delete is soft delete — data recovery is possible
+Use the generated reference for exact permissions. Operations are scoped to the
+workspace credential; never substitute a tenant or workspace inferred from a
+default. Delete is soft delete, but still requires explicit approval.

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Synatra Capabilities"
+  short_description: "Inspect operations, permissions, and skill ownership"
+  default_prompt: "Use $synatra-capabilities to explain which Synatra operations are available, which permissions they require, and which skill owns them."
+
+policy:
+  allow_implicit_invocation: true

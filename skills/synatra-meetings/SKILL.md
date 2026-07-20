@@ -6,7 +6,7 @@ metadata:
     "openclaw":
       {
         "emoji": "🤝",
-        "requires": { "bins": ["curl", "jq"] },
+        "requires": { "bins": ["jq"] },
         "install":
           [
             {
@@ -22,6 +22,17 @@ metadata:
 ---
 
 # CRM Meetings
+
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-meetings --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
 This skill manages **CRM meetings** CRM meeting records — the records that capture the business significance of a conversation: subject, transcript, action items emitted by AI recorders, CRM links to contacts/companies/deals/projects, outcome, and the open loops detected from the transcript.
 
@@ -72,66 +83,29 @@ Run from the repository root:
 
 ```bash
 # Read CRM meetings
-skills/synatra-meetings/scripts/synatra-meetings.sh list
-skills/synatra-meetings/scripts/synatra-meetings.sh list --pipeline-id PIPELINE-ID --stage-id STAGE-ID
-skills/synatra-meetings/scripts/synatra-meetings.sh upcoming
-skills/synatra-meetings/scripts/synatra-meetings.sh get <meetingId>
-skills/synatra-meetings/scripts/synatra-meetings.sh loops list <meetingId>
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" list
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" list --pipeline-id PIPELINE-ID --stage-id STAGE-ID
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" upcoming
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" get <meetingId>
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" loops list <meetingId>
 
 # Write CRM meetings (--confirm yes required)
-skills/synatra-meetings/scripts/synatra-meetings.sh create \
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" --confirm yes create \
   --subject "Acme intro call" --start 2026-05-09T14:00:00Z --end 2026-05-09T14:30:00Z \
   --transcript "James: ...\nAcme: ..." --company-id <id> --confirm yes
-skills/synatra-meetings/scripts/synatra-meetings.sh attach-transcript <meetingId> --transcript-file ./call.txt --confirm yes
-skills/synatra-meetings/scripts/synatra-meetings.sh update <meetingId> --outcome "held" --confirm yes
-skills/synatra-meetings/scripts/synatra-meetings.sh cancel <meetingId> --confirm yes
-skills/synatra-meetings/scripts/synatra-meetings.sh delete <meetingId> --confirm yes
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" attach-transcript <meetingId> --transcript-file ./call.txt --confirm yes
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" update <meetingId> --outcome "held" --confirm yes
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" cancel <meetingId> --confirm yes
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" delete <meetingId> --confirm yes
 
 # Open loop verbs (--confirm yes required)
-skills/synatra-meetings/scripts/synatra-meetings.sh loops promote <loopId> --confirm yes
-skills/synatra-meetings/scripts/synatra-meetings.sh loops resolve <loopId> --confirm yes
-skills/synatra-meetings/scripts/synatra-meetings.sh loops snooze <loopId> --until 2026-05-15T09:00:00Z --confirm yes
-skills/synatra-meetings/scripts/synatra-meetings.sh loops dismiss <loopId> --confirm yes
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" loops promote <loopId> --confirm yes
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" loops resolve <loopId> --confirm yes
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" loops snooze <loopId> --until 2026-05-15T09:00:00Z --confirm yes
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" loops dismiss <loopId> --confirm yes
 ```
 
-## Endpoints
-
-### Read
-
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/api/v1/synatra/meetings` | Filters: `status`, `outcome`, `contactId`, `companyId`, `dealId`, `projectId`, `leadId`, `ownerId`, `lifecyclePipelineId`, `lifecycleStageId`, `startAfter`, `startBefore`, `searchTerm`, `limit`, `cursor` |
-| GET | `/api/v1/synatra/meetings/upcoming` | `?limit`, `?ownerId` |
-| GET | `/api/v1/synatra/meetings/:id` | Full record incl. `body` (transcript) and `metadata` (vendor action items) |
-| GET | `/api/v1/synatra/meetings/:id/loops` | Open loops derived from this meeting, with `status`, `promotedToTaskId`, `actionIndex`, `actionText` |
-
-### Write
-
-| Method | Path | Notes |
-|---|---|---|
-| POST | `/api/v1/synatra/meetings` | Body accepts `subject`/`title`, `startTime`/`startAt`, `endTime`/`endAt`, `body`/`description` (transcript), `bodyHtml`, `location`, `meetingUrl`, `outcome`, `calendarEventId`, `contactId`/`companyId`/`dealId`/`projectId`/`leadId`, `ownerId`, `priority`, `tags`, `metadata`, `source` (default `"api"` — the skill sends `"luna"`), `externalId`. Setting `calendarEventId` on create flips the back-pointer (`crmEnabled` + `crmMeetingId`) on the matching calendar event. |
-| PATCH | `/api/v1/synatra/meetings/:id` | Same fields. Updates that change `body` or `metadata` re-trigger the meeting downstream processing pipeline (open-loop detection from transcript and from action items). |
-| POST | `/api/v1/synatra/meetings/:id/cancel` | Body: `{ reason? }`. Sets status to `cancelled`. |
-| DELETE | `/api/v1/synatra/meetings/:id` | Soft delete. |
-
-### Open loops
-
-| Method | Path | Notes |
-|---|---|---|
-| POST | `/api/v1/synatra/openloops/:loopId/promote` | Body: `{ title?, dueDate?, priority?, category?, projectId?, assigneeUserId? }`. Creates a canonical task linked back to the loop; loop status becomes `promoted`. Idempotent if already promoted. |
-| POST | `/api/v1/synatra/openloops/:loopId/resolve` | Body: `{ reason? }`. Marks loop `resolved` (done, no task needed). |
-| POST | `/api/v1/synatra/openloops/:loopId/snooze` | Body: `{ until }` (epoch ms or ISO datetime). Marks loop `snoozed`. |
-| POST | `/api/v1/synatra/openloops/:loopId/dismiss` | No body. Marks loop `dismissed` (false positive / not relevant). |
 
 ## Meeting IDs
 
 Use the `id` UUID returned in list/get responses for the path `<meetingId>`. The human-readable `meetingId` (e.g. `MTG-1715000000000`) is for display. Don't pass vendor-side IDs (Read.ai sessionId, Outlook event GUID) into the Synatra URL.
-
-## Permissions
-
-- `synatra:meetings:read` — list / get / upcoming / loops
-- `synatra:meetings:write` — create / update / cancel / delete
-- `synatra:attention:read` — listing the meeting's loops
-- `synatra:attention:write` — promote / resolve / snooze / dismiss
-
-When `promote` creates a task, the API key must additionally have access to the underlying task creation path — `requireSynatraTenantAccessForUserId` enforces tenant membership; standard task permissions are not separately required.

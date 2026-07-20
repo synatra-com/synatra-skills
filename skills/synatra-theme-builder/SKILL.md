@@ -168,7 +168,7 @@ Two guards make the first publish correct:
   `packageCompiledStatus === "ready"` *for the current package* before it calls
   publish, and aborts with a clear error if the compile fails. You no longer need
   to watch the status by hand on the publish path.
-- The publish endpoint is also guarded server-side: `POST /sites/{id}/publish`
+- The generated CMS publish operation is also guarded server-side.
   rejects with `409 COMPILE_NOT_READY` (retryable) — or `409 THEME_COMPILE_FAILED`
   — when the site's active theme isn't compiled-and-ready for its current package,
   so the editor "Publish" button and the `synatra-cms` skill can't snapshot a
@@ -214,14 +214,9 @@ publish path is not enough. `apply-seed` validates every custom block against
 the site's **active** theme (`assertBlockTypeAllowedForSite`), and
 `sync-theme --site … --publish` snapshots whatever theme the site is bound to.
 So you must re-point the site at your new theme first. There is **no wrapper
-script** for this; use the `synatra-cms` `PATCH /sites/{siteId}` route (the only
+script** for this; use the `synatra-cms` site-update operation (the only
 way to set the site→theme binding — the seed manifest has no `themeId` field):
 
-```bash
-curl -X PATCH -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
-  -d '{"themeId":"<new-theme-id>"}' \
-  "$BASE/api/v1/synatra/cms/sites/<siteId>"
-```
 
 **Ordering trap.** `PATCH {themeId}` is rejected
 (`assertThemeSupportsExistingSiteBlocks`) while the site still holds **custom**
@@ -229,8 +224,8 @@ blocks the new theme doesn't declare — which the old theme's pages always do.
 The guard *skips deleted pages*, so the clean sequence is:
 
 1. `sync-theme --theme <slug> --publish none` — creates + compiles the new theme; note its theme id.
-2. `DELETE /sites/{id}/pages/{pageId}` for each existing page (tombstones the old custom blocks). Standard/theme-agnostic blocks don't need this.
-3. `PATCH /sites/{id}` `{ "themeId": "<new-theme-id>" }`.
+2. Use the generated CMS page-delete operation for each existing page (tombstones the old custom blocks). Standard/theme-agnostic blocks don't need this.
+3. Use the generated CMS site-update operation with the new theme ID.
 4. `apply-seed --wipe` — custom blocks now validate against the new active theme.
 5. `sync-theme --theme <slug> --site <id> --publish preview`.
 

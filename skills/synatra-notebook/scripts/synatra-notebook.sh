@@ -2,8 +2,8 @@
 #
 # Synatra Notebook CLI Helper
 #
-# Supports notebook item list/get/create/update, markdown body access,
-# and CRM entity linking through the Synatra external REST API.
+# Supports notebook item list/get/create/update, hierarchy operations,
+# markdown body access, and CRM entity linking through the Synatra external REST API.
 # Write calls send X-Run-Id and log approval challenges for webhook correlation.
 #
 
@@ -15,6 +15,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR_PHYSICAL}/../../.." && pwd -P)"
 
 RESOLVE_ENV_CANDIDATES=(
   "${SCRIPT_DIR_PHYSICAL}/../../shared/resolve-env.sh"
+  "${SCRIPT_DIR_PHYSICAL}/../../.shared/resolve-env.sh"
   "${REPO_ROOT}/skills/shared/resolve-env.sh"
   "${SCRIPT_DIR}/../../shared/resolve-env.sh"
   "${REPO_ROOT}/openclaw-skills/shared/resolve-env.sh"
@@ -57,6 +58,8 @@ Commands:
   markdown <notebookId>           Read markdown for a notebook item
   create                          Create a notebook item
   update <notebookId>             Update notebook item metadata
+  move <notebookId>               Move an item under a parent or back to the root
+  create-children <parentId>      Create resumable nested child pages from JSON
   set-markdown <notebookId>       Replace markdown for a document-backed notebook item
   link-entity <notebookId>        Link a notebook item to a CRM entity
 
@@ -88,6 +91,7 @@ create Options:
   --entity-id <id>
   --source-asset-id <id>          Repeatable
   --source-asset-ids <csv>        Comma-separated alternative
+  --parent-id <notebookId>        Create as a child of an accessible Notebook item
 
 update Options:
   --title <text>
@@ -96,6 +100,18 @@ update Options:
   --status <status>
   --tag <value>                   Repeatable
   --tags <csv>                    Comma-separated alternative
+
+move Options:
+  --parent-id <notebookId>        New accessible parent
+  --root                          Move back to the Notebook root
+  --sort-order <value>            Optional lexicographic sibling order
+
+create-children Options:
+  --pages-file <path>             JSON array of child page definitions
+  --pages-json <json>             Inline JSON array alternative
+  --request-id <value>            Stable retry key (required)
+  --no-append-missing-links       Do not append links that replace no parent text
+  --link-section-title <text>     Heading used for appended links
 
 set-markdown Options:
   --file <path>                   Markdown file path
@@ -114,7 +130,11 @@ Examples:
   synatra-notebook.sh markdown NOTEBOOK-ID
   synatra-notebook.sh create --title "March social idea" --content-type content_idea
   synatra-notebook.sh create --title "Launch memo" --markdown-file ./memo.md
+  synatra-notebook.sh create --title "Launch script" --markdown-file ./script.md --parent-id PARENT-ID
   synatra-notebook.sh update NOTEBOOK-ID --title "Updated title" --status archived --tag launch
+  synatra-notebook.sh move NOTEBOOK-ID --parent-id NEW-PARENT-ID
+  synatra-notebook.sh move NOTEBOOK-ID --root
+  synatra-notebook.sh create-children PARENT-ID --pages-file ./child-pages.json --request-id launch-children-v1
   synatra-notebook.sh set-markdown NOTEBOOK-ID --file ./updated.md --expected-version 3 --conflict-strategy reject
   synatra-notebook.sh link-entity NOTEBOOK-ID --entity-type contact --entity-id CONTACT-ID
 USAGE
@@ -355,6 +375,7 @@ command_create() {
   local entity_type=""
   local entity_id=""
   local source_asset_ids_csv=""
+  local parent_id=""
   local payload='{}'
 
   while [[ $# -gt 0 ]]; do
@@ -372,6 +393,7 @@ command_create() {
       --entity-id) entity_id="$2"; shift 2 ;;
       --source-asset-id) payload=$(append_array_value "$payload" "sourceAssetIds" "$2"); shift 2 ;;
       --source-asset-ids) source_asset_ids_csv="$2"; shift 2 ;;
+      --parent-id) parent_id="$2"; shift 2 ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
   done
@@ -405,9 +427,105 @@ command_create() {
   payload=$(add_string_field "$payload" "entityType" "$entity_type")
   payload=$(add_string_field "$payload" "entityId" "$entity_id")
   payload=$(merge_csv_into_array "$payload" "sourceAssetIds" "$source_asset_ids_csv")
+  payload=$(add_string_field "$payload" "parentContentItemId" "$parent_id")
 
   request_json "POST" "${BASE_URL}/api/v1/synatra/notebook/items" "$payload" "true"
   print_or_fail "create"
+}
+
+command_move() {
+  local notebook_id="${1:-}"
+  shift || true
+  if [[ -z "$notebook_id" ]]; then
+    echo "Error: notebookId is required" >&2
+    exit 1
+  fi
+
+  local parent_id=""
+  local move_to_root=0
+  local sort_order=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --parent-id) parent_id="$2"; shift 2 ;;
+      --root) move_to_root=1; shift ;;
+      --sort-order) sort_order="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  if [[ -n "$parent_id" && $move_to_root -eq 1 ]]; then
+    echo "Error: use only one of --parent-id or --root" >&2
+    exit 1
+  fi
+  if [[ -z "$parent_id" && $move_to_root -eq 0 ]]; then
+    echo "Error: one of --parent-id or --root is required" >&2
+    exit 1
+  fi
+
+  local payload
+  if [[ $move_to_root -eq 1 ]]; then
+    payload='{"parentContentItemId":null}'
+  else
+    payload=$(jq -n --arg parent "$parent_id" '{parentContentItemId:$parent}')
+  fi
+  payload=$(add_string_field "$payload" "sortOrder" "$sort_order")
+
+  request_json "POST" "${BASE_URL}/api/v1/synatra/notebook/items/${notebook_id}/move" "$payload" "true"
+  print_or_fail "move"
+}
+
+command_create_children() {
+  local parent_id="${1:-}"
+  shift || true
+  if [[ -z "$parent_id" ]]; then
+    echo "Error: parent notebookId is required" >&2
+    exit 1
+  fi
+
+  local pages_file=""
+  local pages_json=""
+  local request_id=""
+  local append_missing_links=true
+  local link_section_title=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --pages-file) pages_file="$2"; shift 2 ;;
+      --pages-json) pages_json="$2"; shift 2 ;;
+      --request-id) request_id="$2"; shift 2 ;;
+      --no-append-missing-links) append_missing_links=false; shift ;;
+      --link-section-title) link_section_title="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  if [[ -n "$pages_file" && -n "$pages_json" ]]; then
+    echo "Error: use only one of --pages-file or --pages-json" >&2
+    exit 1
+  fi
+  if [[ -z "$pages_file" && -z "$pages_json" ]]; then
+    echo "Error: one of --pages-file or --pages-json is required" >&2
+    exit 1
+  fi
+  if [[ -n "$pages_file" ]]; then
+    pages_json=$(read_file_content "$pages_file")
+  fi
+  if ! printf '%s' "$pages_json" | jq -e 'type == "array" and length >= 1 and length <= 30' >/dev/null; then
+    echo "Error: pages input must be a JSON array containing 1 to 30 entries" >&2
+    exit 1
+  fi
+
+  if [[ -z "$request_id" ]]; then
+    echo "Error: --request-id is required so retries cannot create duplicate child pages" >&2
+    exit 1
+  fi
+  local payload
+  payload=$(jq -n \
+    --arg requestId "$request_id" \
+    --argjson pages "$pages_json" \
+    --argjson appendMissingLinks "$append_missing_links" \
+    '{requestId:$requestId,pages:$pages,appendMissingLinks:$appendMissingLinks}')
+  payload=$(add_string_field "$payload" "linkSectionTitle" "$link_section_title")
+
+  request_json "POST" "${BASE_URL}/api/v1/synatra/notebook/items/${parent_id}/nested-pages" "$payload" "true"
+  print_or_fail "create-children"
 }
 
 command_update() {
@@ -549,6 +667,14 @@ case "${1:-}" in
   update)
     shift
     command_update "$@"
+    ;;
+  move)
+    shift
+    command_move "$@"
+    ;;
+  create-children)
+    shift
+    command_create_children "$@"
     ;;
   set-markdown)
     shift

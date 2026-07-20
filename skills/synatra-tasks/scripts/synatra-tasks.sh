@@ -2,8 +2,8 @@
 #
 # Synatra Tasks CLI Helper
 #
-# A convenience script for querying and managing Synatra tasks, projects,
-# subtasks, and comments. Read commands run unguarded; write commands (create,
+# A legacy convenience script for querying and managing Synatra tasks and
+# subtasks. Read commands run unguarded; write commands (create,
 # update, complete, delete) require --confirm yes. Supports multi-workspace
 # targeting via --env flag.
 #
@@ -17,6 +17,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR_PHYSICAL}/../../.." && pwd -P)"
 
 RESOLVE_ENV_CANDIDATES=(
   "${SCRIPT_DIR_PHYSICAL}/../../shared/resolve-env.sh"
+  "${SCRIPT_DIR_PHYSICAL}/../../.shared/resolve-env.sh"
   "${REPO_ROOT}/skills/shared/resolve-env.sh"
   "${SCRIPT_DIR}/../../shared/resolve-env.sh"
   "${REPO_ROOT}/openclaw-skills/shared/resolve-env.sh"
@@ -40,6 +41,11 @@ source "${RESOLVE_ENV_SH}"
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
 
+if [[ -z "$ENV_ARG" && "${1:-}" != "-h" && "${1:-}" != "--help" && "${1:-}" != "help" ]]; then
+  echo "Error: select the intended workspace explicitly with --env <workspace>" >&2
+  exit 1
+fi
+
 # The shared resolver selects the dedicated CLI for every compatible
 # catalog-backed request and activates the legacy transport only for a route
 # that cannot be resolved locally.
@@ -56,8 +62,6 @@ Commands (read):
   list              List tasks with optional filters
   get <id|number>   Get full task details (UUID from list, or entity number e.g. TASK-0345)
   subtasks <id|number>  Get subtasks for a task (UUID or entity number)
-  comments <id|number>  Get comments for a task (UUID or entity number)
-  projects          List projects
 
 Commands (write — require --confirm yes):
   create            Create a task (--project + --title required)
@@ -99,24 +103,6 @@ List Options:
   --sort-order <dir>   Sort direction (asc|desc)
   --limit <n>          Max results (default: 50)
   --offset <n>         Pagination offset (default: 0)
-
-Project List Options (`projects` command):
-  --owner-id <id>      Filter by project owner
-  --contact-id <id>    Filter by linked contact
-  --contact-empty | --contact-not-empty
-  --company-id <id>    Filter by linked company
-  --company-empty | --company-not-empty
-  --deal-id <id>       Filter by linked deal
-  --deal-empty | --deal-not-empty
-  --parent-project-id <id>
-  --parent-empty | --parent-not-empty
-  --pipeline-id <id>   Filter by lifecycle pipeline
-  --stage-id <id>      Filter by lifecycle stage
-  --search <term>
-  --sort-by <field>
-  --sort-order <asc|desc>
-  --limit <n>
-  --offset <n>
 
 Write Options (create / update):
   --title <s>          Task title (required for create)
@@ -205,8 +191,6 @@ Commands (read):
   list              List tasks with optional filters
   get <id|number>   Get full task details (UUID from list, or entity number e.g. TASK-0345)
   subtasks <id|number>  Get subtasks for a task (UUID or entity number)
-  comments <id|number>  Get comments for a task (UUID or entity number)
-  projects          List projects
 
 Commands (write — require --confirm yes):
   create            Create a task (--project + --title required)
@@ -249,24 +233,6 @@ List Options:
   --limit <n>          Max results (default: 50)
   --offset <n>         Pagination offset (default: 0)
 
-Project List Options (`projects` command):
-  --owner-id <id>      Filter by project owner
-  --contact-id <id>    Filter by linked contact
-  --contact-empty | --contact-not-empty
-  --company-id <id>    Filter by linked company
-  --company-empty | --company-not-empty
-  --deal-id <id>       Filter by linked deal
-  --deal-empty | --deal-not-empty
-  --parent-project-id <id>
-  --parent-empty | --parent-not-empty
-  --pipeline-id <id>   Filter by lifecycle pipeline
-  --stage-id <id>      Filter by lifecycle stage
-  --search <term>
-  --sort-by <field>
-  --sort-order <asc|desc>
-  --limit <n>
-  --offset <n>
-
 Write Options (create / update):
   --title <s>          Task title (required for create)
   --description <s>    Task description
@@ -301,12 +267,8 @@ Examples:
   # Get task details (UUID from list output, or entity number e.g. TASK-0345)
   $(basename "$0") get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
 
-  # Get subtasks and comments
+  # Get subtasks
   $(basename "$0") subtasks f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
-  $(basename "$0") comments f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
-
-  # List active projects
-  $(basename "$0") projects
 
   # Create a task in a project
   $(basename "$0") create --project <projectUuid> --title "Fix webhook" --priority high --confirm yes
@@ -478,26 +440,14 @@ get_subtasks() {
   synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/tasks/${task_id}/subtasks" | jq .
 }
 
-get_comments() {
-  local task_id="$1"
-  if [[ -z "$task_id" ]]; then
-    echo "Error: task id or number (e.g. TASK-0345) is required" >&2
-    exit 1
-  fi
-  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting comments for ${task_id} from ${BASE_URL}" >&2
-  local encoded_task_id
-  encoded_task_id=$(printf '%s' "$task_id" | jq -sRr @uri)
-  synatra_curl "${CURL_OPTS[@]}" \
-    "${BASE_URL}/api/v1/synatra/comments?entityType=task&entityId=${encoded_task_id}" | jq .
-}
-
 require_confirm() {
   local confirm="$1"
   local action="$2"
-  if [[ "$confirm" != "yes" ]]; then
+  if [[ "$confirm" != "yes" && "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
     echo "Error: '${action}' is a write operation; pass --confirm yes to proceed." >&2
     exit 1
   fi
+  export SYNATRA_CLI_WRITE_CONFIRMED=1
 }
 
 # Parses the standard write flags into globals (TITLE, DESCRIPTION, PROJECT_ID, …).
@@ -678,75 +628,6 @@ delete_task() {
   synatra_curl "${CURL_OPTS[@]}" -X DELETE "${BASE_URL}/api/v1/synatra/tasks/${task_id}"
 }
 
-list_projects() {
-  local query=""
-  local input='{}'
-  local first=1
-
-  add_project_param() {
-    local key="$1"
-    local value="$2"
-    if [[ -n "$value" ]]; then
-      input=$(printf '%s' "$input" | jq -c --arg key "$key" --arg value "$value" '. + {($key): $value}')
-      if [[ $first -eq 1 ]]; then
-        query="?${key}=$(printf '%s' "$value" | jq -sRr @uri)"
-        first=0
-      else
-        query+="&${key}=$(printf '%s' "$value" | jq -sRr @uri)"
-      fi
-    fi
-  }
-
-  add_project_boolean() {
-    local key="$1" value="$2"
-    [[ "$value" == "true" || "$value" == "false" ]] || { echo "Error: $key must be true or false" >&2; exit 1; }
-    input=$(printf '%s' "$input" | jq -c --arg key "$key" --argjson value "$value" '. + {($key): $value}')
-    if [[ $first -eq 1 ]]; then query="?${key}=${value}"; first=0; else query+="&${key}=${value}"; fi
-  }
-
-  add_project_number() {
-    local key="$1" value="$2"
-    [[ "$value" =~ ^[0-9]+$ ]] || { echo "Error: $key must be a non-negative integer" >&2; exit 1; }
-    if [[ -n "$value" ]]; then
-      input=$(printf '%s' "$input" | jq -c --arg key "$key" --argjson value "$value" '. + {($key): $value}')
-      if [[ $first -eq 1 ]]; then query="?${key}=${value}"; first=0; else query+="&${key}=${value}"; fi
-    fi
-  }
-
-  while [[ $# -gt 0 ]]; do
-    case "$1" in
-      --owner|--owner-id) add_project_param "ownerId" "$2"; shift 2 ;;
-      --contact-id) add_project_param "contactId" "$2"; shift 2 ;;
-      --contact-empty) add_project_boolean "contactIdIsEmpty" "true"; shift ;;
-      --contact-not-empty) add_project_boolean "contactIdIsEmpty" "false"; shift ;;
-      --company-id) add_project_param "companyId" "$2"; shift 2 ;;
-      --company-empty) add_project_boolean "companyIdIsEmpty" "true"; shift ;;
-      --company-not-empty) add_project_boolean "companyIdIsEmpty" "false"; shift ;;
-      --deal-id) add_project_param "dealId" "$2"; shift 2 ;;
-      --deal-empty) add_project_boolean "dealIdIsEmpty" "true"; shift ;;
-      --deal-not-empty) add_project_boolean "dealIdIsEmpty" "false"; shift ;;
-      --parent-project-id) add_project_param "parentProjectId" "$2"; shift 2 ;;
-      --parent-empty) add_project_boolean "parentProjectIdIsEmpty" "true"; shift ;;
-      --parent-not-empty) add_project_boolean "parentProjectIdIsEmpty" "false"; shift ;;
-      --pipeline-id) add_project_param "lifecyclePipelineId" "$2"; shift 2 ;;
-      --stage-id) add_project_param "lifecycleStageId" "$2"; shift 2 ;;
-      --search) add_project_param "search" "$2"; shift 2 ;;
-      --sort-by) add_project_param "sortBy" "$2"; shift 2 ;;
-      --sort-order) add_project_param "sortOrder" "$2"; shift 2 ;;
-      --limit) add_project_number "limit" "$2"; shift 2 ;;
-      --offset) add_project_number "offset" "$2"; shift 2 ;;
-      *) echo "Unknown option: $1" >&2; exit 1 ;;
-    esac
-  done
-
-  if [[ "$SYNATRA_USE_DEDICATED_CLI" -eq 1 ]]; then
-    dedicated_cli_request "projects.list" "$input"
-    return
-  fi
-  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing projects from ${BASE_URL}" >&2
-  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/projects${query}" | jq .
-}
-
 # Main command parser
 case "${1:-}" in
   list)
@@ -760,14 +641,6 @@ case "${1:-}" in
   subtasks)
     shift
     get_subtasks "$@"
-    ;;
-  comments)
-    shift
-    get_comments "$@"
-    ;;
-  projects)
-    shift
-    list_projects "$@"
     ;;
   create)
     shift

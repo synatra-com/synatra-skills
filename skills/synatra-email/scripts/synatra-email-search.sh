@@ -16,6 +16,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR_PHYSICAL}/../../.." && pwd -P)"
 
 RESOLVE_ENV_CANDIDATES=(
   "${SCRIPT_DIR_PHYSICAL}/../../shared/resolve-env.sh"
+  "${SCRIPT_DIR_PHYSICAL}/../../.shared/resolve-env.sh"
   "${REPO_ROOT}/skills/shared/resolve-env.sh"
   "${SCRIPT_DIR}/../../shared/resolve-env.sh"
   "${REPO_ROOT}/openclaw-skills/shared/resolve-env.sh"

@@ -14,6 +14,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR_PHYSICAL}/../../.." && pwd -P)"
 
 RESOLVE_ENV_CANDIDATES=(
   "${SCRIPT_DIR_PHYSICAL}/../../shared/resolve-env.sh"
+  "${SCRIPT_DIR_PHYSICAL}/../../.shared/resolve-env.sh"
   "${REPO_ROOT}/skills/shared/resolve-env.sh"
   "${SCRIPT_DIR}/../../shared/resolve-env.sh"
   "${REPO_ROOT}/openclaw-skills/shared/resolve-env.sh"
@@ -118,10 +119,11 @@ require_api_key() {
 
 require_confirm() {
   local confirm="$1"
-  if [[ "$confirm" != "yes" ]]; then
+  if [[ "$confirm" != "yes" && "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
     echo "Error: write command requires --confirm yes" >&2
     exit 1
   fi
+  export SYNATRA_CLI_WRITE_CONFIRMED=1
 }
 
 append_query_param() {

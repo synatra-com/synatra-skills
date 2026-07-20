@@ -1,8 +1,8 @@
 interface:
-  display_name: "Task Write"
-  short_description: "Safely create and update tasks."
+  display_name: "Task + Project Workflow"
+  short_description: "Coordinate approved task and project changes."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-task-write to create, update, assign, or complete Synatra tasks with the required write gates."
+  default_prompt: "Use $synatra-task-write only for multi-step work that composes $synatra-tasks with $synatra-projects, with an explicit workspace and approval for every write."
 
 policy:
   allow_implicit_invocation: true

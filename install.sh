@@ -48,6 +48,17 @@ default_dest_for_target() {
 
 install_to_dest() {
   local dest_root="$1"
+  local cli_source="$repo_root/bin/synatra"
+  local cli_dest="$(dirname "$dest_root")/bin/synatra"
+  if [[ ! -f "$cli_source" ]]; then
+    echo "Error: bundled Synatra CLI is missing at $cli_source." >&2
+    exit 1
+  fi
+  if [[ -e "$cli_dest" && "$force" != "true" ]] && ! cmp -s "$cli_source" "$cli_dest"; then
+    echo "Error: $cli_dest already exists and differs. Re-run with --force to replace it." >&2
+    exit 1
+  fi
+
   mkdir -p "$dest_root"
 
   for source_dir in "$repo_root"/skills/synatra-* "$repo_root"/skills/shared; do
@@ -66,6 +77,11 @@ install_to_dest() {
     cp -R "$source_dir" "$dest_dir"
     echo "Installed $name -> $dest_dir"
   done
+
+  mkdir -p "$(dirname "$cli_dest")"
+  cp "$cli_source" "$cli_dest"
+  chmod 755 "$cli_dest"
+  echo "Installed Synatra CLI -> $cli_dest"
 }
 
 while [[ $# -gt 0 ]]; do

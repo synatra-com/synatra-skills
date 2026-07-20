@@ -19,6 +19,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR_PHYSICAL}/../../.." && pwd -P)"
 
 RESOLVE_ENV_CANDIDATES=(
   "${SCRIPT_DIR_PHYSICAL}/../../shared/resolve-env.sh"
+  "${SCRIPT_DIR_PHYSICAL}/../../.shared/resolve-env.sh"
   "${REPO_ROOT}/skills/shared/resolve-env.sh"
   "${SCRIPT_DIR}/../../shared/resolve-env.sh"
   "${REPO_ROOT}/openclaw-skills/shared/resolve-env.sh"
@@ -94,8 +95,8 @@ MAILBOX
   mark-read   <emailId>
   mark-unread <emailId>
   flag        <emailId> --flag notFlagged|flagged|complete
-  delete      <emailId>                         Permanently delete from Outlook/Gmail
-  delete-thread <conversationId> [--mailbox X]  Permanently delete the provider thread
+  delete      <emailId>                         Move to Outlook Deleted Items / Gmail Trash
+  delete-thread <conversationId> [--mailbox X]  Move the provider thread to Trash
   archive     <emailId> [--mailbox X]
   trash       <emailId> [--mailbox X]       Move to provider Trash (reversible; not spam)
   archive-thread <conversationId> [--mailbox X]
@@ -150,15 +151,7 @@ if [[ "${1:-}" == "" ]] || [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]];
   exit 0
 fi
 
-# ── Strip --env from args, resolve workspace ────────────────────────────────
-
-NEW_ARGS=()
-_skip=false
-for _arg in "$@"; do
-  if $_skip; then _skip=false; continue; fi
-  if [[ "$_arg" == "--env" ]]; then _skip=true; continue; fi
-  NEW_ARGS+=("$_arg")
-done
+# ── Strip shared transport flags, resolve workspace ─────────────────────────
 
 eval "$(extract_env_flag "$@")"
 resolve_synatra_env "$ENV_ARG"
@@ -173,14 +166,6 @@ done
 if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]] && ! command -v curl >/dev/null 2>&1; then
   echo "ERROR: 'curl' not installed." >&2
   exit 1
-fi
-
-# Reset positional params to the stripped-of-env list. Guard against unbound
-# array expansion (Bash 3.2 + `set -u` quirk when the array is empty).
-if [[ ${#NEW_ARGS[@]} -gt 0 ]]; then
-  set -- "${NEW_ARGS[@]}"
-else
-  set --
 fi
 
 SUB="${1:-}"

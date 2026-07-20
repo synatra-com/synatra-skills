@@ -28,13 +28,13 @@ for automation; credentials are never accepted as command arguments.
 Skill scripts route catalog-resolvable JSON reads and writes through `synatra`.
 The shared resolver uses an installed binary first and the local
 `packages/synatra-cli` source when running inside the CirceAura repository.
-Uncatalogued reads use the CLI's same-host, read-only compatibility transport.
-Only unresolved writes and legacy entries fall back to the shell token path;
-signed binary upload/download transfers still use `curl` after the CLI obtains
-their short-lived URL. The fallback preserves the existing mode-0600 cache
-schema, five-minute renewal window plus jitter, and single-flight exchange
-behavior. Legacy entries with `.apiKey` and no `.workspaceId` continue to use
-direct-key authentication during migration.
+Uncatalogued requests fail closed; add the operation to the canonical registry
+before a skill can execute it. Only legacy entries fall back to the shell token
+path. Signed binary upload/download transfers still use `curl` after the CLI
+obtains their short-lived URL. The fallback preserves the existing mode-0600
+cache schema, five-minute renewal window plus jitter, and single-flight
+exchange behavior. Legacy entries with `.apiKey` and no `.workspaceId`
+continue to use direct-key authentication during migration.
 
 Personal credentials use the `synp_` prefix. The resolver treats them as opaque
 long-lived credentials and exchanges them for `cawat_` workspace tokens.

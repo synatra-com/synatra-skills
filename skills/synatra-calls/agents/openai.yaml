@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Calls"
+  short_description: "Manage Synatra CRM call records"
+  default_prompt: "Use $synatra-calls to list or safely manage CRM call records through synatra-cli."

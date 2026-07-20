@@ -1,96 +1,58 @@
 ---
 name: synatra-contacts
-description: "Read and manage Synatra contacts through the assistant REST API. Use when a user wants to list contacts, inspect a contact, create a contact, update contact details, or delete a contact. Supports --env <workspace> to target a configured workspace."
-metadata:
-  {
-    "openclaw":
-      {
-        "emoji": "👤",
-        "requires": { "bins": ["curl", "jq"] },
-        "install":
-          [
-            {
-              "id": "brew-jq",
-              "kind": "brew",
-              "formula": "jq",
-              "bins": ["jq"],
-              "label": "Install jq (brew)",
-            },
-          ],
-      },
-  }
+description: "Read and manage Synatra contacts through the canonical CLI capability layer. Use when a user wants to list contacts, inspect a contact, create a contact, update contact details, delete a contact, or use a reviewed contact-specific operation. Supports explicit configured workspace selection via --env."
 ---
 
 # Contacts
 
-Use the Synatra contacts REST API through the shared assistant workspace config.
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-contacts --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+
+Use contacts only through `synatra-cli`. Do not construct raw HTTP requests or
+maintain a second list of operations, fields, errors, or permissions here.
 
 ## Configuration
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
-Use `--env <workspace>` to target a configured workspace.
+Use `--env <workspace>` to target the exact configured workspace selected by the user.
 
-## Helper Script
+## Canonical CLI workflow
 
-Run from the repository root:
+Set `SYNATRA_WORKSPACE` to the selected workspace. Resolve operation support
+with the capability command above, then take the operation key and complete
+input shape from
+[references/operations.generated.md](references/operations.generated.md).
+
+The canonical execution form is:
 
 ```bash
-skills/synatra-contacts/scripts/synatra-contacts.sh list
-skills/synatra-contacts/scripts/synatra-contacts.sh --env dev list --email "jane@example.com"
-skills/synatra-contacts/scripts/synatra-contacts.sh get <contactId>
-skills/synatra-contacts/scripts/synatra-contacts.sh create --email jane@example.com --first-name Jane --confirm yes
-skills/synatra-contacts/scripts/synatra-contacts.sh update <contactId> --job-title "Operations Lead" --confirm yes
+"$SYNATRA_CLI" request --operation <generated-operation-key> --env "$SYNATRA_WORKSPACE" --input '<generated-input-json>' --json
 ```
 
-## Commands
+Add `--confirm yes` only after explicit approval for a generated write or
+delete operation. The bundled `scripts/synatra-contacts.sh` is only a
+compatibility launcher for this same CLI syntax; it has no contact-specific
+verbs or field definitions.
 
-- `list`: List contacts. Options: `--search` (name/email text), `--email` (exact), `--owner-id`, `--team-id`, `--territory-id`, `--pipeline-id`, `--stage-id`, `--primary-company-id`, `--sort-by`, `--sort-order`, `--limit`, `--cursor`.
-- `get <contactId>`: Fetch one contact.
-- `create`: Create a contact. Requires `--email` and `--confirm yes`.
-- `update <contactId>`: Update contact fields. Requires `--confirm yes`.
-- `delete <contactId>`: Delete a contact. Requires `--confirm yes`.
-
-Prefer `synatra-context` for person-centered operational context when a contact ID is already known. Use this skill when the user needs raw contact records or contact writes.
+Prefer `synatra-context` when the user wants person-centered operational
+context rather than raw contact records or contact writes.
 
 ## Contact IDs (`<contactId>`)
 
-> **Use the `id` field from list/get responses for every endpoint that takes `<contactId>`. Do not pass HubSpot, Salesforce, or other upstream identifiers — Synatra only routes its own canonical UUID.**
+Use the canonical Synatra `id` returned by the generated contact list/get
+operations wherever a generated input names `contactId`. Provider-side IDs
+are lookup or integration inputs only when an exact generated operation
+explicitly asks for them; never substitute one for a canonical `contactId`.
 
-Every contact object the API returns exposes a single canonical identifier. Foreign-system IDs (HubSpot record IDs, Salesforce IDs, mailing-list rows) may appear inside `metadata.integrations.*` for cross-system reference, but they are NOT valid `<contactId>` path segments.
-
-| Field | Format | Use it for |
-|---|---|---|
-| `id` | UUID — `9f3e1c7a-1a4b-4c2e-9f01-b0c1d2e3f4a5` | ✅ **All Synatra endpoints.** This is what `<contactId>` means in every URL path. |
-| `metadata.integrations.<source>.recordId` | Provider-side identifier | Direct provider API queries only. Do **not** pass to Synatra. |
-| `email` | Email address | Filtering with `?search=<email>` on the list endpoint. Not a routable ID. |
-
-List results, search results (`GET /contacts?search=…`), and `GET /contacts/:id` responses all include `id`. If you only have an email address, call `GET /api/v1/synatra/contacts?search=<email>` and read the `id` from the matching record before calling get/update/delete.
-
-### What you'll see if you get this wrong
-
-A wrong-format ID returns HTTP 404 with this shape — **read `details.hint` and re-fetch via the list endpoint**:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "CONTACT_ID_FORMAT_MISMATCH",
-    "message": "Contact 'AQMkAD…' was not found for this tenant. This looks like a Microsoft Graph immutable ID (`providerMessageId`). Synatra write endpoints expect the canonical `id` field …",
-    "details": {
-      "providedId": "AQMkAD…",
-      "providedIdLikelyType": "graph_immutable",
-      "expectedField": "id",
-      "operation": "get contact",
-      "hint": "Search/list responses include both `id` (canonical, Synatra UUID) and provider IDs … Use `id` for every endpoint where the URL contains the contact ID.",
-      "recoveryEndpoints": [
-        { "method": "GET", "path": "/api/v1/synatra/contacts", "description": "List contacts (returns `id`; supports `?search=`)" }
-      ]
-    }
-  }
-}
-```
-
-A genuine miss (the `id` is correctly formatted but the contact no longer exists) returns the same shape with `code: "CONTACT_NOT_FOUND"` and `providedIdLikelyType: "synatra_uuid"` — in that case, re-fetching by the same id won't help. Try the list endpoint with `?search=<emailOrName>` to find the live record.
-
-> **Note**: There is no `POST /contacts/search` endpoint; the list route's `?search=` query parameter is the recovery path.
+If only an email address or name is known, use the generated contacts list
+operation and take the matching canonical `id` before a subsequent get,
+update, or delete.

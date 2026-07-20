@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Entity Comments"
+  short_description: "Manage comments on Synatra records"
+  default_prompt: "Use $synatra-entity-comments to read or safely manage comments on Synatra records through synatra-cli."

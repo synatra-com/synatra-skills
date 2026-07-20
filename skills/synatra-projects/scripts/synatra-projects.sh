@@ -15,6 +15,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR_PHYSICAL}/../../.." && pwd -P)"
 
 RESOLVE_ENV_CANDIDATES=(
   "${SCRIPT_DIR_PHYSICAL}/../../shared/resolve-env.sh"
+  "${SCRIPT_DIR_PHYSICAL}/../../.shared/resolve-env.sh"
   "${REPO_ROOT}/skills/shared/resolve-env.sh"
   "${SCRIPT_DIR}/../../shared/resolve-env.sh"
   "${REPO_ROOT}/openclaw-skills/shared/resolve-env.sh"
@@ -608,6 +609,21 @@ command_phase_mutation() {
     esac
   done
 
+  if [[ "$name_set" == "true" && -z "$name" ]]; then
+    echo "Error: --name cannot be empty" >&2
+    exit 1
+  fi
+  if [[ "$pipeline_id_set" == "true" && -n "$pipeline_id" && ( "$stage_id_set" != "true" || -z "$stage_id" ) ]]; then
+    echo "Error: --lifecycle-pipeline-id requires a non-empty --lifecycle-stage-id" >&2
+    exit 1
+  fi
+  if [[ "$mode" == "update" && ( ( "$pipeline_id_set" == "true" && -z "$pipeline_id" ) || ( "$stage_id_set" == "true" && -z "$stage_id" ) ) ]]; then
+    if [[ "$pipeline_id_set" != "true" || -n "$pipeline_id" || "$stage_id_set" != "true" || -n "$stage_id" ]]; then
+      echo "Error: clearing lifecycle requires empty values for both lifecycle IDs" >&2
+      exit 1
+    fi
+  fi
+
   if [[ "$mode" == "create" ]]; then
     if [[ "$name_set" != "true" || -z "$name" ]]; then
       echo "Error: --name is required" >&2
@@ -624,7 +640,9 @@ command_phase_mutation() {
     payload=$(add_string_field "$payload" "lifecyclePipelineId" "$pipeline_id")
     payload=$(add_string_field "$payload" "lifecycleStageId" "$stage_id")
   else
-    payload=$(add_clearable_string_field "$payload" "name" "$name_set" "$name")
+    if [[ "$name_set" == "true" ]]; then
+      payload=$(add_string_field "$payload" "name" "$name")
+    fi
     payload=$(add_clearable_string_field "$payload" "description" "$description_set" "$description")
     payload=$(add_clearable_string_field "$payload" "exitCriteria" "$exit_criteria_set" "$exit_criteria")
     payload=$(add_clearable_string_field "$payload" "startDate" "$start_date_set" "$start_date")
@@ -677,6 +695,14 @@ command_phase_reorder() {
     echo "Error: pass at least one --phase-id" >&2
     exit 1
   fi
+  if [[ "$(echo "$phase_ids" | jq 'length')" -gt 500 ]]; then
+    echo "Error: pass at most 500 --phase-id values" >&2
+    exit 1
+  fi
+  if [[ "$(echo "$phase_ids" | jq 'unique | length')" -ne "$(echo "$phase_ids" | jq 'length')" ]]; then
+    echo "Error: --phase-id values must be unique" >&2
+    exit 1
+  fi
   local payload
   payload=$(jq -n --arg projectId "$project_id" --argjson orderedPhaseIds "$phase_ids" '{projectId:$projectId, orderedPhaseIds:$orderedPhaseIds}')
   request_json "POST" "${BASE_URL}/api/v1/synatra/project-phases/reorder" "$payload" "true"
@@ -697,11 +723,12 @@ command_phase_delete() {
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
   done
-  if [[ "$confirm" != "yes" ]]; then
+if [[ "$confirm" != "yes" && "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
     echo "Error: phase-delete is destructive; pass --confirm yes to proceed." >&2
     exit 1
   fi
-  request_json "DELETE" "${BASE_URL}/api/v1/synatra/project-phases/${phase_id}" "" "true"
+  export SYNATRA_CLI_WRITE_CONFIRMED=1
+  request_json "DELETE" "${BASE_URL}/api/v1/synatra/project-phases/$(uri "$phase_id")" "" "true"
   print_or_fail "phase-delete"
 }
 

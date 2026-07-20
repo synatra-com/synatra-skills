@@ -11,6 +11,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR_PHYSICAL}/../../.." && pwd -P)"
 
 RESOLVE_ENV_CANDIDATES=(
   "${SCRIPT_DIR_PHYSICAL}/../../shared/resolve-env.sh"
+  "${SCRIPT_DIR_PHYSICAL}/../../.shared/resolve-env.sh"
   "${REPO_ROOT}/skills/shared/resolve-env.sh"
   "${SCRIPT_DIR}/../../shared/resolve-env.sh"
   "${REPO_ROOT}/openclaw-skills/shared/resolve-env.sh"
@@ -291,11 +292,12 @@ delete_capture() {
     exit 1
   fi
   # Soft-delete is a destructive write and cannot be undone via this tool.
-  if [[ "$confirm" != "yes" ]]; then
+if [[ "$confirm" != "yes" && "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
     echo "Error: 'delete' is a write operation; pass --confirm yes to proceed." >&2
     echo "Note: this soft-deletes the capture and cannot be undone via this tool." >&2
     exit 1
   fi
+  export SYNATRA_CLI_WRITE_CONFIRMED=1
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Deleting context capture in ${BASE_URL}" >&2
   api_json DELETE "${BASE_URL}/api/v1/synatra/context/captures/${capture_id}"

@@ -532,28 +532,38 @@ _synatra_cli_overrides_present() {
     staging)
       [[ -n "${SYNATRA_STAGING_API_KEY:-}" || -n "${SYNATRA_STAGING_BASE_URL:-}" ]]
       ;;
-    *)
+    production|prod)
       [[ -n "${SYNATRA_API_KEY:-}" || -n "${SYNATRA_BASE_URL:-}" ]]
       ;;
+    *) return 1 ;;
   esac
 }
 
 _synatra_find_cli() {
   SYNATRA_CLI_COMMAND=()
-  if [[ -n "${SYNATRA_CLI_BIN:-}" && -x "${SYNATRA_CLI_BIN}" ]]; then
-    SYNATRA_CLI_COMMAND=("${SYNATRA_CLI_BIN}")
+  if [[ -n "${SYNATRA_CLI:-}" && -x "${SYNATRA_CLI}" ]]; then
+    SYNATRA_CLI_COMMAND=("${SYNATRA_CLI}")
     return 0
   fi
-  if command -v synatra >/dev/null 2>&1; then
-    SYNATRA_CLI_COMMAND=(synatra)
+  if [[ -n "${SYNATRA_CLI_BIN:-}" && -x "${SYNATRA_CLI_BIN}" ]]; then
+    SYNATRA_CLI_COMMAND=("${SYNATRA_CLI_BIN}")
     return 0
   fi
   local shared_dir repo_root source_cli
   shared_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd -P) || return 1
   repo_root=$(cd "${shared_dir}/../.." 2>/dev/null && pwd -P) || return 1
+  local bundled_cli="${repo_root}/bin/synatra"
+  if [[ -x "$bundled_cli" ]]; then
+    SYNATRA_CLI_COMMAND=("$bundled_cli")
+    return 0
+  fi
   source_cli="${repo_root}/packages/synatra-cli/src/cli.ts"
   if [[ -f "$source_cli" ]] && command -v bun >/dev/null 2>&1; then
     SYNATRA_CLI_COMMAND=(bun "$source_cli")
+    return 0
+  fi
+  if command -v synatra >/dev/null 2>&1; then
+    SYNATRA_CLI_COMMAND=(synatra)
     return 0
   fi
   return 1
@@ -588,9 +598,6 @@ _synatra_configure_cli_transport() {
   _synatra_find_cli || return 1
   command -v jq >/dev/null 2>&1 || return 1
   [[ -f "$SYNATRA_ASSISTANT_CONFIG_FILE" ]] || return 1
-  if [[ -z "$selected" ]]; then
-    selected=$(jq -r '.defaultWorkspace // .defaultEnvironment // empty' "$SYNATRA_ASSISTANT_CONFIG_FILE" 2>/dev/null || true)
-  fi
   [[ -n "$selected" ]] || return 1
   entry=$(jq -c --arg env "$selected" '
     (.workspaces[$env] // .environments[$env] // null)
@@ -630,12 +637,29 @@ _synatra_cli_emit_curl_response() {
   fi
 }
 
-# Return 42 only when the method/path is not catalog-resolvable. Callers may
-# then activate the legacy resolver before any network request has occurred.
+_synatra_resolve_action_type() {
+  local method="$1" path="$2" operation_key="${3:-}" discovery action_type
+  if [[ -n "$operation_key" ]]; then
+    discovery=$(_synatra_cli_exec capabilities explain "$operation_key" --json 2>/dev/null) || return 1
+    action_type=$(printf '%s' "$discovery" | jq -r '.data.actionType // empty' 2>/dev/null || true)
+  else
+    discovery=$(_synatra_cli_exec operation resolve \
+      --method "$method" --path "$path" --json 2>/dev/null) || return 1
+    action_type=$(printf '%s' "$discovery" | jq -r '.data.resolved.operation.actionType // empty' 2>/dev/null || true)
+  fi
+  case "$action_type" in
+    read|write|delete) printf '%s' "$action_type" ;;
+    *) return 1 ;;
+  esac
+}
+
+# Dedicated CLI transport is fail-closed: an unresolved method/path must never
+# fall back to raw curl because the local client may be older than the server's
+# transport-maturity registry.
 _synatra_cli_curl() {
   local stdin_file="$1"
   shift
-  local method="GET" method_upper="GET" url="" body="" write_out="" operation_key="" run_id="" arg data_file="" response="" cli_status=0 i
+  local method="GET" method_upper="GET" url="" body="" write_out="" operation_key="" run_id="" arg data_file="" response="" cli_status=0 action_type="" i
   local args=("$@")
   for (( i=0; i<${#args[@]}; i++ )); do
     arg="${args[$i]}"
@@ -654,14 +678,14 @@ _synatra_cli_curl() {
       http://*|https://*) url="$arg" ;;
     esac
   done
-  [[ -n "$url" ]] || return 42
+  [[ -n "$url" ]] || { echo "Error: Synatra CLI transport requires a request URL" >&2; return 1; }
   method_upper=$(printf '%s' "$method" | tr '[:lower:]' '[:upper:]')
   local path="${url#*://}"
   path="/${path#*/}"
-  local allow_uncatalogued_read=0
-  if [[ -z "$operation_key" ]] && ! _synatra_cli_exec operation resolve --method "$method" --path "$path" --json >/dev/null 2>&1; then
-    [[ "$method_upper" == "GET" ]] || return 42
-    allow_uncatalogued_read=1
+  action_type=$(_synatra_resolve_action_type "$method" "$path" "$operation_key" || true)
+  if [[ -z "$action_type" ]]; then
+    echo "Error: Synatra CLI catalog cannot resolve the action type for ${method_upper} ${path}; refusing transport" >&2
+    return 1
   fi
   if [[ "$body" == "@-" ]]; then
     data_file="$stdin_file"
@@ -671,8 +695,13 @@ _synatra_cli_curl() {
   local cli_args=(request-path --env "$SYNATRA_ENV" --method "$method" --path "$path" --json)
   [[ -n "$operation_key" ]] && cli_args+=(--operation "$operation_key")
   [[ -n "$run_id" ]] && cli_args+=(--run-id "$run_id")
-  (( allow_uncatalogued_read )) && cli_args+=(--allow-uncatalogued-read)
-  [[ "$method_upper" != "GET" ]] && cli_args+=(--confirm yes)
+  if [[ "$action_type" != "read" ]]; then
+    if [[ "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
+      echo "Error: legacy helper did not propagate explicit user confirmation; use the owning skill's canonical synatra request command with --confirm yes after approval" >&2
+      return 1
+    fi
+    cli_args+=(--confirm yes)
+  fi
   if [[ -n "$data_file" ]]; then
     cli_args+=(--body-stdin)
     response=$(_synatra_cli_exec "${cli_args[@]}" < "$data_file" 2>"${stdin_file}.stderr") || cli_status=$?
@@ -689,19 +718,6 @@ _synatra_cli_curl() {
   fi
   cat "${stdin_file}.stderr" >&2 2>/dev/null || true
   return "${cli_status:-1}"
-}
-
-_synatra_activate_legacy_transport() {
-  local env="${SYNATRA_ENV:-}" previous_disable="${SYNATRA_DISABLE_DEDICATED_CLI:-}"
-  SYNATRA_USE_DEDICATED_CLI=0
-  SYNATRA_DISABLE_DEDICATED_CLI=1
-  resolve_synatra_env "$env"
-  if [[ -n "$previous_disable" ]]; then
-    SYNATRA_DISABLE_DEDICATED_CLI="$previous_disable"
-  else
-    unset SYNATRA_DISABLE_DEDICATED_CLI
-  fi
-  [[ -n "${API_KEY:-}" ]]
 }
 
 # Execute a JSON API request and retry it exactly once when the platform says
@@ -733,20 +749,40 @@ synatra_curl() {
   if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -eq 1 ]]; then
     status=0
     _synatra_cli_curl "$stdin_file" "${request_args[@]}" || status=$?
-    if (( status != 42 )); then
-      rm -rf "$tmp_dir"
-      return $status
-    fi
-    # An unresolved route is known locally and no request has been sent. Only
-    # now read the legacy credential and replay through the compatibility path.
-    _synatra_activate_legacy_transport || { rm -rf "$tmp_dir"; return 1; }
-    sent_token="${API_KEY:-}"
-    retry_args=()
-    for arg in "${request_args[@]}"; do
-      [[ "$arg" == "@-" && -s "$stdin_file" ]] && arg="@${stdin_file}"
-      [[ "$arg" == "Authorization: Bearer "* ]] && arg="Authorization: Bearer ${sent_token}"
-      retry_args+=("$arg")
-    done
+    rm -rf "$tmp_dir"
+    return $status
+  fi
+
+  # The raw compatibility branch must enforce the same canonical action-type
+  # confirmation rule as the dedicated transport. HTTP method is insufficient:
+  # several read operations intentionally use POST for complex search input.
+  local legacy_method="GET" legacy_url="" legacy_operation_key="" legacy_path="" legacy_action_type="" i
+  for (( i=0; i<${#request_args[@]}; i++ )); do
+    arg="${request_args[$i]}"
+    case "$arg" in
+      -X|--request) i=$((i + 1)); legacy_method="${request_args[$i]:-GET}" ;;
+      -X*) legacy_method="${arg#-X}" ;;
+      -H|--header)
+        i=$((i + 1))
+        [[ "${request_args[$i]:-}" == "X-Synatra-Operation-Key: "* ]] \
+          && legacy_operation_key="${request_args[$i]#X-Synatra-Operation-Key: }"
+        ;;
+      http://*|https://*) legacy_url="$arg" ;;
+    esac
+  done
+  [[ -n "$legacy_url" ]] || { echo "Error: Synatra compatibility transport requires a request URL" >&2; rm -rf "$tmp_dir"; return 1; }
+  legacy_path="${legacy_url#*://}"
+  legacy_path="/${legacy_path#*/}"
+  legacy_action_type=$(_synatra_resolve_action_type "$legacy_method" "$legacy_path" "$legacy_operation_key" || true)
+  if [[ -z "$legacy_action_type" ]]; then
+    echo "Error: Synatra CLI catalog cannot resolve the action type for ${legacy_method} ${legacy_path}; refusing raw transport" >&2
+    rm -rf "$tmp_dir"
+    return 1
+  fi
+  if [[ "$legacy_action_type" != "read" && "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
+    echo "Error: legacy helper did not propagate explicit user confirmation; use the owning skill's canonical synatra request command with --confirm yes after approval" >&2
+    rm -rf "$tmp_dir"
+    return 1
   fi
   command curl "${retry_args[@]}" > "$response_file" || status=$?
   local error_code
@@ -775,6 +811,24 @@ synatra_curl() {
 
 resolve_synatra_env() {
   local env="${1:-}"
+
+  # Help must remain available without credentials or a selected workspace.
+  # extract_env_flag emits this private sentinel only for help invocations.
+  if [[ "$env" == "__synatra_help__" ]]; then
+    BASE_URL=""
+    API_KEY=""
+    SYNATRA_ENV=""
+    SYNATRA_USE_DEDICATED_CLI=0
+    return 0
+  fi
+
+  # A configured default is convenient for humans but unsafe for an agent: a
+  # missing flag can otherwise turn into a production request. Every helper
+  # invocation must carry the workspace chosen for this operation explicitly.
+  if [[ -z "$env" ]]; then
+    echo "Error: select the intended workspace explicitly with --env <workspace>; configured defaults are not used by Synatra skill helpers" >&2
+    return 1
+  fi
 
   # Non-blocking: print any cached update nudge from the previous probe and
   # kick off a fresh background probe at most once per cache-TTL.
@@ -805,14 +859,19 @@ resolve_synatra_env() {
         _synatra_finalize_auth && return
       fi
       ;;
-    *)
+    production|prod)
       BASE_URL="${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}"
       API_KEY="${SYNATRA_API_KEY:-}"
-      SYNATRA_ENV="${env:-production}"
+      SYNATRA_ENV="production"
       [[ -n "$API_KEY" ]] && _synatra_finalize_auth && return
       if read_synatra_native_credential_secret "$BASE_URL" "$SYNATRA_ENV"; then
         _synatra_finalize_auth && return
       fi
+      ;;
+    *)
+      # Exact named workspaces continue through the config resolvers below.
+      # Never map an unknown or misspelled name onto generic production env
+      # credentials.
       ;;
   esac
 
@@ -829,6 +888,9 @@ resolve_synatra_env() {
       _synatra_finalize_auth && return
     fi
   fi
+
+  echo "Error: workspace '$env' is not configured or has no usable Synatra credentials" >&2
+  return 1
 }
 
 # Extract --env flag from args and return remaining args.
@@ -838,13 +900,19 @@ resolve_synatra_env() {
 #   # Now ENV_ARG is set and positional params are cleaned
 extract_env_flag() {
   local env_arg=""
+  local env_seen="0"
+  local write_confirmed="0"
   local cleaned=()
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --env)
-        if [[ $# -ge 2 ]]; then
+        if [[ "$env_seen" == "1" ]]; then
+          echo "echo 'Error: --env may be passed only once' >&2; exit 1"
+          return
+        elif [[ $# -ge 2 && -n "${2:-}" ]]; then
           env_arg="$2"
+          env_seen="1"
           shift 2
         else
           echo "echo 'Error: --env requires a value (workspace/credential profile, e.g. spider-production, spider-staging, dev)' >&2; exit 1"
@@ -852,7 +920,29 @@ extract_env_flag() {
         fi
         ;;
       --env=*)
+        if [[ "$env_seen" == "1" ]]; then
+          echo "echo 'Error: --env may be passed only once' >&2; exit 1"
+          return
+        fi
         env_arg="${1#--env=}"
+        if [[ -z "$env_arg" ]]; then
+          echo "echo 'Error: --env requires a non-empty workspace name' >&2; exit 1"
+          return
+        fi
+        env_seen="1"
+        shift
+        ;;
+      --confirm)
+        if [[ "${2:-}" == "yes" ]]; then
+          write_confirmed="1"
+          shift 2
+        else
+          cleaned+=("$1")
+          shift
+        fi
+        ;;
+      --confirm=yes)
+        write_confirmed="1"
         shift
         ;;
       *)
@@ -862,8 +952,14 @@ extract_env_flag() {
     esac
   done
 
+  if [[ -z "$env_arg" && "${cleaned[0]:-}" =~ ^(-h|--help|help)$ ]]; then
+    env_arg="__synatra_help__"
+  fi
+
   # Output commands to eval: set ENV_ARG and reset positional params
   printf 'ENV_ARG=%q\n' "$env_arg"
+  printf 'SYNATRA_CLI_WRITE_CONFIRMED=%q\n' "$write_confirmed"
+  printf 'export SYNATRA_CLI_WRITE_CONFIRMED\n'
   printf 'set --'
   for arg in "${cleaned[@]}"; do
     printf ' %q' "$arg"

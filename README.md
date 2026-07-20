@@ -20,11 +20,13 @@ skill sources and what validation should run before each push.
 
 ```text
 skills/                 Canonical Synatra skills and shared helpers
+bin/synatra             Bundled standalone CLI used by the skills
 .agents/skills/         Codex-style view, linked to skills/
 .claude/skills/         Claude Code-style view, linked to skills/
 openclaw-skills/        OpenClaw-style view, linked to skills/
 install.sh              Local installer for Codex, Claude Code, or OpenClaw
 MAINTAINERS.md          Update workflow for this public bundle
+test.sh                 Clean-install and bundled-CLI smoke test
 ```
 
 ## Install
@@ -68,6 +70,17 @@ Install into a custom skills directory:
 ```
 
 Restart or reload the target agent after installation.
+
+The installer places the bundled CLI beside the target `skills/` directory
+(for example `~/.codex/bin/synatra`). The shared skill launcher resolves that
+copy automatically, so no global Synatra CLI installation is required. The
+CLI requires Node.js 22 or newer.
+
+Validate a checkout before publishing with:
+
+```bash
+./test.sh
+```
 
 ## Install From A Repo Path
 
@@ -138,16 +151,21 @@ Most scripts accept `--env <workspace>` to target a configured workspace:
 
 ## Included Skills
 
+- `synatra-activity-notes`
 - `synatra-attachments`
 - `synatra-attention`
 - `synatra-calendar`
+- `synatra-calls`
+- `synatra-capabilities`
 - `synatra-capture`
 - `synatra-cms`
 - `synatra-companies`
 - `synatra-contacts`
 - `synatra-context`
+- `synatra-deals`
 - `synatra-digest`
 - `synatra-email`
+- `synatra-entity-comments`
 - `synatra-forms`
 - `synatra-leads`
 - `synatra-meetings`
@@ -155,6 +173,7 @@ Most scripts accept `--env <workspace>` to target a configured workspace:
 - `synatra-pipelines`
 - `synatra-products`
 - `synatra-projects`
+- `synatra-segments`
 - `synatra-social`
 - `synatra-task-write`
 - `synatra-tasks`

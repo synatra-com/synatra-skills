@@ -15,6 +15,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR_PHYSICAL}/../../.." && pwd -P)"
 
 RESOLVE_ENV_CANDIDATES=(
   "${SCRIPT_DIR_PHYSICAL}/../../shared/resolve-env.sh"
+  "${SCRIPT_DIR_PHYSICAL}/../../.shared/resolve-env.sh"
   "${REPO_ROOT}/skills/shared/resolve-env.sh"
   "${SCRIPT_DIR}/../../shared/resolve-env.sh"
   "${REPO_ROOT}/openclaw-skills/shared/resolve-env.sh"
@@ -40,6 +41,46 @@ source "$(dirname "${RESOLVE_ENV_SH}")/synatra-write-helpers.sh"
 
 # Extract --env flag before any other arg parsing
 eval "$(extract_env_flag "$@")"
+
+# Preserve an explicitly supplied correlation token instead of silently
+# replacing it with the helper-generated UUID. The canonical CLI validates the
+# token against the operation's generated header schema before network I/O.
+EXPLICIT_RUN_ID=""
+RUN_ID_ARGS=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --run-id)
+      if [[ -n "$EXPLICIT_RUN_ID" ]]; then
+        echo "Error: --run-id may be passed only once" >&2
+        exit 1
+      fi
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "Error: --run-id requires a non-empty value" >&2
+        exit 1
+      fi
+      EXPLICIT_RUN_ID="$2"
+      shift 2
+      ;;
+    --run-id=*)
+      if [[ -n "$EXPLICIT_RUN_ID" ]]; then
+        echo "Error: --run-id may be passed only once" >&2
+        exit 1
+      fi
+      EXPLICIT_RUN_ID="${1#--run-id=}"
+      if [[ -z "$EXPLICIT_RUN_ID" ]]; then
+        echo "Error: --run-id requires a non-empty value" >&2
+        exit 1
+      fi
+      shift
+      ;;
+    *) RUN_ID_ARGS+=("$1"); shift ;;
+  esac
+done
+set -- "${RUN_ID_ARGS[@]}"
+if [[ -n "$EXPLICIT_RUN_ID" ]]; then
+  RUN_ID="$EXPLICIT_RUN_ID"
+  export RUN_ID
+fi
 
 # Resolve workspace (sets BASE_URL, API_KEY, SYNATRA_ENV)
 resolve_synatra_env "$ENV_ARG"
@@ -67,6 +108,8 @@ Commands:
 
 Global Options:
   --env <env>           Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
+  --run-id <token>      Preserve an existing 1-128 character ASCII HTTP-safe correlation token
+  --confirm yes         Confirm a write when using the canonical synatra-cli transport
 
 List Options:
   --status <value>      Filter by status (scheduled, completed, cancelled)
@@ -137,8 +180,8 @@ Examples:
   # Update a calendar event
   synatra-calendar.sh update CAL-123 --location "Teams" --online
 
-  # Delete a calendar event
-  synatra-calendar.sh delete CAL-123 --send-updates
+  # Delete a calendar event while preserving a retry/correlation ID
+  synatra-calendar.sh --run-id calendar-delete-42 --confirm yes delete CAL-123 --send-updates
 
   # Shortcut for today's calendar events
   synatra-calendar.sh today
@@ -256,6 +299,34 @@ request_json() {
   fi
 
   split_response "$response"
+}
+
+request_canonical_operation() {
+  local operation="$1"
+  local input="$2"
+  local response cli_status=0
+
+  if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]]; then
+    return 1
+  fi
+  if [[ "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
+    echo "Error: canonical Synatra writes require --confirm yes after approval" >&2
+    exit 1
+  fi
+
+  response=$(_synatra_cli_exec request \
+    --operation "$operation" \
+    --env "$SYNATRA_ENV" \
+    --input "$input" \
+    --run-id "$RUN_ID" \
+    --confirm yes \
+    --json) || cli_status=$?
+  HTTP_CODE=$(printf '%s' "$response" | jq -r '.data.status // empty' 2>/dev/null || true)
+  BODY=$(printf '%s' "$response" | jq -cj '.data.body' 2>/dev/null || true)
+  if [[ ! "$HTTP_CODE" =~ ^[0-9]+$ ]]; then
+    printf '%s\n' "$response" >&2
+    exit "${cli_status:-1}"
+  fi
 }
 
 print_or_fail() {
@@ -562,7 +633,16 @@ delete_event() {
   payload=$(jq -n --arg sendUpdates "$send_updates" 'if ($sendUpdates | length) > 0 then {sendUpdates: $sendUpdates} else {} end')
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Deleting calendar event ${event_id} via ${BASE_URL}" >&2
-  request_json DELETE "/api/v1/synatra/calendar/events/${event_id}" "$payload" "true"
+  if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -eq 1 ]]; then
+    local operation_input
+    operation_input=$(jq -n \
+      --arg eventId "$event_id" \
+      --argjson body "$payload" \
+      '{eventId: $eventId, "$body": $body}')
+    request_canonical_operation "calendar.events.delete" "$operation_input"
+  else
+    request_json DELETE "/api/v1/synatra/calendar/events/${event_id}" "$payload" "true"
+  fi
   print_or_fail "calendar.delete"
 }
 

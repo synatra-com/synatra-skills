@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Activity Notes"
+  short_description: "Create and update activity notes"
+  default_prompt: "Use $synatra-activity-notes to create or update CRM activity notes through synatra-cli."

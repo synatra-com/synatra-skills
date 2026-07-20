@@ -6,7 +6,7 @@ metadata:
     "openclaw":
       {
         "emoji": "🎯",
-        "requires": { "bins": ["curl", "jq"] },
+        "requires": { "bins": ["jq"] },
         "install":
           [
             {
@@ -23,28 +23,38 @@ metadata:
 
 # Synatra Attention Hub Skill
 
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-attention --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+
 Query and explore the Attention Hub to understand what's most important right now. This skill provides access to the focus queue, which uses a 7-factor scoring algorithm to prioritize threads.
 
 ## Configuration
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
+After the shared preflight, use `--env <workspace>` to target the selected routing alias. `skills/shared/synatra-env-list.sh` only inspects cached aliases and cannot determine remote access.
 
 ## Workspace Targeting
 
-All commands accept `--env <workspace>` to target a specific workspace:
-
-- **spider** (default, no flag needed) — SpiderGroup production workspace
-- `--env dev` — James's development workspace
-- `--env circeaurasupport` — CirceAura Support production workspace
+Every command requires `--env <workspace>`. Select the workspace from the
+user's request or ask before proceeding; never infer it from configured
+defaults. After authoritative discovery, set `SYNATRA_WORKSPACE` to the selected local routing alias for
+the examples below.
 
 Each workspace has its own API key in the shared assistant workspace config.
 
 ### When to Use Which Workspace
 
-- **spider** (default): Real attention queue and priorities. Use for all normal operations.
-- **dev** (`--env dev`): Testing attention features, development verification, CI checks. Use when the user asks to "test on dev" or "check dev attention queue".
+- Use the explicitly selected production workspace only for approved real-data operations.
+- Use the explicitly selected development workspace for testing and verification.
 
 ## Focus Scoring Algorithm
 
@@ -71,22 +81,22 @@ Use the bundled script for common operations:
 
 ```bash
 # Get a summary of what's important (production)
-skills/synatra-attention/scripts/synatra-attention.sh summary
+skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" summary
 
 # Get a summary on dev
 skills/synatra-attention/scripts/synatra-attention.sh --env dev summary
 
 # Get a summary for low energy
-skills/synatra-attention/scripts/synatra-attention.sh summary --energy low
+skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" summary --energy low
 
 # List items in the "now" bucket
-skills/synatra-attention/scripts/synatra-attention.sh focus --bucket now
+skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --bucket now
 
 # List items needing response
-skills/synatra-attention/scripts/synatra-attention.sh focus --needs-response
+skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --needs-response
 
 # Search for specific items
-skills/synatra-attention/scripts/synatra-attention.sh focus --search "invoice"
+skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --search "invoice"
 ```
 
 ## Operations
@@ -95,10 +105,6 @@ skills/synatra-attention/scripts/synatra-attention.sh focus --search "invoice"
 
 Quick overview of priorities:
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/summary" | jq .
-```
 
 Returns:
 - Counts by bucket (now, next, later)
@@ -110,10 +116,6 @@ Returns:
 
 Full focus queue with optional filters:
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/focus" | jq .
-```
 
 #### Filter Parameters
 
@@ -131,42 +133,12 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 ### Example: What should I focus on right now?
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/summary" | jq '{
-    sprint: .sprint.name,
-    nowCount: .counts.now,
-    needsResponse: .counts.needsResponse,
-    topPriority: .topPriority
-  }'
-```
 
 ### Example: Show me "now" items with high energy
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/focus?bucket=now&energy=high" | jq '.items[] | {
-    threadId,
-    title,
-    score,
-    needsResponse,
-    scoreBreakdown
-  }'
-```
 
 ### Example: Email threads needing response
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/attention/focus?channel=email&needsResponse=true" | jq '.items[] | {
-    threadId,
-    title,
-    priority,
-    score,
-    slaDueAt,
-    lastMessageAt
-  }'
-```
 
 ## Response Structure
 
@@ -222,7 +194,7 @@ Error responses have format:
 {
   "error": {
     "code": "AUTHORIZATION_DENIED",
-    "message": "API key does not have permission: synatra:attention:read"
+    "message": "API key does not have permission: <generated-permission>"
   }
 }
 ```

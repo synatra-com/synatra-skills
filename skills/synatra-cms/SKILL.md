@@ -6,7 +6,7 @@ metadata:
     "openclaw":
       {
         "emoji": "🌐",
-        "requires": { "bins": ["curl", "jq"] },
+        "requires": { "bins": ["jq"] },
         "install":
           [
             {
@@ -23,61 +23,63 @@ metadata:
 
 # Synatra CMS Skill
 
-Use the canonical Convex HTTP API at `/api/v1/synatra/cms` to let API-key-authenticated agents create and maintain CMS websites end to end.
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-cms --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+
+Use the canonical CLI operations to create and maintain CMS websites end to end.
 
 ## Authentication
 
-Resolve workspace credentials via `skills/shared/resolve-env.sh` or the configured assistant workspace file. Send the API key as:
-
-```bash
-Authorization: Bearer $SYNATRA_API_KEY
-Content-Type: application/json
-```
-
-CMS keys must include baseline `synatra:api:access` plus the route permission:
-
-- `synatra:cms:read` for reads.
-- `synatra:cms:write` for site, page, route area, block, section, template, asset, and manifest writes.
-- `synatra:cms:publish` for publish queueing.
-- `synatra:cms:themes:write` for theme CRUD and package uploads.
-
-Do not call the old Azure `/api/v1/public/cms` surface; this Convex API is canonical.
+The CLI launcher resolves the explicitly selected workspace and credential. Use
+the generated reference for the exact permission attached to each operation;
+never construct authorization headers or call a legacy CMS surface directly.
 
 ## CLI Helper
 
 Prefer the bundled helper for routine CMS work:
 
 ```bash
-skills/synatra-cms/scripts/synatra-cms.sh [--env <workspace>] <command> [options]
+skills/synatra-cms/scripts/synatra-cms.sh --env <workspace> <command> [options]
 ```
 
-The helper uses the shared Synatra workspace resolver, sends the bearer API key, prints JSON through `jq`, and supports both first-class commands and a raw endpoint escape hatch:
+The helper uses the canonical CLI compatibility transport. Every write also
+requires `--confirm yes` after user approval.
+
+The helper uses the shared Synatra workspace resolver and prints JSON through `jq`. Use its first-class commands; do not construct a raw endpoint escape hatch:
 
 ```bash
 # List sites.
-skills/synatra-cms/scripts/synatra-cms.sh sites-list
+skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" sites-list
 
 # Pull a full editable site workspace: metadata, active theme metadata, content
 # manifest, raw export bundle, update scripts, and theme.zip when available.
-skills/synatra-cms/scripts/synatra-cms.sh --env dev site-pull SITE-ID \
+skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" site-pull SITE-ID \
   --out ./cms-site
 
 # Push edited content back into the site. This uses the exported
 # content-manifest.json and can wipe/recreate all CMS pages/blocks/sections.
-skills/synatra-cms/scripts/synatra-cms.sh --env dev site-push-content SITE-ID \
+skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes site-push-content SITE-ID \
   --dir ./cms-site \
   --wipe-existing
 
 # Push an edited theme package back to the same tenant-owned theme.
-skills/synatra-cms/scripts/synatra-cms.sh --env dev theme-package-upload THEME-ID \
+skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes theme-package-upload THEME-ID \
   --zip ./cms-site/theme.zip
 
 # Create a route area and assign a landing page to it.
-route_area_id="$(skills/synatra-cms/scripts/synatra-cms.sh route-area-create SITE-ID \
+route_area_id="$(skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes route-area-create SITE-ID \
   --name "Landing pages" \
   --slug landing-pages | jq -r .id)"
 
-skills/synatra-cms/scripts/synatra-cms.sh page-create SITE-ID \
+skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes page-create SITE-ID \
   --title "Iron Maiden" \
   --slug iron-maiden \
   --route-area-id "$route_area_id" \
@@ -86,34 +88,25 @@ skills/synatra-cms/scripts/synatra-cms.sh page-create SITE-ID \
   --status published
 
 # Clear a page's route area.
-skills/synatra-cms/scripts/synatra-cms.sh page-update SITE-ID PAGE-ID --clear-route-area
+skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes page-update SITE-ID PAGE-ID --clear-route-area
 
-# Call any CMS endpoint that is not ergonomic as a named command.
-skills/synatra-cms/scripts/synatra-cms.sh request GET /sites/SITE-ID/route-areas
 ```
 
 Run `skills/synatra-cms/scripts/synatra-cms.sh help` for the full command list. Production publish is guarded:
 
 ```bash
-skills/synatra-cms/scripts/synatra-cms.sh site-publish SITE-ID \
+skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes site-publish SITE-ID \
   --channel production \
   --confirm production
 ```
 
 ## Endpoint Order
 
-Typical site creation flow:
-
-1. Create or choose a theme: `POST /themes`, then package upload if needed.
-2. Create a site: `POST /sites`.
-3. Create any route areas: `POST /sites/{siteId}/route-areas`.
-4. Create pages: `POST /sites/{siteId}/pages`. For pages under a route area, send that top-level page's `routeAreaId`.
-5. Add blocks: `POST /sites/{siteId}/pages/{pageId}/blocks`, or apply a template.
-6. Upload media through `/assets` and reference asset IDs in block data.
-7. Publish preview first: `POST /sites/{siteId}/publish` with `{ "channel": "preview" }`.
-8. Publish production only after preview validation.
-
-For full bootstrap content, prefer `PUT /sites/{siteId}/content` with a manifest instead of many one-off page/block calls.
+Typical site creation flow: create or choose a theme; create the site; create
+route areas and pages; add blocks or apply a template; upload media assets;
+publish preview; validate it; then separately approve production publish. For
+full bootstrap content, prefer `cms.sites.applyContent` with a manifest over
+many individual writes.
 
 For a full edit round trip, prefer `site-pull` over ad hoc reads. It writes:
 
@@ -128,19 +121,6 @@ Use preview export by default. Pass `--environment production` only when you spe
 
 For campaign landing pages, create the page with `isLandingPage: true`. Landing pages are excluded from homepage eligibility and site navigation trees:
 
-```bash
-curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  -H "Content-Type: application/json" \
-  "$SYNATRA_BASE_URL/api/v1/synatra/cms/sites/{siteId}/pages" \
-  -d '{
-    "title": "Spring Campaign",
-    "slug": "spring-campaign",
-    "routeAreaId": "cms_route_area_id",
-    "templateKey": "landing/default",
-    "isLandingPage": true,
-    "status": "draft"
-  }' | jq .
-```
 
 ## Manifest Shape
 
@@ -199,37 +179,15 @@ A **route area** is a typed top-level URL prefix for CMS pages. Use it for conte
 
 Routes (all scoped to a site; the API key's tenant always wins over any `tenantId` in the body):
 
-- `GET /sites/{siteId}/route-areas` — list active route areas in display order. Add `?includeArchived=true` to include archived records.
-- `POST /sites/{siteId}/route-areas` — create. Required body `{ "name": "Landing pages" }`. Optional fields: `slug`, `description`, `showInNavigation`.
-- `PATCH /sites/{siteId}/route-areas/{routeAreaId}` — update. Optional fields: `name`, `slug`, `description`, `showInNavigation`, `navLabelOverride`, `displayOrder`.
-- `DELETE /sites/{siteId}/route-areas/{routeAreaId}` — archive. This fails while active pages still reference the route area.
+Use the generated route-area operations for method, path, permission, and body support. The helper provides list/create/update/archive commands; treat its validation and the server response as authoritative until these operations receive field-level runtime contracts.
 
 Assigning pages to route areas:
 
-- On create: `POST /sites/{siteId}/pages` accepts optional `routeAreaId`.
-- On update: `PATCH /sites/{siteId}/pages/{pageId}` accepts `routeAreaId`; send JSON `null` to clear it.
+- Use `cms.pages.create` or `cms.pages.update` with `routeAreaId`; use JSON `null` on update to clear it.
 - Only top-level pages may set `routeAreaId`. Child pages inherit their parent path, so create or update the route area on the top-level page.
 - The route area must belong to the same site as the page.
 - Page slug uniqueness is scoped by site, parent, and route area. Moving a page into a route area can fail if another active page already uses the same slug there.
 
-```bash
-route_area_id="$(curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  -H "Content-Type: application/json" \
-  "$SYNATRA_BASE_URL/api/v1/synatra/cms/sites/{siteId}/route-areas" \
-  -d '{ "name": "Landing pages", "slug": "landing-pages" }' | jq -r .id)"
-
-curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  -H "Content-Type: application/json" \
-  "$SYNATRA_BASE_URL/api/v1/synatra/cms/sites/{siteId}/pages" \
-  -d "{
-    \"title\": \"Iron Maiden\",
-    \"slug\": \"iron-maiden\",
-    \"routeAreaId\": \"$route_area_id\",
-    \"templateKey\": \"landing/default\",
-    \"isLandingPage\": true,
-    \"status\": \"published\"
-  }" | jq .
-```
 
 ## Sections (A+ layout)
 
@@ -237,28 +195,21 @@ A **section** is a full-bleed band that owns layout/background and groups an ord
 
 Routes (all scoped to a page; the API key's tenant always wins over any `tenantId` in the body):
 
-- `GET /sites/{siteId}/pages/{pageId}/sections` — list sections in display order.
-- `POST /sites/{siteId}/pages/{pageId}/sections` — create. Optional body `{ "layout": { … }, "insertAtOrder": <n> }`. Omit `insertAtOrder` to append.
-- `PATCH /sites/{siteId}/pages/{pageId}/sections/{sectionId}` — update layout. **Full replace, not merge:** the `layout` you send wholly replaces the stored layout (omit `layout` entirely to leave it untouched). Always send the complete layout object.
-- `DELETE /sites/{siteId}/pages/{pageId}/sections/{sectionId}` — soft-delete; child blocks are detached (kept, ungrouped), not deleted.
-- `POST /sites/{siteId}/pages/{pageId}/sections:reorder` — body `{ "orderings": [{ "sectionId": "…", "displayOrder": 0 }, …] }`. Unknown/foreign section ids are ignored.
+Use the generated section operations for method, path, permission, and body support. Section layout updates are replacement operations, so read the current layout first and preserve every value that should remain.
 
 Assigning blocks to sections:
 
-- On create: `POST …/blocks` accepts an optional `sectionId` in the body.
-- After create: `POST /sites/{siteId}/pages/{pageId}/blocks/{blockId}/move` with `{ "sectionId": "…", "displayOrder": <n> }`. Omit `sectionId` to detach the block (make it ungrouped); omit `displayOrder` to append it to the end of the page order.
+- Create a block with an optional `sectionId`, or use `cms.blocks.moveToSection` after creation. Omitting `sectionId` detaches the block; omitting `displayOrder` appends it.
 
 A `sectionId` that names a section on a different page is rejected (HTTP 400).
 
 ## Theme Package Upload
 
-1. Create the theme: `POST /themes`.
-2. Request an upload URL:
-   `POST /themes/{themeId}/package/upload-url` with optional `{ "contentType": "application/zip" }`.
+1. Create the theme with `cms.themes.create`.
+2. Request an upload URL with `cms.themes.packageUploadUrl`.
 3. Upload the zip to the returned `sasUrl`.
-4. Confirm:
-   `POST /themes/{themeId}/package/confirm` with `{ "blobPath": "<returned blobPath>" }`.
-5. Activate or update the theme when ready with `PATCH /themes/{themeId}`.
+4. Confirm with `cms.themes.packageConfirm` and the returned blob path.
+5. Activate or update the theme with `cms.themes.update` when ready.
 
 Confirmation validates the uploaded zip before it becomes publishable. A theme
 is a **block-rendering component set** (not a static site), so the package must
@@ -279,7 +230,7 @@ renderer compiles the package into an importable runtime; track
 `packageCompiledError`). A theme only renders once `ready`.
 
 **Publish waits for the compile.** Publishing snapshots a *static* render using
-whatever compiled bundle exists at that moment, so `POST /sites/{id}/publish`
+whatever compiled bundle exists at that moment, so `cms.sites.publish`
 refuses to snapshot a not-yet-compiled theme: it returns `409 COMPILE_NOT_READY`
 (retryable) — or `409 THEME_COMPILE_FAILED` — when the site's active theme isn't
 compiled-and-ready for its current package. Wait for
@@ -293,55 +244,17 @@ Theme packages own custom block renderers, defaults, labels, and generic inspect
 
 ## Media Asset Upload
 
-1. Create an asset record: `POST /assets` with at least `{ "title": "Image alt/title" }`.
-2. Request an upload URL:
-   `POST /assets/{assetId}/upload-url` with optional `{ "contentType": "image/png" }`.
+1. Create an asset record with `cms.assets.create`.
+2. Request an upload URL with `cms.assets.uploadUrl`.
 3. Upload the binary to the returned `sasUrl`.
-4. Confirm:
-   `POST /assets/{assetId}/confirm-upload` with optional `{ "contentType": "image/png", "size": 12345 }`.
+4. Confirm with `cms.assets.confirmUpload`.
 5. Reference the asset ID from CMS block data where a block supports `sourceType: "asset"`.
 
 ## Publish Flow
 
 Preview and production publish are queued separately:
 
-```bash
-curl -s -X POST -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  -H "Content-Type: application/json" \
-  "$SYNATRA_BASE_URL/api/v1/synatra/cms/sites/{siteId}/publish" \
-  -d '{ "channel": "preview" }' | jq .
-```
 
-Use preview first for all site and landing-page changes. Production publish requires the same endpoint with `{ "channel": "production" }` and the `synatra:cms:publish` permission.
+Use preview first for all site and landing-page changes. Obtain separate user approval before invoking the generated production-publish operation.
 
 If you publish right after a theme upload, the endpoint may return `409 COMPILE_NOT_READY` — the active theme is still compiling. Wait for `packageCompiledStatus === "ready"` (see [Theme Package Upload](#theme-package-upload)) and retry.
-
-## Core Routes
-
-- `GET/POST /sites`
-- `GET/PATCH/DELETE /sites/{siteId}`
-- `POST /sites/{siteId}/publish`
-- `GET /sites/{siteId}/export`
-- `PUT /sites/{siteId}/content`
-- `GET/POST /sites/{siteId}/route-areas`
-- `PATCH/DELETE /sites/{siteId}/route-areas/{routeAreaId}`
-- `GET/POST /sites/{siteId}/pages`
-- `GET/PATCH/DELETE /sites/{siteId}/pages/{pageId}`
-- `GET/POST /sites/{siteId}/pages/{pageId}/blocks`
-- `PATCH/DELETE /sites/{siteId}/pages/{pageId}/blocks/{blockId}`
-- `POST /sites/{siteId}/pages/{pageId}/blocks:reorder`
-- `POST /sites/{siteId}/pages/{pageId}/blocks/{blockId}/move`
-- `GET/POST /sites/{siteId}/pages/{pageId}/sections`
-- `PATCH/DELETE /sites/{siteId}/pages/{pageId}/sections/{sectionId}`
-- `POST /sites/{siteId}/pages/{pageId}/sections:reorder`
-- `GET/POST /templates`
-- `GET/PATCH/DELETE /templates/{templateId}`
-- `POST /templates/{templateId}/apply`
-- `GET/POST /themes`
-- `GET/PATCH/DELETE /themes/{themeId}`
-- `POST /themes/{themeId}/package/upload-url`
-- `POST /themes/{themeId}/package/download-url`
-- `POST /themes/{themeId}/package/confirm`
-- `GET/POST /assets`
-- `POST /assets/{assetId}/upload-url`
-- `POST /assets/{assetId}/confirm-upload`

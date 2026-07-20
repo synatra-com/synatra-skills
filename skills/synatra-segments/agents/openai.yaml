@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Segments"
+  short_description: "Manage static audience segments"
+  default_prompt: "Use $synatra-segments to create and publish static audience segments through synatra-cli."

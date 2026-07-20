@@ -6,7 +6,7 @@ metadata:
     "openclaw":
       {
         "emoji": "🧠",
-        "requires": { "bins": ["curl", "jq"] },
+        "requires": { "bins": ["jq"] },
         "install":
           [
             {
@@ -23,6 +23,17 @@ metadata:
 
 # Synatra Capture Skill
 
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-capture --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+
 Use this skill to write durable learnings back into Synatra's shared context layer. Captures are tenant-scoped, deduplicated by normalized content, linkable to known entities, and queued for future graph enrichment.
 
 This is the CirceAura/Synatra equivalent of an Open Brain-style capture protocol for Codex, Claude Code, OpenClaw, and future MCP clients. It is a behavioral protocol, not a hidden background hook.
@@ -33,34 +44,26 @@ Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS c
 
 Use `--env <workspace>` to target a configured workspace. The Codex MCP server is write-capable and must be registered with an explicit workspace; do not rely on the local default workspace for captures.
 
-## Supported Endpoints
-
-- `POST /api/v1/synatra/context/captures`
-- `GET /api/v1/synatra/context/captures`
-- `GET /api/v1/synatra/context/captures/:id`
-- `DELETE /api/v1/synatra/context/captures/:id` soft-deletes a capture (requires `synatra:context:delete`)
-- `GET /api/v1/synatra/context/entity/:type/:id` includes linked captures when the key has `synatra:context:read`
-- `GET /api/v1/synatra/context-pack/domain/:domainKey` includes promoted capture memory after enrichment
 
 ## Helper Script
 
 ```bash
 # Capture a decision
-skills/synatra-capture/scripts/synatra-capture.sh create --type decision --text "Use dedicated context capture tables for assistant memory."
+skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --type decision --text "Use dedicated context capture tables for assistant memory."
 
 # Capture a session summary from a file
-skills/synatra-capture/scripts/synatra-capture.sh create --type session_summary --file ./summary.md
+skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --type session_summary --file ./summary.md
 
 # Link a capture to an entity
-skills/synatra-capture/scripts/synatra-capture.sh create --type correction --text "The primary contact prefers email." --entity-type contact --entity-id CONTACT-ID
+skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --type correction --text "The primary contact prefers email." --entity-type contact --entity-id CONTACT-ID
 
 # List and inspect captures
-skills/synatra-capture/scripts/synatra-capture.sh list --type decision --limit 20
-skills/synatra-capture/scripts/synatra-capture.sh get CAPTURE-ID
+skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" list --type decision --limit 20
+skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" get CAPTURE-ID
 
 # Soft-delete a capture (e.g. to clear an accidental duplicate). Requires --confirm yes
-# and a key holding synatra:context:delete. This cannot be undone via this tool.
-skills/synatra-capture/scripts/synatra-capture.sh delete CAPTURE-ID --confirm yes
+# and a key holding the generated delete permission. This cannot be undone via this tool.
+skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" delete CAPTURE-ID --confirm yes
 ```
 
 The helper intentionally omits `captureType` unless `--type` is supplied. This
@@ -143,40 +146,17 @@ Codex can use the registered `synatra_context` MCP server when available. It exp
 Codex:
 
 ```bash
-skills/synatra-capture/scripts/synatra-capture.sh create --type session_summary --text "Implemented the context capture permission boundary tests and retrieval ordering. Follow-up: run the read-only audit before staging."
+skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --type session_summary --text "Implemented the context capture permission boundary tests and retrieval ordering. Follow-up: run the read-only audit before staging."
 ```
 
 Claude Code:
 
 ```bash
-skills/synatra-capture/scripts/synatra-capture.sh create --type implementation_note --text "Context capture writes do not imply read access; duplicate writes from write-only keys return only captureId."
+skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --type implementation_note --text "Context capture writes do not imply read access; duplicate writes from write-only keys return only captureId."
 ```
 
 OpenClaw:
 
 ```bash
-skills/synatra-capture/scripts/synatra-capture.sh create --type correction --text "Use context.captures.create for durable assistant memory, not content notes." --entity-type project --entity-id PROJECT-ID
+skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --type correction --text "Use context.captures.create for durable assistant memory, not content notes." --entity-type project --entity-id PROJECT-ID
 ```
-
-## Permissions
-
-- Read: `synatra:context:read`
-- Write: `synatra:context:write`
-- Delete: `synatra:context:delete`
-
-`synatra:context:delete` is a separate, more privileged scope (it does not follow
-from `:write`). A key needs it explicitly, or a wildcard such as
-`synatra:context:*` / `synatra:*`. Delete soft-deletes the capture (sets
-`deletedAt`), hiding it from all reads and stopping any pending enrichment; it
-returns `404` for an unknown or already-deleted capture.
-
-Create operations are assistant write operations and can trigger the existing
-Synatra approval gate. `synatra:context:write` does not imply
-`synatra:context:read`; duplicate creates made by write-only keys return a
-minimal acknowledgement instead of the full existing capture.
-
-Entity links are checked before storage. A capture-create request that links to an
-entity must use an API key with `synatra:context:write`, the relevant entity
-read permission, and access to an existing entity. Linked captures are only
-surfaced from entity-context reads when the API key has both the relevant entity
-read permission and `synatra:context:read`.

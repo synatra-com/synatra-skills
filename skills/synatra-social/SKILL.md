@@ -6,7 +6,7 @@ metadata:
     "openclaw":
       {
         "emoji": "📣",
-        "requires": { "bins": ["curl", "jq"] },
+        "requires": { "bins": ["jq"] },
         "install":
           [
             {
@@ -23,57 +23,46 @@ metadata:
 
 # Synatra Social Skill
 
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-social --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+
 Drive the Synatra social posting subsystem from a CLI client (Codex, OpenClaw, scripts). All operations correspond to assistant operation keys registered in `convex/platform/api/http/social.operations.ts` — the same keys that gate Luna's web/WhatsApp tools, so audit trails are unified across surfaces.
 
 ## Configuration
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
+After the shared preflight, use `--env <workspace>` to target the selected routing alias. `skills/shared/synatra-env-list.sh` only inspects cached aliases and cannot determine remote access.
 
 ## Status
 
-**This skill is partially live.** The assistant operation keys are registered (see below) so write requests resolve to the correct approval policy, but the **public Azure REST endpoints under `/api/v1/synatra/social/*` are not yet built** — the Convex `internal*ForAssistant` mutations and queries exist (used by Luna in the web/WhatsApp app), but no HTTP layer routes external requests into them.
-
-Until the external routes ship, the recommended path for ad-hoc social operations is:
-
-1. Use Luna directly in the Synatra web app (`/assistant`).
-2. Or call the Convex internal functions through an existing s2s token via the `convex/products/synatra/social/*` modules.
-
-Run the helper script with `--help` to see the planned commands and current status.
-
-## Supported Operation Keys (Registered)
-
-| Key | Method | Path | Action |
-|---|---|---|---|
-| `social.posts.create` | POST | `/api/v1/synatra/social/posts` | write |
-| `social.posts.publish` | POST | `/api/v1/synatra/social/posts/:postId/publish` | write |
-| `social.posts.draft.create` | POST | `/api/v1/synatra/social/posts/drafts` | write |
-| `social.posts.draft.update` | PATCH | `/api/v1/synatra/social/posts/:postId` | write |
-| `social.posts.schedule` | POST | `/api/v1/synatra/social/posts/:postId/schedule` | write |
-| `social.posts.cancel` | POST | `/api/v1/synatra/social/posts/:postId/cancel` | write |
-| `social.ai.record_generation` | POST | `/api/v1/synatra/social/ai/generations` | write |
-| `social.media.generate` | POST | `/api/v1/synatra/social/ai/media` | write |
-| `social.assets.list` | GET | `/api/v1/synatra/social/assets` | read |
-| `social.assets.get` | GET | `/api/v1/synatra/social/assets/:assetId` | read |
+Inspect the generated capability reference at runtime and use only operations whose CLI status is `live`. Never rely on remembered preview/unavailable claims or substitute direct internal-function calls.
 
 ## Helper Script
 
 ```bash
 # Show planned commands and current wire-up status
-skills/synatra-social/scripts/synatra-social.sh --help
+skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" --help
 
 # Once the public REST routes ship, the planned commands will work as:
-skills/synatra-social/scripts/synatra-social.sh accounts
-skills/synatra-social/scripts/synatra-social.sh posts --status draft
-skills/synatra-social/scripts/synatra-social.sh draft-create \
+skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" accounts
+skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" posts --status draft
+skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" --confirm yes draft-create \
   --text "Hello world" \
   --account-id LI-123 --account-id IG-456 \
   --tag launch
-skills/synatra-social/scripts/synatra-social.sh schedule POST-ID --at 2026-06-01T09:00:00Z
-skills/synatra-social/scripts/synatra-social.sh cancel POST-ID
-skills/synatra-social/scripts/synatra-social.sh assets --type image
-skills/synatra-social/scripts/synatra-social.sh generate-media \
+skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" --confirm yes schedule POST-ID --at 2026-06-01T09:00:00Z
+skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" --confirm yes cancel POST-ID
+skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" assets --type image
+skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" --confirm yes generate-media \
   --type image --prompt "minimalist hero image of a turquoise wave" --size 1024x1024
 ```
 
@@ -81,12 +70,8 @@ skills/synatra-social/scripts/synatra-social.sh generate-media \
 
 Write commands send `X-Run-Id` and surface approval challenges using the shared CLI pattern (the script writes a row to `~/.openclaw/logs/write-runs.log` and prints the challenge id when policy returns `APPROVAL_REQUIRED`). Open the printed `approvalUrl` in the workspace web app to approve.
 
-## Adding Public REST Routes
+## Completing Public REST Routes
 
-To finish wiring the CLI skill, add Azure Functions handlers under `api/src/external/social/...` that:
+To make an operation live, implement the matching public Convex HTTP handler under `convex/platform/api/http/`, route it through the registered assistant operation and approval policy, and update the canonical transport status in `convex/platform/api/assistantCapabilityRegistry.ts`.
 
-1. Validate the request against the operation key in the catalog (lookup via `resolveAssistantOperationFromMethodAndPath`).
-2. Resolve approval policy via the existing `assistantApprovals` helpers.
-3. Forward to the matching `internal*ForAssistant` Convex function in `convex/products/synatra/social/*`.
-
-Mirror the pattern used by the notebook external routes (under `api/src/external/notebook/...` if it exists, or by the public-forms routes documented in the root `CLAUDE.md`).
+The capability generator and CI checks must then be regenerated. Registration alone is not proof of availability.

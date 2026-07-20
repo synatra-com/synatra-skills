@@ -54,34 +54,34 @@ bun run skills:sync:external --push
 ```
 
 `skills:sync:external` clean-copies each listed skill into `skills/<name>/`,
-writes `skills/.sync-provenance.json`, and commits in this repo only if there
-are changes. `--push` then pushes to `origin/main`.
+copies the generated standalone CLI into `bin/synatra`, rebuilds all three
+consumer views, writes `skills/.sync-provenance.json`, and commits in this repo
+only if there are changes. `--push` then pushes to `origin/main`. Use
+`--no-commit` when the result needs local review first.
 
 To add or drop a published skill, edit the `synatra.skills` list in CirceAura's
 `skills/external-targets.json` — not here.
 
 ### Consumer view symlinks
 
-If a new `synatra-*` skill is added to the bundle, expose it in each consumer
-view (these are symlinks committed in this repo):
-
-```bash
-ln -sfn ../../skills/<skill-name> .agents/skills/<skill-name>
-ln -sfn ../../skills/<skill-name> .claude/skills/<skill-name>
-ln -sfn ../skills/<skill-name>    openclaw-skills/<skill-name>
-```
-
-Also add it to the included-skill list in `README.md`.
+The CirceAura external-sync target rebuilds the consumer-view symlinks from its
+canonical skill list. Do not maintain the views by hand. When adding a skill,
+update the target configuration and the included-skill list in `README.md`.
 
 ## Validation Checklist
 
 Before pushing, run a local install smoke test:
 
 ```bash
+./test.sh
+
+# Or inspect the individual checks manually:
 tmp="$(mktemp -d)"
 ./install.sh --dest "$tmp/codex-skills"
 find "$tmp/codex-skills" -maxdepth 2 -name SKILL.md | wc -l
 test -f "$tmp/codex-skills/shared/resolve-env.sh"
+test -x "$tmp/bin/synatra"
+"$tmp/bin/synatra" capabilities list --json >/dev/null
 "$tmp/codex-skills/synatra-tasks/scripts/synatra-tasks.sh" --help
 "$tmp/codex-skills/synatra-teams/scripts/synatra-teams.sh" --help
 ```

@@ -6,7 +6,7 @@ metadata:
     "openclaw":
       {
         "emoji": "📅",
-        "requires": { "bins": ["curl", "jq"] },
+        "requires": { "bins": ["jq"] },
         "install":
           [
             {
@@ -23,28 +23,38 @@ metadata:
 
 # Synatra Calendar Skill
 
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-calendar --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+
 Query and manage meetings, calendar events, and availability in Synatra through the HTTP API.
 
 ## Configuration
 
 Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
 
-Use `--env <workspace>` to target a configured workspace. Run `skills/shared/synatra-env-list.sh` to inspect configured workspaces.
+After the shared preflight, use `--env <workspace>` to target the selected routing alias. `skills/shared/synatra-env-list.sh` only inspects cached aliases and cannot determine remote access.
 
 ## Workspace Targeting
 
-All commands accept `--env <workspace>` to target a specific workspace:
-
-- **spider** (default, no flag needed) — SpiderGroup production workspace
-- `--env dev` — James's development workspace
-- `--env circeaurasupport` — CirceAura Support production workspace
+Every command requires `--env <workspace>`. Select the workspace from the
+user's request or ask before proceeding; never infer it from configured
+defaults. After authoritative discovery, set `SYNATRA_WORKSPACE` to the selected local routing alias for
+the examples below.
 
 Each workspace has its own API key in the shared assistant workspace config.
 
 ### When to Use Which Workspace
 
-- **spider** (default): Real calendar, meetings, availability. Use for all normal operations.
-- **dev** (`--env dev`): Testing calendar features, development verification, CI checks. Use when the user asks to "test on dev" or "check dev calendar".
+- Use the explicitly selected production workspace only for approved real-data operations.
+- Use the explicitly selected development workspace for testing and verification.
 
 ## Helper Script
 
@@ -52,37 +62,37 @@ Use the bundled script for common operations:
 
 ```bash
 # Today's calendar events from Exchange/Google (PREFERRED for "what's on my calendar")
-skills/synatra-calendar/scripts/synatra-calendar.sh events --today
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" events --today
 
 # List writable calendar targets for explicit mailbox/calendar selection
-skills/synatra-calendar/scripts/synatra-calendar.sh targets
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" targets
 
 # Upcoming events from now until end of day (calendar + CRM combined)
-skills/synatra-calendar/scripts/synatra-calendar.sh upcoming
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" upcoming
 
 # List CRM meetings (manually created, NOT Exchange/Google calendar)
-skills/synatra-calendar/scripts/synatra-calendar.sh list --today
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" list --today
 
 # List CRM meetings for a date range
-skills/synatra-calendar/scripts/synatra-calendar.sh list --start-after 2026-02-20 --start-before 2026-02-27
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" list --start-after 2026-02-20 --start-before 2026-02-27
 
 # Calendar events for a specific date
-skills/synatra-calendar/scripts/synatra-calendar.sh events --date 2026-03-10
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" events --date 2026-03-10
 
 # Get CRM meeting details
-skills/synatra-calendar/scripts/synatra-calendar.sh get MEET-0042
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" get MEET-0042
 
 # Find availability windows
-skills/synatra-calendar/scripts/synatra-calendar.sh availability --date 2026-02-20
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" availability --date 2026-02-20
 
 # Create a provider-backed calendar appointment
-skills/synatra-calendar/scripts/synatra-calendar.sh create --subject "1:1" --start 2026-04-22T10:00:00Z --end 2026-04-22T10:30:00Z
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --subject "1:1" --start 2026-04-22T10:00:00Z --end 2026-04-22T10:30:00Z
 
 # Update a provider-backed calendar appointment
-skills/synatra-calendar/scripts/synatra-calendar.sh update CAL-123 --location "Conference room"
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes update CAL-123 --location "Conference room"
 
 # Delete a provider-backed calendar appointment
-skills/synatra-calendar/scripts/synatra-calendar.sh delete CAL-123 --send-updates
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes delete CAL-123 --send-updates
 ```
 
 **IMPORTANT**: For "what's on my calendar today?" use `events --today` or `upcoming`, NOT `list --today`. The `list` command only shows CRM-created meetings, NOT synced Exchange/Google calendar events. The user's actual calendar is in `events`.
@@ -97,13 +107,13 @@ skills/synatra-calendar/scripts/synatra-calendar.sh delete CAL-123 --send-update
 
 ```bash
 # Today's events
-skills/synatra-calendar/scripts/synatra-calendar.sh events --today
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" events --today
 
 # Events for a specific date
-skills/synatra-calendar/scripts/synatra-calendar.sh events --date 2026-03-10
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" events --date 2026-03-10
 
 # Custom date range
-skills/synatra-calendar/scripts/synatra-calendar.sh events --start 2026-03-06T09:00:00Z --end 2026-03-06T18:00:00Z
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" events --start 2026-03-06T09:00:00Z --end 2026-03-06T18:00:00Z
 ```
 
 The `/api/v1/synatra/calendar/events` endpoint returns:
@@ -116,7 +126,7 @@ The `/api/v1/synatra/calendar/events` endpoint returns:
 Use this before creating appointments on behalf of a specific mailbox or secondary calendar:
 
 ```bash
-skills/synatra-calendar/scripts/synatra-calendar.sh targets
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" targets
 ```
 
 This calls `/api/v1/synatra/calendar/targets` and returns:
@@ -130,7 +140,7 @@ Use the new calendar write routes for provider-backed appointments:
 
 ```bash
 # Create using saved default target
-skills/synatra-calendar/scripts/synatra-calendar.sh create \
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes create \
   --subject "Project sync" \
   --start 2026-04-22T14:00:00Z \
   --end 2026-04-22T14:30:00Z \
@@ -138,7 +148,7 @@ skills/synatra-calendar/scripts/synatra-calendar.sh create \
   --online
 
 # Create on a specific mailbox/calendar
-skills/synatra-calendar/scripts/synatra-calendar.sh create \
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes create \
   --resource-id mailbox_resource_id \
   --calendar-id provider_calendar_id \
   --subject "Quarterly review" \
@@ -146,10 +156,10 @@ skills/synatra-calendar/scripts/synatra-calendar.sh create \
   --end 2026-04-23T10:00:00Z
 
 # Update a canonical Synatra calendar event
-skills/synatra-calendar/scripts/synatra-calendar.sh update CAL-123 --location "Board room" --send-updates
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes update CAL-123 --location "Board room" --send-updates
 
 # Delete a canonical Synatra calendar event
-skills/synatra-calendar/scripts/synatra-calendar.sh delete CAL-123 --send-updates
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes delete CAL-123 --send-updates
 ```
 
 If the API returns `CALENDAR_TARGET_REQUIRED`, call `targets` or set a default in Calendar Settings instead of guessing.
@@ -158,10 +168,6 @@ If the API returns `CALENDAR_TARGET_REQUIRED`, call `targets` or set a default i
 
 Query manually-created CRM meetings (NOT provider calendar events):
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings?limit=20" | jq .
-```
 
 #### Filter Parameters
 
@@ -183,27 +189,19 @@ curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
 
 #### Example: Meetings this week
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings?startAfter=2026-02-20&startBefore=2026-02-27&limit=50" | jq '.items[] | {id, title, startsAt, endsAt, location}'
-```
 
 ### Get Upcoming (Combined Calendar + CRM)
 
 Returns both calendar events from Exchange/Google AND CRM meetings from now until end of day:
 
 ```bash
-skills/synatra-calendar/scripts/synatra-calendar.sh upcoming
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" upcoming
 ```
 
 ### Get Meeting Details
 
 Retrieve a single meeting by ID with full details:
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings/{meetingId}" | jq .
-```
 
 The response includes: title, description, location, attendees, startsAt, endsAt, status, outcome, contact, company, deal info, and more.
 
@@ -211,15 +209,6 @@ The response includes: title, description, location, attendees, startsAt, endsAt
 
 For large result sets, use `limit` and `cursor`:
 
-```bash
-# First page
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings?limit=50" | jq '.nextCursor, .items'
-
-# Second page (replace <nextCursor> with the token from the first response)
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings?limit=50&cursor=<nextCursor>" | jq '.items'
-```
 
 The response includes `nextCursor` and `hasMore` for sequential pagination.
 
@@ -228,7 +217,7 @@ The response includes `nextCursor` and `hasMore` for sequential pagination.
 ### "What meetings do I have today?" / "What's on my calendar?"
 
 ```bash
-skills/synatra-calendar/scripts/synatra-calendar.sh events --today
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" events --today
 ```
 
 This returns all Exchange/Google calendar events for today with times, attendees, and join URLs.
@@ -238,24 +227,16 @@ This returns all Exchange/Google calendar events for today with times, attendees
 Query canonical calendar availability windows for today:
 
 ```bash
-skills/synatra-calendar/scripts/synatra-calendar.sh availability --date $(date +%Y-%m-%d)
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" availability --date $(date +%Y-%m-%d)
 ```
 
 The availability command uses `/api/v1/synatra/calendar/availability` and returns free slots computed from canonical calendar events.
 
 ### "Show me my upcoming client meetings"
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings/upcoming?limit=20" | jq '.[] | select(.companyId != null) | {id, title, startsAt, company: .companyId}'
-```
 
 ### "Get the meeting details with attendees"
 
-```bash
-curl -s -H "Authorization: Bearer $SYNATRA_API_KEY" \
-  "${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}/api/v1/synatra/meetings/MEET-0042" | jq '{title, description, location, startsAt, endsAt, attendees, contactId, companyId, dealId}'
-```
 
 ## Error Handling
 
@@ -274,7 +255,7 @@ Error responses have format:
 {
   "error": {
     "code": "AUTHORIZATION_DENIED",
-    "message": "API key does not have permission: synatra:meetings:read"
+    "message": "API key does not have permission: <generated-permission>"
   }
 }
 ```
@@ -283,10 +264,15 @@ Error responses have format:
 
 This skill can now create, update, and delete provider-backed calendar events through the assistant calendar API. CRM meetings remain a separate surface under `/meetings`.
 
-The helper script sends `X-Run-Id` on write requests and records approval challenges so OpenClaw webhook correlation still works if approvals are enabled for the workspace/API key.
+For the canonical CLI path, call the operation directly and preserve the same run ID on every retry:
 
-## Permissions
+```bash
+"$SYNATRA_CLI" request \
+  --operation calendar.events.delete \
+  --env "$SYNATRA_WORKSPACE" \
+  --input '{"eventId":"CAL-123","$body":{"sendUpdates":"all"}}' \
+  --run-id calendar-delete-42 \
+  --confirm yes
+```
 
-- `synatra:meetings:read` for CRM meetings
-- `synatra:calendar:read` for provider calendar reads and availability
-- `synatra:calendar:write` for provider calendar create/update/delete
+`--run-id` must be one ASCII HTTP-safe token of 1–128 characters. Reuse it only for the exact same actor, event ID, and body. The calendar helper preserves an explicit `--run-id`; otherwise it generates one. In dedicated synatra-cli mode its delete command uses canonical `"$SYNATRA_CLI" request --operation calendar.events.delete`, while legacy credential setups retain the compatibility transport. The helper also records approval challenges for OpenClaw webhook correlation.

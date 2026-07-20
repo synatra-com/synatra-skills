@@ -6,7 +6,7 @@ metadata:
     "openclaw":
       {
         "emoji": "🕸️",
-        "requires": { "bins": ["curl", "jq"] },
+        "requires": { "bins": ["jq"] },
         "install":
           [
             {
@@ -23,6 +23,17 @@ metadata:
 
 # Context Graph
 
+## Canonical capabilities
+
+<!-- synatra-capability-source -->
+At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+
+Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-context --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+
 Use this skill first when the user needs operational understanding rather than raw records.
 
 ## Canonical Order
@@ -36,11 +47,11 @@ Use this skill first when the user needs operational understanding rather than r
 Run from the repository root:
 
 ```bash
-skills/synatra-context/scripts/synatra-context.sh person <contactId>
-skills/synatra-context/scripts/synatra-context.sh thread <threadId>
-skills/synatra-context/scripts/synatra-context.sh deal <dealId>
-skills/synatra-context/scripts/synatra-context.sh project <projectId>
-skills/synatra-context/scripts/synatra-context.sh bridge --from-type contact --from-id <id> --to-type project --to-id <id>
+skills/synatra-context/scripts/synatra-context.sh --env "$SYNATRA_WORKSPACE" person <contactId>
+skills/synatra-context/scripts/synatra-context.sh --env "$SYNATRA_WORKSPACE" thread <threadId>
+skills/synatra-context/scripts/synatra-context.sh --env "$SYNATRA_WORKSPACE" deal <dealId>
+skills/synatra-context/scripts/synatra-context.sh --env "$SYNATRA_WORKSPACE" project <projectId>
+skills/synatra-context/scripts/synatra-context.sh --env "$SYNATRA_WORKSPACE" bridge --from-type contact --from-id <id> --to-type project --to-id <id>
 ```
 
 ## Notes
