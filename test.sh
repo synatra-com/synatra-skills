@@ -49,6 +49,23 @@ for (const manifest of [
 ]) {
   JSON.parse(fs.readFileSync(path.join(root, manifest), "utf8"));
 }
+
+const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+for (const required of [
+  "codex plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git",
+  "claude plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git",
+  "workspace discover",
+]) {
+  if (!readme.includes(required)) throw new Error(`README is missing: ${required}`);
+}
+for (const legacyInstruction of [
+  "~/.codex/skills/.shared/synatra-env-list.sh",
+  "~/.codex/skills/synatra-tasks/scripts/synatra-tasks.sh",
+]) {
+  if (readme.includes(legacyInstruction)) {
+    throw new Error(`README advertises a legacy shell path: ${legacyInstruction}`);
+  }
+}
 NODE
 
 if command -v claude >/dev/null 2>&1; then

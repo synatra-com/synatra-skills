@@ -44,7 +44,11 @@ printf '%s' "$SYNATRA_PERSONAL_KEY" | "$SYNATRA_CLI" workspace discover \
 
 Never print or place the credential value in an argument. Treat the discovery response as authoritative for current workspace and product access. Match the requested target against `workspaceId`, `workspaceSlug`, or `workspaceName`, and use the product required by the active skill. If no matching grant is returned, stop and report that the credential is not currently granted access.
 
-Local workspace configuration is only a routing and selection cache. `workspace list`, `workspace current`, and `synatra-env-list.sh` cannot prove that a remote grant exists. When a returned grant is not selected under the routing alias, authenticate the same credential into the intended profile if necessary, then select it with `workspace use` before making operation requests.
+Local workspace configuration is only a routing and selection cache. Only
+`workspace discover` proves that the active credential currently has a remote
+grant. When a returned grant is not selected under the routing alias,
+authenticate the same credential into the intended profile if necessary, then
+select it with `workspace use` before making operation requests.
 
 ## Verify the live capability registry
 

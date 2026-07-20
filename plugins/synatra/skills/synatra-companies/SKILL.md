@@ -1,6 +1,6 @@
 ---
 name: synatra-companies
-description: "Read and manage Synatra companies through the assistant REST API. Use when a user wants to list companies, inspect a company, create a company, update company details, or delete a company. Supports --env <workspace> to target a configured workspace."
+description: "Read and manage Synatra companies through the assistant REST API. Use when a user wants to list companies, inspect a company, create a company, update company details, or delete a company."
 ---
 
 # Companies
@@ -21,7 +21,8 @@ maintain a second list of operations, fields, or permissions in this file.
 
 ## Configuration
 
-Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
+Use the shared preflight for credentials and workspace selection. Do not
+inspect or edit credential stores directly.
 
 Use `--env <workspace>` to target a configured workspace.
 

@@ -21,7 +21,8 @@ maintain a second list of operations, fields, errors, or permissions here.
 
 ## Configuration
 
-Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
+Use the shared preflight for credentials and workspace selection. Do not
+inspect or edit credential stores directly.
 
 Use `--env <workspace>` to target the exact configured workspace selected by the user.
 

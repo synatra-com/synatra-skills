@@ -1,6 +1,6 @@
 ---
 name: synatra-projects
-description: "Read and manage Synatra projects and project phases over the external REST API. Use when a user wants to list projects, create or update a project, archive a project, manage its ordered phases and closing milestones, inspect project type definitions, or inspect the project custom-fields schema. Supports --env <workspace> to target a specific workspace."
+description: "Read and manage Synatra projects and project phases over the external REST API. Use when a user wants to list, create, update, or archive projects; manage ordered phases and closing milestones; or inspect project types and custom fields."
 metadata:
   {
     "openclaw":
@@ -38,9 +38,11 @@ Use the Synatra projects REST API through the shared assistant capability layer.
 
 ## Configuration
 
-Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
+Use the shared preflight for credentials and workspace selection. Do not
+inspect or edit credential stores directly.
 
-After the shared preflight, use `--env <workspace>` to target the selected routing alias. `skills/shared/synatra-env-list.sh` only inspects cached aliases and cannot determine remote access.
+After the shared preflight, use `--env <workspace>` to target the selected
+routing alias. Do not inspect local configuration to infer remote access.
 
 ## Resolve Project Owners
 
@@ -53,9 +55,6 @@ All commands accept `--env <workspace>`:
 - Pass the explicitly selected workspace name (for example, `spider`)
 - `--env dev`
 - `--env circeaurasupport`
-
-Run `skills/shared/synatra-env-list.sh` only to inspect cached routing aliases; use authoritative discovery to determine access.
-
 
 ## Helper Script
 

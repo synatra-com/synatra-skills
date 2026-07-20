@@ -38,7 +38,8 @@ Use the Synatra Notebook API through the dedicated `synatra` CLI transport and s
 
 ## Configuration
 
-Notebook helper scripts resolve credentials via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). Direct `"$SYNATRA_CLI"` commands use the dedicated CLI credential store. macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
+Use the shared preflight for credentials and workspace selection. Do not
+inspect or edit credential stores directly.
 
 Use `--route production` to select the canonical production actions host, or `--base-url <url>` for a non-production API. Keep the host value in the CLI rather than duplicating it in skill prose.
 
@@ -54,7 +55,8 @@ All commands accept `--env <workspace>`:
 - `--env dev`
 - `--env circeaurasupport`
 
-Run `skills/shared/synatra-env-list.sh` only to inspect cached routing aliases; use authoritative discovery to determine access.
+Use the routing alias selected after authoritative discovery. Do not inspect
+local configuration to infer access.
 
 
 ## Helper Script

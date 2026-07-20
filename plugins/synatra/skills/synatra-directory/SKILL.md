@@ -20,7 +20,8 @@ Resolve workspace people to the canonical `userId` accepted by Synatra assignmen
 
 ## Configuration
 
-Credentials resolve through `skills/shared/resolve-env.sh`. After the shared preflight, use `--env <workspace>` to target the selected routing alias. `skills/shared/synatra-env-list.sh` only inspects cached aliases and cannot determine remote access.
+After the shared preflight, use `--env <workspace>` to target the selected
+routing alias. Do not inspect local configuration to infer remote access.
 
 ## Commands
 

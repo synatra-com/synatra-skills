@@ -1,6 +1,6 @@
 ---
 name: synatra-calendar
-description: "Query and manage Synatra calendar events, meetings, and availability through natural language. Use when a user asks about their schedule, upcoming meetings, availability, event details, or wants calendar appointments created/updated/deleted. Supports filtering by date range, status, contact, company, deal, project, owner, and lead. Use --env <workspace> to target a specific workspace (e.g., --env dev)."
+description: "Query and manage Synatra calendar events, meetings, and availability through natural language. Use when a user asks about their schedule, upcoming meetings, availability, event details, or wants calendar appointments created, updated, or deleted. Supports filtering by date range, status, contact, company, deal, project, owner, and lead."
 metadata:
   {
     "openclaw":
@@ -38,9 +38,11 @@ Query and manage meetings, calendar events, and availability in Synatra through 
 
 ## Configuration
 
-Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
+Use the shared preflight for credentials and workspace selection. Do not
+inspect or edit credential stores directly.
 
-After the shared preflight, use `--env <workspace>` to target the selected routing alias. `skills/shared/synatra-env-list.sh` only inspects cached aliases and cannot determine remote access.
+After the shared preflight, use `--env <workspace>` to target the selected
+routing alias. Do not inspect local configuration to infer remote access.
 
 ## Workspace Targeting
 

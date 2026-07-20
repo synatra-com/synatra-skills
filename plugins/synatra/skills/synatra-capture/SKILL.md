@@ -1,6 +1,6 @@
 ---
 name: synatra-capture
-description: "Save and retrieve durable Synatra assistant context captures. Use when an agent learns a durable decision, correction, preference, implementation note, unresolved follow-up, or session summary that should be available to Codex, Claude Code, OpenClaw, and future MCP clients. Supports --env <workspace> to target a configured workspace."
+description: "Save and retrieve durable Synatra assistant context captures. Use when an agent learns a durable decision, correction, preference, implementation note, unresolved follow-up, or session summary that should be available to Codex, Claude Code, OpenClaw, and future MCP clients."
 metadata:
   {
     "openclaw":
@@ -40,7 +40,8 @@ This is the CirceAura/Synatra equivalent of an Open Brain-style capture protocol
 
 ## Configuration
 
-Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
+Use the shared preflight for credentials and workspace selection. Do not
+inspect or edit credential stores directly.
 
 Use `--env <workspace>` to target a configured workspace. The Codex MCP server is write-capable and must be registered with an explicit workspace; do not rely on the local default workspace for captures.
 

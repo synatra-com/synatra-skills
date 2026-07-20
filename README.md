@@ -4,9 +4,9 @@ This repository is the official Synatra plugin marketplace for Codex and
 Claude Code. It also contains a compatibility installer for OpenClaw and other
 agents that load filesystem-based skills directly.
 
-> The skill IDs are now `synatra-*`. The helper scripts read current workspace
-> config and existing OpenClaw workspace entries for compatibility, so existing
-> credentials keep working.
+> The skill IDs are `synatra-*`. The packaged CLI treats the API as
+> authoritative while retaining existing workspace aliases and OpenClaw
+> credential profiles as migration inputs.
 
 The canonical source is the `skills/` directory in the private CirceAura
 monorepo. The self-contained published package lives at `plugins/synatra/`.
@@ -36,7 +36,16 @@ test.sh                 Plugin, clean-install, and bundled-CLI smoke test
 
 ## Install
 
-Install the marketplace and plugin using your agent's native plugin manager.
+Synatra is published as an independent plugin marketplace. It does not need to
+be listed in an official plugin directory before Codex or Claude Code can
+install it.
+
+Requirements:
+
+- a Synatra personal key
+- Node.js 22 or newer for the bundled CLI
+
+Install the marketplace and plugin with your agent's native plugin manager.
 
 Codex:
 
@@ -54,7 +63,68 @@ claude plugin install synatra@synatra
 
 Restart the agent or begin a new session after installation or upgrade.
 
-### Compatibility installer
+## Connect Synatra
+
+The plugin contains its own Synatra CLI. Codex and Claude resolve and run that
+packaged CLI automatically; users do not need to install a global CLI, locate a
+plugin-cache directory, or invoke a shell helper.
+
+In a new session, ask:
+
+> Use Synatra to securely connect my personal key, discover the workspaces it
+> can access, and let me choose one.
+
+The agent must use the CLI's authoritative `workspace discover` API before it
+trusts local workspace state. Local configuration is only a cache for routing
+aliases and the selected workspace. If discovery does not return a workspace,
+the personal key does not currently grant access to it.
+
+Do not paste a personal key into ordinary chat or place it in a command-line
+argument. The CLI accepts credentials through its protected login flow or
+standard input and stores them in the operating system credential store.
+
+## Use Synatra
+
+Ask for the business outcome rather than a command. For example:
+
+- "Use Synatra to show my tasks."
+- "Use Synatra to draft an email."
+- "Use Synatra to show my calendar tomorrow."
+- "Use Synatra to create a notebook item containing the word test."
+
+The active skill discovers the granted workspace, verifies live capabilities,
+and then executes the canonical CLI operation. Writes still require explicit
+approval of the workspace and payload.
+
+## Update Or Remove
+
+Codex update:
+
+```bash
+codex plugin marketplace upgrade synatra
+codex plugin add synatra@synatra
+```
+
+Claude Code update:
+
+```bash
+claude plugin marketplace update synatra
+claude plugin update synatra@synatra
+```
+
+Remove the plugin and marketplace:
+
+```bash
+# Codex
+codex plugin remove synatra@synatra
+codex plugin marketplace remove synatra
+
+# Claude Code
+claude plugin uninstall synatra@synatra
+claude plugin marketplace remove synatra
+```
+
+## Compatibility Installer
 
 Clone the repository and use `install.sh` only when the agent does not support
 native plugins or when testing the filesystem-only fallback.
@@ -85,10 +155,9 @@ Install into a custom skills directory:
 
 Restart or reload the target agent after installation.
 
-The installer places the bundled CLI beside the target `skills/` directory
-(for example `~/.codex/bin/synatra`). The shared skill launcher resolves that
-copy automatically, so no global Synatra CLI installation is required. The
-CLI requires Node.js 22 or newer.
+The installer places the bundled CLI beside the target `skills/` directory.
+The skills resolve that copy automatically, so no global Synatra CLI
+installation is required.
 
 Validate a checkout before publishing with:
 
@@ -96,72 +165,19 @@ Validate a checkout before publishing with:
 ./test.sh
 ```
 
-## Install From A Repo Path
+## Troubleshooting
 
-Agents that can install skills directly from a repo path can use paths under
-`plugins/synatra/skills/`. Always include the hidden `.shared` support folder,
-because the shell helpers resolve workspace and API configuration through
-`.shared/resolve-env.sh`.
-
-For example, install Tasks with:
-
-```text
-plugins/synatra/skills/synatra-tasks
-plugins/synatra/skills/.shared
-```
-
-Or install multiple skills from the same repository:
-
-```text
-plugins/synatra/skills/synatra-tasks
-plugins/synatra/skills/synatra-calendar
-plugins/synatra/skills/synatra-email
-plugins/synatra/skills/.shared
-```
-
-## Configure Access
-
-The skills call the Synatra assistant API. Configure credentials by either
-setting environment variables or creating a workspace config file.
-
-Environment variables:
-
-```bash
-export SYNATRA_API_KEY="..."
-export SYNATRA_BASE_URL="https://convex-actions.circeaura.com"
-```
-
-Set both variables when using environment-based configuration. For multiple
-workspaces, prefer the workspace config file below.
-
-Workspace config:
-
-```text
-~/.config/circeaura/assistant-workspaces.json
-```
-
-After credentials are configured, list available workspaces with:
-
-```bash
-~/.codex/skills/.shared/synatra-env-list.sh
-```
-
-Use the equivalent installed path for Claude Code or OpenClaw if you installed
-there instead.
-
-## Usage
-
-Ask your agent to use a Synatra skill, for example:
-
-- "Use Synatra to show my tasks."
-- "Use Synatra to draft an email."
-- "Use Synatra to show my calendar tomorrow."
-
-Most scripts accept `--env <workspace>` to target a configured workspace:
-
-```bash
-~/.codex/skills/synatra-tasks/scripts/synatra-tasks.sh --env dev list
-```
+- **Workspace missing:** ask the agent to run authoritative workspace
+  discovery again. Do not fix access by editing the local cache.
+- **Authentication failed:** reconnect the personal key through the packaged
+  CLI login flow. Never send the key as a command argument.
+- **Plugin changes are not visible:** update the marketplace and plugin, then
+  start a new session.
+- **Marketplace blocked:** an organization administrator may need to allow the
+  repository in managed plugin settings.
+- **Filesystem-only agent:** use the compatibility installer above; direct
+  repo-path installation must include `plugins/synatra/skills/.shared` and the
+  bundled `plugins/synatra/bin/synatra` CLI.
 
 ## Included Skills
 
@@ -178,6 +194,7 @@ Most scripts accept `--env <workspace>` to target a configured workspace:
 - `synatra-context`
 - `synatra-deals`
 - `synatra-digest`
+- `synatra-directory`
 - `synatra-email`
 - `synatra-entity-comments`
 - `synatra-forms`

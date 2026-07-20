@@ -1,6 +1,6 @@
 ---
 name: synatra-meetings
-description: "Read and manage Synatra CRM meetings — including AI-recorder transcripts (Read.ai, Otter, Plaud, Wave, Granola, etc.) — and act on the open loops they produce. Use when a user wants to record a meeting, attach a transcript, list CRM meetings, or promote/resolve/snooze/dismiss the loops derived from a meeting. Supports --env <workspace> to target a configured workspace."
+description: "Read and manage Synatra CRM meetings, including AI-recorder transcripts, and act on the open loops they produce. Use when a user wants to record a meeting, attach a transcript, list CRM meetings, or promote, resolve, snooze, or dismiss loops derived from a meeting."
 metadata:
   {
     "openclaw":
@@ -69,7 +69,8 @@ Use `synatra-task-write` if Luna needs to author a task that isn't derived from 
 
 ## Configuration
 
-Credentials resolve via `skills/shared/resolve-env.sh` (env vars → native OS credential store → `~/.config/circeaura/assistant-workspaces.json` → legacy `~/.openclaw/openclaw.json`). macOS uses Keychain with account `<credential-profile>` and service `synatra:<baseUrl>`; Windows uses Credential Manager with target `synatra:<credential-profile>:<baseUrl>`.
+Use the shared preflight for credentials and workspace selection. Do not
+inspect or edit credential stores directly.
 
 Use `--env <workspace>` to target a configured workspace.
 
