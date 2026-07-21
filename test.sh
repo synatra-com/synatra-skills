@@ -8,8 +8,8 @@ trap 'rm -rf "$test_root"' EXIT
 "$repo_root/install.sh" --dest "$test_root/skills" >/dev/null
 
 manifest_count="$(find "$test_root/skills" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')"
-if [[ "$manifest_count" != "29" ]]; then
-  echo "Expected 29 Synatra skill manifests, found $manifest_count." >&2
+if [[ "$manifest_count" != "28" ]]; then
+  echo "Expected 28 Synatra skill manifests, found $manifest_count." >&2
   exit 1
 fi
 
