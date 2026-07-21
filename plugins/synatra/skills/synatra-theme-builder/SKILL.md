@@ -35,7 +35,7 @@ Build a brand-faithful Synatra marketing site by mirroring an existing live site
 - A **theme slug** for `~/code/themes/<slug>/` (kebab-case). Pass
   `--theme-dir <path>` when the source lives somewhere else.
 - A **CMS site** in the target Synatra workspace (slug + id). Create one via the `synatra-cms` skill if it doesn't exist yet.
-- API credentials in `~/.config/circeaura/assistant-workspaces.json` for the target workspace. `dev` (local) and `staging` (the beta deployment) are configured; `--workspace dev` is the default. Use `staging` for a pre-prod soak — still preview-only, never production.
+- A workspace alias in `~/.config/circeaura/assistant-workspaces.json` with a stored `credentialProfile` for the target workspace. The CMS scripts invoke the canonical `synatra-cli`, which exchanges that credential for a short-lived workspace token and sends the generated compatibility headers. `dev` is the default; use `staging` for a pre-prod soak — still preview-only, never production.
 
 ## Environment safety
 
@@ -133,7 +133,7 @@ bun scripts/cms/migrate-external-assets.ts \
 
 Defaults to `cdn.prod.website-files.com` only. Pass `--hosts host1,host2,…` to extend.
 
-The script is idempotent — re-runs skip URLs already in the asset map. If the assistant API key 401s, refresh `~/.config/circeaura/assistant-workspaces.json` and re-run.
+The script is idempotent — re-runs skip URLs already in the asset map. If credential exchange 401s, re-authenticate the workspace's `credentialProfile` with `synatra-cli` and re-run.
 
 ## 4. Apply seed + sync theme
 
@@ -326,11 +326,11 @@ componentize → repair → upload stages are specified in the README.
 | `scripts/cms/visual-parity.ts`           | Side-by-side structured layout diff (Playwright) |
 | `tools/site-mirror/` (in this skill)     | Self-contained tool: local Astro build + four structure-first gates (`parity` · `styles` · `behaviors` · `verify`); generate/upload stages in progress. Runs outside the repo. |
 
-All `scripts/cms/*` read API credentials from `~/.config/circeaura/assistant-workspaces.json`. The `dev` workspace key is the default. `tools/site-mirror` needs no credentials for its local `verify` loop; only its (future) upload stage does.
+All `scripts/cms/*` use the workspace alias and `credentialProfile` in `~/.config/circeaura/assistant-workspaces.json` through the canonical `synatra-cli` transport. The `dev` workspace is the default. `tools/site-mirror` needs no credentials for its local `verify` loop; only its (future) upload stage does.
 
 ## Failure modes worth remembering
 
-- **API key 401 on every endpoint** — assistant key was revoked or rotated server-side. Refresh `assistant-workspaces.json` before continuing.
+- **Credential exchange 401 on every endpoint** — the stored personal credential was revoked or rotated. Re-authenticate its `credentialProfile`; do not put an API key into `assistant-workspaces.json`.
 - **`apply-seed` 400 `ArgumentValidationError` / "Too small" on `.manifest.themeSettings`** — `cmsThemeSettingsValidator` is strict: `schemaVersion`, `headerLinks`, `headerPrimaryCta`, `footerColumns` (**≥1 entry**, each with `heading` + ≥1 link) and `footerLegalText` are **required**, and **unknown keys are rejected**. There is no slot for a footer tagline, social links, or arbitrary footer link lists — put socials in `brandSettings.socialLinks` and the tagline in `brandSettings.footerText`, and render any bespoke footer entirely inside the theme's `SiteFooter` (still send one throwaway `footerColumns` entry to satisfy the validator). See `convex/cms/validators.ts`.
 - **`PATCH {themeId}` 4xx "does not support existing custom block type(s)"** — re-pointing a site to a new theme is blocked while it still holds the old theme's custom blocks. Delete the existing pages first (the guard skips deleted pages). See *4b. Re-theming a site that already has a theme*.
 - **Published page renders old data** — apply-seed merged instead of replacing. Re-run with `--wipe`.

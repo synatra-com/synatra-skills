@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+a783e64f1c03"
+    "version": "1.0.0+bec3fe128adc"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -68157,6 +68157,16 @@
                     "maxItems": 100,
                     "type": "array"
                   },
+                  "bcc": {
+                    "items": {
+                      "format": "email",
+                      "maxLength": 320,
+                      "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
                   "body": {
                     "maxLength": 1000000,
                     "type": "string"
@@ -68181,6 +68191,10 @@
                     "format": "email",
                     "maxLength": 320,
                     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "type": "string"
+                  },
+                  "subject": {
+                    "maxLength": 16384,
                     "type": "string"
                   },
                   "to": {
@@ -117352,5 +117366,5 @@
   "x-synatra-http-endpoint-count": 258,
   "x-synatra-logical-operation-count": 338,
   "x-synatra-omitted-non-live-http-operation-count": 14,
-  "x-synatra-registry-version": "synatra-capabilities-v1-a783e64f1c03030b"
+  "x-synatra-registry-version": "synatra-capabilities-v1-bec3fe128adc223a"
 }

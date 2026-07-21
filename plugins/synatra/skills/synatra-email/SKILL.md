@@ -1,6 +1,6 @@
 ---
 name: synatra-email
-description: "Read, search, send, reply, forward, draft, and delete emails across connected Exchange and Gmail mailboxes. Provider deletes move mail to Outlook Deleted Items or Gmail Trash so they disappear from the active mailbox while remaining recoverable. Also inspect Inbox Intelligence, apply approval-gated PPP triage decisions (Do, Defer, Delegate, Done, Delete), decide rule candidates, and manage mail categories. Use for email composition, inbox cleanup, provider-side deletion, learning triage, spam or low-value feedback, delegation, deferral, and mailbox organisation. Use --env WORKSPACE to target a specific workspace."
+description: "Read, search, send, reply, forward, draft, and delete emails across connected Exchange and Gmail mailboxes. Provider deletes move mail to Outlook Deleted Items or Gmail Trash so they disappear from the active mailbox while remaining recoverable. Also inspect Inbox Intelligence, apply approval-gated PPP triage decisions (Do, Defer, Delegate, Done, Delete), decide rule candidates, and manage mail categories. Use for email composition, inbox cleanup, provider-side deletion, learning triage, spam or low-value feedback, delegation, deferral, and mailbox organisation. Use --env <workspace> to target a specific workspace."
 metadata:
   {
     "openclaw":
@@ -51,7 +51,25 @@ Use the shared preflight for credentials and workspace selection. Do not
 inspect or edit credential stores directly.
 
 After the shared preflight, use `--env <workspace>` to target the selected
-routing alias. Do not inspect local configuration to infer remote access.
+routing alias. `<workspace>` is a placeholder for a real configured workspace
+name discovered during preflight — never pass the literal string `WORKSPACE`
+as a routing alias; it does not exist and fails with `CREDENTIAL_NOT_FOUND`.
+Do not inspect local configuration to infer remote access.
+
+## Platform Validation Errors
+
+A route-level `400 VALIDATION_ERROR` from the platform API is a shared
+transport/contract failure, not a mailbox, provider, or workspace problem.
+When one occurs:
+
+- Stop. Do not retry the same request, guess mailbox addresses, or cycle
+  through other workspaces — the same failure will reproduce everywhere and
+  retries only amplify the incident.
+- Report the operation key, HTTP status, `details.part` and `details.reason`
+  from the error response, and the correlation/run ID when available.
+- Prefer the canonical CLI transport for catalog-live email operations and
+  fail closed if it is unavailable; do not fall back to hand-built raw
+  requests for these operations.
 
 ## Resolve Delegates
 
