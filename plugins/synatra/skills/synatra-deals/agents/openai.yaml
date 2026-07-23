@@ -1,4 +1,4 @@
 interface:
   display_name: "Synatra Deals"
-  short_description: "Manage Synatra CRM deals safely"
-  default_prompt: "Use $synatra-deals to list or safely manage CRM deals through synatra-cli."
+  short_description: "Resolve and safely manage CRM deals"
+  default_prompt: "Use $synatra-deals to resolve a CRM opportunity, inspect its current state, and safely create, update, move, or delete it with verified results."

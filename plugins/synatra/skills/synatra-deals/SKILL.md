@@ -1,6 +1,6 @@
 ---
 name: synatra-deals
-description: "Read and manage Synatra CRM deals through synatra-cli. Use when a user wants to find or inspect deals, create an opportunity, change deal details or pipeline placement, or delete a deal."
+description: "Read and safely manage Synatra CRM deals through synatra-cli. Use when a user wants to find or inspect opportunities, create a deal, update commercial details or ownership, move a deal between lifecycle stages, or delete a deal."
 ---
 
 # Synatra Deals
@@ -16,17 +16,26 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
-## Workflow
+## Intent routing
 
-1. Select the intended workspace explicitly and set `SYNATRA_WORKSPACE` to its configured name. Never rely on a default workspace.
-2. Inspect the canonical capabilities and use only operations whose CLI availability is `live`.
-3. Resolve canonical Synatra IDs with a list operation before reading or changing a specific deal.
-4. For a write, show the exact proposed change and obtain user approval before adding `--confirm yes`. Preserve any assistant approval challenge returned by the API.
-5. Report the affected deal ID and the server result. Do not claim success from a request that returned `ok: false`.
+- Use list/search for pipeline questions and to resolve an opportunity; use get for a single authoritative record.
+- Use create only for a genuinely new opportunity. Search the same company/contact, title, and pipeline first to avoid a duplicate.
+- Use update for commercial fields, ownership, associations, or lifecycle placement. Resolve owners with `synatra-directory` and pipeline/stage IDs and meaning with `synatra-pipelines`.
+- Treat delete as destructive. Do not substitute deletion for closing, losing, archiving, or moving a deal to a terminal stage.
 
-## CLI pattern
+## Required workflow
 
-Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Place path parameters at the top level; GET fields become query parameters and non-GET fields become the JSON body.
+1. Select the exact workspace and inspect live capabilities.
+2. Resolve the deal using the strongest supplied context: canonical ID, company/contact, exact title, pipeline/stage, and other distinguishing details. If multiple deals remain plausible, show the smallest useful comparison and ask the user to choose.
+3. Read the complete current deal before a write. Resolve every related canonical Synatra ID; never substitute provider-side identifiers.
+4. Build the smallest patch that expresses the request. Preserve the user's currency and date meaning, and never invent value, probability, close date, owner, pipeline, or stage.
+5. Before approval, show the workspace, deal, before/after fields, and consequences. For a lifecycle stage change, name the source and destination stages and warn that configured stage-driven automations or external integrations may run.
+6. Execute only after explicit approval, preserve any approval challenge, and re-read the deal.
+7. Report the verified business outcome in human terms, including before/after values and any side effect or verification mismatch. Do not claim success from `ok: false`.
+
+## Canonical execution
+
+Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Place path parameters at the top level; take the complete input contract from the generated reference.
 
 ```bash
 "$SYNATRA_CLI" request --operation deals.list --env "$SYNATRA_WORKSPACE" --input '{"search":"Acme","limit":20}' --json
@@ -34,4 +43,4 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation deals.create --env "$SYNATRA_WORKSPACE" --input '{"title":"Renewal","companyId":"COMPANY-ID"}' --confirm yes --json
 ```
 
-Use canonical Synatra `dealId`, `companyId`, `contactId`, lifecycle pipeline, and lifecycle stage IDs rather than provider-side identifiers. For money or dates, preserve the user's intended currency and date value; do not invent either.
+Use tenant-aware or user-aware formatting for dates, times, numbers, percentages, and currencies. In normal responses, prefer the deal title and related company/contact names; include canonical IDs only when they disambiguate records or aid troubleshooting.

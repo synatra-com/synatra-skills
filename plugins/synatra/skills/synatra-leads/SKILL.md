@@ -1,9 +1,9 @@
 ---
 name: synatra-leads
-description: "Read and manage Synatra leads through the canonical CLI capability layer. Use when a user wants to list leads, inspect a lead, create a new lead, update lead details, or delete a lead. Supports explicit configured workspace selection via --env."
+description: "Find, inspect, create, update, and delete Synatra CRM leads through the canonical CLI capability layer. Use for prospective people or organisations that have not yet been established as the intended contact/company record; resolve entity type and duplicates before writing."
 ---
 
-# Leads
+# Synatra Leads
 
 ## Canonical capabilities
 
@@ -16,41 +16,24 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
-Use leads only through `synatra-cli`. Do not construct raw HTTP requests or
-maintain a second list of operations, fields, errors, or permissions here.
+Use leads only through `synatra-cli`. Do not construct raw HTTP requests or maintain a second field or operation inventory.
 
-## Configuration
+## Required workflow
 
-Use the shared preflight for credentials and workspace selection. Do not
-inspect or edit credential stores directly.
+1. Select the exact workspace and inspect live capabilities.
+2. Confirm the entity type. A lead is a prospective person or organisation; do not create one when the user intends an established contact/company or a workspace user.
+3. Resolve with the strongest supplied identifier, preferring exact email or phone over name and company context. Use list to obtain the canonical `leadId`; if multiple records match, present distinguishing fields and stop before writing.
+4. Before create, search existing leads and, when the user's wording makes conversion state ambiguous, check whether the person or organisation is already represented as a contact/company. Before update or delete, get the complete current lead.
+5. Build the smallest payload. Show the workspace, lead, exact fields changing, and before/after values; for delete, state that the lead record is being deleted rather than converted or marked closed. Obtain explicit approval.
+6. Execute the canonical operation, then re-read or search to verify the observed state. Treat `ok: false` or a conflicting record as a failed write.
+7. Lead with the verified human result and changed fields. Use name, company, and relevant contact detail for clarity; include canonical IDs only when useful.
 
-Use `--env <workspace>` to target the exact configured workspace selected by the user.
+Never overwrite a strong identifier to force two plausible leads together. Provider-side IDs are lookup or integration inputs only when the generated contract explicitly requests them.
 
-## Canonical CLI workflow
-
-Set `SYNATRA_WORKSPACE` to the selected workspace. Resolve operation support
-with the capability command above, then take the operation key and complete
-input shape from
-[references/operations.generated.md](references/operations.generated.md).
-
-The canonical execution form is:
+## Canonical execution
 
 ```bash
 "$SYNATRA_CLI" request --operation <generated-operation-key> --env "$SYNATRA_WORKSPACE" --input '<generated-input-json>' --json
 ```
 
-Add `--confirm yes` only after explicit approval for a generated write or
-delete operation. The bundled `scripts/synatra-leads.sh` is only a
-compatibility launcher for this same CLI syntax; it has no lead-specific
-verbs or field definitions.
-
-## Lead IDs (`<leadId>`)
-
-Use the canonical Synatra `id` returned by the generated lead list/get
-operations wherever a generated input names `leadId`. Provider-side IDs are
-lookup or integration inputs only when an exact generated operation
-explicitly asks for them; never substitute one for a canonical `leadId`.
-
-If only an email address or name is known, use the generated leads list
-operation and take the matching canonical `id` before a subsequent get,
-update, or delete.
+Add `--confirm yes` only after approval. The bundled `scripts/synatra-leads.sh` is a compatibility launcher for the same CLI syntax; it has no separate lead contract.

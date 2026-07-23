@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+bec3fe128adc"
+    "version": "1.0.0+b448e2afdd06"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -77748,7 +77748,7 @@
     },
     "/api/v1/synatra/inbox/intelligence": {
       "get": {
-        "description": "Read the Inbox Intelligence panel for a thread, work item, or rule candidate.",
+        "description": "Read the Inbox Intelligence panel for a focus thread/work-item pair or a rule candidate.",
         "operationId": "inbox.intelligence.get",
         "parameters": [
           {
@@ -78184,7 +78184,7 @@
             "sensitivity": "standard"
           }
         ],
-        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-flattened-query-parameter-fidelity": "conservative",
         "x-synatra-header-object-schemas": [
           {
             "operationKey": "inbox.intelligence.get",
@@ -78237,33 +78237,49 @@
           {
             "operationKey": "inbox.intelligence.get",
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "candidateId": {
-                  "maxLength": 16384,
-                  "minLength": 1,
-                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
-                  "type": "string"
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "threadId": {
+                      "maxLength": 16384,
+                      "minLength": 1,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                      "type": "string"
+                    },
+                    "workItemId": {
+                      "maxLength": 16384,
+                      "minLength": 1,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "threadId"
+                  ],
+                  "type": "object"
                 },
-                "mailboxScope": {
-                  "maxLength": 16384,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "threadId": {
-                  "maxLength": 16384,
-                  "minLength": 1,
-                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
-                  "type": "string"
-                },
-                "workItemId": {
-                  "maxLength": 16384,
-                  "minLength": 1,
-                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
-                  "type": "string"
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "candidateId": {
+                      "maxLength": 16384,
+                      "minLength": 1,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                      "type": "string"
+                    },
+                    "mailboxScope": {
+                      "maxLength": 16384,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "candidateId"
+                  ],
+                  "type": "object"
                 }
-              },
-              "type": "object"
+              ]
             },
             "serialization": {
               "fields": {
@@ -112043,7 +112059,7 @@
         ]
       },
       "post": {
-        "description": "Create a new task.",
+        "description": "Create one task or atomically create up to 50 tasks. Bulk requests support at most 32 distinct referenced records and 12 distinct project/phase/parent ordering scopes; clientRef values must be unique and must not collide with generated task-N defaults. Supply clientOperationId for idempotent retries.",
         "operationId": "tasks.create",
         "parameters": [],
         "requestBody": {
@@ -112065,6 +112081,12 @@
                       "category": {
                         "maxLength": 1024,
                         "minLength": 1,
+                        "type": "string"
+                      },
+                      "clientOperationId": {
+                        "description": "Optional idempotency key. Reusing it with the identical body returns the original result; reusing it with a different body is rejected.",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                         "type": "string"
                       },
                       "component": {
@@ -112265,7 +112287,14 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "clientOperationId": {
+                        "description": "Optional idempotency key. Reusing it with the identical body returns the original result; reusing it with a different body is rejected.",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
                       "tasks": {
+                        "description": "Atomic bulk create. Maximum 50 tasks, 32 distinct referenced records, 12 distinct project/phase/parent ordering scopes, 65536 total description characters, and 4000 total description newlines. clientRef values must be unique and must not collide with generated task-N defaults.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -112492,7 +112521,8 @@
                     ],
                     "type": "object"
                   }
-                ]
+                ],
+                "x-synatra-max-encoded-body-bytes": 262144
               }
             }
           },
@@ -113428,7 +113458,7 @@
                 "synatra:tasks:read"
               ]
             },
-            "queryContract": "not_canonical",
+            "queryContract": "field_level",
             "requestFidelity": "exact",
             "requiredPermission": "synatra:tasks:read",
             "schemaFidelity": "field_level",
@@ -113450,12 +113480,19 @@
             }
           }
         ],
-        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-contract": "field_level",
         "x-synatra-query-object-schemas": [
           {
             "operationKey": "tasks.get",
-            "schema": null,
-            "serialization": null
+            "schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {},
+              "unknownFields": "reject"
+            }
           }
         ],
         "x-synatra-request-body-requiredness": "none",
@@ -117172,7 +117209,7 @@
       "name": "synatra-directory"
     },
     {
-      "description": "Synatra email operations shared across Codex, Claude, and OpenClaw.",
+      "description": "Synatra email reading, composition, Inbox Intelligence, and approval-gated triage shared across Codex, Claude, and OpenClaw.",
       "name": "synatra-email"
     },
     {
@@ -117223,7 +117260,7 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 21,
-    "canonicalQueryContracts": 89,
+    "canonicalQueryContracts": 90,
     "canonicalRequestTuples": 324,
     "conservativeRequestBodyContracts": 12,
     "conservativeSuccessStatusContracts": 10,
@@ -117366,5 +117403,5 @@
   "x-synatra-http-endpoint-count": 258,
   "x-synatra-logical-operation-count": 338,
   "x-synatra-omitted-non-live-http-operation-count": 14,
-  "x-synatra-registry-version": "synatra-capabilities-v1-bec3fe128adc223a"
+  "x-synatra-registry-version": "synatra-capabilities-v1-b448e2afdd063df2"
 }

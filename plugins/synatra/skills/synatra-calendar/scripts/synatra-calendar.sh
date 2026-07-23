@@ -463,7 +463,18 @@ list_events() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Calendar events from ${BASE_URL}" >&2
-  synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/events${query}" | jq '{
+  local response
+  response=$(synatra_curl "${CURL_OPTS[@]}" -w "\n%{http_code}" "${BASE_URL}/api/v1/synatra/calendar/events${query}")
+  split_response "$response"
+  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+    return 1
+  fi
+  if ! echo "$BODY" | jq -e '.success == true and (.data.items | type == "array")' >/dev/null; then
+    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+    return 1
+  fi
+  echo "$BODY" | jq '{
     success: .success,
     count: (.data.items | length),
     events: [.data.items[] | {

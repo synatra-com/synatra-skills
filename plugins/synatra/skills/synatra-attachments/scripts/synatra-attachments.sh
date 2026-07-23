@@ -83,7 +83,7 @@ link Options:
   --order <number>                Optional display order
 
 unlink Options:
-  --hard-delete-if-orphan <bool>  true|false (default: true)
+  --hard-delete-if-orphan <bool>  true|false (default: false; true may permanently delete the stored file)
 
 Examples:
   synatra-attachments.sh list --entity-type task --entity-id TASK-123
@@ -417,7 +417,7 @@ command_unlink() {
 
   local entity_type=""
   local entity_id=""
-  local hard_delete_if_orphan=""
+  local hard_delete_if_orphan="false"
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -429,12 +429,16 @@ command_unlink() {
   done
 
   require_entity "$entity_type" "$entity_id"
+  if [[ "$hard_delete_if_orphan" != "true" && "$hard_delete_if_orphan" != "false" ]]; then
+    echo "Error: --hard-delete-if-orphan must be true or false" >&2
+    exit 1
+  fi
   local payload
   payload=$(jq -n \
     --arg entityType "$entity_type" \
     --arg entityId "$entity_id" \
     --arg hardDelete "$hard_delete_if_orphan" \
-    '{entityType:$entityType, entityId:$entityId} + (if $hardDelete != "" then {hardDeleteIfOrphan: ($hardDelete == "true")} else {} end)')
+    '{entityType:$entityType, entityId:$entityId, hardDeleteIfOrphan: ($hardDelete == "true")}')
 
   request_json "DELETE" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/link" "$payload" \
     "attachments.${entity_type}.unlink"

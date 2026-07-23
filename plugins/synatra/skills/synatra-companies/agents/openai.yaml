@@ -1,8 +1,8 @@
 interface:
   display_name: "Companies"
-  short_description: "Manage Synatra companies."
+  short_description: "Resolve and safely manage companies."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-companies to list, inspect, create, update, or delete Synatra companies."
+  default_prompt: "Use $synatra-companies to resolve the intended organisation, prevent duplicates, and safely inspect or manage the verified company record."
 
 policy:
   allow_implicit_invocation: true

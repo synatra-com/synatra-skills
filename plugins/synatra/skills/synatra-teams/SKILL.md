@@ -1,6 +1,6 @@
 ---
 name: synatra-teams
-description: "Read and reply to Microsoft Teams chats through the Synatra assistant REST API. Use when a user wants to see Teams conversations, inspect messages, or reply in an existing chat or channel thread."
+description: "Read Microsoft Teams chats and messages and queue replies through Synatra. Use when a user wants to find a Teams conversation, inspect recent messages, reply in a 1:1 or group chat, or reply to an existing channel thread. This skill does not create new chats or new channel posts."
 metadata:
   {
     "openclaw":
@@ -21,7 +21,7 @@ metadata:
   }
 ---
 
-# Synatra Teams Skill
+# Synatra Teams
 
 ## Canonical capabilities
 
@@ -34,51 +34,34 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
-Use the Synatra Teams REST API through the shared assistant capability layer. This skill is user-scoped: it only exposes chats and messages connected to the authenticated user's Teams credentials.
+This skill is user-scoped and exposes only conversations connected to the authenticated user's Teams credentials.
 
-## Configuration
+## Required workflow
 
-Use the shared preflight for credentials and workspace selection. Do not
-inspect or edit credential stores directly.
+1. Select the exact workspace, inspect live capabilities, and check Teams connection status when availability is uncertain.
+2. List chats and resolve the intended conversation by chat type, title, participants, team/channel context, and recent activity. Do not choose from a name match alone when multiple chats are plausible.
+3. Read the chat and recent messages before composing a reply. For a channel chat, resolve the exact parent message because channel replies require `replyToMessageId`.
+4. Show the user the exact audience or channel, conversation, reply target when applicable, message body, content type, importance, and workspace. Obtain explicit approval.
+5. Queue the reply with `teams.messages.reply`. Do not use this operation to imply that a new chat or new channel post can be created.
+6. Treat HTTP `202` and `queued: true` as accepted for delivery, not delivered. Report `queueId` and `messageId` when useful. If delivery confirmation matters, re-read messages and say whether the message is observable; otherwise state that it remains queued.
+7. Lead with the human result and audience. Keep raw IDs out of the answer unless needed for ambiguity, verification, or troubleshooting.
 
-After the shared preflight, use `--env <workspace>` to target the selected
-routing alias. Do not inspect local configuration to infer remote access.
+Never infer recipients from the latest message alone. For HTML content, ensure the user approved the rendered meaning and do not silently change plain text into HTML. Preserve the user's requested importance; do not escalate to high or urgent without instruction.
 
-## Workspace Targeting
-
-All commands accept `--env <workspace>`:
-
-- Pass the explicitly selected workspace name (for example, `spider`)
-- `--env dev`
-- `--env circeaurasupport`
-
-## Helper Script
+## Helper examples
 
 ```bash
-# Show whether Teams is connected for the current user
+# Check availability and resolve a conversation
 skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" status
-
-# List accessible Teams chats
 skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" chats --limit 20
-
-# Filter to meeting chats only
-skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" chats --chat-type meeting
-
-# Get one chat
 skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" get TC-123
-
-# List recent messages in a chat
 skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" messages TC-123 --limit 25
 
-# Reply in a 1:1 or group chat
+# Queue a reply in a 1:1 or group chat
 skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" --confirm yes reply TC-123 --body "I can do 3pm."
 
-# Reply in a channel thread
+# Queue a reply beneath a channel parent message
 skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" --confirm yes reply TC-456 --reply-to TM-789 --body "Looks good to me."
 ```
 
-## Notes
-
-- Channel replies require `--reply-to <messageId>`.
-- The write path queues a reply; it does not create a brand-new channel post.
-- Write operations send `X-Run-Id` and record approval challenges so OpenClaw webhook correlation still works if approvals are enabled.
+When a reply fails or returns an approval challenge, preserve the exact body and target in the report so the user can distinguish “not queued” from “queued but not yet observed”.

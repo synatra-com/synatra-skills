@@ -1,8 +1,8 @@
 interface:
   display_name: "Attention"
-  short_description: "Review Synatra focus priorities."
+  short_description: "Review and manage focus priorities."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-attention to inspect the Synatra focus queue and understand what needs attention now."
+  default_prompt: "Use $synatra-attention to rank what needs attention, explain why, or safely change pin, snooze, and sprint state."
 
 policy:
   allow_implicit_invocation: true

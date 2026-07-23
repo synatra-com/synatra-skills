@@ -162,9 +162,18 @@ api_call() {
   local response_body
 
   # Capture both response body and HTTP status code
-  response_with_status=$(synatra_curl "${CURL_OPTS[@]}" -w '\n%{http_code}' "$url" 2>&1)
+  if ! response_with_status=$(synatra_curl "${CURL_OPTS[@]}" -w '\n%{http_code}' "$url" 2>&1); then
+    echo "$response_with_status" >&2
+    return 1
+  fi
   http_code=$(echo "$response_with_status" | tail -n 1)
   response_body=$(echo "$response_with_status" | sed '$d')
+
+  if [[ ! "$http_code" =~ ^[0-9]{3}$ ]]; then
+    echo "Error: Invalid HTTP status from Synatra transport" >&2
+    echo "$response_with_status" >&2
+    return 1
+  fi
 
   # Check for HTTP errors
   if [[ "$http_code" -lt 200 ]] || [[ "$http_code" -ge 300 ]]; then
@@ -194,9 +203,18 @@ api_call_post() {
   local http_code
   local response_body
 
-  response_with_status=$(synatra_curl "${CURL_OPTS[@]}" -X POST -d "$payload" -w '\n%{http_code}' "$url" 2>&1)
+  if ! response_with_status=$(synatra_curl "${CURL_OPTS[@]}" -X POST -d "$payload" -w '\n%{http_code}' "$url" 2>&1); then
+    echo "$response_with_status" >&2
+    return 1
+  fi
   http_code=$(echo "$response_with_status" | tail -n 1)
   response_body=$(echo "$response_with_status" | sed '$d')
+
+  if [[ ! "$http_code" =~ ^[0-9]{3}$ ]]; then
+    echo "Error: Invalid HTTP status from Synatra transport" >&2
+    echo "$response_with_status" >&2
+    return 1
+  fi
 
   if [[ "$http_code" -lt 200 ]] || [[ "$http_code" -ge 300 ]]; then
     echo "Error: HTTP $http_code" >&2
@@ -297,51 +315,33 @@ get_today() {
 
 get_briefing() {
   local query
-  query=$(build_query_string --details --days 1 "$@")
+  query=$(build_query_string "$@")
 
   echo "${ENV_PREFIX}📰 Briefing"
   echo ""
 
-  # Get condensed digest with details for top items
-  local digest_json
-  digest_json=$(api_call "${BASE_URL}/api/v1/synatra/digest${query}") || return 1
+  local briefing_json
+  briefing_json=$(api_call "${BASE_URL}/api/v1/synatra/digest/briefing${query}") || return 1
 
   # Parse and format briefing
-  echo "$digest_json" | jq -r '
-    def format_local_time:
-      if .startsAtLocal then (.startsAtLocal | split("T")[1] | .[0:5])
-      elif .startsAt == null then ""
-      else (.startsAt / 1000 | strftime("%H:%M"))
-      end;
-
-    "Date: \(.data.meta.date)",
-    "Timezone: \(.data.meta.timezone) (\(.data.meta.timezoneSource)); local time \(.data.meta.localTime)",
-    "Time context: \(.data.meta.temporalContext)",
+  echo "$briefing_json" | jq -r '
+    .data as $briefing |
+    $briefing.greeting,
+    "Date: \($briefing.date.dayName), \($briefing.date.today)",
+    "Timezone: \($briefing.meta.timezone) (\($briefing.meta.timezoneSource)); local time \($briefing.meta.localTime)",
+    "Time context: \($briefing.meta.temporalContext)",
     "",
-    "=== Completed ===",
-    "Tasks: \(.data.completed.summary.tasksCompleted)  Meetings: \(.data.completed.summary.meetingsHeld)  Messages: \(.data.completed.summary.messagesReceived)",
+    $briefing.narrative.overview,
     "",
-    "=== Top Priority ===",
-    (.data.pending.attention.items[:5][] | "  [\(.urgency)] \(.title)"),
+    "=== Priorities ===",
+    ($briefing.narrative.priorities[]? | "  - \(.)"),
     "",
-    "=== Today ===",
-    (.data.upcoming.horizon[0] | (
-      if .items.meetings | length > 0 then
-        "Meetings:",
-        (.items.meetings[] | "  \(. | format_local_time) - \(.title)")
-      else empty end,
-      if .items.tasks | length > 0 then
-        "Tasks due:",
-        (.items.tasks[] | "  [\(.priority)] \(.title)")
-      else empty end,
-      if .flagged then
-        "",
-        "⚠️  Flagged: \(.flagReasons | join(", "))"
-      else empty end
-    )),
+    "=== Upcoming ===",
+    $briefing.narrative.upcoming,
     "",
-    "=== Active Projects: \(.data.strategic.activeProjects | length) ===",
-    (.data.strategic.activeProjects[:3][] | "  - \(.name) (\(.progress)%)")
+    "Meetings today: \($briefing.stats.meetingsToday)  Overdue tasks: \($briefing.stats.overdueTasks)",
+    "Open attention: \($briefing.stats.nowBucket)  Awaiting response: \($briefing.stats.needsResponse)",
+    $briefing.deepLink
   '
 }
 

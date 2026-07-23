@@ -3,7 +3,7 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-bec3fe128adc223a`
+- Registry version: `synatra-capabilities-v1-b448e2afdd063df2`
 - Logical operations: 338
 - HTTP paths: 189
 - HTTP method/path endpoints: 258
@@ -25,7 +25,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 - Field-level request DTOs: 182/338
 - Field-level response DTOs: 303/338
 - Canonical no-content response variants: 21
-- Canonical query contracts: 89/338
+- Canonical query contracts: 90/338
 - Canonical header contracts: 6/338
 - run_id auto-supply contracts: 6/338
 - Exact request-body mode contracts: 326/338
@@ -456,8 +456,8 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `synatra:associations:read` | tenant-admin | grantable | grantable | standard |
 | `synatra:associations:write` | tenant-admin | grantable | grantable | standard |
 | `synatra:attention:explain` | tenant-admin | grantable | grantable | standard |
-| `synatra:attention:read` | tenant-admin | grantable | grantable | standard |
-| `synatra:attention:write` | tenant-admin | grantable | grantable | standard |
+| `synatra:attention:read` | area | grantable | grantable | standard |
+| `synatra:attention:write` | area | grantable | grantable | standard |
 | `synatra:audience:read` | area | grantable | grantable | standard |
 | `synatra:audience:write` | area | grantable | grantable | standard |
 | `synatra:audit:export` | tenant-admin | grantable | grantable | standard |

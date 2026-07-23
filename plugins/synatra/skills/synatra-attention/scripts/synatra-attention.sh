@@ -99,20 +99,9 @@ Examples:
   # High energy + now bucket
   synatra-attention.sh focus --bucket now --energy high
 
-Scoring Algorithm:
-  The focus queue uses a 7-factor scoring system:
-  - Pinned (+50): User explicitly pinned the thread
-  - Sprint (+25): Thread is in active sprint
-  - SLA (0-45): Time-sensitive response needed
-  - Priority (5-35): Thread priority level
-  - Importance (0-30): Per-user importance setting
-  - Energy (-3 to +12): Match with current energy
-  - Staleness (0-10): How long since last review
-
-  Buckets:
-  - Now (score >= 80): Action immediately
-  - Next (score >= 55): Plan for today
-  - Later (score < 55): Backlog
+Priority Model:
+  Treat bucket, scoreVersion, scoreBreakdown, deadlines, and reason codes as
+  live server output. Factors, weights, and bucket thresholds may evolve.
 USAGE
   exit 0
 fi

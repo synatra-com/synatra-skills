@@ -1,6 +1,6 @@
 ---
 name: synatra-email
-description: "Read, search, send, reply, forward, draft, and delete emails across connected Exchange and Gmail mailboxes. Provider deletes move mail to Outlook Deleted Items or Gmail Trash so they disappear from the active mailbox while remaining recoverable. Also inspect Inbox Intelligence, apply approval-gated PPP triage decisions (Do, Defer, Delegate, Done, Delete), decide rule candidates, and manage mail categories. Use for email composition, inbox cleanup, provider-side deletion, learning triage, spam or low-value feedback, delegation, deferral, and mailbox organisation. Use --env <workspace> to target a specific workspace."
+description: "Read, search, draft, send, reply, forward, and organise email across connected Exchange and Gmail mailboxes. Use for natural-language requests such as 'what needs my attention?', 'triage my inbox', 'why is this email in Focus?', 'what can I defer or delegate?', inbox cleanup, low-value or harmful-mail feedback, and approval-gated PPP actions (Do, Defer, Delegate, Done, Delete). Use --env <workspace> to target a specific workspace."
 metadata:
   {
     "openclaw":
@@ -33,6 +33,7 @@ Before any write or delete, show the exact workspace and payload, obtain explici
 Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-email --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+Read [references/inbox-intelligence.md](references/inbox-intelligence.md) before using the focus queue, inspecting intelligence, presenting recommendations, or applying a PPP decision. Prefer the bundled helper whenever it exposes the required operation; it enforces cross-field constraints that a generated field list may not make obvious.
 
 Full email feature parity with the Synatra web UI. Use this skill to:
 
@@ -44,6 +45,19 @@ Full email feature parity with the Synatra web UI. Use this skill to:
 - **Organisation**: manage categories, domain rules, category-aware routing policies, and Archive/Trash placement
 
 This replaces the old `synatra-email-search` skill (read-only). All previous search functionality is still available — see [Search](#how-search-works) below.
+
+## Inbox Intelligence routing
+
+For mailbox-wide requests such as “what needs my attention?”, “triage my inbox”, or “show my focus queue”, run `triage queue`. Do not call `inbox.intelligence.get` with `mailboxScope` alone.
+
+After reading the queue:
+
+- Inspect a focus item with `--thread-id` and its returned `--work-item-id`.
+- Inspect a rule proposal with `--candidate-id`; `--mailbox` is optional supporting scope only for this form.
+- Never use `--work-item-id` alone or combine `--thread-id` with `--candidate-id`.
+- Keep the returned `workItemId` and `decisionVersion` for a later decision; never invent or substitute identifiers.
+
+Unless the user explicitly asks for diagnostics, lead with actual inbox findings: a bounded set of priority items, why each matters now, and the next useful choices. Translate internal states into natural language. Do not present entitlement modes, HTTP details, operation keys, decision-state codes, or “PPP actions enabled” as the result. A returned action flag is a suggestion the assistant may offer, not authority to execute it.
 
 ## Configuration
 
@@ -65,11 +79,16 @@ When one occurs:
 - Stop. Do not retry the same request, guess mailbox addresses, or cycle
   through other workspaces — the same failure will reproduce everywhere and
   retries only amplify the incident.
-- Report the operation key, HTTP status, `details.part` and `details.reason`
-  from the error response, and the correlation/run ID when available.
+- For a normal inbox task, report concisely that the intelligence request could
+  not be completed and include the correlation/run ID when available. When the
+  user explicitly requests diagnostics, also report the operation key, HTTP
+  status, `details.part`, and `details.reason`.
 - Prefer the canonical CLI transport for catalog-live email operations and
   fail closed if it is unavailable; do not fall back to hand-built raw
   requests for these operations.
+- Do not probe alternate request shapes after the supported queue → inspect
+  workflow succeeds, and do not turn a successful read into a capability
+  health report unless the user asked for one.
 
 ## Resolve Delegates
 
@@ -158,24 +177,7 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
 
 ## Inbox triage and intelligence
 
-Run `triage queue`, then `triage inspect` before committing a decision. Pass the returned `workItemId` and `decisionVersion` back as `--work-item-id` and `--decision-version`; the version rejects a decision if another client has triaged the thread since it was reviewed.
-
-PPP actions use the canonical engagement contract:
-
-| Action | Result |
-|---|---|
-| `do` | Set active. Default mode is `reply`; `ask_luna` and `schedule` are also accepted. |
-| `defer` | Set deferred. Requires `--return-at`; optional mode is `snooze_until_reply_or_date`. |
-| `delegate` | Set delegated. Requires exactly one assignee and optionally a deadline/watch mode. |
-| `done` | Set completed. Archives by default; pass `--archive false` to leave mail in place. |
-| `delete --delete-reason one_off` | Move only this message to Trash and learn nothing. |
-| `delete --delete-reason harmful` | Move to Junk and learn at sender/domain scope. |
-| `delete --delete-reason low_value` | Retain the mail but suppress/down-rank similar mail. |
-| `delete --delete-reason legitimate` | Restore a suppressed thread to the inbox. |
-
-Do not treat marketing as spam. Apply the workspace's marketing category instead. Marketing can still have a routing policy whose canonical placement is `trash`; that moves messages to Outlook Deleted Items or Gmail Trash and does not create spam feedback. Use `junk` only for spam/harmful-mail semantics.
-
-All decisions, learning changes, category writes, and rule-candidate decisions use the normal approval challenge. Never apply learning decisions in bulk without showing the user a bounded reviewed batch first.
+Follow the mandatory routing and presentation rules above, then use [references/inbox-intelligence.md](references/inbox-intelligence.md) for the complete queue → inspect → decide workflow, action semantics, learning guardrails, and response examples. All decisions, learning changes, category writes, and rule-candidate decisions require the normal approval challenge.
 
 ## Provider deletion
 
@@ -185,200 +187,30 @@ Use archive when the user wants to remove mail from the inbox without placing it
 
 ## Drafts
 
-Drafts are the headline addition. When you create a draft via this skill:
-
-1. Synatra persists the draft locally (table Synatra email draft storage) and schedules an async sync to the user's Outlook (Microsoft Graph) or Gmail Drafts folder.
-2. **The skill script auto-polls** the draft after the create call until `syncStatus` reaches `synced` or `failed`, so the JSON the assistant sees on stdout reflects the real provider outcome — not an optimistic "pending". On `failed` the script exits non-zero and prints `syncError` to stderr.
-3. If the supplied `mailboxAddress` is not connected, run the `mailboxes.list` operation from the generated reference, choose a returned address, and retry.
-4. On success, the response includes:
-   - `draftId` — Synatra's local identifier.
-   - `appLink` — deep-link the user can open on **desktop or mobile** (`https://go.synatra.app/workspace/{tenantId}/email/drafts/{draftId}`). The web app is responsive and the desktop Tauri build loads the same URL.
-   - `syncStatus` — `synced` once the provider confirms. The skill script blocks until this is reached.
-   - `providerDraftId` and `providerWebLink` — populated once synced.
-   - `syncError` — populated when the provider rejects the draft for a non-discovery reason (the local draft is preserved so the user can fix and retry).
-
-### Draft as reply
-
-When a user asks an assistant to "draft a reply for me," call `draft reply <originalEmailId>` rather than `reply`. This produces a draft in the user's Drafts folder and a clickable Synatra link, but does **not** send. The user clicks the link, reviews, and sends.
-
-```bash
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes draft reply 9f3e1c7a... \
-  --mailbox james@company.com \
-  --body "<p>Hi Sarah,</p><p>Thanks for the brief. A few questions:</p><ul><li>…</li></ul>"
-# Script auto-polls until syncStatus is terminal. Returns (typical success):
-# {
-#   "data": {
-#     "id": "...",
-#     "syncStatus": "synced",
-#     "appLink": "https://go.synatra.app/workspace/{tenantId}/email/drafts/{draftId}",
-#     "providerDraftId": "AAMkAD...",
-#     "providerWebLink": "https://outlook.office.com/mail/drafts/id/..."
-#   }
-# }
-```
-
-The user then receives both the Synatra deep-link (where they can edit and send from Synatra) **and** sees the draft in their Outlook/Gmail Drafts folder (where they can also edit and send).
-
-### Provider support
-
-| Provider | Status |
-|---|---|
-| Microsoft Exchange / Outlook (via Microsoft Graph) | ✅ Fully implemented |
-| Gmail | ✅ Fully implemented (drafts appear in Gmail's Drafts folder; `providerWebLink` opens the draft directly in the Gmail web UI) |
-| IMAP | ❌ Not yet supported. |
+When the user asks to “draft a reply,” use `draft reply`, not `reply`; drafting is a write but does not send. The helper waits for provider sync and returns the Synatra and provider links. Read [references/drafts-and-delivery.md](references/drafts-and-delivery.md) before creating, updating, or sending a draft, or when confirming queued delivery.
 
 ## Email IDs (`<emailId>`)
 
 > **Use the `id` field from search/list/get responses for every endpoint that takes `<emailId>`. Do not pass `providerMessageId`, `gmailId`, or `internetMessageId` as URL ids.**
 
-Every email object the API returns exposes several identifiers. Only `id` is canonical for Synatra endpoints — the others are provider-side identifiers exposed for cross-system reference, not as routing keys for Synatra.
-
-| Field | Format | Use it for |
-|---|---|---|
-| `id` | Opaque canonical ID, normally `EML-…` (legacy rows may be UUIDs) | ✅ **All Synatra endpoints.** This is what `<emailId>` means in every URL path. |
-| `providerMessageId` | Provider message ID — Graph immutable ID for Exchange, Gmail message ID for Gmail | Use only with `/emails/hydrate` for provider-visible search results that do not yet have a canonical `id`. |
-| `gmailId` | Gmail message ID — short hex string (≈16 chars) | Direct Gmail API queries only. Do **not** pass to Synatra. |
-| `internetMessageId` | RFC 2822 — `<abc@example.com>` | Threading / references. Not routable. |
-
-List and get responses include `id`. A provider search result may omit it when it has not been ingested yet; use `emails.hydrate` with its provider identity. Hydrate returns only after re-resolving and verifying the canonical `id`. Treat the value as opaque.
-
-### What you'll see if you get this wrong
-
-If a draft-reply operation receives a provider ID instead of the canonical ID, the response is HTTP 404 with this shape — **read the `details.hint` and re-fetch via search/list to obtain the correct `id`**:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "EMAIL_ID_FORMAT_MISMATCH",
-    "message": "Email 'AQMkAD…' was not found for this tenant. This looks like a Microsoft Graph immutable ID (`providerMessageId`). Synatra write endpoints expect the canonical `id` field …",
-    "details": {
-      "providedId": "AQMkAD…",
-      "providedIdLikelyType": "graph_immutable",
-      "expectedField": "id",
-      "operation": "draft reply",
-      "hint": "Search/list responses include `id` (canonical, Synatra UUID) and may include provider IDs (`providerMessageId`, `gmailId`). Use `id` for every endpoint where the URL contains `<emailId>`.",
-      "recoveryEndpoints": [
-        { "method": "GET", "path": "/api/v1/synatra/emails", "description": "List emails (returns `id`)" },
-        { "method": "POST", "path": "/api/v1/synatra/emails/search", "description": "Provider-native search (returns `id` once ingested)" }
-      ]
-    }
-  }
-}
-```
-
-A genuine miss (the `id` is correctly formatted but the email no longer exists or was never ingested) returns the same shape with `code: "EMAIL_NOT_FOUND"` and `providedIdLikelyType: "synatra_uuid"` — in that case, re-fetching usually won't help.
+If a provider-visible search result lacks `id`, hydrate it before any follow-up. Read [references/email-identifiers.md](references/email-identifiers.md) when choosing or recovering an identifier.
 
 
 ## Assistant approval gate
 
-All **write** operations (`emails:write` permission) are gated by Synatra's
-assistant-approval system. The first time an API-keyed assistant calls a write
-endpoint (send, reply, forward, mark-read, flag, delete, draft-create, etc.),
-the response is **HTTP 403** with code `APPROVAL_REQUIRED` and an
-`approvalUrl` the user must click to authorise.
-
-Sample response:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "APPROVAL_REQUIRED",
-    "message": "Human approval is required for this assistant action",
-    "details": {
-      "challengeId": "<uuid>",
-      "actionType": "write",
-      "operationKey": "emails.draftReply",
-      "requiredPermission": "<generated-permission>",
-      "approvalUrl": "https://go.synatra.app/a/<challengeId>"
-    }
-  }
-}
-```
-
-After the user clicks the approval URL and confirms, the assistant retries the
-same call and the action proceeds. Read operations (`emails:read`) are not
-gated.
-
-The `approvalUrl` host varies per environment and is resolved server-side from
-the Synatra product domain table. Always present the URL verbatim; do not
-rewrite the host.
+All writes require the skill-level explicit approval described above. The API may additionally return `403 APPROVAL_REQUIRED`; present its `approvalUrl` verbatim, wait for the user to approve it, then retry the identical call. Read operations are not gated.
 
 ## Send semantics
 
-`emails.send`, `emails.reply`, and `emails.forward` are **queued** (HTTP 202). They return:
-
-```json
-{
-  "queued": true,
-  "queueId": "<uuid>",
-  "status": "pending",
-  "resolvedSenderIdentityAddress": "james@company.com",
-  "resolvedSenderIdentitySource": "user_default",
-  "fallbackReason": null
-}
-```
-
-The Convex outbound queue dispatches the email asynchronously with retry/backoff. If you need to confirm it actually went out, query the email by `mailboxAddress` and look for the new sent item, or watch the Synatra inbox UI.
-
-`emails.draft.send` is also async — the provider draft is dispatched server-side.
-
-Draft bodies default to HTML when `bodyType` is omitted. Pass `--body-type text` only when the body should be treated as literal plain text.
+Send, reply, forward, and draft-send are asynchronous. Report a successful `202` as queued, not delivered; confirm delivery separately when required. See [references/drafts-and-delivery.md](references/drafts-and-delivery.md).
 
 ## Error responses
 
-```json
-{ "error": { "code": "AUTHORIZATION_DENIED", "message": "API key does not have permission: <generated-permission>" } }
-```
-
-Common codes:
-- `400` — bad request, missing field
-- `400 MAILBOX_NOT_CONNECTED` — the supplied `mailboxAddress` is not connected. Run `mailboxes.list`, choose a returned `address`, and retry. The error echoes the attempted address for log correlation.
-- `401` — missing/invalid API key
-- `403` — wrong permission scope
-- `404` — email or draft not found
-- `409 DRAFT_NOT_SYNCED` — tried to send a draft before provider sync completed (poll `emails.draft.get` first)
-- `409 DUPLICATE_EMAIL` — promote-contact found existing contact with same email
-- `429` — rate limited (mailbox-level; back off)
-- `500` — internal error
-
-### `MAILBOX_NOT_CONNECTED` example
-
-A draft / send / reply / forward call where `mailboxAddress` does not match a mailbox Synatra currently syncs for the user returns:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "MAILBOX_NOT_CONNECTED",
-    "message": "Mailbox 'james.cook@spidergroup.com' is not connected to Synatra. Call GET /api/v1/synatra/mailboxes to discover the addresses you can use, then retry with one of the returned 'address' values as 'mailboxAddress'.",
-    "details": {
-      "triedAddress": "james.cook@spidergroup.com",
-      "discoveryEndpoint": {
-        "method": "GET",
-        "path": "/api/v1/synatra/mailboxes"
-      }
-    }
-  }
-}
-```
-
-Recovery flow for an assistant: use `"$SYNATRA_CLI" capabilities explain mailboxes.list`, then call the owning helper as `skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes`; pick a row whose `address` matches what the user asked for (or whose `isPrimary` is `true` if the user did not specify), and retry the original call with that `address` as `mailboxAddress`.
+Use the structured error code and details rather than guessing. For `MAILBOX_NOT_CONNECTED`, list mailboxes and retry only with an exact returned `address`. Read [references/error-recovery.md](references/error-recovery.md) for common codes and recovery flows.
 
 ## How search works
 
-`emails.search` proxies to provider-native full-text search:
-- **Exchange**: `$search` (KQL) across subject/body/sender/recipients via `/users/{email}/messages`. Supports `from`/`to`/`hasAttachments`/`after`/`before`.
-- **Gmail**: maps to the `q` parameter with operators (`from:`, `to:`, `has:attachment`, `after:`, `before:`).
-
-Results across mailboxes are returned in parallel; per-mailbox failures (e.g. expired tokens) are returned in `metadata.errors` without failing the whole call. See `convex/products/synatra/email/mailbox/search.ts` for full provider mapping.
-
-If a search result has no `id`, do **not** pass `providerMessageId`/`gmailId` to `get`,
-`content`, `reply`, `forward`, `draft reply`, or `draft forward`. First run
-`hydrate` with the same mailbox and provider ID. Hydrate fetches the provider
-message, upserts it into Synatra, and returns the canonical `id` to use for follow-up
-operations.
+Search is provider-native across connected Exchange and Gmail mailboxes. Read [references/search.md](references/search.md) for filters, partial-failure behavior, result limits, and the hydrate workflow.
 
 ## Limitations
 

@@ -1,8 +1,8 @@
 interface:
   display_name: "Attachments"
-  short_description: "Manage entity attachments in Synatra."
+  short_description: "Safely manage entity files."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-attachments to list, upload, link, unlink, or fetch download URLs for Synatra entity attachments."
+  default_prompt: "Use $synatra-attachments to list, upload, download, link, or safely unlink Synatra files while preserving the underlying file by default."
 
 policy:
   allow_implicit_invocation: true

@@ -1,8 +1,8 @@
 interface:
   display_name: "Leads"
-  short_description: "Manage Synatra leads."
+  short_description: "Resolve and safely manage leads."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-leads to list, inspect, create, update, or delete Synatra leads."
+  default_prompt: "Use $synatra-leads to confirm the intended prospect, prevent duplicates, and safely inspect or manage the verified lead record."
 
 policy:
   allow_implicit_invocation: true

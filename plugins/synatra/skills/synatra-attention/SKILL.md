@@ -1,6 +1,6 @@
 ---
 name: synatra-attention
-description: "Query the Synatra Attention Hub to understand priorities, focus queue, and what needs attention. Use when a user asks 'what should I focus on?', 'what's most important right now?', or wants to see their prioritized inbox. Supports filtering by energy level, bucket (now/next/later), and channel."
+description: "Read and manage the Synatra Attention Hub across channels. Use when a user asks what to focus on, what is most important now, why an item is prioritised, or wants to pin, unpin, snooze, add, or remove an item from the active sprint. Use synatra-email instead for mailbox triage and Inbox Intelligence actions."
 metadata:
   {
     "openclaw":
@@ -21,7 +21,7 @@ metadata:
   }
 ---
 
-# Synatra Attention Hub Skill
+# Synatra Attention Hub
 
 ## Canonical capabilities
 
@@ -34,173 +34,61 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
-Query and explore the Attention Hub to understand what's most important right now. This skill provides access to the focus queue, which uses a 7-factor scoring algorithm to prioritize threads.
+## Intent routing
 
-## Configuration
+- For a broad request such as “what needs my attention?”, read `attention.summary.get`, then inspect the relevant items with `attention.focus.get`.
+- For a filtered queue, use `attention.focus.get` with the user's energy, bucket, channel, status, priority, response, or search constraints.
+- For “why is this here?” or “why is this important?”, resolve the canonical `threadId` from focus and use `attention.explain.get`.
+- For pin, unpin, snooze, or sprint membership, use the matching live Attention operation after reading the current state and obtaining approval.
+- For mailbox-wide triage, Reply/Do, Defer, Delegate, Done, or Delete, use `synatra-email` Inbox Intelligence. Attention is the cross-channel priority queue and focus-state surface.
 
-Use the shared preflight for credentials and workspace selection. Do not
-inspect or edit credential stores directly.
+## Required workflow
 
-After the shared preflight, use `--env <workspace>` to target the selected
-routing alias. Do not inspect local configuration to infer remote access.
+1. Select the exact workspace and inspect live capabilities.
+2. Read summary for orientation, unless the user already supplied a narrow filter or canonical `threadId`.
+3. Read focus to resolve the authoritative item and current state. If multiple items match, present the smallest distinguishing set and ask the user to choose before a write.
+4. Use explain when the user asks for reasoning or when the score alone does not make the priority understandable.
+5. Before a mutation, show the item title and `threadId`, current state, exact new state, and workspace. For snooze, include the absolute wake time in the user's timezone; for sprint changes, name the active sprint when available.
+6. Execute the canonical operation only after explicit approval, then re-read focus or explain to verify the resulting state.
+7. Lead with the user's answer or verified outcome. Keep operation keys, score versions, and raw payloads out of the response unless they help diagnose a problem or the user asks for them.
 
-## Workspace Targeting
+## Interpreting priority
 
-Every command requires `--env <workspace>`. Select the workspace from the
-user's request or ask before proceeding; never infer it from configured
-defaults. After authoritative discovery, set `SYNATRA_WORKSPACE` to the selected local routing alias for
-the examples below.
+Treat the returned bucket, score, score version, reason codes, and score breakdown as live server output. Do not hard-code a factor count, point values, or bucket thresholds: the model can evolve. Explain priority using the largest relevant returned drivers, deadlines, response need, pinned/sprint state, and business context. Never infer that a high score authorises an action.
 
-Each workspace has its own API key in the shared assistant workspace config.
+When presenting a queue, prefer a short ranked list containing:
 
-### When to Use Which Workspace
+- what the item is;
+- why it matters now;
+- any response or deadline signal;
+- the next reasonable action.
 
-- Use the explicitly selected production workspace only for approved real-data operations.
-- Use the explicitly selected development workspace for testing and verification.
+Use tenant-aware or user-aware date, time, number, and currency formatting.
 
-## Focus Scoring Algorithm
+## Canonical execution
 
-The focus queue uses a deterministic 7-factor scoring system:
+Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Take the exact input shape from the generated reference.
 
-1. **Pinned** (+50 points) — User explicitly pinned the thread
-2. **Sprint** (+25 points) — Thread is in the active sprint
-3. **SLA** (0-45 points) — Time-sensitive response needed
-4. **Priority** (5-35 points) — Thread priority (urgent/high/medium/low)
-5. **Importance** (0-30 points) — Per-user importance setting
-6. **Energy** (-3 to +12 points) — Match with current energy level
-7. **Staleness** (0-10 points) — How long since last review
-
-### Buckets
-
-Items are sorted into buckets based on score:
-- **Now** (score >= 80) — Action immediately
-- **Next** (score >= 55) — Plan for today
-- **Later** (score < 55) — Backlog
-
-## Helper Script
-
-Use the bundled script for common operations:
+The helper is convenient for read-only summary and focus requests:
 
 ```bash
-# Get a summary of what's important (production)
 skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" summary
-
-# Get a summary on dev
-skills/synatra-attention/scripts/synatra-attention.sh --env dev summary
-
-# Get a summary for low energy
-skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" summary --energy low
-
-# List items in the "now" bucket
 skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --bucket now
-
-# List items needing response
-skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --needs-response
-
-# Search for specific items
-skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --search "invoice"
+skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --channel email --needs-response
 ```
 
-## Operations
+Use the canonical CLI for explain and mutations:
 
-### Get Focus Summary
-
-Quick overview of priorities:
-
-
-Returns:
-- Counts by bucket (now, next, later)
-- Count of items needing response
-- Top 5 priority items
-- Active sprint info
-
-### Get Focus Queue
-
-Full focus queue with optional filters:
-
-
-#### Filter Parameters
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `energy` | string | Current energy level: low, medium, high |
-| `bucket` | string | Filter by bucket: now, next, later |
-| `includeSnoozed` | boolean | Include snoozed items (default: false) |
-| `maxItems` | number | Max results (default: 50, max: 250) |
-| `channel` | string | Filter by channel (email, sms, etc.) |
-| `status` | string | Filter by status |
-| `priority` | string | Filter by priority |
-| `needsResponse` | boolean | Filter items needing response |
-| `search` | string | Search in title/preview |
-
-### Example: What should I focus on right now?
-
-
-### Example: Show me "now" items with high energy
-
-
-### Example: Email threads needing response
-
-
-## Response Structure
-
-Each focus item includes:
-
-```json
-{
-  "threadId": "thread_abc123",
-  "title": "Subject line or title",
-  "channel": "email",
-  "sourceKey": "exchange_sync_123",
-  "externalThreadId": "external_id",
-  "status": "open",
-  "priority": "high",
-  "needsResponse": true,
-  "slaDueAt": 1738080000000,
-  "slaStatus": "at_risk",
-  "lastMessageAt": 1737993600000,
-  "unreadCount": 2,
-  "isPinned": false,
-  "importance": "high",
-  "energy": "high",
-  "snoozedUntil": null,
-  "inActiveSprint": true,
-  "sprintRank": 3,
-  "score": 87,
-  "bucket": "now",
-  "scoreBreakdown": {
-    "pinned": 0,
-    "sprint": 25,
-    "sla": 22,
-    "priority": 22,
-    "importance": 30,
-    "energy": 12,
-    "staleness": 6
-  }
-}
+```bash
+"$SYNATRA_CLI" request --operation attention.explain.get --env "$SYNATRA_WORKSPACE" --input '{"threadId":"THREAD-ID"}' --json
+"$SYNATRA_CLI" request --operation attention.pin --env "$SYNATRA_WORKSPACE" --input '{"threadId":"THREAD-ID"}' --confirm yes --json
 ```
 
-## Error Handling
+## Mutation consequences
 
-All endpoints return standard HTTP status codes:
+- Pin/unpin changes persistent visibility preference for the item.
+- Snooze hides or defers the item until the supplied time; do not translate a relative time without confirming timezone when it is ambiguous.
+- Sprint add/remove changes active sprint membership and may affect ordering and focus priority.
+- A successful write response is not final verification. Re-read and report the observed state; if verification differs, report the mismatch rather than claiming success.
 
-- `200` — Success
-- `400` — Bad Request (invalid parameters)
-- `401` — Unauthorized (missing or invalid API key)
-- `403` — Forbidden (API key lacks required permission)
-- `500` — Internal Server Error
-
-Error responses have format:
-
-```json
-{
-  "error": {
-    "code": "AUTHORIZATION_DENIED",
-    "message": "API key does not have permission: <generated-permission>"
-  }
-}
-```
-
-## Read-Only
-
-This skill only performs read operations. It cannot create, update, or delete focus items or attention state.
+If an operation is unavailable, permission-gated, or returns `ok: false`, state what could not be completed and preserve any approval challenge or actionable server reason.

@@ -1,6 +1,6 @@
 ---
 name: synatra-attachments
-description: "Manage Synatra entity attachments with upload/list/download/link/unlink operations. Use when a user wants to attach files to tasks or any supported object, fetch attachment lists, or generate download URLs. Write operations are approval-gated and correlated with X-Run-Id. Use --env dev to target development."
+description: "Safely manage Synatra entity attachments with upload, list, signed download URL, link, and unlink operations. Use when a user wants to attach a local file, inspect files on a record, download one, reuse an existing attachment, remove a link, or explicitly delete an orphaned underlying file."
 metadata:
   {
     "openclaw":
@@ -21,7 +21,7 @@ metadata:
   }
 ---
 
-# Synatra Attachments Skill
+# Synatra Attachments
 
 ## Canonical capabilities
 
@@ -34,50 +34,57 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
-Manage attachments for Synatra entities through the generic attachments API.
+## Required workflow
 
-## Configuration
+1. Select the exact workspace and inspect live capabilities for the target entity type.
+2. Resolve and verify the canonical entity type and ID with its owning skill. Verify a local upload path exists and record its filename, size, and content type.
+3. List current attachments before a link, unlink, or potentially duplicate upload. Resolve the canonical `attachmentId`; if the file or target is ambiguous, present distinguishing details and stop before writing.
+4. Show the exact file, entity, relationship, and consequence before approval. Treat unlinking a relationship and deleting the underlying stored file as separate consequences.
+5. Execute only after explicit approval. Keep hard deletion disabled unless the user separately approves deleting the orphaned underlying file.
+6. Re-list the entity attachments after a write and report the observed final state.
+7. Lead with the human outcome: file name, target record, link state, and whether the underlying file was retained or deleted. Report partial completion precisely.
 
-Use the shared preflight for credentials and workspace selection. Do not
-inspect or edit credential stores directly.
+## Upload lifecycle
 
-After the shared preflight, use `--env <workspace>` to target the selected
-routing alias. Do not inspect local configuration to infer remote access.
+An upload is complete only after all of these steps succeed:
 
+1. Create the entity-specific upload URL using the exact filename, size, content type, and optional checksum.
+2. Upload the bytes to the returned signed URL using every returned header before it expires.
+3. Confirm the upload with the returned `attachmentId` and `confirmToken`.
+4. List the target entity and verify the attachment is present and no longer pending.
 
-## Helper Script
+The bundled `upload` command performs this lifecycle. If byte transfer succeeds but confirmation fails, do not claim the file is attached and do not blindly create another upload. Re-list with pending items, report the partial state, and recover from the returned identifiers when possible.
+
+Signed upload and download URLs are temporary bearer credentials. Do not expose them in ordinary responses, persist them in notes, or reuse them after expiry. Give the user the URL only when they requested it and include its expiry when returned.
+
+## Unlink versus delete
+
+- Default to `hardDeleteIfOrphan: false`. This removes only the relationship and retains the stored attachment if it becomes orphaned.
+- Use `hardDeleteIfOrphan: true` only when the user explicitly approves both unlinking from the named entity and permanently deleting the underlying file if no links remain.
+- After unlink, report the server's `unlinked`, `orphaned`, and `deletedAttachment` results. Never describe an unlink as a deletion unless `deletedAttachment` is true.
+
+## Helper examples
 
 ```bash
-# List task attachments
+# Read current state
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" list --entity-type task --entity-id TASK-123
 
-# Upload a local file to a task
+# Upload, confirm, and then verify with list
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes upload --entity-type task --entity-id TASK-123 --file ./proposal.pdf
 
-# Get a signed download URL
+# Create a temporary signed download URL
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" download-url ATTACHMENT-ID --entity-type task --entity-id TASK-123
 
-# Link an existing attachment to a deal
+# Link an existing attachment
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes link ATTACHMENT-ID --entity-type deal --entity-id DEAL-42 --relationship reference
 
-# Unlink and hard-delete if orphaned
+# Unlink while retaining an orphaned underlying file (the safe default)
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes unlink ATTACHMENT-ID --entity-type task --entity-id TASK-123
+
+# Permanently delete the stored file if this unlink makes it orphaned; requires separate explicit approval
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes unlink ATTACHMENT-ID --entity-type task --entity-id TASK-123 --hard-delete-if-orphan true
 ```
 
+For “create a task with files”, create and verify the task with `synatra-tasks`, upload each file, then list the task attachments. If one file fails, name the successful and failed files separately instead of rolling them into a single success claim.
 
-## Task + Files Workflow
-
-When a user asks to "create a task with files", do this in order:
-
-1. Create the task (`synatra-tasks`).
-2. Upload files to that task (`synatra-attachments upload --entity-type task --entity-id <taskId>`).
-3. Confirm with `list` that attachments are present.
-
-## Common Errors
-
-- `UNSUPPORTED_ENTITY_TYPE`
-- `ENTITY_NOT_FOUND`
-- `ATTACHMENT_TOO_LARGE`
-- `ATTACHMENT_EXTENSION_BLOCKED`
-- `ENTITY_ATTACHMENT_LIMIT_REACHED`
-- `APPROVAL_REQUIRED`
+Common actionable server errors include `UNSUPPORTED_ENTITY_TYPE`, `ENTITY_NOT_FOUND`, `ATTACHMENT_TOO_LARGE`, `ATTACHMENT_EXTENSION_BLOCKED`, `ENTITY_ATTACHMENT_LIMIT_REACHED`, and `APPROVAL_REQUIRED`.

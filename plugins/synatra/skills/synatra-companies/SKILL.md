@@ -1,9 +1,9 @@
 ---
 name: synatra-companies
-description: "Read and manage Synatra companies through the assistant REST API. Use when a user wants to list companies, inspect a company, create a company, update company details, or delete a company."
+description: "Find, inspect, create, update, and delete Synatra company records through the canonical CLI capability layer. Use for organisations and account records; resolve whether the user means a company rather than a person, lead, or free-text employer before writing."
 ---
 
-# Companies
+# Synatra Companies
 
 ## Canonical capabilities
 
@@ -16,36 +16,24 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
-Use companies only through `synatra-cli`. Do not construct raw HTTP requests or
-maintain a second list of operations, fields, or permissions in this file.
+Use companies only through `synatra-cli`. Do not construct raw HTTP requests or maintain a second field or operation inventory.
 
-## Configuration
+## Required workflow
 
-Use the shared preflight for credentials and workspace selection. Do not
-inspect or edit credential stores directly.
+1. Select the exact workspace and inspect live capabilities.
+2. Confirm the entity type. A company is an organisation record; do not silently turn a contact's employer text, lead, or workspace team into a company.
+3. Resolve with the strongest supplied identifier, preferring an exact website/domain or other unique business identifier over name alone. Use company name plus location or related people when needed. Obtain the canonical `companyId`; if multiple records match, present distinguishing fields and stop before writing.
+4. Before create, search for an existing company by domain and exact name to prevent duplicates. Before update or delete, get the complete current record.
+5. Build the smallest payload. Show the workspace, company, exact fields changing, and before/after values; for delete, state that the company record is being deleted rather than merely unlinked from contacts or deals. Obtain explicit approval.
+6. Execute the canonical operation, then re-read or search to verify the observed state. Treat `ok: false` or a conflicting record as a failed write.
+7. Lead with the verified business result and changed fields. Include the domain or location when it distinguishes similarly named organisations; include canonical IDs only when useful.
 
-Use `--env <workspace>` to target a configured workspace.
+Never merge similarly named organisations or replace a verified domain solely to resolve a duplicate without explicit direction. Provider-side identifiers are lookup context only unless the generated contract explicitly requests one.
 
-## Canonical CLI workflow
-
-Set `SYNATRA_WORKSPACE` to the exact workspace selected by the user. Resolve
-operation support with the capability command above, then take the operation
-key and complete input shape from
-[references/operations.generated.md](references/operations.generated.md).
-
-The canonical execution form is:
+## Canonical execution
 
 ```bash
 "$SYNATRA_CLI" request --operation <generated-operation-key> --env "$SYNATRA_WORKSPACE" --input '<generated-input-json>' --json
 ```
 
-Add `--confirm yes` only after explicit approval for a generated write or
-delete operation. The bundled `scripts/synatra-companies.sh` is only a
-compatibility launcher for this same CLI syntax; it has no company-specific
-verbs or field definitions.
-
-## Company IDs (`<companyId>`)
-
-Use only the canonical Synatra company identifier returned by the generated
-list/get operations for subsequent company operations. Treat provider-side
-identifiers as lookup context, never as interchangeable route identifiers.
+Add `--confirm yes` only after approval. The bundled `scripts/synatra-companies.sh` is a compatibility launcher for the same CLI syntax; it has no separate company contract.

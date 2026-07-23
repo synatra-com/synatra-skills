@@ -31,6 +31,13 @@ describe("synatra-calendar helper surface", () => {
     expect(source).toContain('"/api/v1/synatra/calendar/events"');
   });
 
+  it("preserves the API error instead of piping a missing item array into jq", () => {
+    const source = fs.readFileSync(SCRIPT_PATH, "utf8");
+
+    expect(source).toContain(".data.items | type == \"array\"");
+    expect(source).toContain('if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]');
+  });
+
   it("uses canonical operation execution and preserves explicit run IDs for deletes", () => {
     const source = fs.readFileSync(SCRIPT_PATH, "utf8");
     const skill = fs.readFileSync(SKILL_PATH, "utf8");

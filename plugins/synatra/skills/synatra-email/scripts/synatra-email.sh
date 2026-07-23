@@ -108,7 +108,7 @@ MAILBOX
 
 INBOX TRIAGE (PPP)
   triage queue [--energy low|medium|high] [--include-snoozed] [--limit N]
-  triage inspect (--thread-id ID [--work-item-id ID] | --candidate-id ID) [--mailbox X]
+  triage inspect (--thread-id ID [--work-item-id ID] | --candidate-id ID [--mailbox X])
   triage decide <threadId> --action do|defer|delegate|done|delete
       [--work-item-id ID] [--mode MODE] [--return-at EPOCH_MS]
       --decision-version VERSION
@@ -602,6 +602,7 @@ case "$SUB" in
         [[ -n "$THREAD_ID" || -n "$CANDIDATE_ID" ]] || { echo "ERROR: triage inspect requires --thread-id or --candidate-id" >&2; exit 1; }
         [[ -z "$THREAD_ID" || -z "$CANDIDATE_ID" ]] || { echo "ERROR: choose only one of --thread-id or --candidate-id" >&2; exit 1; }
         [[ -z "$WORK_ITEM_ID" || -n "$THREAD_ID" ]] || { echo "ERROR: --work-item-id requires --thread-id" >&2; exit 1; }
+        [[ -z "$MAILBOX_SCOPE" || -n "$CANDIDATE_ID" ]] || { echo "ERROR: --mailbox is only valid with --candidate-id" >&2; exit 1; }
         QUERY_JSON=$(jq -n --arg threadId "$THREAD_ID" --arg workItemId "$WORK_ITEM_ID" --arg candidateId "$CANDIDATE_ID" --arg mailboxScope "$MAILBOX_SCOPE" '(if $threadId == "" then {} else {threadId:$threadId} end) + (if $workItemId == "" then {} else {workItemId:$workItemId} end) + (if $candidateId == "" then {} else {candidateId:$candidateId} end) + (if $mailboxScope == "" then {} else {mailboxScope:$mailboxScope} end)')
         QS=$(build_query_string "$QUERY_JSON")
         api_call GET "/api/v1/synatra/inbox/intelligence?${QS}"
