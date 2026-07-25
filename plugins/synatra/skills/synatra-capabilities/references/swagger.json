@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+6acc2e354546"
+    "version": "1.0.0+8527541c0c04"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -73595,6 +73595,16 @@
                           ],
                           "type": "object"
                         },
+                        "brandKitId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -74644,6 +74654,7 @@
                       },
                       "required": [
                         "automation",
+                        "brandKitId",
                         "createdAt",
                         "createdBy",
                         "delivery",
@@ -75584,7 +75595,7 @@
                 "synatra:forms:write"
               ]
             },
-            "queryContract": "not_canonical",
+            "queryContract": "field_level",
             "requestFidelity": "exact",
             "requiredPermission": "synatra:forms:write",
             "schemaFidelity": "field_level",
@@ -75606,12 +75617,19 @@
             }
           }
         ],
-        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-contract": "field_level",
         "x-synatra-query-object-schemas": [
           {
             "operationKey": "forms.publish",
-            "schema": null,
-            "serialization": null
+            "schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {},
+              "unknownFields": "reject"
+            }
           }
         ],
         "x-synatra-request-body-requiredness": "unknown",
@@ -77290,7 +77308,7 @@
                 "synatra:forms:write"
               ]
             },
-            "queryContract": "not_canonical",
+            "queryContract": "field_level",
             "requestFidelity": "exact",
             "requiredPermission": "synatra:forms:write",
             "schemaFidelity": "field_level",
@@ -77312,12 +77330,19 @@
             }
           }
         ],
-        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-contract": "field_level",
         "x-synatra-query-object-schemas": [
           {
             "operationKey": "forms.unpublish",
-            "schema": null,
-            "serialization": null
+            "schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {},
+              "unknownFields": "reject"
+            }
           }
         ],
         "x-synatra-request-body-requiredness": "unknown",
@@ -118215,6 +118240,34 @@
                     "maxItems": 100,
                     "type": "array"
                   },
+                  "lifecyclePipelineId": {
+                    "allOf": [
+                      {
+                        "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                      },
+                      {
+                        "pattern": "^[^/]+$"
+                      }
+                    ],
+                    "description": "Target lifecycle pipeline. Only valid alongside lifecycleStageId; supplying it alone is rejected because a pipeline change without a destination stage is ambiguous.",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "lifecycleStageId": {
+                    "allOf": [
+                      {
+                        "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                      },
+                      {
+                        "pattern": "^[^/]+$"
+                      }
+                    ],
+                    "description": "Target lifecycle stage. May be supplied alone to move within the task's current pipeline. The move is applied through the canonical lifecycle capability, so transition rules, required fields, permissions, and history all still apply.",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "ownerId": {
                     "anyOf": [
                       {
@@ -122076,7 +122129,7 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 23,
-    "canonicalQueryContracts": 90,
+    "canonicalQueryContracts": 92,
     "canonicalRequestTuples": 339,
     "conservativeRequestBodyContracts": 12,
     "conservativeSuccessStatusContracts": 10,
@@ -122219,5 +122272,5 @@
   "x-synatra-http-endpoint-count": 273,
   "x-synatra-logical-operation-count": 353,
   "x-synatra-omitted-non-live-http-operation-count": 14,
-  "x-synatra-registry-version": "synatra-capabilities-v1-6acc2e354546c9f8"
+  "x-synatra-registry-version": "synatra-capabilities-v1-8527541c0c04c07e"
 }
