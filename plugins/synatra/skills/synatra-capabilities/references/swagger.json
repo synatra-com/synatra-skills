@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+8527541c0c04"
+    "version": "1.0.0+b9fe60da529d"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -23802,6 +23802,15 @@
                       "items": {
                         "additionalProperties": false,
                         "properties": {
+                          "brand": {
+                            "$ref": "#/$defs/__schema0"
+                          },
+                          "brandKitId": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                            "type": "string"
+                          },
                           "brandSettings": {
                             "$ref": "#/$defs/__schema0"
                           },
@@ -24478,6 +24487,15 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "brand": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "brandKitId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
                         "brandSettings": {
                           "$ref": "#/$defs/__schema0"
                         },
@@ -27205,6 +27223,9 @@
                           "maxItems": 100000,
                           "type": "array"
                         },
+                        "brand": {
+                          "$ref": "#/$defs/__schema0"
+                        },
                         "contentManifest": {
                           "$ref": "#/$defs/__schema0"
                         },
@@ -27464,6 +27485,15 @@
                         "site": {
                           "additionalProperties": false,
                           "properties": {
+                            "brand": {
+                              "$ref": "#/$defs/__schema0"
+                            },
+                            "brandKitId": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
                             "brandSettings": {
                               "$ref": "#/$defs/__schema0"
                             },
@@ -35142,6 +35172,11 @@
                             "maxLength": 16384,
                             "type": "string"
                           },
+                          "packageCompiledRuntimeVersion": {
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991,
+                            "type": "integer"
+                          },
                           "packageCompiledStatus": {
                             "enum": [
                               "building",
@@ -36220,6 +36255,11 @@
                         "packageCompiledHash": {
                           "maxLength": 16384,
                           "type": "string"
+                        },
+                        "packageCompiledRuntimeVersion": {
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
                         },
                         "packageCompiledStatus": {
                           "enum": [
@@ -122272,5 +122312,5 @@
   "x-synatra-http-endpoint-count": 273,
   "x-synatra-logical-operation-count": 353,
   "x-synatra-omitted-non-live-http-operation-count": 14,
-  "x-synatra-registry-version": "synatra-capabilities-v1-8527541c0c04c07e"
+  "x-synatra-registry-version": "synatra-capabilities-v1-b9fe60da529d57b2"
 }
