@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+e50dccc0d5fd"
+    "version": "1.0.0+54ddcaa5cb4e"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -42794,6 +42794,198 @@
       }
     },
     "/api/v1/synatra/contact-company-associations": {
+      "delete": {
+        "description": "Remove the association between a contact and a company. Roles are unaffected; retire those with contactCompanyRoles.syncSourcePair and an empty roles array.",
+        "operationId": "contactCompanyAssociations.delete",
+        "parameters": [
+          {
+            "description": "Canonical Synatra companyId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "companyId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra contactId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "contactId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful response with no content."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Remove contact-company association",
+        "tags": [
+          "synatra-companies"
+        ],
+        "x-synatra-action-type": "delete",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "delete_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:crm-relationships:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "contactCompanyAssociations.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "contactCompanyAssociations.delete"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "delete",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "delete_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "contactCompanyAssociations.delete",
+            "ownerSkill": "synatra-companies",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:crm-relationships:write"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:crm-relationships:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/contact-company-associations",
+            "statusFidelity": "exact",
+            "wireContract": "contactCompanyAssociations.delete"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-companies"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "contactCompanyAssociations.delete",
+            "requirement": {
+              "allOf": [
+                "synatra:crm-relationships:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "contactCompanyAssociations.delete",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "companyId": {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "pattern": "^[^/]+$",
+                  "type": "string"
+                },
+                "contactId": {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "pattern": "^[^/]+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "companyId",
+                "contactId"
+              ],
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "companyId": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "contactId": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:crm-relationships:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "contactCompanyAssociations.delete"
+        ]
+      },
       "put": {
         "description": "Create or update a contact-company association.",
         "operationId": "contactCompanyAssociations.upsert",
@@ -98312,6 +98504,147 @@
       }
     },
     "/api/v1/synatra/notebook/items/{notebookId}": {
+      "delete": {
+        "description": "Delete a notebook item. Cascades to every child page beneath it; restore via notebook.update with status active on the same item.",
+        "operationId": "notebook.delete",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful response with no content."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Delete notebook item",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "delete",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "delete_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.delete"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "delete",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "delete_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.delete",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.delete"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.delete",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.delete"
+        ]
+      },
       "get": {
         "description": "Read a single notebook item.",
         "operationId": "notebook.get",
@@ -100218,7 +100551,6 @@
                       "properties": {
                         "contentHash": {
                           "maxLength": 512,
-                          "minLength": 1,
                           "type": "string"
                         },
                         "contentItemId": {
@@ -100420,6 +100752,863 @@
         },
         "x-synatra-wire-contracts": [
           "notebook.markdown.put"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/markdown/append": {
+      "post": {
+        "description": "Append markdown to an existing notebook item without rewriting the whole document.",
+        "operationId": "notebook.markdown.append",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "conflictStrategy": {
+                    "enum": [
+                      "merge",
+                      "overwrite",
+                      "reject"
+                    ],
+                    "type": "string"
+                  },
+                  "expectedVersion": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "markdown": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "markdown"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 1048576
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "contentHash": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "contentItemId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "currentVersion": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "documentId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "idempotent": {
+                          "type": "boolean"
+                        },
+                        "message": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        "nodeCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "version": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "contentHash",
+                        "contentItemId",
+                        "documentId",
+                        "idempotent",
+                        "nodeCount",
+                        "ok",
+                        "version"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Append notebook markdown",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.markdown.append",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.markdown.append"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "notebook.markdown.append",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/markdown/append",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.markdown.append"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.markdown.append",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.markdown.append",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.markdown.append"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/markdown/replace-paragraph": {
+      "post": {
+        "description": "Replace a single top-level paragraph of a notebook item.",
+        "operationId": "notebook.markdown.replace_paragraph",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "conflictStrategy": {
+                    "enum": [
+                      "merge",
+                      "overwrite",
+                      "reject"
+                    ],
+                    "type": "string"
+                  },
+                  "expectedVersion": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "includeEmpty": {
+                    "type": "boolean"
+                  },
+                  "markdown": {
+                    "type": "string"
+                  },
+                  "paragraphIndex": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "markdown"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 1048576
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "contentHash": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "contentItemId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "currentVersion": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "documentId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "found": {
+                          "type": "boolean"
+                        },
+                        "idempotent": {
+                          "type": "boolean"
+                        },
+                        "message": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        "nodeCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "paragraphIndex": {
+                          "maximum": 9007199254740991,
+                          "minimum": -9007199254740991,
+                          "type": "integer"
+                        },
+                        "version": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "contentHash",
+                        "contentItemId",
+                        "documentId",
+                        "found",
+                        "idempotent",
+                        "nodeCount",
+                        "ok",
+                        "paragraphIndex",
+                        "version"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Replace notebook paragraph",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.markdown.replace_paragraph",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.markdown.replace_paragraph"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "notebook.markdown.replace_paragraph",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/markdown/replace-paragraph",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.markdown.replace_paragraph"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.markdown.replace_paragraph",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.markdown.replace_paragraph",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.markdown.replace_paragraph"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/markdown/replace-section": {
+      "post": {
+        "description": "Replace a single section of a notebook item identified by heading text.",
+        "operationId": "notebook.markdown.replace_section",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "conflictStrategy": {
+                    "enum": [
+                      "merge",
+                      "overwrite",
+                      "reject"
+                    ],
+                    "type": "string"
+                  },
+                  "expectedVersion": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "headingLevel": {
+                    "maximum": 6,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "headingText": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "markdown": {
+                    "type": "string"
+                  },
+                  "matchMode": {
+                    "enum": [
+                      "exact",
+                      "startsWith"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "headingText",
+                  "markdown"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 1048576
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "contentHash": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "contentItemId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "currentVersion": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "documentId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "found": {
+                          "type": "boolean"
+                        },
+                        "idempotent": {
+                          "type": "boolean"
+                        },
+                        "message": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        "nodeCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "version": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "contentHash",
+                        "contentItemId",
+                        "documentId",
+                        "found",
+                        "idempotent",
+                        "nodeCount",
+                        "ok",
+                        "version"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Replace notebook section",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.markdown.replace_section",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.markdown.replace_section"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "notebook.markdown.replace_section",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/markdown/replace-section",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.markdown.replace_section"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.markdown.replace_section",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.markdown.replace_section",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.markdown.replace_section"
         ]
       }
     },
@@ -105718,6 +106907,265 @@
         },
         "x-synatra-wire-contracts": [
           "products.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/products/{productId}/custom-fields/{fieldKey}": {
+      "patch": {
+        "description": "Set a custom field value on a product.",
+        "operationId": "products.custom_fields.update",
+        "parameters": [
+          {
+            "description": "Canonical Synatra productId identifier.",
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra fieldKey identifier.",
+            "in": "path",
+            "name": "fieldKey",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "maxLength": 64000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "appliedValue": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "fieldKey": {
+                          "type": "string"
+                        },
+                        "productId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "appliedValue",
+                        "fieldKey",
+                        "productId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Update product custom field",
+        "tags": [
+          "synatra-products"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:products:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "products.custom_fields.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "products.custom_fields.update"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "products.custom_fields.update",
+            "ownerSkill": "synatra-products",
+            "pathParameterAliases": {
+              "fieldKey": "fieldKey",
+              "productId": "productId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:products:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:products:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/products/:productId/custom-fields/:fieldKey",
+            "statusFidelity": "exact",
+            "wireContract": "products.custom_fields.update"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-products"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "products.custom_fields.update",
+            "requirement": {
+              "allOf": [
+                "synatra:products:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "products.custom_fields.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:products:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "products.custom_fields.update"
         ]
       }
     },
@@ -115100,6 +116548,149 @@
         ]
       }
     },
+    "/api/v1/synatra/segments/{segmentId}": {
+      "delete": {
+        "description": "Delete a segment. Refused while other segments still depend on it as a source.",
+        "operationId": "segments.delete",
+        "parameters": [
+          {
+            "description": "Canonical Synatra segmentId identifier.",
+            "in": "path",
+            "name": "segmentId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful response with no content."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Delete segment",
+        "tags": [
+          "synatra-segments"
+        ],
+        "x-synatra-action-type": "delete",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "delete_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:audience:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "segments.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "segments.delete"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "delete",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "delete_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "segments.delete",
+            "ownerSkill": "synatra-segments",
+            "pathParameterAliases": {
+              "segmentId": "segmentId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:audience:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:audience:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/segments/:segmentId",
+            "statusFidelity": "exact",
+            "wireContract": "segments.delete"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-segments"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "segments.delete",
+            "requirement": {
+              "allOf": [
+                "synatra:audience:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "segments.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:audience:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "segments.delete"
+        ]
+      }
+    },
     "/api/v1/synatra/segments/{segmentId}/members": {
       "get": {
         "description": "List published static segment members.",
@@ -116126,6 +117717,2946 @@
         },
         "x-synatra-wire-contracts": [
           "segments.writeStaticMembersBatch"
+        ]
+      }
+    },
+    "/api/v1/synatra/social/ai/generations": {
+      "post": {
+        "description": "Record an AI-authored caption, remix, or other generation event for feedback tracking.",
+        "operationId": "social.ai.record_generation",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$defs": {
+                  "__schema0": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "__schema1": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/$defs/__schema1"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema1"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "__schema2": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/$defs/__schema2"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema2"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "__schema3": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/$defs/__schema3"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema3"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "properties": {
+                  "generationType": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "input": {
+                    "$ref": "#/$defs/__schema0"
+                  },
+                  "metadata": {
+                    "$ref": "#/$defs/__schema3"
+                  },
+                  "model": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "output": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "outputVariations": {
+                    "items": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "postId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  },
+                  "provider": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "swipeFileId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "generationType",
+                  "model",
+                  "output",
+                  "provider"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 1048576
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Record social AI generation",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.ai.record_generation",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.ai.record_generation"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "social.ai.record_generation",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/ai/generations",
+            "statusFidelity": "exact",
+            "wireContract": "social.ai.record_generation"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.ai.record_generation",
+            "requirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.ai.record_generation",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.ai.record_generation"
+        ]
+      }
+    },
+    "/api/v1/synatra/social/assets": {
+      "get": {
+        "description": "List workspace social/brand assets (logos, media, fonts, colors).",
+        "operationId": "social.assets.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra assetType query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "assetType",
+            "required": false,
+            "schema": {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra category query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:0{0,2}[1-9]|0?[1-9]\\d|100)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra search query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra tag query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$defs": {
+                    "__schema0": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "items": {
+                            "$ref": "#/$defs/__schema0"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          },
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "__schema1": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "items": {
+                            "$ref": "#/$defs/__schema1"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema1"
+                          },
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "type": "object"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "assetData": {
+                                "$ref": "#/$defs/__schema0"
+                              },
+                              "assetType": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "type": "string"
+                              },
+                              "createdAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "createdBy": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[^/]+$",
+                                "type": "string"
+                              },
+                              "deletedAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "fileName": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "fileSize": {
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              "fileUrl": {
+                                "maxLength": 8192,
+                                "type": "string"
+                              },
+                              "id": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[^/]+$",
+                                "type": "string"
+                              },
+                              "metadata": {
+                                "$ref": "#/$defs/__schema1"
+                              },
+                              "mimeType": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "tags": {
+                                "items": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                },
+                                "maxItems": 1000,
+                                "type": "array"
+                              },
+                              "tenantId": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[^/]+$",
+                                "type": "string"
+                              },
+                              "updatedAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "usageCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "assetType",
+                              "createdAt",
+                              "createdBy",
+                              "id",
+                              "name",
+                              "tags",
+                              "tenantId",
+                              "updatedAt",
+                              "usageCount"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List social assets",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.assets.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.assets.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "social.assets.list",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/assets",
+            "statusFidelity": "exact",
+            "wireContract": "social.assets.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.assets.list",
+            "requirement": {
+              "allOf": [
+                "synatra:social:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.assets.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "assetType": {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                "category": {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                "limit": {
+                  "pattern": "^(?:0{0,2}[1-9]|0?[1-9]\\d|100)$",
+                  "type": "string"
+                },
+                "search": {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                "tag": {
+                  "maxLength": 4096,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "assetType": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "category": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "limit": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "search": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "tag": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.assets.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/social/assets/{assetId}": {
+      "get": {
+        "description": "Fetch a single asset from the workspace library.",
+        "operationId": "social.assets.get",
+        "parameters": [
+          {
+            "description": "Canonical Synatra assetId identifier.",
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$defs": {
+                    "__schema0": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "items": {
+                            "$ref": "#/$defs/__schema0"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          },
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "__schema1": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "items": {
+                            "$ref": "#/$defs/__schema1"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema1"
+                          },
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "type": "object"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "assetData": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "assetType": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "createdBy": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "deletedAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "fileName": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        "fileSize": {
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "fileUrl": {
+                          "maxLength": 8192,
+                          "type": "string"
+                        },
+                        "id": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "metadata": {
+                          "$ref": "#/$defs/__schema1"
+                        },
+                        "mimeType": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "tags": {
+                          "items": {
+                            "maxLength": 4096,
+                            "type": "string"
+                          },
+                          "maxItems": 1000,
+                          "type": "array"
+                        },
+                        "tenantId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "usageCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "assetType",
+                        "createdAt",
+                        "createdBy",
+                        "id",
+                        "name",
+                        "tags",
+                        "tenantId",
+                        "updatedAt",
+                        "usageCount"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Get social asset",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.assets.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.assets.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "social.assets.get",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {
+              "assetId": "assetId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/assets/:assetId",
+            "statusFidelity": "exact",
+            "wireContract": "social.assets.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.assets.get",
+            "requirement": {
+              "allOf": [
+                "synatra:social:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.assets.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.assets.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/social/posts": {
+      "post": {
+        "description": "Create a social post.",
+        "operationId": "social.posts.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "accountIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "pattern": "^[^/]+$",
+                      "type": "string"
+                    },
+                    "maxItems": 6,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "aiGenerationId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  },
+                  "content": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "accountCaptions": {
+                        "additionalProperties": {
+                          "maxLength": 64000,
+                          "type": "string"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "captionsSynced": {
+                        "type": "boolean"
+                      },
+                      "link": {
+                        "maxLength": 8192,
+                        "type": "string"
+                      },
+                      "media": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "blobPath": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "duration": {
+                              "type": "number"
+                            },
+                            "filename": {
+                              "type": "string"
+                            },
+                            "height": {
+                              "type": "number"
+                            },
+                            "id": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "mimeType": {
+                              "type": "string"
+                            },
+                            "processingError": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "processingStartedAt": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "processingStatus": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "size": {
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "storageContainer": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "type": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "url": {
+                              "maxLength": 8192,
+                              "type": "string"
+                            },
+                            "width": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "filename",
+                            "id",
+                            "mimeType",
+                            "size",
+                            "type",
+                            "url"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 20,
+                        "type": "array"
+                      },
+                      "text": {
+                        "maxLength": 64000,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "media",
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  "postTypes": {
+                    "additionalProperties": {
+                      "maxLength": 512,
+                      "type": "string"
+                    },
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "sourceDraftId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "items": {
+                      "maxLength": 4096,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "targetPlatforms": {
+                    "items": {
+                      "maxLength": 4096,
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "templateId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "accountIds",
+                  "content",
+                  "targetPlatforms"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 524288
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "pipelineStageName": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "postId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "requiresReview": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "pipelineStageName",
+                        "postId",
+                        "requiresReview"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Create social post",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.posts.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.posts.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "social.posts.create",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/posts",
+            "statusFidelity": "exact",
+            "wireContract": "social.posts.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.posts.create",
+            "requirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.posts.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.posts.create"
+        ]
+      }
+    },
+    "/api/v1/synatra/social/posts/drafts": {
+      "post": {
+        "description": "Create a social post as a draft (no scheduling).",
+        "operationId": "social.posts.draft.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "accountIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "pattern": "^[^/]+$",
+                      "type": "string"
+                    },
+                    "maxItems": 6,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "aiGenerationId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  },
+                  "content": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "accountCaptions": {
+                        "additionalProperties": {
+                          "maxLength": 64000,
+                          "type": "string"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "captionsSynced": {
+                        "type": "boolean"
+                      },
+                      "link": {
+                        "maxLength": 8192,
+                        "type": "string"
+                      },
+                      "media": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "blobPath": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "duration": {
+                              "type": "number"
+                            },
+                            "filename": {
+                              "type": "string"
+                            },
+                            "height": {
+                              "type": "number"
+                            },
+                            "id": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "mimeType": {
+                              "type": "string"
+                            },
+                            "processingError": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "processingStartedAt": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "processingStatus": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "size": {
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "storageContainer": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "type": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "url": {
+                              "maxLength": 8192,
+                              "type": "string"
+                            },
+                            "width": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "filename",
+                            "id",
+                            "mimeType",
+                            "size",
+                            "type",
+                            "url"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 20,
+                        "type": "array"
+                      },
+                      "text": {
+                        "maxLength": 64000,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "media",
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  "postTypes": {
+                    "additionalProperties": {
+                      "maxLength": 512,
+                      "type": "string"
+                    },
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "sourceDraftId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "items": {
+                      "maxLength": 4096,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "targetPlatforms": {
+                    "items": {
+                      "maxLength": 4096,
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "templateId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "accountIds",
+                  "content",
+                  "targetPlatforms"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 524288
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "pipelineStageName": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "postId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "requiresReview": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "pipelineStageName",
+                        "postId",
+                        "requiresReview"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Create social post draft",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.posts.draft.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.posts.draft.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "social.posts.draft.create",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/posts/drafts",
+            "statusFidelity": "exact",
+            "wireContract": "social.posts.draft.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.posts.draft.create",
+            "requirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.posts.draft.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.posts.draft.create"
+        ]
+      }
+    },
+    "/api/v1/synatra/social/posts/{postId}": {
+      "delete": {
+        "description": "Delete a social post. Refused while the post is actively publishing; a delivery stalled in awaiting_reconciliation is deletable.",
+        "operationId": "social.posts.delete",
+        "parameters": [
+          {
+            "description": "Canonical Synatra postId identifier.",
+            "in": "path",
+            "name": "postId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful response with no content."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Delete social post",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "delete",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "delete_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.posts.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.posts.delete"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "delete",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "delete_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "social.posts.delete",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {
+              "postId": "postId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/posts/:postId",
+            "statusFidelity": "exact",
+            "wireContract": "social.posts.delete"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.posts.delete",
+            "requirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.posts.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.posts.delete"
+        ]
+      },
+      "patch": {
+        "description": "Update a social post draft's content, accounts, captions, or tags.",
+        "operationId": "social.posts.draft.update",
+        "parameters": [
+          {
+            "description": "Canonical Synatra postId identifier.",
+            "in": "path",
+            "name": "postId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "accountCaptions": {
+                    "additionalProperties": {
+                      "maxLength": 64000,
+                      "type": "string"
+                    },
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "accountIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "pattern": "^[^/]+$",
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "link": {
+                    "anyOf": [
+                      {
+                        "maxLength": 8192,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tags": {
+                    "items": {
+                      "maxLength": 4096,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "text": {
+                    "maxLength": 64000,
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 524288
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "postId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "postId",
+                        "updatedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Update social post draft",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.posts.draft.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.posts.draft.update"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "social.posts.draft.update",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {
+              "postId": "postId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/posts/:postId",
+            "statusFidelity": "exact",
+            "wireContract": "social.posts.draft.update"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.posts.draft.update",
+            "requirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.posts.draft.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.posts.draft.update"
+        ]
+      }
+    },
+    "/api/v1/synatra/social/posts/{postId}/cancel": {
+      "post": {
+        "description": "Cancel a scheduled publish before it fires.",
+        "operationId": "social.posts.cancel",
+        "parameters": [
+          {
+            "description": "Canonical Synatra postId identifier.",
+            "in": "path",
+            "name": "postId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful response with no content."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Cancel scheduled social post",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "delete_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.posts.cancel",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.posts.cancel"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "delete_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "social.posts.cancel",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {
+              "postId": "postId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/posts/:postId/cancel",
+            "statusFidelity": "exact",
+            "wireContract": "social.posts.cancel"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.posts.cancel",
+            "requirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.posts.cancel",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.posts.cancel"
+        ]
+      }
+    },
+    "/api/v1/synatra/social/posts/{postId}/publish": {
+      "post": {
+        "description": "Publish a social post.",
+        "operationId": "social.posts.publish",
+        "parameters": [
+          {
+            "description": "Canonical Synatra postId identifier.",
+            "in": "path",
+            "name": "postId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {},
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 4096
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "outboundPublishAttemptId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "outboundScheduleVersion": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "postId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "publishStatus": {
+                          "maxLength": 512,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "outboundPublishAttemptId",
+                        "outboundScheduleVersion",
+                        "postId",
+                        "publishStatus"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Publish social post",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.posts.publish",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.posts.publish"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "social.posts.publish",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {
+              "postId": "postId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/posts/:postId/publish",
+            "statusFidelity": "exact",
+            "wireContract": "social.posts.publish"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.posts.publish",
+            "requirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.posts.publish",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "optional",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.posts.publish"
+        ]
+      }
+    },
+    "/api/v1/synatra/social/posts/{postId}/schedule": {
+      "post": {
+        "description": "Move a draft post into the scheduled publish queue.",
+        "operationId": "social.posts.schedule",
+        "parameters": [
+          {
+            "description": "Canonical Synatra postId identifier.",
+            "in": "path",
+            "name": "postId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "scheduledAt": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "scheduledAt"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 4096
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "outboundPublishAttemptId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "outboundScheduleVersion": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "pipelineStageName": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "postId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/]+$",
+                          "type": "string"
+                        },
+                        "publishStatus": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "requiresReview": {
+                          "type": "boolean"
+                        },
+                        "scheduledAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "outboundPublishAttemptId",
+                        "outboundScheduleVersion",
+                        "postId",
+                        "publishStatus",
+                        "requiresReview",
+                        "scheduledAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Schedule social post",
+        "tags": [
+          "synatra-social"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:social:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "social.posts.schedule",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "social.posts.schedule"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "social.posts.schedule",
+            "ownerSkill": "synatra-social",
+            "pathParameterAliases": {
+              "postId": "postId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:social:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/social/posts/:postId/schedule",
+            "statusFidelity": "exact",
+            "wireContract": "social.posts.schedule"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-social"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "social.posts.schedule",
+            "requirement": {
+              "allOf": [
+                "synatra:social:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "social.posts.schedule",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:social:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "social.posts.schedule"
         ]
       }
     },
@@ -122807,6 +127338,10 @@
       "name": "synatra-segments"
     },
     {
+      "description": "Synatra social posting (accounts, drafts, scheduling, media, swipe-file, templates, snippets) shared across Codex, Claude, and OpenClaw. Some write paths await public Azure REST routes — see the skill SKILL.md for status.",
+      "name": "synatra-social"
+    },
+    {
       "description": "Synatra task read/write workflow, including coordination with the owning project, comment, directory, and attachment skills.",
       "name": "synatra-tasks"
     },
@@ -122817,27 +127352,27 @@
   ],
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
-    "canonicalNoContentResponses": 23,
-    "canonicalQueryContracts": 93,
-    "canonicalRequestTuples": 341,
-    "conservativeRequestBodyContracts": 12,
-    "conservativeSuccessStatusContracts": 10,
-    "exactOptionalRequestBodyContracts": 27,
-    "exactRequestBodyContracts": 343,
-    "exactRequiredRequestBodyContracts": 162,
-    "exactSuccessStatusContracts": 345,
-    "fieldLevelRequestDtos": 189,
-    "fieldLevelResponseDtos": 318,
-    "liveHttpOperations": 341,
-    "logicalOperations": 355,
-    "noRequestBodyContracts": 149,
+    "canonicalNoContentResponses": 28,
+    "canonicalQueryContracts": 95,
+    "canonicalRequestTuples": 358,
+    "conservativeRequestBodyContracts": 1,
+    "conservativeSuccessStatusContracts": 1,
+    "exactOptionalRequestBodyContracts": 28,
+    "exactRequestBodyContracts": 358,
+    "exactRequiredRequestBodyContracts": 171,
+    "exactSuccessStatusContracts": 358,
+    "fieldLevelRequestDtos": 199,
+    "fieldLevelResponseDtos": 330,
+    "liveHttpOperations": 358,
+    "logicalOperations": 359,
+    "noRequestBodyContracts": 154,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 341,
-    "runtimeBoundPhysicalRoutes": 193,
+    "runtimeBoundOperations": 358,
+    "runtimeBoundPhysicalRoutes": 204,
     "schemaFidelity": "mixed",
-    "structuralContracts": 355,
-    "unknownRequestBodyRequirednessContracts": 17
+    "structuralContracts": 359,
+    "unknownRequestBodyRequirednessContracts": 6
   },
   "x-synatra-contract-profile-definitions": {
     "body_read": {
@@ -122957,9 +127492,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 341,
-  "x-synatra-http-endpoint-count": 275,
-  "x-synatra-logical-operation-count": 355,
-  "x-synatra-omitted-non-live-http-operation-count": 14,
-  "x-synatra-registry-version": "synatra-capabilities-v1-e50dccc0d5fd8d6b"
+  "x-synatra-documented-live-http-operation-count": 358,
+  "x-synatra-http-endpoint-count": 292,
+  "x-synatra-logical-operation-count": 359,
+  "x-synatra-omitted-non-live-http-operation-count": 1,
+  "x-synatra-registry-version": "synatra-capabilities-v1-54ddcaa5cb4e0efe"
 }
