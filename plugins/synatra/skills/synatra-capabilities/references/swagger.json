@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+54ddcaa5cb4e"
+    "version": "1.0.0+54937577870a"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -44851,6 +44851,9 @@
                               "mobilePhone": {
                                 "type": "string"
                               },
+                              "notes": {
+                                "type": "string"
+                              },
                               "ownerId": {
                                 "anyOf": [
                                   {
@@ -44892,6 +44895,9 @@
                                 "type": "number"
                               },
                               "vibe": {
+                                "type": "string"
+                              },
+                              "website": {
                                 "type": "string"
                               }
                             },
@@ -45291,6 +45297,9 @@
                   "lastName": {
                     "type": "string"
                   },
+                  "notes": {
+                    "type": "string"
+                  },
                   "phone": {
                     "type": "string"
                   },
@@ -45300,6 +45309,9 @@
                     },
                     "maxItems": 8192,
                     "type": "array"
+                  },
+                  "website": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -45622,6 +45634,9 @@
                   "mobilePhone": {
                     "type": "string"
                   },
+                  "notes": {
+                    "type": "string"
+                  },
                   "phone": {
                     "type": "string"
                   },
@@ -45644,6 +45659,9 @@
                     "type": "array"
                   },
                   "twitterHandle": {
+                    "type": "string"
+                  },
+                  "website": {
                     "type": "string"
                   }
                 },
@@ -45776,6 +45794,9 @@
                             "mobilePhone": {
                               "type": "string"
                             },
+                            "notes": {
+                              "type": "string"
+                            },
                             "ownerId": {
                               "anyOf": [
                                 {
@@ -45817,6 +45838,9 @@
                               "type": "number"
                             },
                             "vibe": {
+                              "type": "string"
+                            },
+                            "website": {
                               "type": "string"
                             }
                           },
@@ -46284,6 +46308,9 @@
                         "mobilePhone": {
                           "type": "string"
                         },
+                        "notes": {
+                          "type": "string"
+                        },
                         "ownerId": {
                           "anyOf": [
                             {
@@ -46325,6 +46352,9 @@
                           "type": "number"
                         },
                         "vibe": {
+                          "type": "string"
+                        },
+                        "website": {
                           "type": "string"
                         }
                       },
@@ -46581,6 +46611,9 @@
                         },
                         "type": "object"
                       },
+                      "notes": {
+                        "type": "string"
+                      },
                       "phone": {
                         "type": "string"
                       },
@@ -46590,6 +46623,9 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -46631,6 +46667,9 @@
                         },
                         "type": "object"
                       },
+                      "notes": {
+                        "type": "string"
+                      },
                       "phone": {
                         "type": "string"
                       },
@@ -46640,6 +46679,9 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -46681,6 +46723,9 @@
                         },
                         "type": "object"
                       },
+                      "notes": {
+                        "type": "string"
+                      },
                       "phone": {
                         "type": "string"
                       },
@@ -46690,6 +46735,9 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -46731,6 +46779,9 @@
                         },
                         "type": "object"
                       },
+                      "notes": {
+                        "type": "string"
+                      },
                       "phone": {
                         "type": "string"
                       },
@@ -46740,6 +46791,9 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -46781,6 +46835,9 @@
                         },
                         "type": "object"
                       },
+                      "notes": {
+                        "type": "string"
+                      },
                       "phone": {
                         "type": "string"
                       },
@@ -46790,6 +46847,9 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -46831,6 +46891,9 @@
                         },
                         "type": "object"
                       },
+                      "notes": {
+                        "type": "string"
+                      },
                       "phone": {
                         "type": "string"
                       },
@@ -46840,6 +46903,121 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "website"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "companyId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "jobTitle": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "notes": {
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "notes"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "companyId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "jobTitle": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "notes": {
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -46881,6 +47059,9 @@
                         },
                         "type": "object"
                       },
+                      "notes": {
+                        "type": "string"
+                      },
                       "phone": {
                         "type": "string"
                       },
@@ -46890,6 +47071,9 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -46931,6 +47115,9 @@
                         },
                         "type": "object"
                       },
+                      "notes": {
+                        "type": "string"
+                      },
                       "phone": {
                         "type": "string"
                       },
@@ -46940,6 +47127,9 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -127496,5 +127686,5 @@
   "x-synatra-http-endpoint-count": 292,
   "x-synatra-logical-operation-count": 359,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-54ddcaa5cb4e0efe"
+  "x-synatra-registry-version": "synatra-capabilities-v1-54937577870aee36"
 }
