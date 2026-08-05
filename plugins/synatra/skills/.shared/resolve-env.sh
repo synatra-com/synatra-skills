@@ -599,10 +599,10 @@ _synatra_configure_cli_transport() {
   command -v jq >/dev/null 2>&1 || return 1
   [[ -f "$SYNATRA_ASSISTANT_CONFIG_FILE" ]] || return 1
   [[ -n "$selected" ]] || return 1
-  entry=$(jq -c --arg env "$selected" '
+  entry=$(jq -c --arg env "$selected" --arg allowUnselected "${SYNATRA_ALLOW_UNSELECTED_CLI_TRANSPORT:-0}" '
     (.workspaces[$env] // .environments[$env] // null)
     | select(type == "object")
-    | select(((.workspaceId // "") | length) > 0)
+    | select($allowUnselected == "1" or ((.workspaceId // "") | length) > 0)
     | select(((.baseUrl // "") | length) > 0)
     | select(((.credentialProfile // "") | length) > 0)
     | select((.productSlug // "synatra") == "synatra")
@@ -614,7 +614,7 @@ _synatra_configure_cli_transport() {
   [[ -n "$entry" ]] || return 1
   _synatra_cli_supports_skill_transport || return 1
   BASE_URL=$(printf '%s' "$entry" | jq -r '.baseUrl')
-  SYNATRA_WORKSPACE_ID=$(printf '%s' "$entry" | jq -r '.workspaceId')
+  SYNATRA_WORKSPACE_ID=$(printf '%s' "$entry" | jq -r '.workspaceId // ""')
   SYNATRA_PRODUCT_SLUG=$(printf '%s' "$entry" | jq -r '.productSlug // "synatra"')
   SYNATRA_RESOLVED_CREDENTIAL_PROFILE=$(printf '%s' "$entry" | jq -r '.credentialProfile')
   SYNATRA_ENV="$selected"

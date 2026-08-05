@@ -70,6 +70,59 @@ name discovered during preflight — never pass the literal string `WORKSPACE`
 as a routing alias; it does not exist and fails with `CREDENTIAL_NOT_FOUND`.
 Do not inspect local configuration to infer remote access.
 
+### Workspace scope
+
+An environment alias, a Personal credential, and an inbox scope are distinct:
+
+- Normal HTTP email operations always read or write one authenticated workspace.
+- A Personal credential authorizes discovery of workspace grants; it does not make
+  the Personal workspace a super-workspace and an empty result is not evidence that
+  no other accessible workspace has mailboxes.
+- “Personal Inbox”, “all my inboxes”, or an otherwise unqualified personal mailbox
+  request means accessible-workspace read scope. Discover mailboxes with:
+
+  ```bash
+  skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes --scope accessible
+  ```
+
+The accessible result preserves each source `workspaceId` and reports partial
+failures in `unavailableSources`; never flatten away that provenance. Only operations
+whose capability metadata declares accessible fanout may use `--scope accessible`.
+One accessible read supports up to 50 workspace grants. If discovery reports more,
+select the relevant discovered `workspaceId` and use the canonical CLI (the email
+helper does not accept `--workspace-id`) for an exact read instead of treating the
+Personal workspace as an aggregate:
+
+```bash
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --workspace-id <workspaceId> \
+  --operation emails.mailboxes.list --input '{}' --json
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --workspace-id <workspaceId> \
+  --operation emails.mailOrganisation.categories.list --input '{}' --json
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --workspace-id <workspaceId> \
+  --operation emails.mailOrganisation.settings.get --input '{}' --json
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --workspace-id <workspaceId> \
+  --operation emails.mailOrganisation.domainRules.list --input '{}' --json
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --workspace-id <workspaceId> \
+  --operation emails.routingPolicies.list --input '{}' --json
+```
+
+Mailbox organisation reads expose the same scope explicitly:
+
+```bash
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" categories list --scope accessible
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" categories settings --scope accessible
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" domain-rules list --scope accessible
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" routing-policies list --scope accessible
+```
+
+Writes never fan out. After the user approves a write, target the exact discovered
+workspace with the canonical CLI:
+
+```bash
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --workspace-id <workspaceId> \
+  --operation <write-operation> --input '<json>' --confirm yes --json
+```
+
 ## Platform Validation Errors
 
 A route-level `400 VALIDATION_ERROR` from the platform API is a shared
@@ -105,6 +158,8 @@ Select the workspace explicitly for every command and set `SYNATRA_WORKSPACE` to
 # `address` value returned here is what you pass as --mailbox / mailboxAddress
 # everywhere else.
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes
+# Use accessible scope for Personal Inbox / all-inbox discovery.
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes --scope accessible
 
 # ── READ ───────────────────────────────────────────────────────────────────
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" search "invoice from Acme"
@@ -168,6 +223,10 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
   --key marketing --label "Marketing"
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" categories list
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" categories settings
+# Use accessible scope when the mailbox workspace has not yet been identified.
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" categories list --scope accessible
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" domain-rules list --scope accessible
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" routing-policies list --scope accessible
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" organise-domain preview \
   --domain ipv4.global --mailbox you@co.com
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes organise-domain apply \

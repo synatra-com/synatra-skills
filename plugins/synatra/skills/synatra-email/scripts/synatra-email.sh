@@ -89,9 +89,10 @@ DRAFTS (synced to provider Drafts folder + Synatra deep-link)
   draft wait     <draftId>             # poll until syncStatus is synced or failed
 
 MAILBOX
-  mailboxes                          # List the connected mailbox addresses
-                                     # the API key can act on. Call this if a
-                                     # send/draft fails with MAILBOX_NOT_CONNECTED.
+  mailboxes [--scope selected|accessible]
+                                     # selected lists one workspace (default).
+                                     # accessible fans this safe read out over
+                                     # every granted Synatra workspace.
   mark-read   <emailId>
   mark-unread <emailId>
   flag        <emailId> --flag notFlagged|flagged|complete
@@ -119,15 +120,15 @@ INBOX TRIAGE (PPP)
   rule decide <candidateId> --decision accepted|rejected|snoozed
 
 CATEGORIES / MAIL ORGANISATION
-  categories list [--mailbox X]
-  categories settings
+  categories list [--mailbox X] [--scope selected|accessible]
+  categories settings [--scope selected|accessible]
   categories save --json '{"key":"marketing","label":"Marketing"}'
   categories add-email|remove-email <emailId> --key KEY [--label LABEL]
   categories add-thread|remove-thread <threadId> --key KEY [--label LABEL]
-  domain-rules list [--mailbox X]
+  domain-rules list [--mailbox X] [--scope selected|accessible]
   domain-rules save --json '{"domain":"example.com","categoryKeys":["marketing"]}'
   domain-rules delete <ruleId> [--mailbox X] [--domain DOMAIN]
-  routing-policies list [--mailbox X]
+  routing-policies list [--mailbox X] [--scope selected|accessible]
   routing-policies create --json '{...}'
   routing-policies update <policyId> --json '{...}'
   routing-policies delete <policyId>
@@ -154,6 +155,18 @@ fi
 # ── Strip shared transport flags, resolve workspace ─────────────────────────
 
 eval "$(extract_env_flag "$@")"
+ACCESSIBLE_SCOPE_REQUESTED=0
+PREVIOUS_ARG=""
+for ARG in "$@"; do
+  if [[ "$PREVIOUS_ARG" == "--scope" && "$ARG" == "accessible" ]]; then
+    ACCESSIBLE_SCOPE_REQUESTED=1
+  fi
+  PREVIOUS_ARG="$ARG"
+done
+if [[ "$ACCESSIBLE_SCOPE_REQUESTED" -eq 1 ]]; then
+  SYNATRA_ALLOW_UNSELECTED_CLI_TRANSPORT=1
+  export SYNATRA_ALLOW_UNSELECTED_CLI_TRANSPORT
+fi
 resolve_synatra_env "$ENV_ARG"
 
 if [[ -z "${API_KEY:-}" ]]; then
@@ -173,6 +186,26 @@ SUB="${1:-}"
 shift || true
 
 # ── Generic helpers (Bash 3.2 compatible) ───────────────────────────────────
+
+accessible_read() {
+  local operation="$1"
+  local input_json="${2:-}"
+  if [[ -z "$input_json" ]]; then input_json='{}'; fi
+  if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]]; then
+    echo "ERROR: accessible workspace scope requires the canonical synatra CLI transport" >&2
+    exit 1
+  fi
+  local cli_status=0
+  local cli_response
+  cli_response=$(_synatra_cli_exec request \
+    --env "$SYNATRA_ENV" \
+    --scope accessible \
+    --operation "$operation" \
+    --input "$input_json" \
+    --json) || cli_status=$?
+  printf '%s\n' "$cli_response" | jq '.data'
+  [[ "$cli_status" -eq 0 ]] || exit "$cli_status"
+}
 
 # Parallel arrays describing every recognised --flag and how to map it onto
 # the JSON request body. Filled by `declare_flag_map`.
@@ -628,15 +661,36 @@ case "$SUB" in
     case "$CSUB" in
       list)
         MAILBOX_SCOPE=""
-        if [[ "${1:-}" == "--mailbox" ]]; then MAILBOX_SCOPE="${2:-}"; shift 2; fi
+        WORKSPACE_SCOPE="selected"
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --mailbox) MAILBOX_SCOPE="${2:-}"; shift 2 ;;
+            --scope) WORKSPACE_SCOPE="${2:-}"; shift 2 ;;
+            *) echo "ERROR: Unknown categories list option: $1" >&2; exit 1 ;;
+          esac
+        done
+        [[ "$WORKSPACE_SCOPE" == "selected" || "$WORKSPACE_SCOPE" == "accessible" ]] || { echo "ERROR: categories list --scope must be selected or accessible" >&2; exit 1; }
         [[ $# -eq 0 ]] || { echo "ERROR: Unknown categories list option: $1" >&2; exit 1; }
-        if [[ -n "$MAILBOX_SCOPE" ]]; then
+        if [[ "$WORKSPACE_SCOPE" == "accessible" ]]; then
+          INPUT_JSON=$(jq -n --arg mailboxScope "$MAILBOX_SCOPE" 'if $mailboxScope == "" then {} else {mailboxScope:$mailboxScope} end')
+          accessible_read emails.mailOrganisation.categories.list "$INPUT_JSON"
+        elif [[ -n "$MAILBOX_SCOPE" ]]; then
           api_call GET "/api/v1/synatra/mail-organisation/categories?mailboxScope=$(printf '%s' "$MAILBOX_SCOPE" | jq -sRr @uri)"
         else
           api_call GET /api/v1/synatra/mail-organisation/categories
         fi
         ;;
-      settings) api_call GET /api/v1/synatra/mail-organisation/settings ;;
+      settings)
+        WORKSPACE_SCOPE="selected"
+        if [[ "${1:-}" == "--scope" ]]; then WORKSPACE_SCOPE="${2:-}"; shift 2; fi
+        [[ $# -eq 0 ]] || { echo "ERROR: Unknown categories settings option: $1" >&2; exit 1; }
+        [[ "$WORKSPACE_SCOPE" == "selected" || "$WORKSPACE_SCOPE" == "accessible" ]] || { echo "ERROR: categories settings --scope must be selected or accessible" >&2; exit 1; }
+        if [[ "$WORKSPACE_SCOPE" == "accessible" ]]; then
+          accessible_read emails.mailOrganisation.settings.get '{}'
+        else
+          api_call GET /api/v1/synatra/mail-organisation/settings
+        fi
+        ;;
       save)
         [[ "${1:-}" == "--json" && -n "${2:-}" ]] || { echo "ERROR: categories save requires --json <object>" >&2; exit 1; }
         [[ $# -eq 2 ]] || { echo "ERROR: categories save accepts only --json <object>" >&2; exit 1; }
@@ -652,9 +706,20 @@ case "$SUB" in
     case "$DRSUB" in
       list)
         MAILBOX_SCOPE=""
-        if [[ "${1:-}" == "--mailbox" ]]; then MAILBOX_SCOPE="${2:-}"; shift 2; fi
+        WORKSPACE_SCOPE="selected"
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --mailbox) MAILBOX_SCOPE="${2:-}"; shift 2 ;;
+            --scope) WORKSPACE_SCOPE="${2:-}"; shift 2 ;;
+            *) echo "ERROR: Unknown domain-rules list option: $1" >&2; exit 1 ;;
+          esac
+        done
+        [[ "$WORKSPACE_SCOPE" == "selected" || "$WORKSPACE_SCOPE" == "accessible" ]] || { echo "ERROR: domain-rules list --scope must be selected or accessible" >&2; exit 1; }
         [[ $# -eq 0 ]] || { echo "ERROR: Unknown domain-rules list option: $1" >&2; exit 1; }
-        if [[ -n "$MAILBOX_SCOPE" ]]; then
+        if [[ "$WORKSPACE_SCOPE" == "accessible" ]]; then
+          INPUT_JSON=$(jq -n --arg mailboxScope "$MAILBOX_SCOPE" 'if $mailboxScope == "" then {} else {mailboxScope:$mailboxScope} end')
+          accessible_read emails.mailOrganisation.domainRules.list "$INPUT_JSON"
+        elif [[ -n "$MAILBOX_SCOPE" ]]; then
           api_call GET "/api/v1/synatra/mail-organisation/domain-rules?mailboxScope=$(printf '%s' "$MAILBOX_SCOPE" | jq -sRr @uri)"
         else
           api_call GET /api/v1/synatra/mail-organisation/domain-rules
@@ -691,9 +756,20 @@ case "$SUB" in
     case "$RPSUB" in
       list)
         MAILBOX_SCOPE=""
-        if [[ "${1:-}" == "--mailbox" ]]; then MAILBOX_SCOPE="${2:-}"; shift 2; fi
+        WORKSPACE_SCOPE="selected"
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --mailbox) MAILBOX_SCOPE="${2:-}"; shift 2 ;;
+            --scope) WORKSPACE_SCOPE="${2:-}"; shift 2 ;;
+            *) echo "ERROR: Unknown routing-policies list option: $1" >&2; exit 1 ;;
+          esac
+        done
+        [[ "$WORKSPACE_SCOPE" == "selected" || "$WORKSPACE_SCOPE" == "accessible" ]] || { echo "ERROR: routing-policies list --scope must be selected or accessible" >&2; exit 1; }
         [[ $# -eq 0 ]] || { echo "ERROR: Unknown routing-policies list option: $1" >&2; exit 1; }
-        if [[ -n "$MAILBOX_SCOPE" ]]; then
+        if [[ "$WORKSPACE_SCOPE" == "accessible" ]]; then
+          INPUT_JSON=$(jq -n --arg mailboxId "$MAILBOX_SCOPE" 'if $mailboxId == "" then {} else {mailboxId:$mailboxId} end')
+          accessible_read emails.routingPolicies.list "$INPUT_JSON"
+        elif [[ -n "$MAILBOX_SCOPE" ]]; then
           api_call GET "/api/v1/synatra/email-routing/policies?mailboxId=$(printf '%s' "$MAILBOX_SCOPE" | jq -sRr @uri)"
         else
           api_call GET /api/v1/synatra/email-routing/policies
@@ -735,7 +811,21 @@ case "$SUB" in
   # MUST be one of the `address` values returned here. If a write call
   # returns MAILBOX_NOT_CONNECTED, run this and retry with a valid address.
   mailboxes)
-    api_call GET /api/v1/synatra/mailboxes
+    MAILBOX_SCOPE="selected"
+    if [[ "${1:-}" == "--scope" ]]; then
+      MAILBOX_SCOPE="${2:-}"
+      shift 2
+    fi
+    [[ $# -eq 0 ]] || { echo "ERROR: Unknown mailboxes option: $1" >&2; exit 1; }
+    [[ "$MAILBOX_SCOPE" == "selected" || "$MAILBOX_SCOPE" == "accessible" ]] || {
+      echo "ERROR: mailboxes --scope must be selected or accessible" >&2
+      exit 1
+    }
+    if [[ "$MAILBOX_SCOPE" == "accessible" ]]; then
+      accessible_read emails.mailboxes.list '{}'
+    else
+      api_call GET /api/v1/synatra/mailboxes
+    fi
     ;;
 
   # ── READ ─────────────────────────────────────────────────────────────────

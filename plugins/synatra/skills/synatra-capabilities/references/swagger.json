@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+54937577870a"
+    "version": "1.0.0+3112285fdd5d"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -93921,10 +93921,58 @@
                             "type": "object"
                           },
                           "type": "array"
+                        },
+                        "scope": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "accessibleWorkspaceScopeAvailable": {
+                              "type": "boolean"
+                            },
+                            "kind": {
+                              "const": "workspace",
+                              "type": "string"
+                            },
+                            "workspaceId": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "accessibleWorkspaceScopeAvailable",
+                            "kind",
+                            "workspaceId"
+                          ],
+                          "type": "object"
+                        },
+                        "scopeResolution": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "discoveryEndpoint": {
+                              "const": "/api/v1/personal/workspaces",
+                              "type": "string"
+                            },
+                            "model": {
+                              "const": "client_fanout",
+                              "type": "string"
+                            },
+                            "tokenExchangeEndpoint": {
+                              "const": "/api/v1/workspace-tokens",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "discoveryEndpoint",
+                            "model",
+                            "tokenExchangeEndpoint"
+                          ],
+                          "type": "object"
                         }
                       },
                       "required": [
-                        "mailboxes"
+                        "mailboxes",
+                        "scope"
                       ],
                       "type": "object"
                     },
@@ -127686,5 +127734,5 @@
   "x-synatra-http-endpoint-count": 292,
   "x-synatra-logical-operation-count": 359,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-54937577870aee36"
+  "x-synatra-registry-version": "synatra-capabilities-v1-3112285fdd5d66d3"
 }
