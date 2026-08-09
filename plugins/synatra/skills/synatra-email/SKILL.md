@@ -43,6 +43,7 @@ Full email feature parity with the Synatra web UI. Use this skill to:
 - **Triage**: read the email focus queue and Inbox Intelligence, then commit PPP decisions through the canonical engagement contract
 - **Learning**: mark harmful or low-value mail with sender/domain scope and decide approval-gated rule candidates
 - **Organisation**: manage categories, domain rules, category-aware routing policies, and Archive/Trash placement
+- **Routing diagnostics**: explain why a visible email was classified or archived, including matched policy, evidence, model score, destination, timestamp, and correlation ID
 
 This replaces the old `synatra-email-search` skill (read-only). All previous search functionality is still available — see [Search](#how-search-works) below.
 
@@ -227,6 +228,9 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" categor
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" categories list --scope accessible
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" domain-rules list --scope accessible
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" routing-policies list --scope accessible
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" routing-inspection \
+  --mailbox you@co.com \
+  --email-json '{"id":"EML-...","subject":"Message subject","from":"sender@example.com","isDraft":false}'
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" organise-domain preview \
   --domain ipv4.global --mailbox you@co.com
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes organise-domain apply \
@@ -237,6 +241,10 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
 ## Inbox triage and intelligence
 
 Follow the mandatory routing and presentation rules above, then use [references/inbox-intelligence.md](references/inbox-intelligence.md) for the complete queue → inspect → decide workflow, action semantics, learning guardrails, and response examples. All decisions, learning changes, category writes, and rule-candidate decisions require the normal approval challenge.
+
+## Routing diagnostics
+
+When asked why a message was classified, moved, or archived, first read the canonical email so the diagnostic input uses its `id`, `subject`, `from`, and `isDraft` values. Then run `routing-inspection` with that email JSON and the exact mailbox address. Do not substitute a provider message ID for the canonical `EML-…` ID. The operation is read-only, but mailbox visibility is still enforced; do not retry against another mailbox after an access denial.
 
 ## Provider deletion
 

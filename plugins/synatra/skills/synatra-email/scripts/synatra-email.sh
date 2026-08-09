@@ -132,6 +132,8 @@ CATEGORIES / MAIL ORGANISATION
   routing-policies create --json '{...}'
   routing-policies update <policyId> --json '{...}'
   routing-policies delete <policyId>
+  routing-inspection --mailbox X --email-json '{"id":"EML-...","subject":"...","from":"...","isDraft":false}'
+                     [--thread-json '{"id":"thread-..."}']
   organise-domain preview --domain DOMAIN [--mailbox X] [--limit N]
   organise-domain apply --domain DOMAIN --category-key KEY --placement archive|trash
       [--category-label LABEL] [--mailbox X] [--email-ids "ID1;ID2"]
@@ -200,6 +202,25 @@ accessible_read() {
   cli_response=$(_synatra_cli_exec request \
     --env "$SYNATRA_ENV" \
     --scope accessible \
+    --operation "$operation" \
+    --input "$input_json" \
+    --json) || cli_status=$?
+  printf '%s\n' "$cli_response" | jq '.data'
+  [[ "$cli_status" -eq 0 ]] || exit "$cli_status"
+}
+
+selected_read() {
+  local operation="$1"
+  local input_json="${2:-}"
+  if [[ -z "$input_json" ]]; then input_json='{}'; fi
+  if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]]; then
+    echo "ERROR: this read requires the canonical synatra CLI transport" >&2
+    exit 1
+  fi
+  local cli_status=0
+  local cli_response
+  cli_response=$(_synatra_cli_exec request \
+    --env "$SYNATRA_ENV" \
     --operation "$operation" \
     --input "$input_json" \
     --json) || cli_status=$?
@@ -792,6 +813,48 @@ case "$SUB" in
         ;;
       *) echo "ERROR: Unknown routing-policies subcommand: $RPSUB" >&2; exit 1 ;;
     esac
+    ;;
+  routing-inspection)
+    MAILBOX_ADDRESS=""
+    EMAIL_JSON=""
+    THREAD_JSON=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --mailbox) MAILBOX_ADDRESS="${2:-}"; shift 2 ;;
+        --email-json) EMAIL_JSON="${2:-}"; shift 2 ;;
+        --thread-json) THREAD_JSON="${2:-}"; shift 2 ;;
+        *) echo "ERROR: Unknown routing-inspection option: $1" >&2; exit 1 ;;
+      esac
+    done
+    [[ -n "$MAILBOX_ADDRESS" ]] || { echo "ERROR: routing-inspection requires --mailbox" >&2; exit 1; }
+    [[ -n "$EMAIL_JSON" ]] || { echo "ERROR: routing-inspection requires --email-json" >&2; exit 1; }
+    printf '%s' "$EMAIL_JSON" | jq -e '
+      type == "object" and
+      ((.id // "") | type == "string" and length > 0) and
+      ((.subject // "") | type == "string") and
+      ((.from // "") | type == "string" and length > 0) and
+      (.isDraft | type == "boolean")
+    ' >/dev/null || {
+      echo "ERROR: --email-json must contain id, subject, from, and boolean isDraft" >&2
+      exit 1
+    }
+    if [[ -n "$THREAD_JSON" ]]; then
+      printf '%s' "$THREAD_JSON" | jq -e 'type == "object" and ((.id // "") | type == "string" and length > 0)' >/dev/null || {
+        echo "ERROR: --thread-json must be an object containing id" >&2
+        exit 1
+      }
+      JSON_BODY=$(jq -n \
+        --arg mailboxAddress "$MAILBOX_ADDRESS" \
+        --argjson email "$EMAIL_JSON" \
+        --argjson threadSummary "$THREAD_JSON" \
+        '{mailboxAddress:$mailboxAddress, emails:[$email], threadSummary:$threadSummary}')
+    else
+      JSON_BODY=$(jq -n \
+        --arg mailboxAddress "$MAILBOX_ADDRESS" \
+        --argjson email "$EMAIL_JSON" \
+        '{mailboxAddress:$mailboxAddress, emails:[$email]}')
+    fi
+    selected_read emails.routingInspection.get "$JSON_BODY"
     ;;
   organise-domain)
     ODSUB="${1:-}"; shift || true
