@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-2f84cdff97451e31`
-- Logical operations: 360
-- HTTP paths: 214
-- HTTP method/path endpoints: 293
+- Registry version: `synatra-capabilities-v1-e1216a2b0a75cc00`
+- Logical operations: 363
+- HTTP paths: 216
+- HTTP method/path endpoints: 296
 - Permission definitions: 204
-- Owned operations: 360
+- Owned operations: 363
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 359
-- Live CLI operations: 359
+- Live HTTP operations: 362
+- Live CLI operations: 362
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 360/360
-- Runtime-bound operations: 359/359 live HTTP operations
+- Structural request/response/status contracts: 363/363
+- Runtime-bound operations: 362/362 live HTTP operations
 - Runtime-bound physical routes: 205
-- Canonical request tuples: 359/359 live HTTP operations
+- Canonical request tuples: 362/362 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 200/360
-- Field-level response DTOs: 331/360
-- Canonical no-content response variants: 28
-- Canonical query contracts: 95/360
-- Canonical header contracts: 6/360
-- run_id auto-supply contracts: 6/360
-- Exact request-body mode contracts: 359/360
-- Conservative request-body mode contracts: 1/360
-- No request body: 154/360
-- Exact required request body: 172/360
-- Exact optional request body: 28/360
-- Unknown body requiredness: 6/360
-- Exact success-status contracts: 359/360
-- Conservative multi-status contracts: 1/360
+- Field-level request DTOs: 201/363
+- Field-level response DTOs: 333/363
+- Canonical no-content response variants: 29
+- Canonical query contracts: 96/363
+- Canonical header contracts: 6/363
+- run_id auto-supply contracts: 6/363
+- Exact request-body mode contracts: 362/363
+- Conservative request-body mode contracts: 1/363
+- No request body: 156/363
+- Exact required request body: 173/363
+- Exact optional request body: 28/363
+- Unknown body requiredness: 6/363
+- Exact success-status contracts: 362/363
+- Conservative multi-status contracts: 1/363
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -67,7 +67,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-projects | 12 | 12 |
 | synatra-segments | 5 | 5 |
 | synatra-social | 11 | 10 |
-| synatra-tasks | 7 | 7 |
+| synatra-tasks | 10 | 10 |
 | synatra-teams | 4 | 4 |
 
 ## Explicit gaps
@@ -432,6 +432,9 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `tasks.complete` | write | POST | `/api/v1/synatra/tasks/:taskId/complete` | `synatra:tasks:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-tasks |
 | `tasks.create` | write | POST | `/api/v1/synatra/tasks` | `synatra:tasks:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-tasks |
 | `tasks.delete` | delete | DELETE | `/api/v1/synatra/tasks/:taskId` | `synatra:tasks:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-tasks |
+| `tasks.dependencies.create` | write | POST | `/api/v1/synatra/tasks/:taskId/dependencies` | `synatra:tasks:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-tasks |
+| `tasks.dependencies.delete` | delete | DELETE | `/api/v1/synatra/tasks/:taskId/dependencies/:dependsOnTaskId` | `synatra:tasks:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-tasks |
+| `tasks.dependencies.list` | read | GET | `/api/v1/synatra/tasks/:taskId/dependencies` | `synatra:tasks:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-tasks |
 | `tasks.get` | read | GET | `/api/v1/synatra/tasks/:taskId` | `synatra:tasks:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-tasks |
 | `tasks.list` | read | GET | `/api/v1/synatra/tasks` | `synatra:tasks:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-tasks |
 | `tasks.subtasks.list` | read | GET | `/api/v1/synatra/tasks/:taskId/subtasks` | `synatra:tasks:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-tasks |

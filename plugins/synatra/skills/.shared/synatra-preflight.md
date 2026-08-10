@@ -52,6 +52,8 @@ select it with `workspace use` before making operation requests.
 
 ## Verify the live capability registry
 
-After selecting the workspace, run the owning skill's documented `capabilities list --available --env "$SYNATRA_WORKSPACE" --skill <skill> --json` command. This queries the live API for the deployed registry version and current effective permissions; workspace-token metadata is only a cache. Stop on `CAPABILITY_REGISTRY_VERSION_MISSING`, `CAPABILITY_REGISTRY_VERSION_MISMATCH`, or `API_PROTOCOL_VERSION_MISMATCH`; do not guess request shapes against an incompatible server.
+After selecting the workspace, run the owning skill's documented `capabilities list --available --env "$SYNATRA_WORKSPACE" --skill <skill> --json` command. This queries the live API for the deployed registry version and current effective permissions; workspace-token metadata is only a cache.
 
-Normal `synatra request` and `request-path` commands also perform this registry preflight automatically.
+When the response contains an `agentContext` notice with code `SYNATRA_SKILLS_UPDATE_CHECK_RECOMMENDED`, continue the current task. Tell the user that the installed and server Synatra skills catalogs differ and ask whether they want you to check for and apply an update; do not block the task while waiting for that choice. A fingerprint mismatch alone cannot establish whether the client or server is newer. Stop only on `CAPABILITY_REGISTRY_VERSION_MISSING`, `API_PROTOCOL_VERSION_MISSING`, or `API_PROTOCOL_VERSION_MISMATCH`; those indicate missing compatibility metadata or an incompatible wire protocol.
+
+Normal `synatra request` and `request-path` results also inject the same non-blocking `agentContext` notice when the canonical response reports a different server catalog.

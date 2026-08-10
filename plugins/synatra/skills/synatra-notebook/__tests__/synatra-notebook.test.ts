@@ -47,6 +47,7 @@ describe("synatra-notebook hierarchy surface", () => {
     expect(preflight).toContain("authoritative for current workspace and product access");
     expect(preflight).toContain("Local workspace configuration is only a routing and selection cache");
     expect(preflight).toContain("capabilities list --available");
-    expect(preflight).toContain("CAPABILITY_REGISTRY_VERSION_MISMATCH");
+    expect(preflight).toContain("SYNATRA_SKILLS_UPDATE_CHECK_RECOMMENDED");
+    expect(preflight).toContain("do not block the task");
   });
 });

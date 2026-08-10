@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+2f84cdff9745"
+    "version": "1.0.0+e1216a2b0a75"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -143178,6 +143178,1023 @@
         ]
       }
     },
+    "/api/v1/synatra/tasks/{taskId}/dependencies": {
+      "get": {
+        "description": "Read the dependency links for a task: what it is blocked by, and what it blocks.",
+        "operationId": "tasks.dependencies.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra taskId identifier.",
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                },
+                {
+                  "pattern": "^[^/]+$"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "blockedBy": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "createdAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "direction": {
+                                "enum": [
+                                  "blocked_by",
+                                  "blocking"
+                                ],
+                                "type": "string"
+                              },
+                              "fromTaskId": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "relatedTask": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "completedAt": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "isClosed": {
+                                        "type": "boolean"
+                                      },
+                                      "lifecycleStageId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "phaseId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "projectId": {
+                                        "type": "string"
+                                      },
+                                      "taskType": {
+                                        "anyOf": [
+                                          {
+                                            "enum": [
+                                              "milestone",
+                                              "task"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "completedAt",
+                                      "id",
+                                      "isClosed",
+                                      "lifecycleStageId",
+                                      "phaseId",
+                                      "projectId",
+                                      "taskType",
+                                      "title"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "toTaskId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "createdAt",
+                              "direction",
+                              "fromTaskId",
+                              "id",
+                              "relatedTask",
+                              "toTaskId"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 500,
+                          "type": "array"
+                        },
+                        "blocking": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "createdAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "direction": {
+                                "enum": [
+                                  "blocked_by",
+                                  "blocking"
+                                ],
+                                "type": "string"
+                              },
+                              "fromTaskId": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "relatedTask": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "completedAt": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "isClosed": {
+                                        "type": "boolean"
+                                      },
+                                      "lifecycleStageId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "phaseId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "projectId": {
+                                        "type": "string"
+                                      },
+                                      "taskType": {
+                                        "anyOf": [
+                                          {
+                                            "enum": [
+                                              "milestone",
+                                              "task"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "completedAt",
+                                      "id",
+                                      "isClosed",
+                                      "lifecycleStageId",
+                                      "phaseId",
+                                      "projectId",
+                                      "taskType",
+                                      "title"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "toTaskId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "createdAt",
+                              "direction",
+                              "fromTaskId",
+                              "id",
+                              "relatedTask",
+                              "toTaskId"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 500,
+                          "type": "array"
+                        },
+                        "hasActiveBlockers": {
+                          "type": "boolean"
+                        },
+                        "projectId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "taskId": {
+                          "type": "string"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "blockedBy",
+                        "blocking",
+                        "hasActiveBlockers",
+                        "projectId",
+                        "taskId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List task dependencies",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.dependencies.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.dependencies.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "tasks.dependencies.list",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "taskId": "taskId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/tasks/:taskId/dependencies",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.dependencies.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.dependencies.list",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.dependencies.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {},
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.dependencies.list"
+        ]
+      },
+      "post": {
+        "description": "Record that a task is blocked by another task in the same project. Idempotent: re-adding an existing link succeeds without duplicating it. Both tasks must belong to the same project, and a link that would close a cycle is refused.",
+        "operationId": "tasks.dependencies.create",
+        "parameters": [
+          {
+            "description": "Canonical Synatra taskId identifier.",
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                },
+                {
+                  "pattern": "^[^/]+$"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "dependsOnTaskId": {
+                    "allOf": [
+                      {
+                        "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                      },
+                      {
+                        "pattern": "^[^/]+$"
+                      }
+                    ],
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "dependsOnTaskId"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "created": {
+                          "description": "False when the link already existed; the request is idempotent.",
+                          "type": "boolean"
+                        },
+                        "dependsOnTaskId": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "taskId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "created",
+                        "dependsOnTaskId",
+                        "id",
+                        "taskId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Add task dependency",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.dependencies.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.dependencies.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "tasks.dependencies.create",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "taskId": "taskId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/tasks/:taskId/dependencies",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.dependencies.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.dependencies.create",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.dependencies.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.dependencies.create"
+        ]
+      }
+    },
+    "/api/v1/synatra/tasks/{taskId}/dependencies/{dependsOnTaskId}": {
+      "delete": {
+        "description": "Remove a dependency link between two tasks.",
+        "operationId": "tasks.dependencies.delete",
+        "parameters": [
+          {
+            "description": "Canonical Synatra taskId identifier.",
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                },
+                {
+                  "pattern": "^[^/]+$"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra dependsOnTaskId identifier.",
+            "in": "path",
+            "name": "dependsOnTaskId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                },
+                {
+                  "pattern": "^[^/]+$"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful response with no content."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Remove task dependency",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "delete",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "delete_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.dependencies.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.dependencies.delete"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "delete",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "delete_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "tasks.dependencies.delete",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "dependsOnTaskId": "dependsOnTaskId",
+              "taskId": "taskId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/tasks/:taskId/dependencies/:dependsOnTaskId",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.dependencies.delete"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.dependencies.delete",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.dependencies.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.dependencies.delete"
+        ]
+      }
+    },
     "/api/v1/synatra/tasks/{taskId}/subtasks": {
       "get": {
         "description": "Read subtasks for a task.",
@@ -146916,26 +147933,26 @@
   ],
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
-    "canonicalNoContentResponses": 28,
-    "canonicalQueryContracts": 95,
-    "canonicalRequestTuples": 359,
+    "canonicalNoContentResponses": 29,
+    "canonicalQueryContracts": 96,
+    "canonicalRequestTuples": 362,
     "conservativeRequestBodyContracts": 1,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 28,
-    "exactRequestBodyContracts": 359,
-    "exactRequiredRequestBodyContracts": 172,
-    "exactSuccessStatusContracts": 359,
-    "fieldLevelRequestDtos": 200,
-    "fieldLevelResponseDtos": 331,
-    "liveHttpOperations": 359,
-    "logicalOperations": 360,
-    "noRequestBodyContracts": 154,
+    "exactRequestBodyContracts": 362,
+    "exactRequiredRequestBodyContracts": 173,
+    "exactSuccessStatusContracts": 362,
+    "fieldLevelRequestDtos": 201,
+    "fieldLevelResponseDtos": 333,
+    "liveHttpOperations": 362,
+    "logicalOperations": 363,
+    "noRequestBodyContracts": 156,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 359,
+    "runtimeBoundOperations": 362,
     "runtimeBoundPhysicalRoutes": 205,
     "schemaFidelity": "mixed",
-    "structuralContracts": 360,
+    "structuralContracts": 363,
     "unknownRequestBodyRequirednessContracts": 6
   },
   "x-synatra-contract-profile-definitions": {
@@ -147056,9 +148073,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 359,
-  "x-synatra-http-endpoint-count": 293,
-  "x-synatra-logical-operation-count": 360,
+  "x-synatra-documented-live-http-operation-count": 362,
+  "x-synatra-http-endpoint-count": 296,
+  "x-synatra-logical-operation-count": 363,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-2f84cdff97451e31"
+  "x-synatra-registry-version": "synatra-capabilities-v1-e1216a2b0a75cc00"
 }
