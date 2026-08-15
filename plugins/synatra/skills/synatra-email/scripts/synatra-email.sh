@@ -54,8 +54,13 @@ READ
                  [--before DATE] [--mailbox X] [--limit N]
   hydrate       --provider exchange --mailbox X --provider-message-id ID [--force-refresh]
   hydrate       --provider gmail --mailbox X --gmail-id ID [--force-refresh]
-  list           [--mailbox X] [--folder ID] [--contact ID] [--deal ID]
+  list           [--mailbox X] [--folder ID | --well-known-folder KIND]
+                 [--contact ID] [--deal ID]
                  [--is-read true|false] [--has-attachments] [--limit N]
+                 # KIND is inbox|sent|drafts|archive|trash. Without either
+                 # folder flag, `list` returns cross-folder mailbox history
+                 # (archived mail included) — pass --well-known-folder inbox
+                 # for "what is actually in my Inbox".
   get <emailId>                       (response includes attachments[] when present)
   content <emailId>
   attachments <emailId>               List attachments on an email (metadata)
@@ -63,7 +68,8 @@ READ
   attachment-download <emailId> <attId> --out <path>
                                       Download an attachment straight to a file
   thread <conversationId> [--mailbox X] [--limit N]
-  unread [--folder ID] [--mailbox X]
+  unread [--folder ID | --well-known-folder KIND] [--mailbox X]
+                 # Without a mailbox this sums every mailbox you can read.
 
 WRITE (queued)
   send       --mailbox X --to "a@x;b@y" [--cc "c@y"] [--bcc "d@y"] --subject S --body B
@@ -93,6 +99,12 @@ MAILBOX
                                      # selected lists one workspace (default).
                                      # accessible fans this safe read out over
                                      # every granted Synatra workspace.
+  folders   [--mailbox X] [--include-hidden]
+                                     # Folder ids + unread/total counts, with
+                                     # `wellKnownFolder` naming the Inbox/Sent/
+                                     # Drafts/Archive/Trash folder of each
+                                     # mailbox. Use this to resolve a --folder
+                                     # id, or skip it with --well-known-folder.
   mark-read   <emailId>
   mark-unread <emailId>
   flag        <emailId> --flag notFlagged|flagged|complete
@@ -266,6 +278,8 @@ declare_flag_map() {
   _add_flag --reply-all      replyAll          bool
   _add_flag --flag           flag              string
   _add_flag --folder         folderId          string
+  _add_flag --well-known-folder wellKnownFolder string
+  _add_flag --include-hidden includeHidden     bool
   _add_flag --contact        contactId         string
   _add_flag --deal           dealId            string
   _add_flag --is-read        isRead            string
@@ -609,7 +623,7 @@ category_mutation() {
   done
   [[ -n "$key" ]] || { echo "ERROR: categories $target requires --key" >&2; exit 1; }
   local body path
-  body=$(jq -n --arg key "$key" --arg label "$label" '{categoryKeys:[$key]} + (if $label == "" then {} else {categoryLabels:[$label]} end)')
+  body=$(jq -n --arg key "$key" --arg category_label "$label" '{categoryKeys:[$key]} + (if $category_label == "" then {} else {categoryLabels:[$category_label]} end)')
   case "$target" in
     add-email) path="/api/v1/synatra/emails/${entity_id}/categories/add" ;;
     remove-email) path="/api/v1/synatra/emails/${entity_id}/categories/remove" ;;
@@ -888,6 +902,21 @@ case "$SUB" in
       accessible_read emails.mailboxes.list '{}'
     else
       api_call GET /api/v1/synatra/mailboxes
+    fi
+    ;;
+  # Folder discovery. `folderId` values are provider-assigned and opaque —
+  # "inbox" is not one. Read an id from here, or let the API resolve the
+  # well-known kind for you via `list --well-known-folder inbox`.
+  folders)
+    build_json_body mailboxAddress "$@"
+    # Only the two query fields this operation accepts; the contract rejects
+    # unknown fields, so drop anything the shared flag map picked up.
+    JSON_BODY=$(echo "$JSON_BODY" | jq '{mailboxAddress, includeHidden} | with_entries(select(.value != null))')
+    QS=$(build_query_string "$JSON_BODY")
+    if [[ -n "$QS" ]]; then
+      api_call GET "/api/v1/synatra/mailbox-folders?$QS"
+    else
+      api_call GET "/api/v1/synatra/mailbox-folders"
     fi
     ;;
 

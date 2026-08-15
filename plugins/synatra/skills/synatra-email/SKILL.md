@@ -161,6 +161,9 @@ Select the workspace explicitly for every command and set `SYNATRA_WORKSPACE` to
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes
 # Use accessible scope for Personal Inbox / all-inbox discovery.
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes --scope accessible
+# Folder ids are provider-assigned and opaque — "inbox" is NOT a folder id.
+# List them (with unread/total counts and the wellKnownFolder each one maps to):
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" folders --mailbox james@company.com
 
 # ── READ ───────────────────────────────────────────────────────────────────
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" search "invoice from Acme"
@@ -168,13 +171,18 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" search 
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" hydrate --provider exchange --mailbox james@company.com --provider-message-id AQMk...
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" hydrate --provider gmail --mailbox james@gmail.com --gmail-id 18f...
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" list --mailbox james@company.com --limit 25
+# `list` without a folder is cross-folder mailbox history — archived and
+# deleted mail included. For "what is actually sitting in my Inbox", name the
+# well-known folder and the API resolves it to that mailbox's real folder id:
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" list --mailbox james@company.com --well-known-folder inbox --limit 25
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" get <emailId>            # response includes attachments[] when present
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" content <emailId>
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" attachments <emailId>   # list attachments (id, fileName, contentType, sizeBytes)
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" attachment-url <emailId> <attachmentId>           # signed download URL
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" attachment-download <emailId> <attachmentId> --out ./brief.docx
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" thread <conversationId>
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" unread
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" unread   # sums every readable mailbox
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" unread --mailbox james@company.com --well-known-folder inbox
 
 # ── SEND / REPLY / FORWARD ─────────────────────────────────────────────────
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes send --mailbox you@co.com --to alice@co.com --subject "Hi" --body "Hello"

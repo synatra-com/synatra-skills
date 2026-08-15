@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+e1216a2b0a75"
+    "version": "1.0.0+44a9a95b1944"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -71544,7 +71544,7 @@
     },
     "/api/v1/synatra/emails": {
       "get": {
-        "description": "List emails for the workspace.",
+        "description": "List emails for the workspace. Without a folder argument this returns cross-folder mailbox history, which is usually not what you want: pass wellKnownFolder=inbox (plus mailboxAddress when you can see more than one mailbox), or a folderId from emails.folders.list.",
         "operationId": "emails.list",
         "parameters": [
           {
@@ -71656,6 +71656,25 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra wellKnownFolder query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "wellKnownFolder",
+            "required": false,
+            "schema": {
+              "enum": [
+                "archive",
+                "drafts",
+                "inbox",
+                "sent",
+                "trash"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
           }
         ],
         "responses": {
@@ -71711,8 +71730,7 @@
                               },
                               "contentAccess": {
                                 "enum": [
-                                  "full",
-                                  "metadata_only"
+                                  "full"
                                 ],
                                 "type": "string"
                               },
@@ -72138,6 +72156,16 @@
                 "search": {
                   "maxLength": 1000000,
                   "type": "string"
+                },
+                "wellKnownFolder": {
+                  "enum": [
+                    "archive",
+                    "drafts",
+                    "inbox",
+                    "sent",
+                    "trash"
+                  ],
+                  "type": "string"
                 }
               },
               "type": "object"
@@ -72180,6 +72208,11 @@
                   "style": "form"
                 },
                 "search": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "wellKnownFolder": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -76636,8 +76669,7 @@
                           },
                           "contentAccess": {
                             "enum": [
-                              "full",
-                              "metadata_only"
+                              "full"
                             ],
                             "type": "string"
                           },
@@ -78055,6 +78087,25 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra wellKnownFolder query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "wellKnownFolder",
+            "required": false,
+            "schema": {
+              "enum": [
+                "archive",
+                "drafts",
+                "inbox",
+                "sent",
+                "trash"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
           }
         ],
         "responses": {
@@ -78290,6 +78341,16 @@
                 "mailboxAddress": {
                   "maxLength": 16384,
                   "type": "string"
+                },
+                "wellKnownFolder": {
+                  "enum": [
+                    "archive",
+                    "drafts",
+                    "inbox",
+                    "sent",
+                    "trash"
+                  ],
+                  "type": "string"
                 }
               },
               "type": "object"
@@ -78302,6 +78363,11 @@
                   "style": "form"
                 },
                 "mailboxAddress": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "wellKnownFolder": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -78744,8 +78810,7 @@
                         },
                         "contentAccess": {
                           "enum": [
-                            "full",
-                            "metadata_only"
+                            "full"
                           ],
                           "type": "string"
                         },
@@ -107901,6 +107966,408 @@
         },
         "x-synatra-wire-contracts": [
           "emails.mailOrganisation.settings.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/mailbox-folders": {
+      "get": {
+        "description": "List the folders of the mailboxes the authenticated user can read, with unread/total counts and which well-known kind (inbox, sent, drafts, archive, trash) each folder is. Use this to get a real folderId before calling emails.list — a folderId that does not exist is rejected, not silently empty.",
+        "operationId": "emails.folders.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra includeHidden query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "includeHidden",
+            "required": false,
+            "schema": {
+              "enum": [
+                "false",
+                "true"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra mailboxAddress query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "mailboxAddress",
+            "required": false,
+            "schema": {
+              "maxLength": 16384,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "folders": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "childFolderCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "displayName": {
+                                "maxLength": 1000000,
+                                "type": "string"
+                              },
+                              "folderType": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 16384,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "isHidden": {
+                                "type": "boolean"
+                              },
+                              "mailboxAddress": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 16384,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "parentFolderId": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 512,
+                                    "minLength": 1,
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "totalItemCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "unreadItemCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "wellKnownFolder": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "archive",
+                                      "drafts",
+                                      "inbox",
+                                      "sent",
+                                      "trash"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "childFolderCount",
+                              "displayName",
+                              "folderType",
+                              "id",
+                              "isHidden",
+                              "mailboxAddress",
+                              "parentFolderId",
+                              "totalItemCount",
+                              "unreadItemCount",
+                              "wellKnownFolder"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "folders"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List mailbox folders",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.folders.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.folders.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "emails.folders.list",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/mailbox-folders",
+            "statusFidelity": "exact",
+            "wireContract": "emails.folders.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.folders.list",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.folders.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "includeHidden": {
+                  "enum": [
+                    "false",
+                    "true"
+                  ],
+                  "type": "string"
+                },
+                "mailboxAddress": {
+                  "maxLength": 16384,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "includeHidden": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "mailboxAddress": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.folders.list"
         ]
       }
     },
@@ -147934,25 +148401,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 29,
-    "canonicalQueryContracts": 96,
-    "canonicalRequestTuples": 362,
+    "canonicalQueryContracts": 97,
+    "canonicalRequestTuples": 363,
     "conservativeRequestBodyContracts": 1,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 28,
-    "exactRequestBodyContracts": 362,
+    "exactRequestBodyContracts": 363,
     "exactRequiredRequestBodyContracts": 173,
-    "exactSuccessStatusContracts": 362,
+    "exactSuccessStatusContracts": 363,
     "fieldLevelRequestDtos": 201,
-    "fieldLevelResponseDtos": 333,
-    "liveHttpOperations": 362,
-    "logicalOperations": 363,
-    "noRequestBodyContracts": 156,
+    "fieldLevelResponseDtos": 334,
+    "liveHttpOperations": 363,
+    "logicalOperations": 364,
+    "noRequestBodyContracts": 157,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 362,
-    "runtimeBoundPhysicalRoutes": 205,
+    "runtimeBoundOperations": 363,
+    "runtimeBoundPhysicalRoutes": 206,
     "schemaFidelity": "mixed",
-    "structuralContracts": 363,
+    "structuralContracts": 364,
     "unknownRequestBodyRequirednessContracts": 6
   },
   "x-synatra-contract-profile-definitions": {
@@ -148073,9 +148540,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 362,
-  "x-synatra-http-endpoint-count": 296,
-  "x-synatra-logical-operation-count": 363,
+  "x-synatra-documented-live-http-operation-count": 363,
+  "x-synatra-http-endpoint-count": 297,
+  "x-synatra-logical-operation-count": 364,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-e1216a2b0a75cc00"
+  "x-synatra-registry-version": "synatra-capabilities-v1-44a9a95b1944a374"
 }
