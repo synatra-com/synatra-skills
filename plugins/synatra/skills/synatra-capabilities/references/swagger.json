@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+44a9a95b1944"
+    "version": "1.0.0+ffaaf9046d72"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -27937,7 +27937,18 @@
                         "maxLength": 1000000,
                         "type": "string"
                       },
+                      "googleAnalyticsDelivery": {
+                        "enum": [
+                          "direct",
+                          "gtm"
+                        ],
+                        "type": "string"
+                      },
                       "googleAnalyticsId": {
+                        "maxLength": 16384,
+                        "type": "string"
+                      },
+                      "googleTagManagerId": {
                         "maxLength": 16384,
                         "type": "string"
                       },
@@ -29527,7 +29538,18 @@
                             "maxLength": 1000000,
                             "type": "string"
                           },
+                          "googleAnalyticsDelivery": {
+                            "enum": [
+                              "direct",
+                              "gtm"
+                            ],
+                            "type": "string"
+                          },
                           "googleAnalyticsId": {
+                            "maxLength": 16384,
+                            "type": "string"
+                          },
+                          "googleTagManagerId": {
                             "maxLength": 16384,
                             "type": "string"
                           },
@@ -148544,5 +148566,5 @@
   "x-synatra-http-endpoint-count": 297,
   "x-synatra-logical-operation-count": 364,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-44a9a95b1944a374"
+  "x-synatra-registry-version": "synatra-capabilities-v1-ffaaf9046d72fcaa"
 }

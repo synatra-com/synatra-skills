@@ -161,7 +161,8 @@ Select the workspace explicitly for every command and set `SYNATRA_WORKSPACE` to
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes
 # Use accessible scope for Personal Inbox / all-inbox discovery.
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes --scope accessible
-# Folder ids are provider-assigned and opaque — "inbox" is NOT a folder id.
+# Folder discovery returns stable Synatra folder ids. They are opaque; the API
+# resolves them to provider folder identities internally. "inbox" is NOT an id.
 # List them (with unread/total counts and the wellKnownFolder each one maps to):
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" folders --mailbox james@company.com
 
@@ -173,7 +174,7 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" hydrate
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" list --mailbox james@company.com --limit 25
 # `list` without a folder is cross-folder mailbox history — archived and
 # deleted mail included. For "what is actually sitting in my Inbox", name the
-# well-known folder and the API resolves it to that mailbox's real folder id:
+# well-known folder and the API resolves its Synatra/provider identity internally:
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" list --mailbox james@company.com --well-known-folder inbox --limit 25
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" get <emailId>            # response includes attachments[] when present
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" content <emailId>
@@ -217,7 +218,7 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes promote-contact <emailId> --first-name "Jane" --last-name "Doe"
 
 # ── PPP TRIAGE / INBOX INTELLIGENCE ───────────────────────────────────────
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" triage queue --limit 10
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" triage queue --mailbox james@company.com --limit 10
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" triage inspect --thread-id <threadId> --work-item-id <workItemId>
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" triage inspect --candidate-id <candidateId>
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes triage decide <threadId> --action defer \

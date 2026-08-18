@@ -120,7 +120,7 @@ MAILBOX
                             [--company-id C] [--job-title J] [--phone P]
 
 INBOX TRIAGE (PPP)
-  triage queue [--energy low|medium|high] [--include-snoozed] [--limit N]
+  triage queue [--mailbox X] [--energy low|medium|high] [--include-snoozed] [--limit N]
   triage inspect (--thread-id ID [--work-item-id ID] | --candidate-id ID [--mailbox X])
   triage decide <threadId> --action do|defer|delegate|done|delete
       [--work-item-id ID] [--mode MODE] [--return-at EPOCH_MS]
@@ -641,9 +641,10 @@ case "$SUB" in
     TSUB="${1:-}"; shift || true
     case "$TSUB" in
       queue)
-        ENERGY="" LIMIT="10" INCLUDE_SNOOZED="false"
+        MAILBOX_ADDRESS="" ENERGY="" LIMIT="10" INCLUDE_SNOOZED="false"
         while [[ $# -gt 0 ]]; do
           case "$1" in
+            --mailbox) MAILBOX_ADDRESS="${2:-}"; shift 2 ;;
             --energy) ENERGY="${2:-}"; shift 2 ;;
             --limit) LIMIT="${2:-}"; shift 2 ;;
             --include-snoozed) INCLUDE_SNOOZED="true"; shift ;;
@@ -652,8 +653,15 @@ case "$SUB" in
         done
         [[ -z "$ENERGY" || "$ENERGY" == "low" || "$ENERGY" == "medium" || "$ENERGY" == "high" ]] || { echo "ERROR: --energy must be low, medium, or high" >&2; exit 1; }
         require_positive_integer --limit "$LIMIT"
-        QS="limit=${LIMIT}&includeSnoozed=${INCLUDE_SNOOZED}"
-        [[ -z "$ENERGY" ]] || QS="${QS}&energy=${ENERGY}"
+        QUERY_JSON=$(jq -n \
+          --arg mailboxAddress "$MAILBOX_ADDRESS" \
+          --arg energy "$ENERGY" \
+          --argjson limit "$LIMIT" \
+          --argjson includeSnoozed "$INCLUDE_SNOOZED" \
+          '{limit:$limit, includeSnoozed:$includeSnoozed}
+            + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)
+            + (if $energy == "" then {} else {energy:$energy} end)')
+        QS=$(build_query_string "$QUERY_JSON")
         api_call GET "/api/v1/synatra/inbox/triage?${QS}"
         ;;
       inspect)
@@ -904,9 +912,9 @@ case "$SUB" in
       api_call GET /api/v1/synatra/mailboxes
     fi
     ;;
-  # Folder discovery. `folderId` values are provider-assigned and opaque —
-  # "inbox" is not one. Read an id from here, or let the API resolve the
-  # well-known kind for you via `list --well-known-folder inbox`.
+  # Folder discovery returns stable Synatra folder ids. They are opaque; the
+  # API resolves them to provider folder identities internally. "inbox" is not
+  # an id. Read one here, or use `list --well-known-folder inbox`.
   folders)
     build_json_body mailboxAddress "$@"
     # Only the two query fields this operation accepts; the contract rejects
