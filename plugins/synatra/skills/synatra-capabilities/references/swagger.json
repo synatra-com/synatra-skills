@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+ffaaf9046d72"
+    "version": "1.0.0+11f67e43deb0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -93903,6 +93903,21 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra mailboxAddress query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "mailboxAddress",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "maxLength": 320,
+              "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
           }
         ],
         "responses": {
@@ -94399,6 +94414,12 @@
                 "limit": {
                   "pattern": "^[1-9]\\d*$",
                   "type": "string"
+                },
+                "mailboxAddress": {
+                  "format": "email",
+                  "maxLength": 320,
+                  "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                  "type": "string"
                 }
               },
               "type": "object"
@@ -94416,6 +94437,11 @@
                   "style": "form"
                 },
                 "limit": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "mailboxAddress": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -148368,7 +148394,7 @@
       "name": "synatra-directory"
     },
     {
-      "description": "Synatra email reading, composition, Inbox Intelligence, and approval-gated triage shared across Codex, Claude, and OpenClaw.",
+      "description": "Synatra email reading, stable folder discovery, composition, Inbox Intelligence, and approval-gated triage shared across Codex, Claude, and OpenClaw.",
       "name": "synatra-email"
     },
     {
@@ -148566,5 +148592,5 @@
   "x-synatra-http-endpoint-count": 297,
   "x-synatra-logical-operation-count": 364,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-ffaaf9046d72fcaa"
+  "x-synatra-registry-version": "synatra-capabilities-v1-11f67e43deb0ea76"
 }
