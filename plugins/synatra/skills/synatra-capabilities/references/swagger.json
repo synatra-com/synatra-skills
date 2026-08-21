@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+e9eb1496dbd2"
+    "version": "1.0.0+141748af537b"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -40213,6 +40213,17 @@
                             "maxLength": 16384,
                             "type": "string"
                           },
+                          "packageCompileAttemptError": {
+                            "type": "string"
+                          },
+                          "packageCompileAttemptStatus": {
+                            "enum": [
+                              "building",
+                              "failed",
+                              "pending"
+                            ],
+                            "type": "string"
+                          },
                           "packageCompiledAt": {
                             "maximum": 9007199254740991,
                             "minimum": 0,
@@ -41434,6 +41445,17 @@
                         },
                         "name": {
                           "maxLength": 16384,
+                          "type": "string"
+                        },
+                        "packageCompileAttemptError": {
+                          "type": "string"
+                        },
+                        "packageCompileAttemptStatus": {
+                          "enum": [
+                            "building",
+                            "failed",
+                            "pending"
+                          ],
                           "type": "string"
                         },
                         "packageCompiledAt": {
@@ -45078,6 +45100,9 @@
                               "email": {
                                 "type": "string"
                               },
+                              "emailDomainRoutingEnabled": {
+                                "type": "boolean"
+                              },
                               "employeeCount": {
                                 "type": "string"
                               },
@@ -46327,6 +46352,9 @@
                             "email": {
                               "type": "string"
                             },
+                            "emailDomainRoutingEnabled": {
+                              "type": "boolean"
+                            },
                             "employeeCount": {
                               "type": "string"
                             },
@@ -46892,6 +46920,9 @@
                         },
                         "email": {
                           "type": "string"
+                        },
+                        "emailDomainRoutingEnabled": {
+                          "type": "boolean"
                         },
                         "employeeCount": {
                           "type": "string"
@@ -148598,5 +148629,5 @@
   "x-synatra-http-endpoint-count": 297,
   "x-synatra-logical-operation-count": 364,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-e9eb1496dbd2d952"
+  "x-synatra-registry-version": "synatra-capabilities-v1-141748af537bba93"
 }
