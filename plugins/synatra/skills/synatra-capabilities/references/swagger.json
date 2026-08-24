@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+141748af537b"
+    "version": "1.0.0+a5bdfad86bc0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -43337,6 +43337,303 @@
         },
         "x-synatra-wire-contracts": [
           "cms.themes.packageUploadUrl"
+        ]
+      }
+    },
+    "/api/v1/synatra/cms/themes/{themeId}/recompile": {
+      "post": {
+        "description": "Recompile a CMS theme's validated package at the current platform runtime target.",
+        "operationId": "cms.themes.recompile",
+        "parameters": [
+          {
+            "description": "Canonical Synatra themeId identifier.",
+            "in": "path",
+            "name": "themeId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {},
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 1024
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "compiledRuntimeVersion": {
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        "ok": {
+                          "const": true,
+                          "type": "boolean"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "already_current",
+                            "queued"
+                          ],
+                          "type": "string"
+                        },
+                        "queued": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "maxLength": 16384,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "compiledRuntimeVersion",
+                        "ok",
+                        "outcome",
+                        "queued"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Recompile a CMS theme",
+        "tags": [
+          "synatra-cms"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:cms:themes:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "cms.themes.recompile",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "cms.themes.recompile"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "cms.themes.recompile",
+            "ownerSkill": "synatra-cms",
+            "pathParameterAliases": {
+              "themeId": "themeId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:cms:themes:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:cms:themes:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/cms/themes/:themeId/recompile",
+            "statusFidelity": "exact",
+            "wireContract": "cms.themes.recompile"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-cms"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "cms.themes.recompile",
+            "requirement": {
+              "allOf": [
+                "synatra:cms:themes:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "cms.themes.recompile",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "optional",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:cms:themes:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "cms.themes.recompile"
         ]
       }
     },
@@ -148487,24 +148784,24 @@
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 29,
     "canonicalQueryContracts": 97,
-    "canonicalRequestTuples": 363,
+    "canonicalRequestTuples": 364,
     "conservativeRequestBodyContracts": 1,
     "conservativeSuccessStatusContracts": 1,
-    "exactOptionalRequestBodyContracts": 28,
-    "exactRequestBodyContracts": 363,
+    "exactOptionalRequestBodyContracts": 29,
+    "exactRequestBodyContracts": 364,
     "exactRequiredRequestBodyContracts": 173,
-    "exactSuccessStatusContracts": 363,
-    "fieldLevelRequestDtos": 201,
-    "fieldLevelResponseDtos": 334,
-    "liveHttpOperations": 363,
-    "logicalOperations": 364,
+    "exactSuccessStatusContracts": 364,
+    "fieldLevelRequestDtos": 202,
+    "fieldLevelResponseDtos": 335,
+    "liveHttpOperations": 364,
+    "logicalOperations": 365,
     "noRequestBodyContracts": 157,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 363,
+    "runtimeBoundOperations": 364,
     "runtimeBoundPhysicalRoutes": 206,
     "schemaFidelity": "mixed",
-    "structuralContracts": 364,
+    "structuralContracts": 365,
     "unknownRequestBodyRequirednessContracts": 6
   },
   "x-synatra-contract-profile-definitions": {
@@ -148625,9 +148922,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 363,
-  "x-synatra-http-endpoint-count": 297,
-  "x-synatra-logical-operation-count": 364,
+  "x-synatra-documented-live-http-operation-count": 364,
+  "x-synatra-http-endpoint-count": 298,
+  "x-synatra-logical-operation-count": 365,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-141748af537bba93"
+  "x-synatra-registry-version": "synatra-capabilities-v1-a5bdfad86bc01d49"
 }
