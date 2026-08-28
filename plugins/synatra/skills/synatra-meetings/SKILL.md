@@ -88,6 +88,7 @@ skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" l
 skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" list --pipeline-id PIPELINE-ID --stage-id STAGE-ID
 skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" upcoming
 skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" get <meetingId>
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" transcript <meetingId>
 skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" loops list <meetingId>
 
 # Write CRM meetings (--confirm yes required)
@@ -110,3 +111,5 @@ skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" l
 ## Meeting IDs
 
 Use the `id` UUID returned in list/get responses for the path `<meetingId>`. The human-readable `meetingId` (e.g. `MTG-1715000000000`) is for display. Don't pass vendor-side IDs (Read.ai sessionId, Outlook event GUID) into the Synatra URL.
+
+Use `get` for the bounded meeting record and `transcript` for the complete normalized transcript. The transcript response contains ordered `{speaker, text}` blocks and a source label, but deliberately excludes raw recorder metadata and vendor action items. A successful response with `available: false` means the meeting exists and is visible but has no retrievable transcript.

@@ -51,7 +51,9 @@ Usage: synatra-meetings.sh [--env <workspace>] <command> [options]
 Read commands:
   list                  List CRM meetings
   upcoming              Upcoming CRM meetings
-  get <meetingId>       Get one meeting (transcript + vendor action items in metadata)
+  get <meetingId>       Get one bounded meeting record
+  transcript <meetingId>
+                        Get the normalized meeting transcript
   loops list <meetingId>
                         List open loops derived from this meeting (alias: loops <meetingId>)
 
@@ -318,6 +320,12 @@ get_meeting() {
   synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/${id}" | jq .
 }
 
+get_meeting_transcript() {
+  local id="${1:-}"
+  if [[ -z "$id" ]]; then echo "Error: meeting ID is required" >&2; exit 1; fi
+  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/${id}/transcript" | jq .
+}
+
 list_loops_for_meeting() {
   local id="${1:-}"
   if [[ -z "$id" ]]; then echo "Error: meeting ID is required" >&2; exit 1; fi
@@ -514,6 +522,7 @@ case "${1:-}" in
   list) shift; list_meetings "$@" ;;
   upcoming) shift; upcoming_meetings "$@" ;;
   get) shift; get_meeting "$@" ;;
+  transcript) shift; get_meeting_transcript "$@" ;;
   loops) shift; dispatch_loops "$@" ;;
   create) shift; create_meeting "$@" ;;
   attach-transcript) shift; attach_transcript_meeting "$@" ;;
