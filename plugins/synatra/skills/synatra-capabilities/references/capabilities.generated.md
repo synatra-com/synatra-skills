@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-845ad0141b888e0a`
-- Logical operations: 367
-- HTTP paths: 220
-- HTTP method/path endpoints: 300
-- Permission definitions: 205
-- Owned operations: 367
+- Registry version: `synatra-capabilities-v1-c971f3a62fb07ee0`
+- Logical operations: 375
+- HTTP paths: 227
+- HTTP method/path endpoints: 308
+- Permission definitions: 210
+- Owned operations: 375
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 366
-- Live CLI operations: 365
+- Live HTTP operations: 374
+- Live CLI operations: 373
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 367/367
-- Runtime-bound operations: 366/366 live HTTP operations
-- Runtime-bound physical routes: 207
-- Canonical request tuples: 366/366 live HTTP operations
+- Structural request/response/status contracts: 375/375
+- Runtime-bound operations: 374/374 live HTTP operations
+- Runtime-bound physical routes: 213
+- Canonical request tuples: 374/374 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 203/367
-- Field-level response DTOs: 337/367
+- Field-level request DTOs: 207/375
+- Field-level response DTOs: 345/375
 - Canonical no-content response variants: 29
-- Canonical query contracts: 97/367
-- Canonical header contracts: 6/367
-- run_id auto-supply contracts: 6/367
-- Exact request-body mode contracts: 366/367
-- Conservative request-body mode contracts: 1/367
-- No request body: 158/367
-- Exact required request body: 174/367
-- Exact optional request body: 29/367
-- Unknown body requiredness: 6/367
-- Exact success-status contracts: 366/367
-- Conservative multi-status contracts: 1/367
+- Canonical query contracts: 98/375
+- Canonical header contracts: 6/375
+- run_id auto-supply contracts: 6/375
+- Exact request-body mode contracts: 374/375
+- Conservative request-body mode contracts: 1/375
+- No request body: 161/375
+- Exact required request body: 176/375
+- Exact optional request body: 31/375
+- Unknown body requiredness: 7/375
+- Exact success-status contracts: 374/375
+- Conservative multi-status contracts: 1/375
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -59,6 +59,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-email | 52 | 52 |
 | synatra-entity-comments | 4 | 4 |
 | synatra-forms | 9 | 9 |
+| synatra-laforge | 8 | 8 |
 | synatra-leads | 5 | 5 |
 | synatra-meetings | 13 | 13 |
 | synatra-notebook | 13 | 13 |
@@ -347,6 +348,14 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `inbox.triage.commit` | write | POST | `/api/v1/synatra/inbox/triage/decision` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `inbox.triage.list` | read | GET | `/api/v1/synatra/inbox/triage` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `incidents.review.propose` | write | POST | `/api/v1/synatra/incidents/:incidentTaskId/review` | `synatra:incidents:review:propose` | require_grant | live | unavailable | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
+| `laforge.questions.answer` | write | POST | `/api/v1/synatra/laforge/questions/:questionId/answer` | `synatra:laforge:question:answer` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-laforge |
+| `laforge.runs.cancel` | write | POST | `/api/v1/synatra/laforge/runs/:runId/cancel` | `synatra:laforge:run:manage` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-laforge |
+| `laforge.runs.dispatch` | write | POST | `/api/v1/synatra/laforge/runs` | `synatra:laforge:dispatch` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-laforge |
+| `laforge.runs.get` | read | GET | `/api/v1/synatra/laforge/runs/:runId` | `synatra:laforge:run:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-laforge |
+| `laforge.runs.list` | read | GET | `/api/v1/synatra/laforge/runs` | `synatra:laforge:run:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-laforge |
+| `laforge.runs.park` | write | POST | `/api/v1/synatra/laforge/runs/:runId/park` | `synatra:laforge:run:manage` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-laforge |
+| `laforge.runs.retry` | write | POST | `/api/v1/synatra/laforge/runs/:runId/retry` | `synatra:laforge:run:manage` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-laforge |
+| `laforge.workers.list` | read | GET | `/api/v1/synatra/laforge/workers` | `synatra:laforge:worker:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-laforge |
 | `leads.create` | write | POST | `/api/v1/synatra/leads` | `synatra:leads:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-leads |
 | `leads.delete` | delete | DELETE | `/api/v1/synatra/leads/:leadId` | `synatra:leads:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-leads |
 | `leads.get` | read | GET | `/api/v1/synatra/leads/:leadId` | `synatra:leads:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-leads |
@@ -572,6 +581,11 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `synatra:invoices:delete` | area | grantable | grantable | standard |
 | `synatra:invoices:read` | area | grantable | grantable | standard |
 | `synatra:invoices:write` | area | grantable | grantable | standard |
+| `synatra:laforge:dispatch` | credential-grantable-only | grantable | grantable | standard |
+| `synatra:laforge:question:answer` | credential-grantable-only | grantable | grantable | standard |
+| `synatra:laforge:run:manage` | credential-grantable-only | grantable | grantable | standard |
+| `synatra:laforge:run:read` | credential-grantable-only | grantable | grantable | standard |
+| `synatra:laforge:worker:read` | credential-grantable-only | grantable | grantable | standard |
 | `synatra:leads:convert` | area | grantable | grantable | standard |
 | `synatra:leads:delete` | area | grantable | grantable | standard |
 | `synatra:leads:read` | area | grantable | grantable | standard |

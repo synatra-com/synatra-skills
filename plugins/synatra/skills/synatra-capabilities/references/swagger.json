@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+845ad0141b88"
+    "version": "1.0.0+c971f3a62fb0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -95725,6 +95725,3257 @@
         ]
       }
     },
+    "/api/v1/synatra/laforge/questions/{questionId}/answer": {
+      "post": {
+        "description": "Answer an open question raised by a LaForge run, unblocking it so it can resume.",
+        "operationId": "laforge.questions.answer",
+        "parameters": [
+          {
+            "description": "Canonical Synatra questionId identifier.",
+            "in": "path",
+            "name": "questionId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "answer": {
+                    "maxLength": 32000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "answer"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "questionId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "remainingOpen": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "runId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "runStatus": {
+                          "enum": [
+                            "available",
+                            "awaiting_human",
+                            "cancelled",
+                            "claim_pending",
+                            "completed",
+                            "failed",
+                            "fixing",
+                            "implementing",
+                            "merged",
+                            "parked",
+                            "pr_open",
+                            "queued",
+                            "ready_to_push",
+                            "reviewing",
+                            "verifying"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "questionId",
+                        "remainingOpen",
+                        "runId",
+                        "runStatus"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Answer LaForge question",
+        "tags": [
+          "synatra-laforge"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:laforge:question:answer",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "laforge.questions.answer",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "laforge.questions.answer"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "laforge.questions.answer",
+            "ownerSkill": "synatra-laforge",
+            "pathParameterAliases": {
+              "questionId": "questionId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:laforge:question:answer"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:laforge:question:answer",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/laforge/questions/:questionId/answer",
+            "statusFidelity": "exact",
+            "wireContract": "laforge.questions.answer"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-laforge"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "laforge.questions.answer",
+            "requirement": {
+              "allOf": [
+                "synatra:laforge:question:answer"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "laforge.questions.answer",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:laforge:question:answer",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "laforge.questions.answer"
+        ]
+      }
+    },
+    "/api/v1/synatra/laforge/runs": {
+      "get": {
+        "description": "List this workspace's LaForge coding runs, optionally filtered by status or to those blocked on a human.",
+        "operationId": "laforge.runs.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra blocked query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "blocked",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1",
+                "false",
+                "true"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:[1-9]|[1-4]\\d|50)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra status query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "available",
+                "awaiting_human",
+                "cancelled",
+                "claim_pending",
+                "completed",
+                "failed",
+                "fixing",
+                "implementing",
+                "merged",
+                "parked",
+                "pr_open",
+                "queued",
+                "ready_to_push",
+                "reviewing",
+                "verifying"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "attemptCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "branchName": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "failureClass": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "failureReason": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 64000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "humanInputSummary": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 64000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "issueKey": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              },
+                              "issueTitle": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "jobType": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "phase": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "fix",
+                                      "implementation",
+                                      "push",
+                                      "review",
+                                      "verification"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "pullRequestUrl": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "requiresHumanInput": {
+                                "type": "boolean"
+                              },
+                              "runId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                "type": "string"
+                              },
+                              "sourceTaskId": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "minLength": 1,
+                                    "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "status": {
+                                "enum": [
+                                  "available",
+                                  "awaiting_human",
+                                  "cancelled",
+                                  "claim_pending",
+                                  "completed",
+                                  "failed",
+                                  "fixing",
+                                  "implementing",
+                                  "merged",
+                                  "parked",
+                                  "pr_open",
+                                  "queued",
+                                  "ready_to_push",
+                                  "reviewing",
+                                  "verifying"
+                                ],
+                                "type": "string"
+                              },
+                              "updatedAt": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "attemptCount",
+                              "branchName",
+                              "createdAt",
+                              "failureClass",
+                              "failureReason",
+                              "humanInputSummary",
+                              "issueKey",
+                              "issueTitle",
+                              "jobType",
+                              "phase",
+                              "pullRequestUrl",
+                              "requiresHumanInput",
+                              "runId",
+                              "sourceTaskId",
+                              "status",
+                              "updatedAt"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 50,
+                          "type": "array"
+                        },
+                        "scanned": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "scanned",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List LaForge runs",
+        "tags": [
+          "synatra-laforge"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:laforge:run:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "laforge.runs.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "laforge.runs.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "laforge.runs.list",
+            "ownerSkill": "synatra-laforge",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:laforge:run:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:laforge:run:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/laforge/runs",
+            "statusFidelity": "exact",
+            "wireContract": "laforge.runs.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-laforge"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "laforge.runs.list",
+            "requirement": {
+              "allOf": [
+                "synatra:laforge:run:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "laforge.runs.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "blocked": {
+                  "enum": [
+                    "0",
+                    "1",
+                    "false",
+                    "true"
+                  ],
+                  "type": "string"
+                },
+                "limit": {
+                  "pattern": "^(?:[1-9]|[1-4]\\d|50)$",
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "available",
+                    "awaiting_human",
+                    "cancelled",
+                    "claim_pending",
+                    "completed",
+                    "failed",
+                    "fixing",
+                    "implementing",
+                    "merged",
+                    "parked",
+                    "pr_open",
+                    "queued",
+                    "ready_to_push",
+                    "reviewing",
+                    "verifying"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "blocked": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "limit": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "status": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:laforge:run:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "laforge.runs.list"
+        ]
+      },
+      "post": {
+        "description": "Dispatch a LaForge coding run for one of this workspace's tasks, from a stage configured for agent dispatch.",
+        "operationId": "laforge.runs.dispatch",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "stageId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\/\\\\\\p{C}]+$",
+                    "type": "string"
+                  },
+                  "taskId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\/\\\\\\p{C}]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "taskId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 8192
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "dispatched": {
+                          "type": "boolean"
+                        },
+                        "parked": {
+                          "type": "boolean"
+                        },
+                        "reason": {
+                          "anyOf": [
+                            {
+                              "maxLength": 1024,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "runId": {
+                          "anyOf": [
+                            {
+                              "maxLength": 1024,
+                              "minLength": 1,
+                              "pattern": "^[^\\/\\\\\\p{C}]+$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "stageId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "dispatched",
+                        "parked",
+                        "reason",
+                        "runId",
+                        "stageId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Dispatch LaForge run",
+        "tags": [
+          "synatra-laforge"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:laforge:dispatch",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "laforge.runs.dispatch",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "laforge.runs.dispatch"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "laforge.runs.dispatch",
+            "ownerSkill": "synatra-laforge",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:laforge:dispatch"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:laforge:dispatch",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/laforge/runs",
+            "statusFidelity": "exact",
+            "wireContract": "laforge.runs.dispatch"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-laforge"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "laforge.runs.dispatch",
+            "requirement": {
+              "allOf": [
+                "synatra:laforge:dispatch"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "laforge.runs.dispatch",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:laforge:dispatch",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "laforge.runs.dispatch"
+        ]
+      }
+    },
+    "/api/v1/synatra/laforge/runs/{runId}": {
+      "get": {
+        "description": "Get one LaForge run with its recent events, questions, and artifacts.",
+        "operationId": "laforge.runs.get",
+        "parameters": [
+          {
+            "description": "Canonical Synatra runId identifier.",
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "artifacts": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "artifactId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                "type": "string"
+                              },
+                              "artifactType": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              },
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "storageKind": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              },
+                              "url": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "artifactId",
+                              "artifactType",
+                              "createdAt",
+                              "storageKind",
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 50,
+                          "type": "array"
+                        },
+                        "events": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "eventId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                "type": "string"
+                              },
+                              "eventType": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              },
+                              "phase": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "sequence": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "source": {
+                                "enum": [
+                                  "azure",
+                                  "convex",
+                                  "operator",
+                                  "sync",
+                                  "worker"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "createdAt",
+                              "eventId",
+                              "eventType",
+                              "phase",
+                              "sequence",
+                              "source"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
+                        "questions": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "answer": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 64000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "answeredAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "askedByPhase": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              },
+                              "body": {
+                                "maxLength": 64000,
+                                "type": "string"
+                              },
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "questionId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "answered",
+                                  "dismissed",
+                                  "open"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 64000,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "answer",
+                              "answeredAt",
+                              "askedByPhase",
+                              "body",
+                              "createdAt",
+                              "questionId",
+                              "status",
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 50,
+                          "type": "array"
+                        },
+                        "run": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "attemptCount": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "branchName": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "createdAt": {
+                              "type": "number"
+                            },
+                            "failureClass": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "failureReason": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 64000,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "humanInputSummary": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 64000,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "issueKey": {
+                              "maxLength": 1024,
+                              "type": "string"
+                            },
+                            "issueTitle": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "jobType": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "phase": {
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "fix",
+                                    "implementation",
+                                    "push",
+                                    "review",
+                                    "verification"
+                                  ],
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "pullRequestUrl": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "requiresHumanInput": {
+                              "type": "boolean"
+                            },
+                            "runId": {
+                              "maxLength": 1024,
+                              "minLength": 1,
+                              "pattern": "^[^\\/\\\\\\p{C}]+$",
+                              "type": "string"
+                            },
+                            "sourceTaskId": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "status": {
+                              "enum": [
+                                "available",
+                                "awaiting_human",
+                                "cancelled",
+                                "claim_pending",
+                                "completed",
+                                "failed",
+                                "fixing",
+                                "implementing",
+                                "merged",
+                                "parked",
+                                "pr_open",
+                                "queued",
+                                "ready_to_push",
+                                "reviewing",
+                                "verifying"
+                              ],
+                              "type": "string"
+                            },
+                            "updatedAt": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "attemptCount",
+                            "branchName",
+                            "createdAt",
+                            "failureClass",
+                            "failureReason",
+                            "humanInputSummary",
+                            "issueKey",
+                            "issueTitle",
+                            "jobType",
+                            "phase",
+                            "pullRequestUrl",
+                            "requiresHumanInput",
+                            "runId",
+                            "sourceTaskId",
+                            "status",
+                            "updatedAt"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "artifacts",
+                        "events",
+                        "questions",
+                        "run"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Get LaForge run",
+        "tags": [
+          "synatra-laforge"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:laforge:run:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "laforge.runs.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "laforge.runs.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "laforge.runs.get",
+            "ownerSkill": "synatra-laforge",
+            "pathParameterAliases": {
+              "runId": "runId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:laforge:run:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:laforge:run:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/laforge/runs/:runId",
+            "statusFidelity": "exact",
+            "wireContract": "laforge.runs.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-laforge"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "laforge.runs.get",
+            "requirement": {
+              "allOf": [
+                "synatra:laforge:run:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "laforge.runs.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:laforge:run:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "laforge.runs.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/laforge/runs/{runId}/cancel": {
+      "post": {
+        "description": "Cancel a LaForge run, revoking its brokered tokens and releasing its worker node.",
+        "operationId": "laforge.runs.cancel",
+        "parameters": [
+          {
+            "description": "Canonical Synatra runId identifier.",
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "maxLength": 4000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 8192
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "previousStatus": {
+                          "enum": [
+                            "available",
+                            "awaiting_human",
+                            "cancelled",
+                            "claim_pending",
+                            "completed",
+                            "failed",
+                            "fixing",
+                            "implementing",
+                            "merged",
+                            "parked",
+                            "pr_open",
+                            "queued",
+                            "ready_to_push",
+                            "reviewing",
+                            "verifying"
+                          ],
+                          "type": "string"
+                        },
+                        "runId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "available",
+                            "awaiting_human",
+                            "cancelled",
+                            "claim_pending",
+                            "completed",
+                            "failed",
+                            "fixing",
+                            "implementing",
+                            "merged",
+                            "parked",
+                            "pr_open",
+                            "queued",
+                            "ready_to_push",
+                            "reviewing",
+                            "verifying"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "previousStatus",
+                        "runId",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Cancel LaForge run",
+        "tags": [
+          "synatra-laforge"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:laforge:run:manage",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "laforge.runs.cancel",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "laforge.runs.cancel"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "laforge.runs.cancel",
+            "ownerSkill": "synatra-laforge",
+            "pathParameterAliases": {
+              "runId": "runId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:laforge:run:manage"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:laforge:run:manage",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/laforge/runs/:runId/cancel",
+            "statusFidelity": "exact",
+            "wireContract": "laforge.runs.cancel"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-laforge"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "laforge.runs.cancel",
+            "requirement": {
+              "allOf": [
+                "synatra:laforge:run:manage"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "laforge.runs.cancel",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "optional",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:laforge:run:manage",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "laforge.runs.cancel"
+        ]
+      }
+    },
+    "/api/v1/synatra/laforge/runs/{runId}/park": {
+      "post": {
+        "description": "Park a LaForge run, releasing its lease and returning its worker node to idle.",
+        "operationId": "laforge.runs.park",
+        "parameters": [
+          {
+            "description": "Canonical Synatra runId identifier.",
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "maxLength": 4000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 8192
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "previousStatus": {
+                          "enum": [
+                            "available",
+                            "awaiting_human",
+                            "cancelled",
+                            "claim_pending",
+                            "completed",
+                            "failed",
+                            "fixing",
+                            "implementing",
+                            "merged",
+                            "parked",
+                            "pr_open",
+                            "queued",
+                            "ready_to_push",
+                            "reviewing",
+                            "verifying"
+                          ],
+                          "type": "string"
+                        },
+                        "runId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "available",
+                            "awaiting_human",
+                            "cancelled",
+                            "claim_pending",
+                            "completed",
+                            "failed",
+                            "fixing",
+                            "implementing",
+                            "merged",
+                            "parked",
+                            "pr_open",
+                            "queued",
+                            "ready_to_push",
+                            "reviewing",
+                            "verifying"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "previousStatus",
+                        "runId",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Park LaForge run",
+        "tags": [
+          "synatra-laforge"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:laforge:run:manage",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "laforge.runs.park",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "laforge.runs.park"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "laforge.runs.park",
+            "ownerSkill": "synatra-laforge",
+            "pathParameterAliases": {
+              "runId": "runId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:laforge:run:manage"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:laforge:run:manage",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/laforge/runs/:runId/park",
+            "statusFidelity": "exact",
+            "wireContract": "laforge.runs.park"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-laforge"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "laforge.runs.park",
+            "requirement": {
+              "allOf": [
+                "synatra:laforge:run:manage"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "laforge.runs.park",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "optional",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:laforge:run:manage",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "laforge.runs.park"
+        ]
+      }
+    },
+    "/api/v1/synatra/laforge/runs/{runId}/retry": {
+      "post": {
+        "description": "Return a failed or parked LaForge run to the queue for another attempt.",
+        "operationId": "laforge.runs.retry",
+        "parameters": [
+          {
+            "description": "Canonical Synatra runId identifier.",
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            }
+          },
+          "description": "JSON object accepted by this endpoint. Whether the body is required is not yet canonical; `required: false` is a conservative representation and does not promise that an omitted body will succeed. Field-level DTOs are also not yet canonical.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "unknown"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "previousStatus": {
+                          "enum": [
+                            "available",
+                            "awaiting_human",
+                            "cancelled",
+                            "claim_pending",
+                            "completed",
+                            "failed",
+                            "fixing",
+                            "implementing",
+                            "merged",
+                            "parked",
+                            "pr_open",
+                            "queued",
+                            "ready_to_push",
+                            "reviewing",
+                            "verifying"
+                          ],
+                          "type": "string"
+                        },
+                        "runId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "available",
+                            "awaiting_human",
+                            "cancelled",
+                            "claim_pending",
+                            "completed",
+                            "failed",
+                            "fixing",
+                            "implementing",
+                            "merged",
+                            "parked",
+                            "pr_open",
+                            "queued",
+                            "ready_to_push",
+                            "reviewing",
+                            "verifying"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "previousStatus",
+                        "runId",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Retry LaForge run",
+        "tags": [
+          "synatra-laforge"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:laforge:run:manage",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "laforge.runs.retry",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "laforge.runs.retry"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "laforge.runs.retry",
+            "ownerSkill": "synatra-laforge",
+            "pathParameterAliases": {
+              "runId": "runId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:laforge:run:manage"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:laforge:run:manage",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/laforge/runs/:runId/retry",
+            "statusFidelity": "exact",
+            "wireContract": "laforge.runs.retry"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-laforge"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "laforge.runs.retry",
+            "requirement": {
+              "allOf": [
+                "synatra:laforge:run:manage"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "laforge.runs.retry",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "unknown",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:laforge:run:manage",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "laforge.runs.retry"
+        ]
+      }
+    },
+    "/api/v1/synatra/laforge/workers": {
+      "get": {
+        "description": "List LaForge worker-node health plus this workspace's agents and their credential grant status.",
+        "operationId": "laforge.workers.list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "agents": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "actingUserEmail": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "capabilities": {
+                                "items": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                "maxItems": 200,
+                                "type": "array"
+                              },
+                              "grantStatus": {
+                                "enum": [
+                                  "active",
+                                  "expired",
+                                  "membership_inactive",
+                                  "missing",
+                                  "none",
+                                  "not_assistant",
+                                  "revoked",
+                                  "wrong_tenant"
+                                ],
+                                "type": "string"
+                              },
+                              "id": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                "type": "string"
+                              },
+                              "key": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              },
+                              "kind": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              },
+                              "lastHeartbeatAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              },
+                              "presence": {
+                                "enum": [
+                                  "busy",
+                                  "degraded",
+                                  "offline",
+                                  "online",
+                                  "unknown",
+                                  "unlinked"
+                                ],
+                                "type": "string"
+                              },
+                              "workerNodeKey": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "minLength": 1,
+                                    "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "actingUserEmail",
+                              "capabilities",
+                              "grantStatus",
+                              "id",
+                              "key",
+                              "kind",
+                              "lastHeartbeatAt",
+                              "name",
+                              "presence",
+                              "workerNodeKey"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        },
+                        "workers": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "capabilities": {
+                                "items": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                "maxItems": 200,
+                                "type": "array"
+                              },
+                              "consecutiveFailures": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "diskPercentUsed": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "diskState": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "critical",
+                                      "healthy",
+                                      "warning"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "environment": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "label": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lastErrorAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lastHeartbeatAt": {
+                                "type": "number"
+                              },
+                              "lastSuccessAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "nodeId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                "type": "string"
+                              },
+                              "sessionAccessMode": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "sessionBroker": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "status": {
+                                "enum": [
+                                  "busy",
+                                  "degraded",
+                                  "idle",
+                                  "offline"
+                                ],
+                                "type": "string"
+                              },
+                              "updatedAt": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "capabilities",
+                              "consecutiveFailures",
+                              "diskPercentUsed",
+                              "diskState",
+                              "environment",
+                              "label",
+                              "lastErrorAt",
+                              "lastHeartbeatAt",
+                              "lastSuccessAt",
+                              "nodeId",
+                              "sessionAccessMode",
+                              "sessionBroker",
+                              "status",
+                              "updatedAt"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "agents",
+                        "truncated",
+                        "workers"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List LaForge workers",
+        "tags": [
+          "synatra-laforge"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:laforge:worker:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "laforge.workers.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "laforge.workers.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "laforge.workers.list",
+            "ownerSkill": "synatra-laforge",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:laforge:worker:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:laforge:worker:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/laforge/workers",
+            "statusFidelity": "exact",
+            "wireContract": "laforge.workers.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-laforge"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "laforge.workers.list",
+            "requirement": {
+              "allOf": [
+                "synatra:laforge:worker:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "laforge.workers.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:laforge:worker:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "laforge.workers.list"
+        ]
+      }
+    },
     "/api/v1/synatra/leads": {
       "get": {
         "description": "List leads for the workspace.",
@@ -149494,6 +152745,10 @@
       "name": "synatra-forms"
     },
     {
+      "description": "Destination-validated LaForge coding-run dispatch, status, bounded watching, human-question answering, and explicit run control shared across Codex, Claude, and OpenClaw.",
+      "name": "synatra-laforge"
+    },
+    {
       "description": "Identity-resolved Synatra lead discovery and approval-gated management shared across Codex, Claude, and OpenClaw.",
       "name": "synatra-leads"
     },
@@ -149537,26 +152792,26 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 29,
-    "canonicalQueryContracts": 97,
-    "canonicalRequestTuples": 366,
+    "canonicalQueryContracts": 98,
+    "canonicalRequestTuples": 374,
     "conservativeRequestBodyContracts": 1,
     "conservativeSuccessStatusContracts": 1,
-    "exactOptionalRequestBodyContracts": 29,
-    "exactRequestBodyContracts": 366,
-    "exactRequiredRequestBodyContracts": 174,
-    "exactSuccessStatusContracts": 366,
-    "fieldLevelRequestDtos": 203,
-    "fieldLevelResponseDtos": 337,
-    "liveHttpOperations": 366,
-    "logicalOperations": 367,
-    "noRequestBodyContracts": 158,
+    "exactOptionalRequestBodyContracts": 31,
+    "exactRequestBodyContracts": 374,
+    "exactRequiredRequestBodyContracts": 176,
+    "exactSuccessStatusContracts": 374,
+    "fieldLevelRequestDtos": 207,
+    "fieldLevelResponseDtos": 345,
+    "liveHttpOperations": 374,
+    "logicalOperations": 375,
+    "noRequestBodyContracts": 161,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 366,
-    "runtimeBoundPhysicalRoutes": 207,
+    "runtimeBoundOperations": 374,
+    "runtimeBoundPhysicalRoutes": 213,
     "schemaFidelity": "mixed",
-    "structuralContracts": 367,
-    "unknownRequestBodyRequirednessContracts": 6
+    "structuralContracts": 375,
+    "unknownRequestBodyRequirednessContracts": 7
   },
   "x-synatra-contract-profile-definitions": {
     "body_read": {
@@ -149676,9 +152931,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 366,
-  "x-synatra-http-endpoint-count": 300,
-  "x-synatra-logical-operation-count": 367,
+  "x-synatra-documented-live-http-operation-count": 374,
+  "x-synatra-http-endpoint-count": 308,
+  "x-synatra-logical-operation-count": 375,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-845ad0141b888e0a"
+  "x-synatra-registry-version": "synatra-capabilities-v1-c971f3a62fb07ee0"
 }

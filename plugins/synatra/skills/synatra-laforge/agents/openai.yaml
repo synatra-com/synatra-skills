@@ -1,0 +1,8 @@
+interface:
+  display_name: "LaForge"
+  short_description: "Dispatch and monitor LaForge coding runs."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-laforge to start a coding task or job on a LaForge worker, dispatch a Synatra task to be worked on, check or watch a run, answer a question blocking one, or explicitly retry, park, or cancel it."
+
+policy:
+  allow_implicit_invocation: true
