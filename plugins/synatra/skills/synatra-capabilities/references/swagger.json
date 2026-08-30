@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+6e444b9697ee"
+    "version": "1.0.0+1ff93555e119"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -105534,6 +105534,12 @@
                                 "items": {
                                   "additionalProperties": false,
                                   "properties": {
+                                    "agentJobType": {
+                                      "type": "string"
+                                    },
+                                    "agentStageRole": {
+                                      "type": "string"
+                                    },
                                     "color": {
                                       "anyOf": [
                                         {
@@ -105553,6 +105559,9 @@
                                           "type": "null"
                                         }
                                       ]
+                                    },
+                                    "dispatchesToAgent": {
+                                      "type": "boolean"
                                     },
                                     "displayOrder": {
                                       "type": "number"
@@ -147276,6 +147285,29 @@
                     "maxItems": 100,
                     "type": "array"
                   },
+                  "laforge": {
+                    "additionalProperties": false,
+                    "description": "LaForge dispatch inputs merged into the task's metadata.laforge. Write these BEFORE moving the task into an agent-dispatch stage; dispatch reads the brief from here. jobType must be a registered job type and brief must satisfy that job type's schema, or the whole update is rejected.",
+                    "properties": {
+                      "brief": {
+                        "additionalProperties": {},
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "jobType": {
+                        "maxLength": 64,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "brief",
+                      "jobType"
+                    ],
+                    "type": "object"
+                  },
                   "lifecyclePipelineId": {
                     "allOf": [
                       {
@@ -152935,5 +152967,5 @@
   "x-synatra-http-endpoint-count": 308,
   "x-synatra-logical-operation-count": 375,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-6e444b9697eed96a"
+  "x-synatra-registry-version": "synatra-capabilities-v1-1ff93555e1195d31"
 }
