@@ -56,4 +56,10 @@ After selecting the workspace, run the owning skill's documented `capabilities l
 
 When the response contains an `agentContext` notice with code `SYNATRA_SKILLS_UPDATE_CHECK_RECOMMENDED`, continue the current task. Tell the user that the installed and server Synatra skills catalogs differ and ask whether they want you to check for and apply an update; do not block the task while waiting for that choice. A fingerprint mismatch alone cannot establish whether the client or server is newer. Stop only on `CAPABILITY_REGISTRY_VERSION_MISSING`, `API_PROTOCOL_VERSION_MISSING`, or `API_PROTOCOL_VERSION_MISMATCH`; those indicate missing compatibility metadata or an incompatible wire protocol.
 
+The notice's `details` carry the recovery path — use them instead of guessing:
+
+- `updateSource` — the marketplace repository the published Synatra skills plugin updates from.
+- `publishedManifestUrl` — raw published manifest (no auth required); fetch it to compare the published `version`/`capabilityRegistryVersion` with the installed one before proposing an update.
+- `liveContractCommand` — returns the server's live contract for one operation. The server catalog is authoritative: if a request is rejected with `VALIDATION_ERROR`, run this for the failing operation and trust its contract (including `*Decoded` schemas) over the bundled skill reference. `VALIDATION_ERROR` details also include field-level `issues` naming the failing field and constraint — prefer correcting from those before re-fetching contracts.
+
 Normal `synatra request` and `request-path` results also inject the same non-blocking `agentContext` notice when the canonical response reports a different server catalog.

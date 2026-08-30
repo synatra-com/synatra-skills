@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+c971f3a62fb0"
+    "version": "1.0.0+6e444b9697ee"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -152935,5 +152935,5 @@
   "x-synatra-http-endpoint-count": 308,
   "x-synatra-logical-operation-count": 375,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-c971f3a62fb07ee0"
+  "x-synatra-registry-version": "synatra-capabilities-v1-6e444b9697eed96a"
 }
