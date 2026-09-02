@@ -1,6 +1,6 @@
 ---
 name: synatra-laforge
-description: "Dispatch, monitor, and control LaForge coding-agent runs for Synatra tasks through synatra-cli. Use when a user wants to send development work to a LaForge worker, check or watch a run in progress, answer a question that has blocked a run so it resumes, or explicitly retry, park, or cancel one. Compose with synatra-projects and synatra-tasks to resolve the destination workspace, project, and task."
+description: "Dispatch, monitor, and control LaForge agent runs for Synatra tasks through synatra-cli. Use when a user wants to send coding, research, document, or social-drafting work to Vega, check or watch a run, retrieve its native Synatra outputs or PR, answer a blocking question, or explicitly retry, park, or cancel it. Compose with synatra-projects and synatra-tasks to resolve the destination workspace, project, task, and typed job brief."
 ---
 
 # Synatra LaForge
@@ -32,11 +32,11 @@ Do not treat control as a recovery reflex. A failed or parked run the user has n
 
 ## What you choose, and what the server owns
 
-Dispatch transmits a task and, optionally, the stage to dispatch through. Nothing else reaches the server on this surface.
+Dispatch transmits the task, an optional dispatch stage, and optional worker and model selections. The server resolves the task's registered job type and typed brief, the friendly model name to a canonical model/native-runner pair, and refuses anything the selected worker does not advertise. When the worker is selected and the model is omitted, the server uses the worker's single advertised `default-model:*` value.
 
-Execution configuration — repository, base branch, worktree location, test and verification commands, model, and runner — is resolved server-side from the task's stored brief, the job template behind the dispatch stage, and the worker's own configuration. You cannot set any of it, and you must never invent, assume, or report a value for it. If the user asks to dispatch with a particular model, runner, repository, or branch, say plainly that this surface does not accept those and point them at the job template and the task brief, which are where those decisions live.
+For coding only, repository and base branch remain server-owned: the repository comes from the task's canonical Synatra project and the branch from the project/task configuration. Never accept a host path or repository override in prompt text. General jobs have no repository or worktree destination. The response returns the actual model, runner, and worker plus coding repository/plan values when applicable; report those values rather than inferring them.
 
-Anything you want the agent to know goes into the task brief through `synatra-tasks` before dispatch, not into a dispatch parameter. When a brief links a plan, write it as a repository-relative Markdown link such as `[Implementation plan](docs/products/laforge/example-plan.md)`; an absolute path or a parent-directory traversal is wrong in task content regardless of what dispatch does with it.
+Anything else the agent needs goes into the task's closed typed LaForge brief through `synatra-tasks` before dispatch. For coding work, store the repository-relative plan path in `laforge.brief.planPath` and also link it normally in the task text, for example `[Implementation plan](docs/products/laforge/example-plan.md)`. When this assistant has a resolved checkout of the selected repository, check that the file exists there before asking for confirmation. A client without that checkout may still dispatch the repository-relative path; Vega remains the authoritative check and refuses a missing or escaping file after preparing the correct worktree. Absolute paths, URLs, and traversal are always refused.
 
 ## Destination contract
 
@@ -46,10 +46,15 @@ Dispatch fails closed unless each field below resolves to exactly one value. Whe
 - **Project** — a canonical project ID inside that workspace, resolved through `synatra-projects`. Duplicate or near-duplicate project names require the user to pick.
 - **Task** — an existing task, or one created through `synatra-tasks` in that project.
 - **Dispatch stage** — the stage the run dispatches through. Left unset, the server resolves it from the task. A stage may also be supplied explicitly, but it must be a dispatch stage in the task's own pipeline; a stage from an unrelated pipeline is refused. It may differ from the stage the task currently sits in, so when you supply one, name it in the receipt and confirm it rather than inferring the user's intent from where the task happens to sit.
+- **Job type and brief** — the stage/task resolves to one registered job type and its brief passes that template's closed validator. Research, document, and social briefs never carry credentials or user identity. Goal orchestration is not dispatchable yet: its atomic task-graph materialisation foundation exists, but lifecycle reconciliation is intentionally unadvertised until complete.
+- **Repository** — coding only. The canonical repository on the selected Synatra project must match a repository identity advertised by the worker; there is no fallback to the worker's default checkout. General jobs do not require a repository-backed project.
+- **Plan** — coding only. An optional repository-relative Markdown path is stored in the task brief and validated locally when the selected repository checkout is available. Vega always refuses a missing or escaping path before agent launch.
+- **Worker** — an exact healthy `nodeId` returned by `laforge.workers.list`. Never turn an offline or ambiguous destination into a pool dispatch.
+- **Model** — either a user-selected friendly alias/canonical model from the worker's `supportedModels`, or the worker's single advertised default. The server resolves its native runner and refuses unsupported or ambiguous values. Do not silently substitute Sonnet when Opus was selected or defaulted.
 
 ## Worker health
 
-`laforge.workers.list` reports worker capability strings, heartbeat and health, and the derived grant health of the tenant's agents. It does not advertise models or runners; do not read a model catalogue out of it or offer the user a choice it does not contain.
+`laforge.workers.list` reports runtime class, worker capability strings, `supportedRepositories`, `supportedModels`, `supportedRunners`, the advertised default model, heartbeat and health, and the derived grant health of the tenant's agents. Offer only the exact models the selected healthy worker reports. Coding workers are `daemon` workers with `coding`; general Vega workers are `bot_host` workers carrying the relevant research/document/social capabilities. Never route between those lanes by guesswork.
 
 Use it to answer two questions before or around a dispatch: is anything healthy able to pick this work up, and is the acting agent's grant usable. Treat a stale heartbeat as offline. If nothing healthy is available, say so — an offline worker never silently becomes a different one, and a run that stays unclaimed is better than a run that quietly went somewhere else.
 
@@ -60,9 +65,12 @@ Before queueing anything, present a compact receipt and stop for confirmation, u
 - workspace and project;
 - task identifier and title;
 - dispatch stage;
-- an explicit note that execution configuration is server-owned, resolved from the job template, the task brief, and the worker configuration.
+- registered job type and a concise brief summary;
+- canonical project repository and relative plan path for coding, when present;
+- selected worker node and requested model, or the worker's advertised default;
+- the native runner resolved for that model.
 
-Do not put a repository, branch, model, or runner in the receipt. You do not control those and stating them would be a guess dressed as a confirmation. If any receipt field would read as "unknown", "probably", or a list of candidates, the receipt is not ready. Ask first.
+Do not invent any receipt field. Repository comes from the project, worker/models from live worker health, and runner from the server-validated model mapping. If any field would read as "unknown", "probably", or a list of candidates, the receipt is not ready. Ask first.
 
 ## Dispatch aftermath
 
@@ -80,7 +88,7 @@ Use `laforge.runs.list` to find recent, active, or blocked runs, and `laforge.ru
 
 The listing scans a bounded recency window and returns `truncated` and `scanned`. When `truncated` is true, say the listing window is bounded and older runs may not appear — then narrow the query or work from a known run identifier. Never conclude from a truncated listing that a run does not exist.
 
-Artifacts on a run carry a stable identity and type plus a `url` that is populated only for genuinely external artifacts. A null `url` means the artifact is not externally fetchable: report its identifier and type and stop there. Artifacts are not filesystem paths — never present one as a local path, and never offer to open, read, or download one from disk.
+Artifacts on a run carry a stable identity and type. Native Notebook/attachment artifacts are resolved through their canonical Synatra entity and permission checks; any downloadable URL is short-lived and minted on read. A null `url` is never a Vega filesystem path. Report the native identifier/type and use the owning Notebook or attachment capability to open/download it. Do not treat a stored URL or SAS token as durable identity.
 
 Watch is bounded polling, not a background job:
 
@@ -113,7 +121,7 @@ The server enforces which run states each action accepts and refuses anything el
 
 Read the run with `laforge.runs.get` before a control action anyway. The refusal protects the run; it does not tell the user what they are about to act on, and even a control action the server will accept deserves a sentence about what is being re-run or interrupted.
 
-Retry accepts a run that has failed, is parked, or was cancelled. There is no attempt cap on a genuinely retryable run, so nothing bounds a loop except you: never loop retries, and treat a run that has failed repeatedly as a question for the user rather than a call to make again.
+Retry accepts a run that has failed, is parked, or was cancelled. Never loop retries or invent a retry budget the server did not return; treat repeated failure as a question for the user.
 
 Park accepts a run that is pending, queued, or currently owned by a worker; it refuses a finished run and one that is already parked. Cancel accepts everything park accepts, plus an already-parked run. Parking or cancelling a run a worker is currently executing interrupts work in flight — say so before asking for approval.
 
@@ -121,9 +129,16 @@ Cancel requests safe worker cleanup, and the worker performs the cleanup through
 
 ## Completion
 
-A finished coding run reports a Forgejo pull request plus its verification evidence. That pull request is the terminal receipt for this skill. Summarise the change, the validation result, and the review link.
+Completion is job-specific and must come from the validated top-level receipt returned by `laforge.runs.get`, not from an inferred event:
 
-Never merge, approve, tag, or deploy anything, and never present a green run as shipped work. Human review and merge sit outside the worker's authority and outside this skill's.
+- **coding** — report the Forgejo pull request and verification evidence;
+- **research.brief** — report the Notebook item and research summary;
+- **document.create** — report the editable Notebook item and any attached DOCX/PDF identifiers/download links;
+- **social.post_draft** — report the native social draft IDs and make clear they still require the normal approval/publish flow;
+
+`orchestration.goal` is deliberately not an available completion type yet. Do not dispatch or describe it as operational until the worker advertises it after child reconciliation, question forwarding, cancellation propagation, and closure handling are implemented and reviewed.
+
+Never merge, approve, tag, deploy, or publish social content, and never present a green run as shipped work. Human review/approval remains outside the worker's authority and outside this skill's.
 
 ## CLI pattern
 
@@ -133,12 +148,12 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation laforge.workers.list --env "$SYNATRA_WORKSPACE" --json
 "$SYNATRA_CLI" request --operation laforge.runs.list --env "$SYNATRA_WORKSPACE" --input '{"limit":20}' --json
 "$SYNATRA_CLI" request --operation laforge.runs.get --env "$SYNATRA_WORKSPACE" --input '{"runId":"RUN-ID"}' --json
-"$SYNATRA_CLI" request --operation laforge.runs.dispatch --env "$SYNATRA_WORKSPACE" --input '{"taskId":"TASK-UUID"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation laforge.runs.dispatch --env "$SYNATRA_WORKSPACE" --input '{"taskId":"TASK-UUID","workerNodeId":"vega-laforge-general","model":"Opus 4.8"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation laforge.questions.answer --env "$SYNATRA_WORKSPACE" --input '{"questionId":"QUESTION-ID","answer":"..."}' --confirm yes --json
 "$SYNATRA_CLI" request --operation laforge.runs.cancel --env "$SYNATRA_WORKSPACE" --input '{"runId":"RUN-ID"}' --confirm yes --json
 ```
 
-The dispatch input is a closed shape: the task, plus an optional dispatch stage. Do not attempt to smuggle a repository, branch, plan path, model, or runner into it — the server will reject the request rather than honour the extra field.
+The dispatch input is a closed shape: task plus optional dispatch stage, worker node, and model choice. Job type and brief come from the task/stage; coding repository, base branch, worktree path, and plan come from canonical project/task state; runner is always server-derived. Extra fields are rejected.
 
 Use the same verified workspace for every step of a dispatch, including the `synatra-projects` and `synatra-tasks` calls that resolve the destination. Let those skills own project, phase, and task writes rather than duplicating their logic here.
 

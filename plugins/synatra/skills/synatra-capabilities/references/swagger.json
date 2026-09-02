@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+f3f2c6e9ff44"
+    "version": "1.0.0+2ddec394f7e7"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2383,6 +2383,11 @@
                         "minLength": 1,
                         "type": "string"
                       },
+                      "requestId": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      },
                       "sizeBytes": {
                         "exclusiveMinimum": 0,
                         "maximum": 26214400,
@@ -2462,172 +2467,470 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "data": {
+                  "oneOf": [
+                    {
                       "additionalProperties": false,
                       "properties": {
-                        "attachmentId": {
-                          "allOf": [
-                            {
-                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
-                            },
-                            {
-                              "pattern": "\\S"
-                            }
-                          ],
-                          "maxLength": 512,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "confirmToken": {
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                          "type": "string"
-                        },
-                        "expiresAt": {
-                          "maximum": 9007199254740991,
-                          "minimum": 0,
-                          "type": "integer"
-                        },
-                        "upload": {
+                        "data": {
                           "additionalProperties": false,
                           "properties": {
-                            "expiresAt": {
-                              "format": "date-time",
-                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                            "attachmentId": {
+                              "allOf": [
+                                {
+                                  "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                },
+                                {
+                                  "pattern": "\\S"
+                                }
+                              ],
+                              "maxLength": 512,
+                              "minLength": 1,
                               "type": "string"
                             },
-                            "headers": {
-                              "additionalProperties": {
-                                "maxLength": 8192,
-                                "type": "string"
+                            "confirmToken": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "expiresAt": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "upload": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "expiresAt": {
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                                  "type": "string"
+                                },
+                                "headers": {
+                                  "additionalProperties": {
+                                    "maxLength": 8192,
+                                    "type": "string"
+                                  },
+                                  "propertyNames": {
+                                    "maxLength": 256,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "type": "object"
+                                },
+                                "sasUrl": {
+                                  "format": "uri",
+                                  "maxLength": 16384,
+                                  "type": "string"
+                                }
                               },
-                              "propertyNames": {
-                                "maxLength": 256,
-                                "minLength": 1,
-                                "type": "string"
+                              "required": [
+                                "expiresAt",
+                                "headers",
+                                "sasUrl"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "attachmentId",
+                            "confirmToken",
+                            "expiresAt",
+                            "upload"
+                          ],
+                          "type": "object"
+                        },
+                        "meta": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "projection": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "more": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "availableFields": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "fieldsOmitted": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "how": {
+                                      "type": "string"
+                                    },
+                                    "pageClamped": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "applied": {
+                                          "type": "number"
+                                        },
+                                        "reason": {
+                                          "const": "field_width",
+                                          "type": "string"
+                                        },
+                                        "requested": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "applied",
+                                        "reason",
+                                        "requested"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "unknownFields": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    }
+                                  },
+                                  "required": [
+                                    "availableFields",
+                                    "fieldsOmitted",
+                                    "how"
+                                  ],
+                                  "type": "object"
+                                },
+                                "view": {
+                                  "enum": [
+                                    "expanded",
+                                    "standard"
+                                  ],
+                                  "type": "string"
+                                }
                               },
+                              "required": [
+                                "view"
+                              ],
                               "type": "object"
                             },
-                            "sasUrl": {
-                              "format": "uri",
-                              "maxLength": 16384,
+                            "requestId": {
+                              "type": "string"
+                            },
+                            "timestamp": {
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
                               "type": "string"
                             }
                           },
                           "required": [
-                            "expiresAt",
-                            "headers",
-                            "sasUrl"
+                            "timestamp"
                           ],
                           "type": "object"
+                        },
+                        "success": {
+                          "const": true,
+                          "type": "boolean"
                         }
                       },
                       "required": [
-                        "attachmentId",
-                        "confirmToken",
-                        "expiresAt",
-                        "upload"
+                        "data",
+                        "meta",
+                        "success"
                       ],
                       "type": "object"
                     },
-                    "meta": {
+                    {
                       "additionalProperties": false,
                       "properties": {
-                        "projection": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "more": {
+                        "data": {
+                          "anyOf": [
+                            {
                               "additionalProperties": false,
                               "properties": {
-                                "availableFields": {
-                                  "items": {
-                                    "type": "string"
-                                  },
-                                  "type": "array"
+                                "attachmentId": {
+                                  "allOf": [
+                                    {
+                                      "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                    },
+                                    {
+                                      "pattern": "\\S"
+                                    }
+                                  ],
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
                                 },
-                                "fieldsOmitted": {
+                                "confirmToken": {
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "type": "string"
+                                },
+                                "expiresAt": {
                                   "maximum": 9007199254740991,
                                   "minimum": 0,
                                   "type": "integer"
                                 },
-                                "how": {
-                                  "type": "string"
-                                },
-                                "pageClamped": {
+                                "upload": {
                                   "additionalProperties": false,
                                   "properties": {
-                                    "applied": {
-                                      "type": "number"
-                                    },
-                                    "reason": {
-                                      "const": "field_width",
+                                    "expiresAt": {
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                                       "type": "string"
                                     },
-                                    "requested": {
-                                      "type": "number"
+                                    "headers": {
+                                      "additionalProperties": {
+                                        "maxLength": 8192,
+                                        "type": "string"
+                                      },
+                                      "propertyNames": {
+                                        "maxLength": 256,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "type": "object"
+                                    },
+                                    "sasUrl": {
+                                      "format": "uri",
+                                      "maxLength": 16384,
+                                      "type": "string"
                                     }
                                   },
                                   "required": [
-                                    "applied",
-                                    "reason",
-                                    "requested"
+                                    "expiresAt",
+                                    "headers",
+                                    "sasUrl"
                                   ],
                                   "type": "object"
-                                },
-                                "unknownFields": {
-                                  "items": {
-                                    "type": "string"
-                                  },
-                                  "type": "array"
                                 }
                               },
                               "required": [
-                                "availableFields",
-                                "fieldsOmitted",
-                                "how"
+                                "attachmentId",
+                                "confirmToken",
+                                "expiresAt",
+                                "upload"
                               ],
                               "type": "object"
                             },
-                            "view": {
-                              "enum": [
-                                "expanded",
-                                "standard"
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "attachmentId": {
+                                  "allOf": [
+                                    {
+                                      "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                    },
+                                    {
+                                      "pattern": "\\S"
+                                    }
+                                  ],
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "confirmToken": {
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "type": "string"
+                                },
+                                "expiresAt": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "upload": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "expiresAt": {
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                                      "type": "string"
+                                    },
+                                    "headers": {
+                                      "additionalProperties": {
+                                        "maxLength": 8192,
+                                        "type": "string"
+                                      },
+                                      "propertyNames": {
+                                        "maxLength": 256,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "type": "object"
+                                    },
+                                    "sasUrl": {
+                                      "format": "uri",
+                                      "maxLength": 16384,
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "expiresAt",
+                                    "headers",
+                                    "sasUrl"
+                                  ],
+                                  "type": "object"
+                                },
+                                "uploadState": {
+                                  "const": "pending",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "attachmentId",
+                                "confirmToken",
+                                "expiresAt",
+                                "upload",
+                                "uploadState"
                               ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "attachmentId": {
+                                  "allOf": [
+                                    {
+                                      "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                    },
+                                    {
+                                      "pattern": "\\S"
+                                    }
+                                  ],
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "checksumSha256": {
+                                  "pattern": "^[0-9a-f]{64}$",
+                                  "type": "string"
+                                },
+                                "contentType": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "fileName": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "sizeBytes": {
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 26214400,
+                                  "type": "integer"
+                                },
+                                "uploadState": {
+                                  "const": "uploaded",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "attachmentId",
+                                "contentType",
+                                "fileName",
+                                "sizeBytes",
+                                "uploadState"
+                              ],
+                              "type": "object"
+                            }
+                          ]
+                        },
+                        "meta": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "projection": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "more": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "availableFields": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "fieldsOmitted": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "how": {
+                                      "type": "string"
+                                    },
+                                    "pageClamped": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "applied": {
+                                          "type": "number"
+                                        },
+                                        "reason": {
+                                          "const": "field_width",
+                                          "type": "string"
+                                        },
+                                        "requested": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "applied",
+                                        "reason",
+                                        "requested"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "unknownFields": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    }
+                                  },
+                                  "required": [
+                                    "availableFields",
+                                    "fieldsOmitted",
+                                    "how"
+                                  ],
+                                  "type": "object"
+                                },
+                                "view": {
+                                  "enum": [
+                                    "expanded",
+                                    "standard"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "view"
+                              ],
+                              "type": "object"
+                            },
+                            "requestId": {
+                              "type": "string"
+                            },
+                            "timestamp": {
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
                               "type": "string"
                             }
                           },
                           "required": [
-                            "view"
+                            "timestamp"
                           ],
                           "type": "object"
                         },
-                        "requestId": {
-                          "type": "string"
-                        },
-                        "timestamp": {
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
-                          "type": "string"
+                        "success": {
+                          "const": true,
+                          "type": "boolean"
                         }
                       },
                       "required": [
-                        "timestamp"
+                        "data",
+                        "meta",
+                        "success"
                       ],
                       "type": "object"
-                    },
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
                     }
-                  },
-                  "required": [
-                    "data",
-                    "meta",
-                    "success"
-                  ],
-                  "type": "object"
+                  ]
                 }
               }
             },
@@ -96047,7 +96350,7 @@
     },
     "/api/v1/synatra/laforge/runs": {
       "get": {
-        "description": "List this workspace's LaForge coding runs, optionally filtered by status or to those blocked on a human.",
+        "description": "List this workspace's LaForge agent runs, optionally filtered by status or to those blocked on a human.",
         "operationId": "laforge.runs.list",
         "parameters": [
           {
@@ -96594,7 +96897,7 @@
         ]
       },
       "post": {
-        "description": "Dispatch a LaForge coding run for one of this workspace's tasks, from a stage configured for agent dispatch.",
+        "description": "Dispatch a typed LaForge agent run for one of this workspace's tasks, from a stage configured for agent dispatch.",
         "operationId": "laforge.runs.dispatch",
         "parameters": [],
         "requestBody": {
@@ -96603,6 +96906,11 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "model": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "stageId": {
                     "maxLength": 1024,
                     "minLength": 1,
@@ -96610,6 +96918,12 @@
                     "type": "string"
                   },
                   "taskId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\/\\\\\\p{C}]+$",
+                    "type": "string"
+                  },
+                  "workerNodeId": {
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[^\\/\\\\\\p{C}]+$",
@@ -96641,10 +96955,43 @@
                         "dispatched": {
                           "type": "boolean"
                         },
+                        "model": {
+                          "anyOf": [
+                            {
+                              "maxLength": 1024,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "parked": {
                           "type": "boolean"
                         },
+                        "planPath": {
+                          "anyOf": [
+                            {
+                              "maxLength": 1024,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "reason": {
+                          "anyOf": [
+                            {
+                              "maxLength": 1024,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "repository": {
                           "anyOf": [
                             {
                               "maxLength": 1024,
@@ -96668,19 +97015,48 @@
                             }
                           ]
                         },
+                        "runner": {
+                          "anyOf": [
+                            {
+                              "maxLength": 1024,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "stageId": {
                           "maxLength": 1024,
                           "minLength": 1,
                           "pattern": "^[^\\/\\\\\\p{C}]+$",
                           "type": "string"
+                        },
+                        "workerNodeId": {
+                          "anyOf": [
+                            {
+                              "maxLength": 1024,
+                              "minLength": 1,
+                              "pattern": "^[^\\/\\\\\\p{C}]+$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
                         "dispatched",
+                        "model",
                         "parked",
+                        "planPath",
                         "reason",
+                        "repository",
                         "runId",
-                        "stageId"
+                        "runner",
+                        "stageId",
+                        "workerNodeId"
                       ],
                       "type": "object"
                     },
@@ -96946,8 +97322,80 @@
                                 "maxLength": 1024,
                                 "type": "string"
                               },
+                              "checksumSha256": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^[0-9a-f]{64}$",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "createdAt": {
                                 "type": "number"
+                              },
+                              "fileName": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "mimeType": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "nativeEntityId": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "minLength": 1,
+                                    "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "nativeEntityKind": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "attachment",
+                                      "notebook_item"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "sizeBytes": {
+                                "anyOf": [
+                                  {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "storageKind": {
                                 "maxLength": 1024,
@@ -96968,7 +97416,13 @@
                             "required": [
                               "artifactId",
                               "artifactType",
+                              "checksumSha256",
                               "createdAt",
+                              "fileName",
+                              "mimeType",
+                              "nativeEntityId",
+                              "nativeEntityKind",
+                              "sizeBytes",
                               "storageKind",
                               "url"
                             ],
@@ -97033,6 +97487,62 @@
                           },
                           "maxItems": 100,
                           "type": "array"
+                        },
+                        "execution": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "model": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                "planPath": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 1024,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "repository": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 1024,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "runner": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                "workerNodeId": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "model",
+                                "planPath",
+                                "repository",
+                                "runner",
+                                "workerNodeId"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "questions": {
                           "items": {
@@ -97103,6 +97613,32 @@
                           },
                           "maxItems": 50,
                           "type": "array"
+                        },
+                        "receipt": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "jobType": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                "recordedAt": {
+                                  "type": "number"
+                                },
+                                "value": {}
+                              },
+                              "required": [
+                                "jobType",
+                                "recordedAt",
+                                "value"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "run": {
                           "additionalProperties": false,
@@ -97284,7 +97820,9 @@
                       "required": [
                         "artifacts",
                         "events",
+                        "execution",
                         "questions",
+                        "receipt",
                         "run"
                       ],
                       "type": "object"
@@ -98618,6 +99156,17 @@
                                 "minimum": 0,
                                 "type": "integer"
                               },
+                              "defaultModel": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "diskPercentUsed": {
                                 "anyOf": [
                                   {
@@ -98694,6 +99243,23 @@
                                 "pattern": "^[^\\/\\\\\\p{C}]+$",
                                 "type": "string"
                               },
+                              "runtimeClass": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "bot_host",
+                                      "byo",
+                                      "caj",
+                                      "daemon",
+                                      "interactive"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "sessionAccessMode": {
                                 "anyOf": [
                                   {
@@ -98725,6 +99291,30 @@
                                 ],
                                 "type": "string"
                               },
+                              "supportedModels": {
+                                "items": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
+                              },
+                              "supportedRepositories": {
+                                "items": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
+                              },
+                              "supportedRunners": {
+                                "items": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                "maxItems": 20,
+                                "type": "array"
+                              },
                               "updatedAt": {
                                 "type": "number"
                               }
@@ -98732,6 +99322,7 @@
                             "required": [
                               "capabilities",
                               "consecutiveFailures",
+                              "defaultModel",
                               "diskPercentUsed",
                               "diskState",
                               "environment",
@@ -98740,9 +99331,13 @@
                               "lastHeartbeatAt",
                               "lastSuccessAt",
                               "nodeId",
+                              "runtimeClass",
                               "sessionAccessMode",
                               "sessionBroker",
                               "status",
+                              "supportedModels",
+                              "supportedRepositories",
+                              "supportedRunners",
                               "updatedAt"
                             ],
                             "type": "object"
@@ -118027,6 +118622,11 @@
                     "maxLength": 512,
                     "minLength": 1,
                     "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "maxLength": 200,
+                    "minLength": 1,
                     "type": "string"
                   },
                   "sourceAssetIds": {
@@ -142632,7 +143232,19 @@
                     },
                     "type": "object"
                   },
+                  "requestId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  },
                   "sourceDraftId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/]+$",
+                    "type": "string"
+                  },
+                  "sourceTaskId": {
                     "maxLength": 512,
                     "minLength": 1,
                     "pattern": "^[^/]+$",
@@ -152969,5 +153581,5 @@
   "x-synatra-http-endpoint-count": 308,
   "x-synatra-logical-operation-count": 375,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-f3f2c6e9ff443317"
+  "x-synatra-registry-version": "synatra-capabilities-v1-2ddec394f7e7de16"
 }
