@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+1ff93555e119"
+    "version": "1.0.0+f3f2c6e9ff44"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -17368,7 +17368,7 @@
         "tags": [
           "synatra-calendar"
         ],
-        "x-synatra-action-type": "write",
+        "x-synatra-action-type": "delete",
         "x-synatra-approval-policy": "require_grant",
         "x-synatra-contract-profiles": [
           "delete_mutation_with_optional_body"
@@ -17418,7 +17418,7 @@
         ],
         "x-synatra-operation-variants": [
           {
-            "actionType": "write",
+            "actionType": "delete",
             "approvalPolicy": "require_grant",
             "cliStatus": "live",
             "contractProfile": "delete_mutation_with_optional_body",
@@ -71333,7 +71333,7 @@
         "tags": [
           "synatra-email"
         ],
-        "x-synatra-action-type": "write",
+        "x-synatra-action-type": "delete",
         "x-synatra-approval-policy": "require_grant",
         "x-synatra-contract-profiles": [
           "delete_or_mutation"
@@ -71361,7 +71361,7 @@
         ],
         "x-synatra-operation-variants": [
           {
-            "actionType": "write",
+            "actionType": "delete",
             "approvalPolicy": "require_grant",
             "cliStatus": "live",
             "contractProfile": "delete_or_mutation",
@@ -73753,7 +73753,7 @@
         "tags": [
           "synatra-email"
         ],
-        "x-synatra-action-type": "write",
+        "x-synatra-action-type": "delete",
         "x-synatra-approval-policy": "require_grant",
         "x-synatra-contract-profiles": [
           "delete_or_mutation"
@@ -73781,7 +73781,7 @@
         ],
         "x-synatra-operation-variants": [
           {
-            "actionType": "write",
+            "actionType": "delete",
             "approvalPolicy": "require_grant",
             "cliStatus": "live",
             "contractProfile": "delete_or_mutation",
@@ -76826,7 +76826,7 @@
         "tags": [
           "synatra-email"
         ],
-        "x-synatra-action-type": "write",
+        "x-synatra-action-type": "delete",
         "x-synatra-approval-policy": "require_grant",
         "x-synatra-contract-profiles": [
           "delete_or_mutation"
@@ -76854,7 +76854,7 @@
         ],
         "x-synatra-operation-variants": [
           {
-            "actionType": "write",
+            "actionType": "delete",
             "approvalPolicy": "require_grant",
             "cliStatus": "live",
             "contractProfile": "delete_or_mutation",
@@ -78930,7 +78930,7 @@
         "tags": [
           "synatra-email"
         ],
-        "x-synatra-action-type": "write",
+        "x-synatra-action-type": "delete",
         "x-synatra-approval-policy": "require_grant",
         "x-synatra-contract-profiles": [
           "delete_or_mutation"
@@ -78958,7 +78958,7 @@
         ],
         "x-synatra-operation-variants": [
           {
-            "actionType": "write",
+            "actionType": "delete",
             "approvalPolicy": "require_grant",
             "cliStatus": "live",
             "contractProfile": "delete_or_mutation",
@@ -96211,6 +96211,7 @@
                                       "implementation",
                                       "push",
                                       "review",
+                                      "revision",
                                       "verification"
                                     ],
                                     "type": "string"
@@ -97192,6 +97193,7 @@
                                     "implementation",
                                     "push",
                                     "review",
+                                    "revision",
                                     "verification"
                                   ],
                                   "type": "string"
@@ -111627,7 +111629,7 @@
         "tags": [
           "synatra-email"
         ],
-        "x-synatra-action-type": "write",
+        "x-synatra-action-type": "delete",
         "x-synatra-approval-policy": "require_grant",
         "x-synatra-contract-profiles": [
           "delete_or_mutation"
@@ -111655,7 +111657,7 @@
         ],
         "x-synatra-operation-variants": [
           {
-            "actionType": "write",
+            "actionType": "delete",
             "approvalPolicy": "require_grant",
             "cliStatus": "live",
             "contractProfile": "delete_or_mutation",
@@ -134845,7 +134847,7 @@
         "tags": [
           "synatra-projects"
         ],
-        "x-synatra-action-type": "write",
+        "x-synatra-action-type": "delete",
         "x-synatra-approval-policy": "require_grant",
         "x-synatra-contract-profiles": [
           "mutation_multi_status"
@@ -134873,7 +134875,7 @@
         ],
         "x-synatra-operation-variants": [
           {
-            "actionType": "write",
+            "actionType": "delete",
             "approvalPolicy": "require_grant",
             "cliStatus": "live",
             "contractProfile": "mutation_multi_status",
@@ -152967,5 +152969,5 @@
   "x-synatra-http-endpoint-count": 308,
   "x-synatra-logical-operation-count": 375,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-1ff93555e1195d31"
+  "x-synatra-registry-version": "synatra-capabilities-v1-f3f2c6e9ff443317"
 }

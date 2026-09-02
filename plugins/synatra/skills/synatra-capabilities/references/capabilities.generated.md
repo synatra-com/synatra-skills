@@ -3,7 +3,7 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-1ff93555e1195d31`
+- Registry version: `synatra-capabilities-v1-f3f2c6e9ff443317`
 - Logical operations: 375
 - HTTP paths: 227
 - HTTP method/path endpoints: 308
@@ -166,7 +166,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `auth.permissions.get` | read | GET | `/api/v1/synatra/auth/permissions` | `synatra:api:access` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `calendar.availability.get` | read | GET | `/api/v1/synatra/calendar/availability` | `synatra:calendar:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calendar |
 | `calendar.events.create` | write | POST | `/api/v1/synatra/calendar/events` | `synatra:calendar:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calendar |
-| `calendar.events.delete` | write | DELETE | `/api/v1/synatra/calendar/events/:eventId` | `synatra:calendar:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calendar |
+| `calendar.events.delete` | delete | DELETE | `/api/v1/synatra/calendar/events/:eventId` | `synatra:calendar:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calendar |
 | `calendar.events.list` | read | GET | `/api/v1/synatra/calendar/events` | `synatra:calendar:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calendar |
 | `calendar.events.update` | write | PATCH | `/api/v1/synatra/calendar/events/:eventId` | `synatra:calendar:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calendar |
 | `calendar.resources.list` | read | GET | `/api/v1/synatra/calendar/resources` | `synatra:calendar:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calendar |
@@ -285,9 +285,9 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `emails.categories.add` | write | POST | `/api/v1/synatra/emails/:emailId/categories/add` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.categories.remove` | write | POST | `/api/v1/synatra/emails/:emailId/categories/remove` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.content.get` | read | GET | `/api/v1/synatra/emails/:emailId/content` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
-| `emails.delete` | write | DELETE | `/api/v1/synatra/emails/:emailId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.delete` | delete | DELETE | `/api/v1/synatra/emails/:emailId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.draft.create` | write | POST | `/api/v1/synatra/emails/draft` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
-| `emails.draft.delete` | write | DELETE | `/api/v1/synatra/emails/drafts/:draftId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.draft.delete` | delete | DELETE | `/api/v1/synatra/emails/drafts/:draftId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.draft.get` | read | GET | `/api/v1/synatra/emails/drafts/:draftId` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.draft.list` | read | GET | `/api/v1/synatra/emails/drafts` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.draft.send` | write | POST | `/api/v1/synatra/emails/drafts/:draftId/send` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
@@ -304,7 +304,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `emails.mailOrganisation.categories.save` | write | POST | `/api/v1/synatra/mail-organisation/categories` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.mailOrganisation.domainPlan.apply` | write | POST | `/api/v1/synatra/mail-organisation/domain-plan/apply` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.mailOrganisation.domainPlan.preview` | read | POST | `/api/v1/synatra/mail-organisation/domain-plan/preview` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
-| `emails.mailOrganisation.domainRules.delete` | write | DELETE | `/api/v1/synatra/mail-organisation/domain-rules/:ruleId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.mailOrganisation.domainRules.delete` | delete | DELETE | `/api/v1/synatra/mail-organisation/domain-rules/:ruleId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.mailOrganisation.domainRules.list` | read | GET | `/api/v1/synatra/mail-organisation/domain-rules` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.mailOrganisation.domainRules.save` | write | POST | `/api/v1/synatra/mail-organisation/domain-rules` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.mailOrganisation.settings.get` | read | GET | `/api/v1/synatra/mail-organisation/settings` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
@@ -315,14 +315,14 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `emails.reply` | write | POST | `/api/v1/synatra/emails/:emailId/reply` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.routingInspection.get` | read | POST | `/api/v1/synatra/emails/routing-inspection` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.routingPolicies.create` | write | POST | `/api/v1/synatra/email-routing/policies` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
-| `emails.routingPolicies.delete` | write | DELETE | `/api/v1/synatra/email-routing/policies/:policyId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.routingPolicies.delete` | delete | DELETE | `/api/v1/synatra/email-routing/policies/:policyId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.routingPolicies.list` | read | GET | `/api/v1/synatra/email-routing/policies` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.routingPolicies.update` | write | PATCH | `/api/v1/synatra/email-routing/policies/:policyId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.search` | read | POST | `/api/v1/synatra/emails/search` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.send` | write | POST | `/api/v1/synatra/emails/send` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.thread.categories.add` | write | POST | `/api/v1/synatra/emails/thread/:threadId/categories/add` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.thread.categories.remove` | write | POST | `/api/v1/synatra/emails/thread/:threadId/categories/remove` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
-| `emails.thread.delete` | write | DELETE | `/api/v1/synatra/emails/thread/:conversationId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.thread.delete` | delete | DELETE | `/api/v1/synatra/emails/thread/:conversationId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.thread.get` | read | GET | `/api/v1/synatra/emails/thread/:threadId` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.thread.place` | write | POST | `/api/v1/synatra/emails/thread/:conversationId/:placement` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.unread.get` | read | GET | `/api/v1/synatra/emails/unread` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
@@ -409,7 +409,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `project_phases.list` | read | GET | `/api/v1/synatra/project-phases` | `synatra:projects:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `project_phases.reorder` | write | POST | `/api/v1/synatra/project-phases/reorder` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `project_phases.update` | write | PATCH | `/api/v1/synatra/project-phases/:phaseId` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
-| `projects.archive` | write | POST | `/api/v1/synatra/projects/:projectId/archive` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `projects.archive` | delete | POST | `/api/v1/synatra/projects/:projectId/archive` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `projects.create` | write | POST | `/api/v1/synatra/projects` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `projects.custom_fields_schema.get` | read | GET | `/api/v1/synatra/projects/custom-fields/schema` | `synatra:projects:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `projects.get` | read | GET | `/api/v1/synatra/projects/:projectId` | `synatra:projects:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
