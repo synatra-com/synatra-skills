@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+2ddec394f7e7"
+    "version": "1.0.0+86f4e6cd1af1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -45700,9 +45700,6 @@
                               "email": {
                                 "type": "string"
                               },
-                              "emailDomainRoutingEnabled": {
-                                "type": "boolean"
-                              },
                               "employeeCount": {
                                 "type": "string"
                               },
@@ -46952,9 +46949,6 @@
                             "email": {
                               "type": "string"
                             },
-                            "emailDomainRoutingEnabled": {
-                              "type": "boolean"
-                            },
                             "employeeCount": {
                               "type": "string"
                             },
@@ -47520,9 +47514,6 @@
                         },
                         "email": {
                           "type": "string"
-                        },
-                        "emailDomainRoutingEnabled": {
-                          "type": "boolean"
                         },
                         "employeeCount": {
                           "type": "string"
@@ -153581,5 +153572,5 @@
   "x-synatra-http-endpoint-count": 308,
   "x-synatra-logical-operation-count": 375,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-2ddec394f7e7de16"
+  "x-synatra-registry-version": "synatra-capabilities-v1-86f4e6cd1af1de91"
 }
