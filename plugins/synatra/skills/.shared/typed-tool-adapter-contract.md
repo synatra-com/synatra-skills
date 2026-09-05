@@ -2,12 +2,12 @@
 
 This contract describes the shared direction for Synatra assistant tools across Codex, Claude Code, OpenClaw, and future assistant clients.
 
-The goal is not to expose one large always-on MCP server. The goal is to give agents narrow, typed, domain-scoped tool groups that can be loaded only when the matching skill or user intent requires them.
+The Synatra MCP endpoint (`docs/products/synatra/integrations/mcp-server.md`) is the reference implementation: every live operation is a first-class typed tool generated from the catalog, bounded by URL (one group per owning skill) and cached by the client through `ttlMs`. Adapters for other transports follow the same contract.
 
 ## Principles
 
-- Domain scoped: expose small groups such as `synatra_email`, `synatra_calendar`, `synatra_tasks`, `synatra_context`, and `pulse_halo_ops` instead of one broad Synatra surface.
-- Lazy by default: a client should load a tool group when a skill is invoked or a task clearly belongs to that domain.
+- Domain scoped by URL, not by hand-picked lists: the owning-skill groups (`synatra-email`, `synatra-calendar`, `synatra-tasks`, `synatra-context`, …) are generated with the manifest, and the bare workspace endpoint serves the whole surface for clients that search tools themselves.
+- Lazy by default: a client without tool search should load one group when a skill is invoked or a task clearly belongs to that domain.
 - Transport neutral: MCP is one valid transport, but the durable contract is the typed schema, safety metadata, operation identity, and result semantics.
 - Multi-agent usable: avoid Codex-only, Claude-only, or OpenClaw-only assumptions in shared tool definitions. Consumer-specific packaging may live beside the shared contract.
 - Catalog backed: use the assistant operation catalog in `convex/platform/api/http/*operations.ts` for method, path, permission, action type, policy, and operation key metadata.
@@ -47,20 +47,9 @@ Use these annotations consistently, regardless of transport:
 - `requiredPermission`: permission from the operation catalog.
 - `workspaceScoped`: true for tenant-scoped Synatra calls.
 
-## Preferred Domain Groups
+## Domain Groups
 
-Start with these groups:
-
-- `synatra_context`: context captures, entity context, domain context packs, graph bridge.
-- `synatra_tasks`: task/project reads, task writes, stage lookup handoff.
-- `synatra_calendar`: calendar events, targets, availability, calendar writes.
-- `synatra_email`: mailbox discovery, search, hydrate/content/thread reads, drafts, send/reply/forward, mailbox operations.
-- `synatra_crm`: contacts, companies, leads, products, projects, pipelines.
-- `synatra_forms`: form schemas, validation, publish/unpublish, responses.
-- `synatra_meetings`: CRM meeting records, transcripts, meeting open loops.
-- `synatra_files`: attachment upload/list/download/link/unlink.
-- `synatra_teams`: Teams conversations, messages, guarded replies.
-- `pulse_halo_ops`: Halo ticket inspection, write previews, confirmed apply operations.
+Groups are not hand-authored. The generated manifest (`convex/platform/api/mcp/toolManifest.generated.ts`, `mcpToolGroups`) partitions every live operation by its owning skill from `skills/registry.json`, so a group exists exactly when a skill owns operations. Pulse tools live in the `cooksolutions/pulse` repository and are out of scope here.
 
 ## CLI Compatibility
 

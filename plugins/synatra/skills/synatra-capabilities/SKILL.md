@@ -60,6 +60,12 @@ Treat `preview` as incomplete and `unavailable` as non-executable even when an o
 
 Never suggest the deprecated `synatra:api:read` or `synatra:api:write` scopes. Use the operation's resource-specific permission.
 
+## MCP tools
+
+Every live HTTP operation in the registry is also an MCP tool on the Synatra MCP endpoint (`POST /mcp/workspaces/<workspaceId>[/<owning-skill>]`). The tool name is the operation key with `.` replaced by `_` (`tasks.complete` → `tasks_complete`), the group is the owning skill, and the input is the same flat object `request --input` takes. Tool annotations mirror `actionType`; the required permission and approval policy travel in `_meta`. Availability, permissions, and approval semantics come from this registry, never from the tool list alone.
+
+When an MCP tool call returns `input_required` with an approval link, show that link to the user, wait for them to approve in Synatra, then retry the same call unchanged. Never route around a pending approval through the CLI or another tool.
+
 ## Full generated reference
 
 Read [references/capabilities.generated.md](references/capabilities.generated.md) only when a complete cross-domain inventory, permission matrix, coverage report, or explicit gap list is required. Prefer the filtered CLI commands for ordinary requests.

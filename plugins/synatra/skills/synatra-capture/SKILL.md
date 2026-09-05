@@ -43,7 +43,7 @@ This is the CirceAura/Synatra equivalent of an Open Brain-style capture protocol
 Use the shared preflight for credentials and workspace selection. Do not
 inspect or edit credential stores directly.
 
-Use `--env <workspace>` to target a configured workspace. The Codex MCP server is write-capable and must be registered with an explicit workspace; do not rely on the local default workspace for captures.
+Use `--env <workspace>` to target a configured workspace. MCP clients reach the same operations through the Synatra MCP endpoint, which is bound to one workspace per URL; never capture into a default or guessed workspace.
 
 
 ## Helper Script
@@ -140,7 +140,7 @@ To feed a capture into a domain context pack, include metadata with:
 
 The enrichment cron promotes domain-keyed captures into promoted Synatra memory records, where they become visible through the domain context-pack endpoint.
 
-Codex can use the registered `synatra_context` MCP server when available. It exposes `capture_context`, `search_context_captures`, `list_context_captures`, `get_context_capture`, `get_entity_context`, and `get_domain_context_pack`. The server refuses to start without `--env <workspace>` unless `SYNATRA_CONTEXT_MCP_ALLOW_DEFAULT_WORKSPACE=1` is set for a deliberate local experiment.
+MCP clients can use the Synatra MCP endpoint instead of the CLI. The `synatra-capture` group (`/mcp/workspaces/<workspaceId>/synatra-capture`, or `synatra mcp serve --env <workspace> --group synatra-capture` over stdio) exposes `context_captures_create`, `context_captures_list`, `context_captures_get`, and `context_captures_delete`; entity context and domain packs live in the `synatra-context` group. Tool inputs are the same flat objects as `--input`, and the same confirmation rule applies before any write.
 
 ## Session-Close Examples
 
