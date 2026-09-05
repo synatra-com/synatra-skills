@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+9e352693b799"
+    "version": "1.0.0+0cbfe191aa18"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -66280,6 +66280,16 @@
                                   }
                                 ]
                               },
+                              "referenceNumber": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "source": {
                                 "anyOf": [
                                   {
@@ -66686,6 +66696,9 @@
                     "type": "string"
                   },
                   "priority": {
+                    "type": "string"
+                  },
+                  "referenceNumber": {
                     "type": "string"
                   },
                   "tags": {
@@ -67300,6 +67313,16 @@
                             }
                           ]
                         },
+                        "referenceNumber": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "source": {
                           "anyOf": [
                             {
@@ -67669,6 +67692,16 @@
                       "priority": {
                         "type": "string"
                       },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -67728,6 +67761,16 @@
                       },
                       "priority": {
                         "type": "string"
+                      },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "tags": {
                         "items": {
@@ -67789,6 +67832,86 @@
                       "priority": {
                         "type": "string"
                       },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "referenceNumber"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      },
+                      "closeDate": {
+                        "type": "string"
+                      },
+                      "companyId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "contactId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "lifecyclePipelineId": {
+                        "type": "string"
+                      },
+                      "lifecycleStageId": {
+                        "type": "string"
+                      },
+                      "priority": {
+                        "type": "string"
+                      },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -67848,6 +67971,16 @@
                       },
                       "priority": {
                         "type": "string"
+                      },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "tags": {
                         "items": {
@@ -67909,6 +68042,16 @@
                       "priority": {
                         "type": "string"
                       },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -67968,6 +68111,16 @@
                       },
                       "priority": {
                         "type": "string"
+                      },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "tags": {
                         "items": {
@@ -68029,6 +68182,16 @@
                       "priority": {
                         "type": "string"
                       },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -68088,6 +68251,16 @@
                       },
                       "priority": {
                         "type": "string"
+                      },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "tags": {
                         "items": {
@@ -68149,6 +68322,16 @@
                       "priority": {
                         "type": "string"
                       },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -68209,6 +68392,16 @@
                       "priority": {
                         "type": "string"
                       },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -68268,6 +68461,16 @@
                       },
                       "priority": {
                         "type": "string"
+                      },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "tags": {
                         "items": {
@@ -155077,5 +155280,5 @@
   "x-synatra-http-endpoint-count": 310,
   "x-synatra-logical-operation-count": 377,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-9e352693b799ef7b"
+  "x-synatra-registry-version": "synatra-capabilities-v1-0cbfe191aa18c839"
 }
