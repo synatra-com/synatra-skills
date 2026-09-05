@@ -1,6 +1,6 @@
 ---
 name: synatra-products
-description: "Look up Synatra products over the external REST API. Use when a user asks whether a product exists, how many are in stock, what is available to sell, or what the current price is."
+description: "Look up and manage Synatra products over the external REST API. Use when a user asks whether a product exists, how many are in stock, what is available to sell, or what the current price is, or wants a catalogue entry created, updated, or deleted."
 metadata:
   {
     "openclaw":
@@ -64,6 +64,29 @@ skills/synatra-products/scripts/synatra-products.sh --env "$SYNATRA_WORKSPACE" g
 - `price`: Same lookup surface, trimmed to price-relevant fields.
 - `list`: List catalogue entries. Options: `--search`, `--category`, `--limit`, `--cursor`, `--sort-by`, `--sort-order`.
 - `get <productId>`: Fetch one product by canonical Synatra product id.
+
+## Catalogue writes
+
+Creating, updating, and deleting a catalogue entry go through the canonical CLI
+request surface, not the helper script. Before any of them, search the
+catalogue first — a near-duplicate SKU or name usually means the product
+already exists.
+
+- Custom fields are not settable here. Use `products.custom_fields.update` after
+  the create/update, and discover valid `fieldKey` values first.
+- Omit `currency` on create unless the user named one; the workspace currency is
+  used. Never substitute a currency or a price the user did not give.
+- Delete is a soft delete gated by the products delete permission, which is
+  separate from write (`capabilities list` shows the exact scope). Do not
+  delete a product to "hide" it or to correct a price — update it instead.
+- A product referenced by existing deal, quote, order, or invoice lines stays
+  referenced after deletion; say so before deleting.
+
+```bash
+"$SYNATRA_CLI" request --operation products.create --env "$SYNATRA_WORKSPACE" --input '{"name":"Annual licence","unitPrice":1200,"sku":"LIC-1"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation products.update --env "$SYNATRA_WORKSPACE" --input '{"productId":"PRODUCT-ID","unitPrice":1300}' --confirm yes --json
+"$SYNATRA_CLI" request --operation products.delete --env "$SYNATRA_WORKSPACE" --input '{"productId":"PRODUCT-ID"}' --confirm yes --json
+```
 
 ## Interpreting Stock
 

@@ -1,6 +1,6 @@
 {
   "syncedFrom": "circeaura",
-  "syncedAtUtc": "2026-09-05T19:28:53.060Z",
+  "syncedAtUtc": "2026-09-05T19:59:47.777Z",
   "skills": [
     "synatra-activity-notes",
     "synatra-attachments",
@@ -23,6 +23,7 @@
     "synatra-leads",
     "synatra-meetings",
     "synatra-notebook",
+    "synatra-orders",
     "synatra-pipelines",
     "synatra-products",
     "synatra-projects",

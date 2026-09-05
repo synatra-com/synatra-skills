@@ -43,4 +43,23 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation deals.create --env "$SYNATRA_WORKSPACE" --input '{"title":"Renewal","companyId":"COMPANY-ID"}' --confirm yes --json
 ```
 
+## Deal line items
+
+Line items are the priced rows on a deal. They are what a quote snapshots, so
+edit them on the deal before creating a quote rather than after.
+
+- Read the current lines before any line write; the response carries each line's
+  server-computed `totalPrice`, so never calculate a total yourself.
+- Link a catalogue product with `productId` when one exists (resolve it with
+  `synatra-products`); use a bare `name` only for a genuinely ad-hoc line.
+- Omit `currency` unless the user named one — the workspace currency is used.
+- `displayOrder` is server-owned and is not settable through these operations.
+
+```bash
+"$SYNATRA_CLI" request --operation deals.line_items.list --env "$SYNATRA_WORKSPACE" --input '{"dealId":"DEAL-ID"}' --json
+"$SYNATRA_CLI" request --operation deals.line_items.create --env "$SYNATRA_WORKSPACE" --input '{"dealId":"DEAL-ID","productId":"PRODUCT-ID","name":"Annual licence","quantity":5,"unitPrice":200}' --confirm yes --json
+"$SYNATRA_CLI" request --operation deals.line_items.update --env "$SYNATRA_WORKSPACE" --input '{"dealId":"DEAL-ID","lineItemId":"LINE-ID","quantity":3}' --confirm yes --json
+"$SYNATRA_CLI" request --operation deals.line_items.delete --env "$SYNATRA_WORKSPACE" --input '{"dealId":"DEAL-ID","lineItemId":"LINE-ID"}' --confirm yes --json
+```
+
 Use tenant-aware or user-aware formatting for dates, times, numbers, percentages, and currencies. In normal responses, prefer the deal title and related company/contact names; include canonical IDs only when they disambiguate records or aid troubleshooting.

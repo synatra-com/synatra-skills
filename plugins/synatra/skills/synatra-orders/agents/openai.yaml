@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Orders & Invoices"
+  short_description: "Read orders and invoices, edit draft lines"
+  default_prompt: "Use $synatra-orders to inspect a Synatra sales order or invoice and safely add, change, or remove a line item while it is still a draft."

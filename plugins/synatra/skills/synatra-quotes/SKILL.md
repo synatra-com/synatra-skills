@@ -1,6 +1,6 @@
 ---
 name: synatra-quotes
-description: "Prepare a draft quote for an existing Synatra deal or inspect an existing sales quote. Use for commercial quotations, not quoted text. Draft creation does not send or publish a quote."
+description: "Prepare a draft quote for an existing Synatra deal, inspect a sales quote, or edit draft quote line items. Use for commercial quotations, not quoted text. This skill does not send, publish, accept, or sync quotes."
 ---
 
 # Synatra Quotes
@@ -21,6 +21,7 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 
 - Read a quote with `quotes.get` when the user supplies or resolves a canonical quote ID.
 - Create only a draft quote tied to an existing canonical deal with `quotes.create`.
+- Edit the lines of a quote that is still a `draft` with `quotes.line_items.create`, `quotes.line_items.update`, and `quotes.line_items.delete`. The backend refuses any line edit on a quote that has left `draft`.
 - Never publish, send, accept, decline, convert, or sync a quote, and never trigger an external accounting or commerce integration. Those actions are outside this skill even when the user asks to create a quote.
 
 ## Required workflow
@@ -42,4 +43,32 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 ```bash
 "$SYNATRA_CLI" request --operation quotes.get --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID"}' --json
 "$SYNATRA_CLI" request --operation quotes.create --env "$SYNATRA_WORKSPACE" --input '{"dealId":"DEAL-ID","lineSource":"deal_snapshot"}' --confirm yes --json
+```
+
+## Editing draft quote lines
+
+Each line write requires the same explicit user approval as creation, and each one returns the whole quote with its recalculated totals — read those totals back rather than computing your own. Line IDs come from the `lines` array of `quotes.get`; never invent one.
+
+### Add a line — `quotes.line_items.create`
+
+Adds one line to a draft quote. `productName` is optional only when `productId` names a canonical Synatra product; otherwise supply it.
+
+```bash
+"$SYNATRA_CLI" request --operation quotes.line_items.create --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","productName":"Consulting","quantity":2,"unitPrice":100}' --confirm yes --json
+```
+
+### Update a line — `quotes.line_items.update`
+
+Patches one line. Omit a field to leave it unchanged; send `null` to clear a nullable field. At least one documented field is required.
+
+```bash
+"$SYNATRA_CLI" request --operation quotes.line_items.update --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","lineItemId":"LINE-ID","quantity":3}' --confirm yes --json
+```
+
+### Delete a line — `quotes.line_items.delete`
+
+Removes one line and renumbers the remaining lines contiguously. This is destructive and cannot be undone; confirm the exact line with the user first.
+
+```bash
+"$SYNATRA_CLI" request --operation quotes.line_items.delete --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","lineItemId":"LINE-ID"}' --confirm yes --json
 ```
