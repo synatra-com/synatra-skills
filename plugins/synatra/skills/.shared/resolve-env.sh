@@ -24,15 +24,15 @@ SYNATRA_CLI_TRANSPORT_READY=0
 
 # Native credential-store convention:
 # macOS Keychain generic password:
-#   account: <credential-profile>, e.g. spider-production or spider-staging
+#   account: <credential-profile>, e.g. production or staging
 #   service: synatra:<baseUrl>, e.g. synatra:https://convex-actions.circeaura.com
 # Store once with:
-#   security add-generic-password -U -a spider-production \
+#   security add-generic-password -U -a production \
 #     -s "synatra:https://convex-actions.circeaura.com" -w "$SYNATRA_API_KEY"
 # Windows Credential Manager generic credential:
 #   target: synatra:<credential-profile>:<baseUrl>
 # Store once with:
-#   cmdkey /generic:"synatra:spider-production:https://convex-actions.circeaura.com" /user:spider-production /pass:<api-key>
+#   cmdkey /generic:"synatra:production:https://convex-actions.circeaura.com" /user:production /pass:<api-key>
 # A SYNATRA_CREDENTIAL_PROFILE override is available for unusual local setups.
 
 # ── synatra-skills update notifier ─────────────────────────────────────────
@@ -915,7 +915,7 @@ extract_env_flag() {
           env_seen="1"
           shift 2
         else
-          echo "echo 'Error: --env requires a value (workspace/credential profile, e.g. spider-production, spider-staging, dev)' >&2; exit 1"
+          echo "echo 'Error: --env requires a value (workspace/credential profile, e.g. production, staging, dev)' >&2; exit 1"
           return
         fi
         ;;

@@ -16,16 +16,16 @@ Use this reference for focus-queue requests, intelligence explanations, PPP deci
 | User intent | Required route |
 |---|---|
 | “What needs my attention?”, “triage my inbox”, or mailbox-wide intelligence | Run `triage queue`, then inspect a bounded selection of returned focus items. |
-| “Why is this email in Focus?” | Resolve the queue item and inspect with `threadId` plus its `workItemId`. |
+| “Why is this email in Focus?” or an exact thread outside the queue | Inspect its exact `threadId` directly; `workItemId` is optional. The first queue page is not an existence check. |
 | Review an Inbox Coach or rule proposal | Inspect with `candidateId`; add mailbox scope only when the proposal supplies or requires it. |
-| Apply Do, Defer, Delegate, Done, or Delete | Queue, inspect, show the exact decision and consequences, obtain approval, then commit with the returned version. |
+| Apply Do, Defer, Delegate, Done, or Delete | Inspect the exact item and check enabled action flags first. Preserve available work-item/version tokens, reuse authorization for the same concrete action, then commit. |
 | “Is Inbox Intelligence enabled?” or an explicit integration diagnostic | A technical entitlement/capability result is appropriate; do not mutate the mailbox. |
 
 `inbox.intelligence.get` is an entity-detail operation, not a mailbox overview. Never call it with only `mailboxScope` or only `workItemId`. Never combine `threadId` and `candidateId`. Use the bundled `triage inspect` helper so invalid combinations fail before an API request.
 
 ## Read and inspect
 
-1. Run `triage queue` with a bounded limit. Use the default limit unless the user requests a smaller bounded result.
+1. For an exact supplied thread, run `triage inspect --thread-id <id>` directly. For mailbox-wide discovery, run `triage queue` with a bounded limit.
 2. Select only the items needed to answer the request. Do not inspect every row merely because it is available.
 3. Inspect a focus item with both its `threadId` and `workItemId` when the queue supplies both.
 4. Inspect a proposal with its `candidateId`; pass `--mailbox` only as proposal scope.
@@ -56,7 +56,7 @@ Avoid:
 
 ## Offer and apply actions
 
-Returned action flags describe relevant choices; they never authorise a write. Offer only actions enabled for the inspected item. Before committing, show the exact workspace, target, action, important options, and mailbox or learning consequence, then obtain explicit approval.
+Returned action flags describe relevant choices; they never authorise a write. Offer only enabled actions. A disabled feature or empty panel is not permission to defer. Follow the shared task-state authorization policy; do not ask again when the same concrete target, payload and consequence are already authorized. If expected work-item/version tokens are unavailable, do not invent them or assume a queue page was exhaustive.
 
 | Action | Meaning |
 |---|---|
@@ -83,4 +83,4 @@ Never describe Delegate as forwarding, Done as permanent deletion, or a `canRepl
 
 When the user explicitly asks whether the feature is enabled or requests contract diagnostics, report entitlement or feature status, operation key, HTTP status, validation part/reason, and correlation/run ID when available.
 
-For ordinary inbox requests, keep diagnostics subordinate to the user outcome. On a route-level `400 VALIDATION_ERROR`, stop rather than retrying other mailboxes or inventing selector combinations. If queue → inspect succeeds, do not probe `mailboxScope`-only behavior as an extra health check.
+For ordinary inbox requests, keep diagnostics subordinate to the user outcome. On `400 VALIDATION_ERROR`, follow the shared recovery policy: correct the named field once from returned issues/live decoded constraints, without changing mailbox or inventing selectors. If queue → inspect succeeds, do not probe `mailboxScope`-only behavior as an extra health check.

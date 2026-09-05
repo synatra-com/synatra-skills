@@ -1,6 +1,6 @@
 ---
 name: synatra-email
-description: "Read, search, draft, send, reply, forward, and organise email across connected Exchange and Gmail mailboxes. Use for natural-language requests such as 'what needs my attention?', 'triage my inbox', 'why is this email in Focus?', 'what can I defer or delegate?', inbox cleanup, low-value or harmful-mail feedback, and approval-gated PPP actions (Do, Defer, Delegate, Done, Delete). Use --env <workspace> to target a specific workspace."
+description: "Check my inbox, find an email, draft a reply, or organize mail in Synatra. Use for connected Exchange/Gmail mailboxes and Inbox Intelligence; sending requires authorization."
 metadata:
   {
     "openclaw":
@@ -28,7 +28,7 @@ metadata:
 <!-- synatra-capability-source -->
 At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
 
-Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
 Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-email --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
 
@@ -53,7 +53,7 @@ For mailbox-wide requests such as “what needs my attention?”, “triage my i
 
 After reading the queue:
 
-- Inspect a focus item with `--thread-id` and its returned `--work-item-id`.
+- Inspect an exact thread directly with `--thread-id`; include `--work-item-id` when already returned. A thread outside the first queue page can still be inspected.
 - Inspect a rule proposal with `--candidate-id`; `--mailbox` is optional supporting scope only for this form.
 - Never use `--work-item-id` alone or combine `--thread-id` with `--candidate-id`.
 - Keep the returned `workItemId` and `decisionVersion` for a later decision; never invent or substitute identifiers.
@@ -126,23 +126,11 @@ workspace with the canonical CLI:
 
 ## Platform Validation Errors
 
-A route-level `400 VALIDATION_ERROR` from the platform API is a shared
-transport/contract failure, not a mailbox, provider, or workspace problem.
-When one occurs:
-
-- Stop. Do not retry the same request, guess mailbox addresses, or cycle
-  through other workspaces — the same failure will reproduce everywhere and
-  retries only amplify the incident.
-- For a normal inbox task, report concisely that the intelligence request could
-  not be completed and include the correlation/run ID when available. When the
-  user explicitly requests diagnostics, also report the operation key, HTTP
-  status, `details.part`, and `details.reason`.
-- Prefer the canonical CLI transport for catalog-live email operations and
-  fail closed if it is unavailable; do not fall back to hand-built raw
-  requests for these operations.
-- Do not probe alternate request shapes after the supported queue → inspect
-  workflow succeeds, and do not turn a successful read into a capability
-  health report unless the user asked for one.
+Follow `synatra-recovery.md` beside the resolved shared preflight. A
+`400 VALIDATION_ERROR` usually identifies an invalid field; it does not prove a
+platform-wide outage. Correct from `details.issues` or the selected live decoded
+contract once. Do not cycle workspaces, guess mailbox addresses, or repeat an
+unchanged failure. Preserve the operation and request/correlation ID if blocked.
 
 ## Resolve Delegates
 
@@ -249,7 +237,7 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
 
 ## Inbox triage and intelligence
 
-Follow the mandatory routing and presentation rules above, then use [references/inbox-intelligence.md](references/inbox-intelligence.md) for the complete queue → inspect → decide workflow, action semantics, learning guardrails, and response examples. All decisions, learning changes, category writes, and rule-candidate decisions require the normal approval challenge.
+Follow the mandatory routing and presentation rules above, then use [references/inbox-intelligence.md](references/inbox-intelligence.md) for the complete queue → inspect → decide workflow, action semantics, learning guardrails, and response examples. All writes follow the shared task-state authorization policy, including already-authorized concrete actions.
 
 ## Routing diagnostics
 
@@ -309,3 +297,14 @@ For engineers extending this skill:
 - Gmail draft S2S handlers: `api/src/s2s/v1/integrations/gmail-drafts.handlers.ts` + `integrations.http.ts`
 - Schema: `convex/schema/email.ts` — Synatra email draft storage
 - Frontend draft route: `apps/web/src/experiences/synatra/routes/app/workspace/email/drafts/[draftId]/`
+
+## Exact-item action readiness
+
+```bash
+"$SYNATRA_CLI" workflow email-readiness --env "$SYNATRA_WORKSPACE" --thread-id <threadId> --json
+```
+
+This reads the exact intelligence panel independently of queue ranking. Offer
+only the returned eligible actions. Empty/disabled results cannot support a
+promise to defer. The result grants no authorization and does not invent missing
+decision-version tokens. Preserve existing queue tokens when they are available.

@@ -1,6 +1,6 @@
 ---
 name: synatra-quotes
-description: "Read Synatra quotes and create approval-gated draft quotes for existing CRM deals. Use when a user wants to inspect a quote or prepare a new commercial quote; this skill does not publish, send, accept, or sync quotes."
+description: "Prepare a draft quote for an existing Synatra deal or inspect an existing sales quote. Use for commercial quotations, not quoted text. Draft creation does not send or publish a quote."
 ---
 
 # Synatra Quotes

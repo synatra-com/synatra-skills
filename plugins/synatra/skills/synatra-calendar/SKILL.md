@@ -1,6 +1,6 @@
 ---
 name: synatra-calendar
-description: "Query and manage Synatra calendar events, meetings, and availability through natural language. Use when a user asks about their schedule, upcoming meetings, availability, event details, or wants calendar appointments created, updated, or deleted. Supports filtering by date range, status, contact, company, deal, project, owner, and lead."
+description: "Check my calendar, find meetings in my diary, or check availability in Synatra. Use for synced calendar events; use synatra-meetings for recorder transcripts and CRM meeting open loops."
 metadata:
   {
     "openclaw":
@@ -28,7 +28,7 @@ metadata:
 <!-- synatra-capability-source -->
 At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
 
-Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
 Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-calendar --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
 
@@ -278,3 +278,13 @@ For the canonical CLI path, call the operation directly and preserve the same ru
 ```
 
 `--run-id` must be one ASCII HTTP-safe token of 1–128 characters. Reuse it only for the exact same actor, event ID, and body. The calendar helper preserves an explicit `--run-id`; otherwise it generates one. In dedicated synatra-cli mode its delete command uses canonical `"$SYNATRA_CLI" request --operation calendar.events.delete`, while legacy credential setups retain the compatibility transport. The helper also records approval challenges for OpenClaw webhook correlation.
+
+## Relative dates
+
+Resolve the workspace/user IANA timezone first. Use the canonical CLI
+`date-range --date today --timezone <zone> --json` for today, tomorrow, week,
+next-week or YYYY-MM-DD. It returns start and endExclusive UTC instants and
+accounts for daylight saving. Calendar helper events --today accepts --timezone
+(or SYNATRA_TIMEZONE); it never assumes the machine timezone. Preserve returned
+timestamps and format them in the user timezone. CRM list --today is unsupported;
+calendar events and recorder meeting records are different data.

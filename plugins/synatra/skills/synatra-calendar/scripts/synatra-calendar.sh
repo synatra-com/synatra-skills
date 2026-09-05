@@ -374,57 +374,40 @@ build_query_string() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --status) add_param "status" "$2"; shift 2 ;;
-      --outcome) add_param "outcome" "$2"; shift 2 ;;
+      --outcome) echo 'UNSUPPORTED_MEETING_FILTER: CRM meetings.list does not support this filter. Use one indexed status/entity/owner filter, or get/transcript with an exact meeting ID. No broader request was sent.' >&2; return 2 ;;
       --contact) add_param "contactId" "$2"; shift 2 ;;
       --company) add_param "companyId" "$2"; shift 2 ;;
       --deal) add_param "dealId" "$2"; shift 2 ;;
       --project) add_param "projectId" "$2"; shift 2 ;;
       --lead) add_param "leadId" "$2"; shift 2 ;;
       --owner) add_param "ownerId" "$2"; shift 2 ;;
-      --start-after) add_param "startAfter" "$2"; shift 2 ;;
-      --start-before) add_param "startBefore" "$2"; shift 2 ;;
-      --search) add_param "searchTerm" "$2"; shift 2 ;;
+      --start-after) echo 'UNSUPPORTED_MEETING_FILTER: CRM meetings.list does not support this filter. Use one indexed status/entity/owner filter, or get/transcript with an exact meeting ID. No broader request was sent.' >&2; return 2 ;;
+      --start-before) echo 'UNSUPPORTED_MEETING_FILTER: CRM meetings.list does not support this filter. Use one indexed status/entity/owner filter, or get/transcript with an exact meeting ID. No broader request was sent.' >&2; return 2 ;;
+      --search) echo 'UNSUPPORTED_MEETING_FILTER: CRM meetings.list does not support this filter. Use one indexed status/entity/owner filter, or get/transcript with an exact meeting ID. No broader request was sent.' >&2; return 2 ;;
       --limit) add_param "limit" "$2"; shift 2 ;;
       --cursor) add_param "cursor" "$2"; shift 2 ;;
-      --today) today="1"; shift ;;
-      --week) week="1"; shift ;;
-      *) shift ;;
+      --today|--week) echo 'UNSUPPORTED_MEETING_FILTER: list reads CRM meetings. For calendar dates use events --today or events --start <ISO-datetime> --end <ISO-datetime>; these are separate records.' >&2; return 2 ;;
+      *) echo "Unknown meeting list option: $1" >&2; return 2 ;;
     esac
   done
-
-  # Handle --today shortcut
-  if [[ -n "$today" ]]; then
-    local today_date
-    today_date=$(date +%Y-%m-%d)
-    add_param "startAfter" "${today_date}T00:00:00Z"
-    add_param "startBefore" "${today_date}T23:59:59Z"
-  fi
-
-  # Handle --week shortcut
-  if [[ -n "$week" ]]; then
-    local week_start week_end
-    week_start=$(date +%Y-%m-%d)
-    week_end=$(date -v+7d +%Y-%m-%d 2>/dev/null || date -d "+7 days" +%Y-%m-%d 2>/dev/null || date +%Y-%m-%d)
-    add_param "startAfter" "${week_start}T00:00:00Z"
-    add_param "startBefore" "${week_end}T23:59:59Z"
-  fi
 
   echo "$query"
 }
 
 list_meetings() {
   local query
-  query=$(build_query_string "$@")
+  query=$(build_query_string "$@") || return $?
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Listing meetings from ${BASE_URL}" >&2
   synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/meetings${query}" | jq .
 }
 
 list_events() {
   local start_dt="" end_dt="" include_cancelled="" resource_ids=""
-  local use_today="" use_date=""
+  local use_today="" use_date="" timezone="${SYNATRA_TIMEZONE:-}"
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
+      --timezone) timezone="$2"; shift 2 ;;
       --today) use_today="1"; shift ;;
       --date) use_date="$2"; shift 2 ;;
       --start) start_dt="$2"; shift 2 ;;
@@ -435,20 +418,15 @@ list_events() {
     esac
   done
 
-  if [[ -n "$use_today" ]]; then
-    local today_date
-    today_date=$(date +%Y-%m-%d)
-    start_dt="${today_date}T00:00:00Z"
-    end_dt="${today_date}T23:59:59Z"
-  elif [[ -n "$use_date" ]]; then
-    start_dt="${use_date}T00:00:00Z"
-    end_dt="${use_date}T23:59:59Z"
-  elif [[ -z "$start_dt" ]]; then
-    # Default to today
-    local today_date
-    today_date=$(date +%Y-%m-%d)
-    start_dt="${today_date}T00:00:00Z"
-    end_dt="${today_date}T23:59:59Z"
+  if [[ -n "$use_today$use_date" || -z "$start_dt" ]]; then
+    if [[ -z "$timezone" ]]; then
+      echo 'TIMEZONE_REQUIRED: pass --timezone <workspace/user IANA zone> or SYNATRA_TIMEZONE. Do not assume the host timezone.' >&2
+      return 2
+    fi
+    local range
+    range=$(_synatra_cli_exec date-range --date "${use_date:-today}" --timezone "$timezone" --json) || return $?
+    start_dt=$(printf '%s' "$range" | jq -er '.data.start')
+    end_dt=$(printf '%s' "$range" | jq -er '.data.endExclusive')
   fi
 
   local query="?startDateTime=$(printf '%s' "$start_dt" | jq -sRr @uri)"
@@ -482,8 +460,8 @@ list_events() {
       subject: (.subject // "(No subject)"),
       resourceId: .resourceId,
       calendarId: .calendarId,
-      start: (.startDateTime / 1000 | strftime("%H:%M")),
-      end: (.endDateTime / 1000 | strftime("%H:%M")),
+      startDateTime: .startDateTime,
+      endDateTime: .endDateTime,
       allDay: .isAllDay,
       cancelled: .isCancelled,
       online: .isOnlineMeeting,
@@ -695,8 +673,8 @@ get_upcoming() {
         type: "calendar",
         id: .id,
         subject: (.subject // "(No subject)"),
-        start: (.startDateTime / 1000 | strftime("%H:%M")),
-        end: (.endDateTime / 1000 | strftime("%H:%M")),
+        startDateTime: .startDateTime,
+        endDateTime: .endDateTime,
         online: .isOnlineMeeting,
         joinUrl: .onlineMeetingJoinUrl,
         provider: .provider

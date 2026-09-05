@@ -3,6 +3,7 @@ set -euo pipefail
 
 shared_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 distribution_root="$(cd "${shared_dir}/../.." && pwd -P)"
+export SYNATRA_CLI_LAUNCHER="${shared_dir}/synatra-cli.sh"
 
 if [[ -n "${SYNATRA_CLI_BIN:-}" && -x "${SYNATRA_CLI_BIN}" ]]; then
   exec "${SYNATRA_CLI_BIN}" "$@"

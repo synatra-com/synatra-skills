@@ -1,6 +1,6 @@
 ---
 name: synatra-meetings
-description: "Read and manage Synatra CRM meetings, including AI-recorder transcripts, and act on the open loops they produce. Use when a user wants to record a meeting, attach a transcript, list CRM meetings, or promote, resolve, snooze, or dismiss loops derived from a meeting."
+description: "Find meeting transcripts, review what was agreed, and act on meeting open loops in Synatra. Use for CRM meeting records and AI-recorder transcripts; use synatra-calendar for diary events."
 metadata:
   {
     "openclaw":
@@ -28,13 +28,37 @@ metadata:
 <!-- synatra-capability-source -->
 At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
 
-Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
 Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-meetings --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
 This skill manages **CRM meetings** CRM meeting records — the records that capture the business significance of a conversation: subject, transcript, action items emitted by AI recorders, CRM links to contacts/companies/deals/projects, outcome, and the open loops detected from the transcript.
+
+## Find a transcript and follow through
+
+1. Resolve an exact meeting ID or supplied Synatra URL first. Use the selected
+   meeting get operation, then transcript get; do not search another workspace.
+2. Without an ID, list by a supported indexed CRM filter and follow the signed
+   continuation cursor. Search/date/outcome filters are currently unavailable on
+   meetings.list; the helper rejects them instead of silently widening results.
+For subject/date/outcome filtering, use the bounded read workflow:
+
+```bash
+"$SYNATRA_CLI" workflow meeting-search --env "$SYNATRA_WORKSPACE" --input '{"text":"renewal","maxPages":5}' --json
+```
+
+It reads canonical pages and reports coverage explicitly. Reuse the same filters
+and returned continuation to continue; an incomplete scan never proves absence.
+Optional start/end must be full ISO datetimes (end exclusive); use date-range with
+the user timezone to derive relative dates. `filter` accepts the existing indexed
+CRM selectors. Text matches subjects, not full transcript contents.
+
+3. Read the transcript and its loops. Distinguish transcript evidence from an
+   agreed task. Promote only the specific authorized loop, then check its receipt.
+4. Save a requested summary with synatra-notebook; load that skill only for the
+   save step. Use synatra-tasks only for tasks not derived from an existing loop.
 
 ## CRM meetings vs calendar events
 

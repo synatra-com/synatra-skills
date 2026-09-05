@@ -279,6 +279,11 @@ list_meetings() {
     esac
   done
 
+  if [[ -n "$outcome$start_after$start_before$search" ]]; then
+    echo 'UNSUPPORTED_MEETING_FILTER: meetings.list supports one indexed status/entity/owner filter or a pipeline-stage pair. Use list with those filters and follow nextCursor; get/transcript accepts an exact meeting ID. For calendar dates use synatra-calendar.sh events --start <ISO-datetime> --end <ISO-datetime>. No broader request was sent.' >&2
+    return 2
+  fi
+
   query=$(append_query_param "$query" "status" "$status")
   query=$(append_query_param "$query" "outcome" "$outcome")
   query=$(append_query_param "$query" "contactId" "$contact")

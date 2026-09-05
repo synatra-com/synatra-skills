@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+0cbfe191aa18"
+    "version": "1.0.0+ec5ee5515d1b"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -93602,6 +93602,9 @@
                             "canAcceptProposal": {
                               "type": "boolean"
                             },
+                            "canArchive": {
+                              "type": "boolean"
+                            },
                             "canDefer": {
                               "type": "boolean"
                             },
@@ -155038,7 +155041,7 @@
       "name": "synatra-calls"
     },
     {
-      "description": "Canonical Synatra operation, permission, credential-policy, transport-availability, and skill-ownership discovery.",
+      "description": "Canonical Synatra operation, permission, credential-policy, transport-availability, and skill-ownership discovery; shared preflight includes automatic protected Linux credential loading, doctor, exact URL targeting, shared recovery and task-state guidance.",
       "name": "synatra-capabilities"
     },
     {
@@ -155280,5 +155283,5 @@
   "x-synatra-http-endpoint-count": 310,
   "x-synatra-logical-operation-count": 377,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-0cbfe191aa18c839"
+  "x-synatra-registry-version": "synatra-capabilities-v1-ec5ee5515d1bcb5d"
 }

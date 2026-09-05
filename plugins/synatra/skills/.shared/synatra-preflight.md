@@ -21,9 +21,40 @@ done
 test -n "${SYNATRA_CLI:-}" || { echo "Synatra CLI launcher not found" >&2; exit 127; }
 ```
 
+## Credentials and diagnostics
+
+On macOS use the native Keychain; Windows uses its native store. On Linux the
+CLI uses the calling process's complete Synatra key/binding triple first. If the
+process has no key, it reads only `SYNATRA_PERSONAL_KEY`,
+`SYNATRA_PERSONAL_KEY_BASE_URL` and `SYNATRA_PERSONAL_KEY_PROFILE` as dotenv data
+from `SYNATRA_CREDENTIAL_ENV_FILE`, defaulting to `~/.env`. The file must be owned
+by this user, regular, not a symlink, private (0600 or stricter), and at most
+64 KiB. Other variables are never exported. Do not source the file or print it.
+A process key is never combined with bindings from another source.
+
+For access trouble run one diagnostic:
+
+```bash
+"$SYNATRA_CLI" doctor --env "$SYNATRA_WORKSPACE" --json
+```
+
+Add `--operation <key>` to check current permission availability; this does not
+prove item eligibility. `--offline` checks local routing and credentials only.
+The result names the binary, launcher, provider, completed checks and exact
+failure. Linux credential storage is read-only: `auth login` cannot repair it.
+Correct the configured source's binding only after verifying the intended host.
+A long-running service with an explicit process key retains that override until
+its environment is updated; a new CLI invocation reads a configured file afresh.
+Environment slots remain `production`, `staging`, `development`, shared across
+workspaces. Do not create a slot named after a workspace or agent.
+
+For failures, load `synatra-recovery.md` beside this preflight. For writes or
+resuming interrupted work, load `synatra-task-state.md` beside this preflight.
+Old stored setup notes are advice, not authoritative runtime configuration.
+
 ## Discover authoritative grants
 
-Set `SYNATRA_WORKSPACE` to the intended local routing alias. Select exactly one API route: use `--route production` for the canonical production API, or `--base-url <url>` for a non-production API. Add `--credential-profile <profile>` when a stored credential's profile differs from the routing alias.
+Set `SYNATRA_WORKSPACE` to the intended local routing alias. Select exactly one API route: use `--route production` for the canonical production API, or `--base-url <url>` for a non-production API. Credential slots are per environment (`production`, `staging`, `development`), shared across workspaces. The legacy option name `--credential-profile` selects that slot; it does not mean a separate credential per workspace. New aliases using `--route production` default to `production`; existing aliases retain their saved binding until explicitly migrated. Do not invent slots named after tenants or agents.
 
 ```bash
 "$SYNATRA_CLI" workspace discover \
@@ -54,7 +85,7 @@ select it with `workspace use` before making operation requests.
 
 After selecting the workspace, run the owning skill's documented `capabilities list --available --env "$SYNATRA_WORKSPACE" --skill <skill> --json` command. This queries the live API for the deployed registry version and current effective permissions; workspace-token metadata is only a cache.
 
-When the response contains an `agentContext` notice with code `SYNATRA_SKILLS_UPDATE_CHECK_RECOMMENDED`, continue the current task. Tell the user that the installed and server Synatra skills catalogs differ and ask whether they want you to check for and apply an update; do not block the task while waiting for that choice. A fingerprint mismatch alone cannot establish whether the client or server is newer. Stop only on `CAPABILITY_REGISTRY_VERSION_MISSING`, `API_PROTOCOL_VERSION_MISSING`, or `API_PROTOCOL_VERSION_MISMATCH`; those indicate missing compatibility metadata or an incompatible wire protocol.
+When the response contains an `agentContext` notice with code `SYNATRA_SKILLS_UPDATE_CHECK_RECOMMENDED`, continue the current task. Tell the user once that the installed and server catalogs differ. If updates are already authorized, check within that authorization; do not repeat the approval question. Otherwise ask whether they want an update check; do not block the task while awaiting their preference. A known locally validated, undeployed contract change can explain the difference; do not repeatedly reinstall the same build to chase it. A fingerprint mismatch alone cannot establish whether the client or server is newer. Stop only on `CAPABILITY_REGISTRY_VERSION_MISSING`, `API_PROTOCOL_VERSION_MISSING`, or `API_PROTOCOL_VERSION_MISMATCH`; those indicate missing compatibility metadata or an incompatible wire protocol.
 
 The notice's `details` carry the recovery path — use them instead of guessing:
 
@@ -63,3 +94,21 @@ The notice's `details` carry the recovery path — use them instead of guessing:
 - `liveContractCommand` — returns the server's live contract for one operation. The server catalog is authoritative: if a request is rejected with `VALIDATION_ERROR`, run this for the failing operation and trust its contract (including `*Decoded` schemas) over the bundled skill reference. `VALIDATION_ERROR` details also include field-level `issues` naming the failing field and constraint — prefer correcting from those before re-fetching contracts.
 
 Normal `synatra request` and `request-path` results also inject the same non-blocking `agentContext` notice when the canonical response reports a different server catalog.
+
+## Construct and verify one operation
+
+Default to `request --env <alias> --operation <key> --input '<flat-json>' --json`.
+For input help use `capabilities explain <key> --input-only --json`; load the full
+contract only for response details or a mismatch. `request --dry-run` uses the
+generated canonical serializer to check a prepared input locally, without a
+credential or network request. Compatibility shell helpers are convenience
+wrappers; do not guess HTTP paths or manually duplicate wire-field mappings.
+
+The CLI v1 envelope is `{version, command, ok, data}` on command success; parser
+and local failures use `{version, command, ok:false, error}`. A request's data
+contains the HTTP status, operationKey, runId and body. Check outer ok before
+reading body.data; preserve body.error when present. Domain workflows validate
+this envelope before using items and expose complete/continuation coverage.
+
+Capability lists omit full schemas and permission inventories by default. Use
+`capabilities list --full` only for a diagnostic that needs those details.

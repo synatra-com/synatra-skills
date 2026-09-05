@@ -1,6 +1,6 @@
 ---
 name: synatra-notebook
-description: "Read and manage Synatra Notebook items through the dedicated Synatra CLI-backed API surface. Use when a user wants to list or inspect Notebook items, read or update markdown, create standalone or nested pages, move pages between parents or the root, create resumable child-page batches, or link a Notebook item to a contact, company, deal, or lead. Supports --env WORKSPACE to target a specific workspace."
+description: "Save to my notebook, find my notes, read a Synatra notebook link, or update a saved page. Use for durable documents and nested pages; use synatra-capture for shared assistant learning."
 metadata:
   {
     "openclaw":
@@ -28,7 +28,7 @@ metadata:
 <!-- synatra-capability-source -->
 At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
 
-Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
 Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-notebook --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
 

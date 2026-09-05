@@ -1,6 +1,6 @@
 ---
 name: synatra-capture
-description: "Save and retrieve durable Synatra assistant context captures. Use when an agent learns a durable decision, correction, preference, implementation note, unresolved follow-up, or session summary that should be available to Codex, Claude Code, OpenClaw, and future MCP clients."
+description: "Remember a durable correction, decision, or shared assistant learning in Synatra. Use for context captures; use synatra-notebook for a user-facing saved document."
 metadata:
   {
     "openclaw":
@@ -28,7 +28,7 @@ metadata:
 <!-- synatra-capability-source -->
 At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
 
-Before any write or delete, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
 Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-capture --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
 
@@ -87,8 +87,9 @@ top-level flags. The id is at **`data.capture.captureId`** (and the equal `.id`)
 
 **Never blind-retry a create because you "couldn't parse the response."** Dedup is
 by normalized content, so any change in wording (even whitespace) creates a NEW row,
-and **this tool has no delete/supersede** — duplicates are permanent without a manual
-Convex dashboard edit. If a create's result is unclear, run `list --type <t>` or
+and changing content can create another row. The supported `delete` operation
+soft-deletes a capture with the required permission and authorization; it does
+not provide a general supersession operation. If a create's result is unclear, run `list --type <t>` or
 `get <captureId>` to confirm before re-sending. The helper now prints a parsed
 `✓ capture <id> created (… deduped=…)` line to stderr precisely so success is not
 mistaken for failure.
