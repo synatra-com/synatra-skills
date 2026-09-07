@@ -6,31 +6,52 @@ const SKILL_PATH = path.resolve(__dirname, "../SKILL.md");
 const skill = fs.readFileSync(SKILL_PATH, "utf8");
 
 describe("synatra-orders scope contract", () => {
-  it("covers both order and invoice reads plus draft line editing", () => {
+  it("covers order and invoice list/read/create plus draft line editing and reordering", () => {
     for (const operation of [
+      "orders.list",
+      "orders.create",
       "orders.get",
       "orders.line_items.create",
       "orders.line_items.update",
       "orders.line_items.delete",
+      "orders.line_items.reorder",
+      "invoices.list",
+      "invoices.create",
       "invoices.get",
       "invoices.line_items.create",
       "invoices.line_items.update",
       "invoices.line_items.delete",
+      "invoices.line_items.reorder",
     ]) expect(skill).toContain(operation);
   });
 
-  it("refuses to claim record creation or lifecycle authority it does not have", () => {
-    expect(skill).toMatch(/does \*\*not\*\* create an order or an invoice/i);
-    expect(skill).toMatch(/minted by deal or quote conversion and by ERP sync/i);
-    expect(skill).toMatch(/does \*\*not\*\* change status, send, void, record a payment, reorder lines/i);
+  it("refuses to claim lifecycle or provider authority it does not have", () => {
+    expect(skill).toMatch(/does \*\*not\*\* change status, send, void, record a payment, or push anything to Xero/i);
     expect(skill).toMatch(/say so plainly instead of approximating it with a line edit/i);
+    expect(skill).toMatch(/it never reaches a provider/i);
+    expect(skill).toMatch(/A created record is always a \*\*draft\*\*/i);
   });
 
-  it("has no list operation and says how to resolve an ID instead", () => {
-    expect(skill).toMatch(/There is no list operation for orders or invoices/i);
+  it("says how to resolve an ID and refuses to guess one", () => {
     expect(skill).toContain("synatra-deals");
     expect(skill).toContain("synatra-companies");
-    expect(skill).toMatch(/Do not guess an ID/i);
+    expect(skill).toMatch(/do not guess an ID/i);
+  });
+});
+
+describe("synatra-orders numbering authority", () => {
+  it("states that a workspace- or Xero-owned number cannot be supplied on create", () => {
+    expect(skill).toMatch(/Numbering is the workspace's, not yours/i);
+    expect(skill).toMatch(/\*\*refused with a 400\*\*, not quietly ignored/i);
+    expect(skill).toMatch(/Do not retry with a number/i);
+  });
+
+  it("teaches the three invoiceNumberAuthority cases and forbids inventing a number", () => {
+    expect(skill).toContain("invoiceNumberAuthority");
+    expect(skill).toMatch(/Synatra is allocating it asynchronously/i);
+    expect(skill).toMatch(/Xero owns the sequence and will allocate the number later/i);
+    expect(skill).toMatch(/never present a blank or invented number as the invoice number/i);
+    expect(skill).toMatch(/Never fill in a blank number yourself/i);
   });
 });
 
@@ -48,6 +69,12 @@ describe("synatra-orders server rules", () => {
     expect(skill).toMatch(/Only \*\*quantity\*\* is editable on an existing line/i);
     expect(skill).toMatch(/Unit price, discount, and tax stay as they were snapshotted/i);
     expect(skill).toMatch(/remove it and add a replacement/i);
+  });
+
+  it("states that a reorder is all-or-nothing and moves no money", () => {
+    expect(skill).toMatch(/every active line item id exactly once/i);
+    expect(skill).toMatch(/refused rather than partially applied/i);
+    expect(skill).toMatch(/Reordering moves no money/i);
   });
 
   it("warns that a budget-derived invoice line moves the budget", () => {

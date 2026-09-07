@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+13f947da1c4a"
+    "version": "1.0.0+bd9a9514be07"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -98198,6 +98198,1207 @@
         ]
       }
     },
+    "/api/v1/synatra/invoices": {
+      "get": {
+        "description": "List invoices for the workspace.",
+        "operationId": "invoices.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra companyId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "companyId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:0{0,2}[1-9]|0?[1-9]\\d|100)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra orderId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "orderId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra overdueOnly query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "overdueOnly",
+            "required": false,
+            "schema": {
+              "enum": [
+                "false",
+                "true"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra search query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra status query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "hasMore": {
+                          "type": "boolean"
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "amountOutstanding": {
+                                "type": "number"
+                              },
+                              "amountPaid": {
+                                "type": "number"
+                              },
+                              "companyId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "currency": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "dueDate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "invoiceDate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "invoiceNumber": {
+                                "type": "string"
+                              },
+                              "invoiceStatus": {
+                                "type": "string"
+                              },
+                              "lifecyclePipelineId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lifecycleStageId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "orderId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "ownerId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "paidDate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "referenceNumber": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "territoryId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "total": {
+                                "type": "number"
+                              },
+                              "updatedAt": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "amountOutstanding",
+                              "amountPaid",
+                              "companyId",
+                              "createdAt",
+                              "currency",
+                              "dueDate",
+                              "id",
+                              "invoiceDate",
+                              "invoiceNumber",
+                              "invoiceStatus",
+                              "lifecyclePipelineId",
+                              "lifecycleStageId",
+                              "orderId",
+                              "ownerId",
+                              "paidDate",
+                              "referenceNumber",
+                              "territoryId",
+                              "total",
+                              "updatedAt"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "nextCursor": {
+                          "type": "string"
+                        },
+                        "totalCount": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "hasMore",
+                        "items",
+                        "totalCount"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List invoices",
+        "tags": [
+          "synatra-orders"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "invoices.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "invoices.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "invoices.list",
+            "ownerSkill": "synatra-orders",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/invoices",
+            "statusFidelity": "exact",
+            "wireContract": "invoices.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-orders"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "invoices.list",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "invoices.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "companyId": {
+                  "type": "string"
+                },
+                "cursor": {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                "limit": {
+                  "pattern": "^(?:0{0,2}[1-9]|0?[1-9]\\d|100)$",
+                  "type": "string"
+                },
+                "orderId": {
+                  "type": "string"
+                },
+                "overdueOnly": {
+                  "enum": [
+                    "false",
+                    "true"
+                  ],
+                  "type": "string"
+                },
+                "search": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "companyId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "limit": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "orderId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "overdueOnly": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "search": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "status": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "invoices.list"
+        ]
+      },
+      "post": {
+        "description": "Create a draft invoice header; add its lines with the line-item operation.",
+        "operationId": "invoices.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "companyId": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "currency": {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "dueDate": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "invoiceDate": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "invoiceNumber": {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "orderId": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "ownerId": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "referenceNumber": {
+                    "type": "string"
+                  },
+                  "total": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "currency",
+                  "total"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "amountOutstanding": {
+                          "type": "number"
+                        },
+                        "amountPaid": {
+                          "type": "number"
+                        },
+                        "companyId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "dueDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "invoiceDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "invoiceKind": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "invoiceNumber": {
+                          "type": "string"
+                        },
+                        "invoiceNumberAuthority": {
+                          "enum": [
+                            "synatra",
+                            "xero"
+                          ],
+                          "type": "string"
+                        },
+                        "invoiceStatus": {
+                          "type": "string"
+                        },
+                        "lifecyclePipelineId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lifecycleStageId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lineItems": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "budgetId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "lineNumber": {
+                                "type": "number"
+                              },
+                              "lineTotal": {
+                                "type": "number"
+                              },
+                              "orderLineItemId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "productId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "productName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "quantity": {
+                                "type": "number"
+                              },
+                              "sku": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxRate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxTotal": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unitPrice": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "budgetId",
+                              "description",
+                              "id",
+                              "lineNumber",
+                              "lineTotal",
+                              "orderLineItemId",
+                              "productId",
+                              "productName",
+                              "quantity",
+                              "sku",
+                              "taxRate",
+                              "taxTotal",
+                              "unitPrice"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 200,
+                          "type": "array"
+                        },
+                        "orderId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "ownerId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "paidDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "quoteId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "referenceNumber": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sentAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subTotal": {
+                          "type": "number"
+                        },
+                        "taxTotal": {
+                          "type": "number"
+                        },
+                        "territoryId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "updatedAt": {
+                          "type": "number"
+                        },
+                        "voidedAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "amountOutstanding",
+                        "amountPaid",
+                        "companyId",
+                        "createdAt",
+                        "currency",
+                        "dueDate",
+                        "id",
+                        "invoiceDate",
+                        "invoiceKind",
+                        "invoiceNumber",
+                        "invoiceNumberAuthority",
+                        "invoiceStatus",
+                        "lifecyclePipelineId",
+                        "lifecycleStageId",
+                        "lineItems",
+                        "orderId",
+                        "ownerId",
+                        "paidDate",
+                        "quoteId",
+                        "referenceNumber",
+                        "sentAt",
+                        "subTotal",
+                        "taxTotal",
+                        "territoryId",
+                        "total",
+                        "updatedAt",
+                        "voidedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Create invoice",
+        "tags": [
+          "synatra-orders"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "invoices.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "invoices.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "invoices.create",
+            "ownerSkill": "synatra-orders",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/invoices",
+            "statusFidelity": "exact",
+            "wireContract": "invoices.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-orders"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "invoices.create",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "invoices.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "invoices.create"
+        ]
+      }
+    },
     "/api/v1/synatra/invoices/{invoiceId}": {
       "get": {
         "description": "Read an invoice and its line items.",
@@ -99077,6 +100278,606 @@
         },
         "x-synatra-wire-contracts": [
           "invoices.line_items.create"
+        ]
+      }
+    },
+    "/api/v1/synatra/invoices/{invoiceId}/line-items/reorder": {
+      "post": {
+        "description": "Renumber every line item on a draft invoice into the supplied order.",
+        "operationId": "invoices.line_items.reorder",
+        "parameters": [
+          {
+            "description": "Canonical Synatra invoiceId identifier.",
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "orderedLineItemIds": {
+                    "items": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 200,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "orderedLineItemIds"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "amountOutstanding": {
+                          "type": "number"
+                        },
+                        "amountPaid": {
+                          "type": "number"
+                        },
+                        "companyId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "dueDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "invoiceDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "invoiceKind": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "invoiceNumber": {
+                          "type": "string"
+                        },
+                        "invoiceStatus": {
+                          "type": "string"
+                        },
+                        "lifecyclePipelineId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lifecycleStageId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lineItems": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "budgetId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "lineNumber": {
+                                "type": "number"
+                              },
+                              "lineTotal": {
+                                "type": "number"
+                              },
+                              "orderLineItemId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "productId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "productName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "quantity": {
+                                "type": "number"
+                              },
+                              "sku": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxRate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxTotal": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unitPrice": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "budgetId",
+                              "description",
+                              "id",
+                              "lineNumber",
+                              "lineTotal",
+                              "orderLineItemId",
+                              "productId",
+                              "productName",
+                              "quantity",
+                              "sku",
+                              "taxRate",
+                              "taxTotal",
+                              "unitPrice"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 200,
+                          "type": "array"
+                        },
+                        "orderId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "ownerId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "paidDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "quoteId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "referenceNumber": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sentAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subTotal": {
+                          "type": "number"
+                        },
+                        "taxTotal": {
+                          "type": "number"
+                        },
+                        "territoryId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "updatedAt": {
+                          "type": "number"
+                        },
+                        "voidedAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "amountOutstanding",
+                        "amountPaid",
+                        "companyId",
+                        "createdAt",
+                        "currency",
+                        "dueDate",
+                        "id",
+                        "invoiceDate",
+                        "invoiceKind",
+                        "invoiceNumber",
+                        "invoiceStatus",
+                        "lifecyclePipelineId",
+                        "lifecycleStageId",
+                        "lineItems",
+                        "orderId",
+                        "ownerId",
+                        "paidDate",
+                        "quoteId",
+                        "referenceNumber",
+                        "sentAt",
+                        "subTotal",
+                        "taxTotal",
+                        "territoryId",
+                        "total",
+                        "updatedAt",
+                        "voidedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Reorder invoice line items",
+        "tags": [
+          "synatra-orders"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "invoices.line_items.reorder",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "invoices.line_items.reorder"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "invoices.line_items.reorder",
+            "ownerSkill": "synatra-orders",
+            "pathParameterAliases": {
+              "invoiceId": "invoiceId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/invoices/:invoiceId/line-items/reorder",
+            "statusFidelity": "exact",
+            "wireContract": "invoices.line_items.reorder"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-orders"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "invoices.line_items.reorder",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "invoices.line_items.reorder",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "invoices.line_items.reorder"
         ]
       }
     },
@@ -111281,6 +113082,26 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "agentJobType": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "agentRoutingAgentId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "approvalConfig": {
                     "additionalProperties": false,
                     "properties": {
@@ -111340,6 +113161,9 @@
                   },
                   "description": {
                     "type": "string"
+                  },
+                  "dispatchesToAgent": {
+                    "type": "boolean"
                   },
                   "isClosed": {
                     "type": "boolean"
@@ -112146,6 +113970,26 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "approvalConfig": {
                         "additionalProperties": false,
                         "properties": {
@@ -112205,6 +114049,9 @@
                       },
                       "description": {
                         "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
                       },
                       "isClosed": {
                         "type": "boolean"
@@ -112240,6 +114087,26 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "approvalConfig": {
                         "additionalProperties": false,
                         "properties": {
@@ -112299,6 +114166,9 @@
                       },
                       "description": {
                         "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
                       },
                       "isClosed": {
                         "type": "boolean"
@@ -112334,6 +114204,26 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "approvalConfig": {
                         "additionalProperties": false,
                         "properties": {
@@ -112393,6 +114283,9 @@
                       },
                       "description": {
                         "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
                       },
                       "isClosed": {
                         "type": "boolean"
@@ -112428,6 +114321,26 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "approvalConfig": {
                         "additionalProperties": false,
                         "properties": {
@@ -112487,6 +114400,9 @@
                       },
                       "description": {
                         "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
                       },
                       "isClosed": {
                         "type": "boolean"
@@ -112522,6 +114438,26 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "approvalConfig": {
                         "additionalProperties": false,
                         "properties": {
@@ -112581,6 +114517,9 @@
                       },
                       "description": {
                         "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
                       },
                       "isClosed": {
                         "type": "boolean"
@@ -112616,6 +114555,26 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "approvalConfig": {
                         "additionalProperties": false,
                         "properties": {
@@ -112675,6 +114634,9 @@
                       },
                       "description": {
                         "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
                       },
                       "isClosed": {
                         "type": "boolean"
@@ -112710,6 +114672,26 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "approvalConfig": {
                         "additionalProperties": false,
                         "properties": {
@@ -112769,6 +114751,9 @@
                       },
                       "description": {
                         "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
                       },
                       "isClosed": {
                         "type": "boolean"
@@ -112804,6 +114789,26 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "approvalConfig": {
                         "additionalProperties": false,
                         "properties": {
@@ -112863,6 +114868,9 @@
                       },
                       "description": {
                         "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
                       },
                       "isClosed": {
                         "type": "boolean"
@@ -112898,6 +114906,26 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "approvalConfig": {
                         "additionalProperties": false,
                         "properties": {
@@ -112958,6 +114986,9 @@
                       "description": {
                         "type": "string"
                       },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
+                      },
                       "isClosed": {
                         "type": "boolean"
                       },
@@ -112986,6 +115017,357 @@
                     },
                     "required": [
                       "approvalConfig"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "approvalConfig": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoAdvanceOnApproval": {
+                            "type": "boolean"
+                          },
+                          "checklist": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "description": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "type": "object"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          },
+                          "layer": {
+                            "enum": [
+                              "both",
+                              "client",
+                              "internal"
+                            ],
+                            "type": "string"
+                          },
+                          "rejectionTargetStageId": {
+                            "type": "string"
+                          },
+                          "requiredApprovers": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "autoAdvanceOnApproval",
+                          "layer"
+                        ],
+                        "type": "object"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
+                      },
+                      "isClosed": {
+                        "type": "boolean"
+                      },
+                      "isWon": {
+                        "type": "boolean"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "probability": {
+                        "type": "number"
+                      },
+                      "reservesStock": {
+                        "type": "boolean"
+                      },
+                      "unleashedOrderStatus": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "dispatchesToAgent"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "approvalConfig": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoAdvanceOnApproval": {
+                            "type": "boolean"
+                          },
+                          "checklist": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "description": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "type": "object"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          },
+                          "layer": {
+                            "enum": [
+                              "both",
+                              "client",
+                              "internal"
+                            ],
+                            "type": "string"
+                          },
+                          "rejectionTargetStageId": {
+                            "type": "string"
+                          },
+                          "requiredApprovers": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "autoAdvanceOnApproval",
+                          "layer"
+                        ],
+                        "type": "object"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
+                      },
+                      "isClosed": {
+                        "type": "boolean"
+                      },
+                      "isWon": {
+                        "type": "boolean"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "probability": {
+                        "type": "number"
+                      },
+                      "reservesStock": {
+                        "type": "boolean"
+                      },
+                      "unleashedOrderStatus": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "agentJobType"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "approvalConfig": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoAdvanceOnApproval": {
+                            "type": "boolean"
+                          },
+                          "checklist": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "description": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "type": "object"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          },
+                          "layer": {
+                            "enum": [
+                              "both",
+                              "client",
+                              "internal"
+                            ],
+                            "type": "string"
+                          },
+                          "rejectionTargetStageId": {
+                            "type": "string"
+                          },
+                          "requiredApprovers": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "autoAdvanceOnApproval",
+                          "layer"
+                        ],
+                        "type": "object"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
+                      },
+                      "isClosed": {
+                        "type": "boolean"
+                      },
+                      "isWon": {
+                        "type": "boolean"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "probability": {
+                        "type": "number"
+                      },
+                      "reservesStock": {
+                        "type": "boolean"
+                      },
+                      "unleashedOrderStatus": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "agentRoutingAgentId"
                     ],
                     "type": "object"
                   }
@@ -129449,6 +131831,1424 @@
         ]
       }
     },
+    "/api/v1/synatra/orders": {
+      "get": {
+        "description": "List sales orders for the workspace.",
+        "operationId": "orders.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra companyId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "companyId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra contactId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "contactId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra dealId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "dealId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:0{0,2}[1-9]|0?[1-9]\\d|100)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra search query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra status query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "hasMore": {
+                          "type": "boolean"
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "comments": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "companyId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "completedDate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "contactId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "currency": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "dealId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "lifecyclePipelineId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lifecycleStageId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "orderDate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "orderNumber": {
+                                "type": "string"
+                              },
+                              "orderStatus": {
+                                "type": "string"
+                              },
+                              "ownerId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "referenceNumber": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "requiredDate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "teamId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "territoryId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "total": {
+                                "type": "number"
+                              },
+                              "updatedAt": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "comments",
+                              "companyId",
+                              "completedDate",
+                              "contactId",
+                              "createdAt",
+                              "currency",
+                              "dealId",
+                              "id",
+                              "lifecyclePipelineId",
+                              "lifecycleStageId",
+                              "orderDate",
+                              "orderNumber",
+                              "orderStatus",
+                              "ownerId",
+                              "referenceNumber",
+                              "requiredDate",
+                              "teamId",
+                              "territoryId",
+                              "total",
+                              "updatedAt"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "nextCursor": {
+                          "type": "string"
+                        },
+                        "totalCount": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "hasMore",
+                        "items",
+                        "totalCount"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List orders",
+        "tags": [
+          "synatra-orders"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:orders:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "orders.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "orders.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "orders.list",
+            "ownerSkill": "synatra-orders",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:orders:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:orders:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/orders",
+            "statusFidelity": "exact",
+            "wireContract": "orders.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-orders"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "orders.list",
+            "requirement": {
+              "allOf": [
+                "synatra:orders:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "orders.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "companyId": {
+                  "type": "string"
+                },
+                "contactId": {
+                  "type": "string"
+                },
+                "cursor": {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                "dealId": {
+                  "type": "string"
+                },
+                "limit": {
+                  "pattern": "^(?:0{0,2}[1-9]|0?[1-9]\\d|100)$",
+                  "type": "string"
+                },
+                "search": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "companyId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "contactId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "dealId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "limit": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "search": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "status": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:orders:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "orders.list"
+        ]
+      },
+      "post": {
+        "description": "Create a draft sales order, optionally with its line items.",
+        "operationId": "orders.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "comments": {
+                        "type": "string"
+                      },
+                      "companyId": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "contactId": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "currency": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "dealId": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "lineItems": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "description": {
+                              "type": "string"
+                            },
+                            "discount": {
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "discountType": {
+                              "enum": [
+                                "fixed",
+                                "percent"
+                              ],
+                              "type": "string"
+                            },
+                            "productId": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            },
+                            "taxProfileId": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "taxRate": {
+                              "maximum": 100,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "unitPrice": {
+                              "minimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 200,
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "orderDate": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "orderNumber": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "ownerId": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "referenceNumber": {
+                        "type": "string"
+                      },
+                      "requiredDate": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "total": {
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "currency",
+                      "lineItems"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "comments": {
+                        "type": "string"
+                      },
+                      "companyId": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "contactId": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "currency": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "dealId": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "lineItems": {
+                        "not": {}
+                      },
+                      "orderDate": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "orderNumber": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "ownerId": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "referenceNumber": {
+                        "type": "string"
+                      },
+                      "requiredDate": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "total": {
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "currency",
+                      "total"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "amountPaid": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "amountRefunded": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "cancelledAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "comments": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "companyId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "completedDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "confirmedAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "contactId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "dealId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "discountTotal": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "fulfillmentStatus": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "lifecyclePipelineId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lifecycleStageId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lineItems": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "discount": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "discountType": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "fulfilledQty": {
+                                "type": "number"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "invoicedQty": {
+                                "type": "number"
+                              },
+                              "lineNumber": {
+                                "type": "number"
+                              },
+                              "lineTotal": {
+                                "type": "number"
+                              },
+                              "productId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "productName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "quantity": {
+                                "type": "number"
+                              },
+                              "sku": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxRate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxTotal": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unitPrice": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "description",
+                              "discount",
+                              "discountType",
+                              "fulfilledQty",
+                              "id",
+                              "invoicedQty",
+                              "lineNumber",
+                              "lineTotal",
+                              "productId",
+                              "productName",
+                              "quantity",
+                              "sku",
+                              "taxRate",
+                              "taxTotal",
+                              "unitPrice"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 200,
+                          "type": "array"
+                        },
+                        "orderDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "orderNumber": {
+                          "type": "string"
+                        },
+                        "orderStatus": {
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "paymentStatus": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "quoteId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "referenceNumber": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "requiredDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shippingTotal": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subTotal": {
+                          "type": "number"
+                        },
+                        "taxTotal": {
+                          "type": "number"
+                        },
+                        "teamId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "territoryId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "updatedAt": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "amountPaid",
+                        "amountRefunded",
+                        "cancelledAt",
+                        "comments",
+                        "companyId",
+                        "completedDate",
+                        "confirmedAt",
+                        "contactId",
+                        "createdAt",
+                        "currency",
+                        "dealId",
+                        "discountTotal",
+                        "fulfillmentStatus",
+                        "id",
+                        "lifecyclePipelineId",
+                        "lifecycleStageId",
+                        "lineItems",
+                        "orderDate",
+                        "orderNumber",
+                        "orderStatus",
+                        "ownerId",
+                        "paymentStatus",
+                        "quoteId",
+                        "referenceNumber",
+                        "requiredDate",
+                        "shippingTotal",
+                        "subTotal",
+                        "taxTotal",
+                        "teamId",
+                        "territoryId",
+                        "total",
+                        "updatedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Create order",
+        "tags": [
+          "synatra-orders"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:orders:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "orders.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "orders.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "orders.create",
+            "ownerSkill": "synatra-orders",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:orders:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:orders:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/orders",
+            "statusFidelity": "exact",
+            "wireContract": "orders.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-orders"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "orders.create",
+            "requirement": {
+              "allOf": [
+                "synatra:orders:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "orders.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:orders:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "orders.create"
+        ]
+      }
+    },
     "/api/v1/synatra/orders/{orderId}": {
       "get": {
         "description": "Read a sales order and its line items.",
@@ -130427,6 +134227,694 @@
         },
         "x-synatra-wire-contracts": [
           "orders.line_items.create"
+        ]
+      }
+    },
+    "/api/v1/synatra/orders/{orderId}/line-items/reorder": {
+      "post": {
+        "description": "Renumber every line item on a draft sales order into the supplied order.",
+        "operationId": "orders.line_items.reorder",
+        "parameters": [
+          {
+            "description": "Canonical Synatra orderId identifier.",
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "orderedLineItemIds": {
+                    "items": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 200,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "orderedLineItemIds"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "amountPaid": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "amountRefunded": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "cancelledAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "comments": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "companyId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "completedDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "confirmedAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "contactId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "dealId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "discountTotal": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "fulfillmentStatus": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "lifecyclePipelineId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lifecycleStageId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lineItems": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "discount": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "discountType": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "fulfilledQty": {
+                                "type": "number"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "invoicedQty": {
+                                "type": "number"
+                              },
+                              "lineNumber": {
+                                "type": "number"
+                              },
+                              "lineTotal": {
+                                "type": "number"
+                              },
+                              "productId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "productName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "quantity": {
+                                "type": "number"
+                              },
+                              "sku": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxRate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxTotal": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unitPrice": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "description",
+                              "discount",
+                              "discountType",
+                              "fulfilledQty",
+                              "id",
+                              "invoicedQty",
+                              "lineNumber",
+                              "lineTotal",
+                              "productId",
+                              "productName",
+                              "quantity",
+                              "sku",
+                              "taxRate",
+                              "taxTotal",
+                              "unitPrice"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 200,
+                          "type": "array"
+                        },
+                        "orderDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "orderNumber": {
+                          "type": "string"
+                        },
+                        "orderStatus": {
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "paymentStatus": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "quoteId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "referenceNumber": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "requiredDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shippingTotal": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subTotal": {
+                          "type": "number"
+                        },
+                        "taxTotal": {
+                          "type": "number"
+                        },
+                        "teamId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "territoryId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "updatedAt": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "amountPaid",
+                        "amountRefunded",
+                        "cancelledAt",
+                        "comments",
+                        "companyId",
+                        "completedDate",
+                        "confirmedAt",
+                        "contactId",
+                        "createdAt",
+                        "currency",
+                        "dealId",
+                        "discountTotal",
+                        "fulfillmentStatus",
+                        "id",
+                        "lifecyclePipelineId",
+                        "lifecycleStageId",
+                        "lineItems",
+                        "orderDate",
+                        "orderNumber",
+                        "orderStatus",
+                        "ownerId",
+                        "paymentStatus",
+                        "quoteId",
+                        "referenceNumber",
+                        "requiredDate",
+                        "shippingTotal",
+                        "subTotal",
+                        "taxTotal",
+                        "teamId",
+                        "territoryId",
+                        "total",
+                        "updatedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Reorder order line items",
+        "tags": [
+          "synatra-orders"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:orders:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "orders.line_items.reorder",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "orders.line_items.reorder"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "orders.line_items.reorder",
+            "ownerSkill": "synatra-orders",
+            "pathParameterAliases": {
+              "orderId": "orderId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:orders:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:orders:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/orders/:orderId/line-items/reorder",
+            "statusFidelity": "exact",
+            "wireContract": "orders.line_items.reorder"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-orders"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "orders.line_items.reorder",
+            "requirement": {
+              "allOf": [
+                "synatra:orders:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "orders.line_items.reorder",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:orders:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "orders.line_items.reorder"
         ]
       }
     },
@@ -153164,6 +157652,48 @@
                             },
                             "width": {
                               "type": "number"
+                            },
+                            "youtubeThumbnail": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "blobPath": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                },
+                                "filename": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                },
+                                "mimeType": {
+                                  "enum": [
+                                    "image/jpeg",
+                                    "image/png"
+                                  ],
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 2097152,
+                                  "type": "number"
+                                },
+                                "storageContainer": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "maxLength": 8192,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "blobPath",
+                                "filename",
+                                "mimeType",
+                                "size",
+                                "storageContainer",
+                                "url"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -153178,6 +157708,121 @@
                         },
                         "maxItems": 20,
                         "type": "array"
+                      },
+                      "platformSettings": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "tiktok": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "allowComment": {
+                                "type": "boolean"
+                              },
+                              "allowDuet": {
+                                "type": "boolean"
+                              },
+                              "allowStitch": {
+                                "type": "boolean"
+                              },
+                              "brandPartnerPromote": {
+                                "type": "boolean"
+                              },
+                              "commercialContentType": {
+                                "enum": [
+                                  "brand_content",
+                                  "brand_organic",
+                                  "none"
+                                ],
+                                "type": "string"
+                              },
+                              "consentContentDigest": {
+                                "pattern": "^[a-f0-9]{64}$",
+                                "type": "string"
+                              },
+                              "contentPreviewConfirmed": {
+                                "type": "boolean"
+                              },
+                              "expressConsentGiven": {
+                                "type": "boolean"
+                              },
+                              "isBrandOrganicPost": {
+                                "type": "boolean"
+                              },
+                              "privacyLevel": {
+                                "maxLength": 100,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "videoMadeWithAi": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "allowComment",
+                              "allowDuet",
+                              "allowStitch",
+                              "commercialContentType",
+                              "contentPreviewConfirmed",
+                              "expressConsentGiven",
+                              "privacyLevel"
+                            ],
+                            "type": "object"
+                          },
+                          "twitter": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "replies": {
+                                "items": {
+                                  "maxLength": 4000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 24,
+                                "type": "array"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "youtube": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "categoryId": {
+                                "pattern": "^\\d{1,3}$",
+                                "type": "string"
+                              },
+                              "choicesConfirmed": {
+                                "type": "boolean"
+                              },
+                              "containsSyntheticMedia": {
+                                "type": "boolean"
+                              },
+                              "madeForKids": {
+                                "type": "boolean"
+                              },
+                              "title": {
+                                "maxLength": 100,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "visibility": {
+                                "enum": [
+                                  "private",
+                                  "public",
+                                  "unlisted"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "containsSyntheticMedia",
+                              "madeForKids",
+                              "title",
+                              "visibility"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
                       },
                       "text": {
                         "maxLength": 64000,
@@ -153606,6 +158251,48 @@
                             },
                             "width": {
                               "type": "number"
+                            },
+                            "youtubeThumbnail": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "blobPath": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                },
+                                "filename": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                },
+                                "mimeType": {
+                                  "enum": [
+                                    "image/jpeg",
+                                    "image/png"
+                                  ],
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 2097152,
+                                  "type": "number"
+                                },
+                                "storageContainer": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "maxLength": 8192,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "blobPath",
+                                "filename",
+                                "mimeType",
+                                "size",
+                                "storageContainer",
+                                "url"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -153620,6 +158307,121 @@
                         },
                         "maxItems": 20,
                         "type": "array"
+                      },
+                      "platformSettings": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "tiktok": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "allowComment": {
+                                "type": "boolean"
+                              },
+                              "allowDuet": {
+                                "type": "boolean"
+                              },
+                              "allowStitch": {
+                                "type": "boolean"
+                              },
+                              "brandPartnerPromote": {
+                                "type": "boolean"
+                              },
+                              "commercialContentType": {
+                                "enum": [
+                                  "brand_content",
+                                  "brand_organic",
+                                  "none"
+                                ],
+                                "type": "string"
+                              },
+                              "consentContentDigest": {
+                                "pattern": "^[a-f0-9]{64}$",
+                                "type": "string"
+                              },
+                              "contentPreviewConfirmed": {
+                                "type": "boolean"
+                              },
+                              "expressConsentGiven": {
+                                "type": "boolean"
+                              },
+                              "isBrandOrganicPost": {
+                                "type": "boolean"
+                              },
+                              "privacyLevel": {
+                                "maxLength": 100,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "videoMadeWithAi": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "allowComment",
+                              "allowDuet",
+                              "allowStitch",
+                              "commercialContentType",
+                              "contentPreviewConfirmed",
+                              "expressConsentGiven",
+                              "privacyLevel"
+                            ],
+                            "type": "object"
+                          },
+                          "twitter": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "replies": {
+                                "items": {
+                                  "maxLength": 4000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 24,
+                                "type": "array"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "youtube": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "categoryId": {
+                                "pattern": "^\\d{1,3}$",
+                                "type": "string"
+                              },
+                              "choicesConfirmed": {
+                                "type": "boolean"
+                              },
+                              "containsSyntheticMedia": {
+                                "type": "boolean"
+                              },
+                              "madeForKids": {
+                                "type": "boolean"
+                              },
+                              "title": {
+                                "maxLength": 100,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "visibility": {
+                                "enum": [
+                                  "private",
+                                  "public",
+                                  "unlisted"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "containsSyntheticMedia",
+                              "madeForKids",
+                              "title",
+                              "visibility"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
                       },
                       "text": {
                         "maxLength": 64000,
@@ -154151,6 +158953,121 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "platformSettings": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "tiktok": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "allowComment": {
+                            "type": "boolean"
+                          },
+                          "allowDuet": {
+                            "type": "boolean"
+                          },
+                          "allowStitch": {
+                            "type": "boolean"
+                          },
+                          "brandPartnerPromote": {
+                            "type": "boolean"
+                          },
+                          "commercialContentType": {
+                            "enum": [
+                              "brand_content",
+                              "brand_organic",
+                              "none"
+                            ],
+                            "type": "string"
+                          },
+                          "consentContentDigest": {
+                            "pattern": "^[a-f0-9]{64}$",
+                            "type": "string"
+                          },
+                          "contentPreviewConfirmed": {
+                            "type": "boolean"
+                          },
+                          "expressConsentGiven": {
+                            "type": "boolean"
+                          },
+                          "isBrandOrganicPost": {
+                            "type": "boolean"
+                          },
+                          "privacyLevel": {
+                            "maxLength": 100,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "videoMadeWithAi": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "allowComment",
+                          "allowDuet",
+                          "allowStitch",
+                          "commercialContentType",
+                          "contentPreviewConfirmed",
+                          "expressConsentGiven",
+                          "privacyLevel"
+                        ],
+                        "type": "object"
+                      },
+                      "twitter": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "replies": {
+                            "items": {
+                              "maxLength": 4000,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 24,
+                            "type": "array"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "youtube": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "categoryId": {
+                            "pattern": "^\\d{1,3}$",
+                            "type": "string"
+                          },
+                          "choicesConfirmed": {
+                            "type": "boolean"
+                          },
+                          "containsSyntheticMedia": {
+                            "type": "boolean"
+                          },
+                          "madeForKids": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "maxLength": 100,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "visibility": {
+                            "enum": [
+                              "private",
+                              "public",
+                              "unlisted"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "containsSyntheticMedia",
+                          "madeForKids",
+                          "title",
+                          "visibility"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
                   },
                   "tags": {
                     "items": {
@@ -163817,7 +168734,7 @@
       "name": "synatra-notebook"
     },
     {
-      "description": "Synatra sales order and invoice reads plus draft-only line-item editing through the canonical CLI capability layer, shared across Codex, Claude, and OpenClaw.",
+      "description": "Synatra sales order and invoice list/read, draft creation, and draft-only line-item editing and reordering through the canonical CLI capability layer, shared across Codex, Claude, and OpenClaw.",
       "name": "synatra-orders"
     },
     {
@@ -163825,7 +168742,7 @@
       "name": "synatra-pipelines"
     },
     {
-      "description": "Synatra product catalogue lookup for prices, stock, and availability shared across Codex, Claude, and OpenClaw.",
+      "description": "Synatra product catalogue lookup for prices, stock, and availability, plus catalogue create, update, and delete and custom-field management through the canonical CLI capability layer, shared across Codex, Claude, and OpenClaw.",
       "name": "synatra-products"
     },
     {
@@ -163856,25 +168773,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 34,
-    "canonicalQueryContracts": 98,
-    "canonicalRequestTuples": 394,
+    "canonicalQueryContracts": 100,
+    "canonicalRequestTuples": 400,
     "conservativeRequestBodyContracts": 1,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 31,
-    "exactRequestBodyContracts": 394,
-    "exactRequiredRequestBodyContracts": 187,
-    "exactSuccessStatusContracts": 394,
-    "fieldLevelRequestDtos": 218,
-    "fieldLevelResponseDtos": 360,
-    "liveHttpOperations": 394,
-    "logicalOperations": 395,
-    "noRequestBodyContracts": 170,
+    "exactRequestBodyContracts": 400,
+    "exactRequiredRequestBodyContracts": 191,
+    "exactSuccessStatusContracts": 400,
+    "fieldLevelRequestDtos": 222,
+    "fieldLevelResponseDtos": 366,
+    "liveHttpOperations": 400,
+    "logicalOperations": 401,
+    "noRequestBodyContracts": 172,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 394,
-    "runtimeBoundPhysicalRoutes": 229,
+    "runtimeBoundOperations": 400,
+    "runtimeBoundPhysicalRoutes": 233,
     "schemaFidelity": "mixed",
-    "structuralContracts": 395,
+    "structuralContracts": 401,
     "unknownRequestBodyRequirednessContracts": 7
   },
   "x-synatra-contract-profile-definitions": {
@@ -163995,9 +168912,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 394,
-  "x-synatra-http-endpoint-count": 328,
-  "x-synatra-logical-operation-count": 395,
+  "x-synatra-documented-live-http-operation-count": 400,
+  "x-synatra-http-endpoint-count": 334,
+  "x-synatra-logical-operation-count": 401,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-13f947da1c4a6a0e"
+  "x-synatra-registry-version": "synatra-capabilities-v1-bd9a9514be079a1f"
 }
