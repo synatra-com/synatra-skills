@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+bd9a9514be07"
+    "version": "1.0.0+538a1fcbca60"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -157799,6 +157799,15 @@
                               "madeForKids": {
                                 "type": "boolean"
                               },
+                              "tags": {
+                                "items": {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 500,
+                                "type": "array"
+                              },
                               "title": {
                                 "maxLength": 100,
                                 "minLength": 1,
@@ -158397,6 +158406,15 @@
                               },
                               "madeForKids": {
                                 "type": "boolean"
+                              },
+                              "tags": {
+                                "items": {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 500,
+                                "type": "array"
                               },
                               "title": {
                                 "maxLength": 100,
@@ -159043,6 +159061,15 @@
                           },
                           "madeForKids": {
                             "type": "boolean"
+                          },
+                          "tags": {
+                            "items": {
+                              "maxLength": 100,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 500,
+                            "type": "array"
                           },
                           "title": {
                             "maxLength": 100,
@@ -168916,5 +168943,5 @@
   "x-synatra-http-endpoint-count": 334,
   "x-synatra-logical-operation-count": 401,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-bd9a9514be079a1f"
+  "x-synatra-registry-version": "synatra-capabilities-v1-538a1fcbca602b25"
 }
