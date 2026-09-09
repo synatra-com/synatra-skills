@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+abd9d0b5f294"
+    "version": "1.0.0+73f7eae7b07e"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -101930,6 +101930,610 @@
         ]
       }
     },
+    "/api/v1/synatra/invoices/{invoiceId}/send": {
+      "post": {
+        "description": "Email an invoice to its customer from the workspace's configured mailbox, with a server-rendered PDF attached. Resolves the recipient server-side when none is given.",
+        "operationId": "invoices.send",
+        "parameters": [
+          {
+            "description": "Canonical Synatra invoiceId identifier.",
+            "in": "path",
+            "name": "invoiceId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "contactId": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "recipientEmail": {
+                    "format": "email",
+                    "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requestId"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "amountOutstanding": {
+                          "type": "number"
+                        },
+                        "amountPaid": {
+                          "type": "number"
+                        },
+                        "companyId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "dueDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "invoiceDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "invoiceKind": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "invoiceNumber": {
+                          "type": "string"
+                        },
+                        "invoiceStatus": {
+                          "type": "string"
+                        },
+                        "lifecyclePipelineId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lifecycleStageId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lineItems": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "budgetId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "lineNumber": {
+                                "type": "number"
+                              },
+                              "lineTotal": {
+                                "type": "number"
+                              },
+                              "orderLineItemId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "productId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "productName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "quantity": {
+                                "type": "number"
+                              },
+                              "sku": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxRate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "taxTotal": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unitPrice": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "budgetId",
+                              "description",
+                              "id",
+                              "lineNumber",
+                              "lineTotal",
+                              "orderLineItemId",
+                              "productId",
+                              "productName",
+                              "quantity",
+                              "sku",
+                              "taxRate",
+                              "taxTotal",
+                              "unitPrice"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 200,
+                          "type": "array"
+                        },
+                        "orderId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "ownerId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "paidDate": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "quoteId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "referenceNumber": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sentAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subTotal": {
+                          "type": "number"
+                        },
+                        "taxTotal": {
+                          "type": "number"
+                        },
+                        "territoryId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "updatedAt": {
+                          "type": "number"
+                        },
+                        "voidedAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "amountOutstanding",
+                        "amountPaid",
+                        "companyId",
+                        "createdAt",
+                        "currency",
+                        "dueDate",
+                        "id",
+                        "invoiceDate",
+                        "invoiceKind",
+                        "invoiceNumber",
+                        "invoiceStatus",
+                        "lifecyclePipelineId",
+                        "lifecycleStageId",
+                        "lineItems",
+                        "orderId",
+                        "ownerId",
+                        "paidDate",
+                        "quoteId",
+                        "referenceNumber",
+                        "sentAt",
+                        "subTotal",
+                        "taxTotal",
+                        "territoryId",
+                        "total",
+                        "updatedAt",
+                        "voidedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Send invoice to customer",
+        "tags": [
+          "synatra-orders"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "invoices.send",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "invoices.send"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "invoices.send",
+            "ownerSkill": "synatra-orders",
+            "pathParameterAliases": {
+              "invoiceId": "invoiceId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/invoices/:invoiceId/send",
+            "statusFidelity": "exact",
+            "wireContract": "invoices.send"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-orders"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "invoices.send",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "invoices.send",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "invoices.send"
+        ]
+      }
+    },
     "/api/v1/synatra/invoices/{invoiceId}/status": {
       "post": {
         "description": "Move an invoice to a new status through its allowed transitions.",
@@ -170693,24 +171297,24 @@
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 34,
     "canonicalQueryContracts": 100,
-    "canonicalRequestTuples": 403,
+    "canonicalRequestTuples": 404,
     "conservativeRequestBodyContracts": 1,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 31,
-    "exactRequestBodyContracts": 403,
-    "exactRequiredRequestBodyContracts": 194,
-    "exactSuccessStatusContracts": 403,
-    "fieldLevelRequestDtos": 225,
-    "fieldLevelResponseDtos": 369,
-    "liveHttpOperations": 403,
-    "logicalOperations": 404,
+    "exactRequestBodyContracts": 404,
+    "exactRequiredRequestBodyContracts": 195,
+    "exactSuccessStatusContracts": 404,
+    "fieldLevelRequestDtos": 226,
+    "fieldLevelResponseDtos": 370,
+    "liveHttpOperations": 404,
+    "logicalOperations": 405,
     "noRequestBodyContracts": 172,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 403,
+    "runtimeBoundOperations": 404,
     "runtimeBoundPhysicalRoutes": 233,
     "schemaFidelity": "mixed",
-    "structuralContracts": 404,
+    "structuralContracts": 405,
     "unknownRequestBodyRequirednessContracts": 7
   },
   "x-synatra-contract-profile-definitions": {
@@ -170831,9 +171435,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 403,
-  "x-synatra-http-endpoint-count": 337,
-  "x-synatra-logical-operation-count": 404,
+  "x-synatra-documented-live-http-operation-count": 404,
+  "x-synatra-http-endpoint-count": 338,
+  "x-synatra-logical-operation-count": 405,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-abd9d0b5f2949762"
+  "x-synatra-registry-version": "synatra-capabilities-v1-73f7eae7b07e1563"
 }
