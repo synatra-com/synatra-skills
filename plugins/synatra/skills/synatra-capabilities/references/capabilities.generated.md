@@ -3,11 +3,11 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-73f7eae7b07e1563`
+- Registry version: `synatra-capabilities-v1-1670f4743ca53876`
 - Logical operations: 405
 - HTTP paths: 247
 - HTTP method/path endpoints: 338
-- Permission definitions: 212
+- Permission definitions: 213
 - Owned operations: 405
 - Explicitly unassigned operations: 0
 - Live HTTP operations: 404
@@ -546,6 +546,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `synatra:campaign:execute` | area | grantable | grantable | standard |
 | `synatra:campaign:read` | area | grantable | grantable | standard |
 | `synatra:campaign:write` | area | grantable | grantable | standard |
+| `synatra:circles:curate` | tenant-admin | grantable | grantable | standard |
 | `synatra:cms:publish` | area | grantable | grantable | standard |
 | `synatra:cms:read` | area | grantable | grantable | standard |
 | `synatra:cms:themes:write` | area | grantable | grantable | standard |

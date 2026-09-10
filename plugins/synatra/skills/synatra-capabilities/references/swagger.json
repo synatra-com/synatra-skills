@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+73f7eae7b07e"
+    "version": "1.0.0+1670f4743ca5"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -19032,6 +19032,37 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra tagIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "maxLength": 5120,
+              "minLength": 1,
+              "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra tagMatch query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagMatch",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "any"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
           }
         ],
         "responses": {
@@ -19513,6 +19544,19 @@
                         "desc"
                       ],
                       "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
                     }
                   },
                   "type": "object"
@@ -19543,6 +19587,19 @@
                       "enum": [
                         "asc",
                         "desc"
+                      ],
+                      "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
                       ],
                       "type": "string"
                     }
@@ -19580,6 +19637,19 @@
                       "maxLength": 512,
                       "minLength": 1,
                       "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -19613,6 +19683,19 @@
                       "enum": [
                         "asc",
                         "desc"
+                      ],
+                      "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
                       ],
                       "type": "string"
                     }
@@ -19650,6 +19733,19 @@
                         "desc"
                       ],
                       "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -19683,6 +19779,19 @@
                       "enum": [
                         "asc",
                         "desc"
+                      ],
+                      "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
                       ],
                       "type": "string"
                     }
@@ -19720,6 +19829,19 @@
                         "desc"
                       ],
                       "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -19755,6 +19877,19 @@
                         "desc"
                       ],
                       "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -19788,6 +19923,19 @@
                       "enum": [
                         "asc",
                         "desc"
+                      ],
+                      "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
                       ],
                       "type": "string"
                     }
@@ -19828,6 +19976,19 @@
                       "enum": [
                         "asc",
                         "desc"
+                      ],
+                      "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
                       ],
                       "type": "string"
                     }
@@ -19908,6 +20069,16 @@
                   "style": "form"
                 },
                 "status": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "tagIds": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "tagMatch": {
                   "explode": true,
                   "multiplicity": "first",
                   "style": "form"
@@ -20037,6 +20208,15 @@
                   },
                   "subject": {
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -20702,6 +20882,15 @@
                             }
                           ]
                         },
+                        "tagIds": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "tags": {
                           "items": {
                             "type": "string"
@@ -21207,6 +21396,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -21392,6 +21590,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -21579,6 +21786,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -21764,6 +21980,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -21951,6 +22176,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -22136,6 +22370,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -22323,6 +22566,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -22508,6 +22760,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -22695,6 +22956,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -22880,6 +23150,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -23067,6 +23346,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -23252,6 +23540,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -23439,6 +23736,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -23624,6 +23930,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -23811,6 +24126,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -23996,6 +24320,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -24183,6 +24516,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -24368,6 +24710,210 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "tagIds"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "body": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "bodyHtml": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "callDate": {
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                        "type": "string"
+                      },
+                      "companyId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "contactId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "dealId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "direction": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "duration": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "leadId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "lifecyclePipelineId": {
+                        "type": "string"
+                      },
+                      "lifecycleStageId": {
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "outcome": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "pattern": "^[a-z0-9]{20,}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "phoneNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "priority": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "projectId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "recordingUrl": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "subject": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -24555,6 +25101,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -24741,6 +25296,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -24926,6 +25490,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -45605,6 +46178,37 @@
             "x-synatra-query-multiplicity": "first"
           },
           {
+            "description": "Canonical Synatra tagIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "maxLength": 5120,
+              "minLength": 1,
+              "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagMatch query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagMatch",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "any"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
             "description": "Canonical Synatra teamId query parameter.",
             "explode": true,
             "in": "query",
@@ -45751,6 +46355,15 @@
                               },
                               "streetAddress": {
                                 "type": "string"
+                              },
+                              "tagIds": {
+                                "items": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
                               },
                               "tags": {
                                 "items": {
@@ -46053,6 +46666,19 @@
                       ],
                       "type": "string"
                     },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
+                    },
                     "teamId": {
                       "type": "string"
                     },
@@ -46096,6 +46722,19 @@
                     },
                     "sortOrder": {
                       "not": {}
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
                     },
                     "teamId": {
                       "type": "string"
@@ -46148,6 +46787,19 @@
                       ],
                       "type": "string"
                     },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
+                    },
                     "teamId": {
                       "type": "string"
                     },
@@ -46191,6 +46843,19 @@
                     },
                     "sortOrder": {
                       "not": {}
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
                     },
                     "teamId": {
                       "type": "string"
@@ -46243,6 +46908,19 @@
                       ],
                       "type": "string"
                     },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
+                    },
                     "teamId": {
                       "type": "string"
                     },
@@ -46285,6 +46963,19 @@
                     },
                     "sortOrder": {
                       "not": {}
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
                     },
                     "teamId": {
                       "type": "string"
@@ -46342,6 +47033,16 @@
                 "sortOrder": {
                   "explode": true,
                   "multiplicity": "first",
+                  "style": "form"
+                },
+                "tagIds": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagMatch": {
+                  "explode": true,
+                  "multiplicity": "reject",
                   "style": "form"
                 },
                 "teamId": {
@@ -46458,6 +47159,15 @@
                   },
                   "streetAddress": {
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -46857,6 +47567,15 @@
                   "state": {
                     "type": "string"
                   },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
                   "tags": {
                     "items": {
                       "type": "string"
@@ -47000,6 +47719,15 @@
                             },
                             "streetAddress": {
                               "type": "string"
+                            },
+                            "tagIds": {
+                              "items": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 100,
+                              "type": "array"
                             },
                             "tags": {
                               "items": {
@@ -47567,6 +48295,15 @@
                         "streetAddress": {
                           "type": "string"
                         },
+                        "tagIds": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "tags": {
                           "items": {
                             "type": "string"
@@ -47931,6 +48668,15 @@
                       "streetAddress": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -47999,6 +48745,15 @@
                       },
                       "streetAddress": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -48069,6 +48824,15 @@
                       "streetAddress": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -48137,6 +48901,15 @@
                       },
                       "streetAddress": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -48207,6 +48980,15 @@
                       "streetAddress": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -48275,6 +49057,15 @@
                       },
                       "streetAddress": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -48345,6 +49136,15 @@
                       "streetAddress": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -48413,6 +49213,15 @@
                       },
                       "streetAddress": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -48483,6 +49292,15 @@
                       "streetAddress": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -48551,6 +49369,15 @@
                       },
                       "streetAddress": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -48621,6 +49448,15 @@
                       "streetAddress": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -48689,6 +49525,15 @@
                       },
                       "streetAddress": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -48759,6 +49604,15 @@
                       "streetAddress": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -48827,6 +49681,15 @@
                       },
                       "streetAddress": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -48897,6 +49760,15 @@
                       "streetAddress": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -48965,6 +49837,93 @@
                       },
                       "streetAddress": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "vatNumber": {
+                        "type": "string"
+                      },
+                      "website": {
+                        "type": "string"
+                      },
+                      "yearFounded": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "tagIds"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string"
+                      },
+                      "domain": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "industry": {
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "postalCode": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "stateRegion": {
+                        "type": "string"
+                      },
+                      "streetAddress": {
+                        "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -51886,6 +52845,37 @@
             "x-synatra-query-multiplicity": "first"
           },
           {
+            "description": "Canonical Synatra tagIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "maxLength": 5120,
+              "minLength": 1,
+              "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagMatch query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagMatch",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "any"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
             "description": "Canonical Synatra teamId query parameter.",
             "explode": true,
             "in": "query",
@@ -52050,6 +53040,15 @@
                               },
                               "source": {
                                 "type": "string"
+                              },
+                              "tagIds": {
+                                "items": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
                               },
                               "tags": {
                                 "items": {
@@ -52364,6 +53363,19 @@
                       ],
                       "type": "string"
                     },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
+                    },
                     "teamId": {
                       "type": "string"
                     },
@@ -52415,6 +53427,19 @@
                     },
                     "sortOrder": {
                       "not": {}
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
                     },
                     "teamId": {
                       "type": "string"
@@ -52489,6 +53514,16 @@
                   "multiplicity": "first",
                   "style": "form"
                 },
+                "tagIds": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagMatch": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
                 "teamId": {
                   "explode": true,
                   "multiplicity": "first",
@@ -52548,6 +53583,15 @@
                   },
                   "phone": {
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -52965,6 +54009,15 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
                   "tags": {
                     "items": {
                       "type": "string"
@@ -53129,6 +54182,15 @@
                             },
                             "source": {
                               "type": "string"
+                            },
+                            "tagIds": {
+                              "items": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 100,
+                              "type": "array"
                             },
                             "tags": {
                               "items": {
@@ -53712,6 +54774,15 @@
                         "source": {
                           "type": "string"
                         },
+                        "tagIds": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "tags": {
                           "items": {
                             "type": "string"
@@ -54067,6 +55138,15 @@
                       "phone": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -54122,6 +55202,15 @@
                       },
                       "phone": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -54179,6 +55268,15 @@
                       "phone": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -54234,6 +55332,15 @@
                       },
                       "phone": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -54291,6 +55398,15 @@
                       "phone": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -54346,6 +55462,15 @@
                       },
                       "phone": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -54403,6 +55528,15 @@
                       "phone": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -54458,6 +55592,15 @@
                       },
                       "phone": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -54515,6 +55658,15 @@
                       "phone": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -54570,6 +55722,80 @@
                       },
                       "phone": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "website": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tagIds"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "companyId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "jobTitle": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "notes": {
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -66059,6 +67285,37 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "maxLength": 5120,
+              "minLength": 1,
+              "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagMatch query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagMatch",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "any"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
           }
         ],
         "responses": {
@@ -66299,6 +67556,15 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "tagIds": {
+                                "items": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
                               },
                               "tags": {
                                 "items": {
@@ -66610,6 +67876,19 @@
                 },
                 "search": {
                   "type": "string"
+                },
+                "tagIds": {
+                  "maxLength": 5120,
+                  "minLength": 1,
+                  "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                  "type": "string"
+                },
+                "tagMatch": {
+                  "enum": [
+                    "all",
+                    "any"
+                  ],
+                  "type": "string"
                 }
               },
               "type": "object"
@@ -66637,6 +67916,16 @@
                   "style": "form"
                 },
                 "search": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagIds": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagMatch": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -66700,6 +67989,15 @@
                   },
                   "referenceNumber": {
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -67333,6 +68631,15 @@
                             }
                           ]
                         },
+                        "tagIds": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "tags": {
                           "items": {
                             "type": "string"
@@ -67702,6 +69009,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -67771,6 +69087,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -67842,6 +69167,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -67911,6 +69245,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -67982,6 +69325,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -68051,6 +69403,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -68122,6 +69483,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -68191,6 +69561,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -68262,6 +69641,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -68331,6 +69719,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -68402,6 +69799,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -68472,6 +69878,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -68485,6 +69900,85 @@
                     },
                     "required": [
                       "tags"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      },
+                      "closeDate": {
+                        "type": "string"
+                      },
+                      "companyId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "contactId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "lifecyclePipelineId": {
+                        "type": "string"
+                      },
+                      "lifecycleStageId": {
+                        "type": "string"
+                      },
+                      "priority": {
+                        "type": "string"
+                      },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tagIds"
                     ],
                     "type": "object"
                   }
@@ -106902,6 +108396,37 @@
             "x-synatra-query-multiplicity": "first"
           },
           {
+            "description": "Canonical Synatra tagIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "maxLength": 5120,
+              "minLength": 1,
+              "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra tagMatch query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagMatch",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "any"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
             "description": "Canonical Synatra teamId query parameter.",
             "explode": true,
             "in": "query",
@@ -107170,6 +108695,15 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "tagIds": {
+                                "items": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
                               },
                               "tags": {
                                 "items": {
@@ -107636,6 +109170,19 @@
                     "source": {
                       "type": "string"
                     },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "type": "string"
+                    },
                     "teamId": {
                       "type": "string"
                     },
@@ -107702,6 +109249,19 @@
                       "not": {}
                     },
                     "source": {
+                      "type": "string"
+                    },
+                    "tagIds": {
+                      "maxLength": 5120,
+                      "minLength": 1,
+                      "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                      "type": "string"
+                    },
+                    "tagMatch": {
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
                       "type": "string"
                     },
                     "teamId": {
@@ -107788,6 +109348,16 @@
                   "style": "form"
                 },
                 "source": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "tagIds": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "tagMatch": {
                   "explode": true,
                   "multiplicity": "first",
                   "style": "form"
@@ -107942,6 +109512,15 @@
                   },
                   "source": {
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -108742,6 +110321,15 @@
                             }
                           ]
                         },
+                        "tagIds": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "tags": {
                           "items": {
                             "type": "string"
@@ -109293,6 +110881,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -109430,6 +111027,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -109569,6 +111175,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -109706,6 +111321,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -109845,6 +111469,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -109982,6 +111615,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -110121,6 +111763,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -110258,6 +111909,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -110397,6 +112057,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -110534,6 +112203,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -110673,6 +112351,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -110810,6 +112497,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -110949,6 +112645,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -111086,6 +112791,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -111225,6 +112939,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -111362,6 +113085,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -111501,6 +113233,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -111638,6 +113379,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -111777,6 +113527,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -111914,6 +113673,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -112053,6 +113821,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -112190,6 +113967,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -112329,6 +114115,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -112466,6 +114261,15 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -112605,6 +114409,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -112743,6 +114556,15 @@
                       "source": {
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "type": "string"
@@ -112880,6 +114702,162 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "vatNumber": {
+                        "type": "string"
+                      },
+                      "website": {
+                        "type": "string"
+                      },
+                      "yearsInBusiness": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "tagIds"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "accountsContactName": {
+                        "type": "string"
+                      },
+                      "accountsEmail": {
+                        "type": "string"
+                      },
+                      "businessCity": {
+                        "type": "string"
+                      },
+                      "businessCountry": {
+                        "type": "string"
+                      },
+                      "businessPostalCode": {
+                        "type": "string"
+                      },
+                      "businessStateRegion": {
+                        "type": "string"
+                      },
+                      "businessStreetAddress": {
+                        "type": "string"
+                      },
+                      "company": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "contactId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "jobTitle": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      },
+                      "lifecyclePipelineId": {
+                        "type": "string"
+                      },
+                      "lifecycleStageId": {
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "mobilePhone": {
+                        "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "pattern": "^[a-z0-9]{20,}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "score": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -121490,6 +123468,37 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "maxLength": 5120,
+              "minLength": 1,
+              "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagMatch query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagMatch",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "any"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
           }
         ],
         "responses": {
@@ -121735,7 +123744,7 @@
                         },
                         "totalCount": {
                           "maximum": 9007199254740991,
-                          "minimum": 0,
+                          "minimum": -1,
                           "type": "integer"
                         },
                         "totalCountIsExact": {
@@ -122078,6 +124087,19 @@
                     "scheduled"
                   ],
                   "type": "string"
+                },
+                "tagIds": {
+                  "maxLength": 5120,
+                  "minLength": 1,
+                  "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                  "type": "string"
+                },
+                "tagMatch": {
+                  "enum": [
+                    "all",
+                    "any"
+                  ],
+                  "type": "string"
                 }
               },
               "type": "object"
@@ -122135,6 +124157,16 @@
                   "style": "form"
                 },
                 "status": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagIds": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagMatch": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -122349,6 +124381,15 @@
                     "maxLength": 4096,
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -123545,6 +125586,15 @@
                           "maxLength": 4096,
                           "type": "string"
                         },
+                        "tagIds": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "tags": {
                           "items": {
                             "maxLength": 256,
@@ -124068,6 +126118,33 @@
                     "maxLength": 4096,
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "tags": {
+                    "items": {
+                      "allOf": [
+                        {
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+                        },
+                        {
+                          "pattern": "\\S"
+                        }
+                      ],
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 64,
+                    "type": "array",
+                    "uniqueItems": true
                   },
                   "title": {
                     "allOf": [
@@ -125556,6 +127633,19 @@
         "operationId": "notebook.list",
         "parameters": [
           {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 32768,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
             "description": "Canonical Synatra ownerId query parameter.",
             "explode": true,
             "in": "query",
@@ -125668,6 +127758,37 @@
             "required": false,
             "schema": {
               "maxLength": 4096,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "maxLength": 5120,
+              "minLength": 1,
+              "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagMatch query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagMatch",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "any"
+              ],
               "type": "string"
             },
             "style": "form",
@@ -126048,6 +128169,15 @@
                                 "maxItems": 10000,
                                 "type": "array"
                               },
+                              "tagIds": {
+                                "items": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
+                              },
                               "tags": {
                                 "items": {
                                   "maxLength": 4096,
@@ -126114,6 +128244,9 @@
                           "maxItems": 100,
                           "type": "array"
                         },
+                        "nextCursor": {
+                          "type": "string"
+                        },
                         "page": {
                           "maximum": 9007199254740991,
                           "minimum": 1,
@@ -126126,12 +128259,12 @@
                         },
                         "total": {
                           "maximum": 9007199254740991,
-                          "minimum": 0,
+                          "minimum": -1,
                           "type": "integer"
                         },
                         "totalPages": {
                           "maximum": 9007199254740991,
-                          "minimum": 0,
+                          "minimum": -1,
                           "type": "integer"
                         }
                       },
@@ -126350,6 +128483,10 @@
             "schema": {
               "additionalProperties": false,
               "properties": {
+                "cursor": {
+                  "maxLength": 32768,
+                  "type": "string"
+                },
                 "ownerId": {
                   "maxLength": 512,
                   "minLength": 1,
@@ -126396,6 +128533,19 @@
                   "maxLength": 4096,
                   "type": "string"
                 },
+                "tagIds": {
+                  "maxLength": 5120,
+                  "minLength": 1,
+                  "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                  "type": "string"
+                },
+                "tagMatch": {
+                  "enum": [
+                    "all",
+                    "any"
+                  ],
+                  "type": "string"
+                },
                 "type": {
                   "maxLength": 4096,
                   "type": "string"
@@ -126405,6 +128555,11 @@
             },
             "serialization": {
               "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
                 "ownerId": {
                   "explode": true,
                   "multiplicity": "reject",
@@ -126441,6 +128596,16 @@
                   "style": "form"
                 },
                 "status": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagIds": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagMatch": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -126537,6 +128702,15 @@
                   "status": {
                     "maxLength": 4096,
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -127589,6 +129763,15 @@
                               "maxItems": 10000,
                               "type": "array"
                             },
+                            "tagIds": {
+                              "items": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 100,
+                              "type": "array"
+                            },
                             "tags": {
                               "items": {
                                 "maxLength": 4096,
@@ -128230,6 +130413,15 @@
                   "status": {
                     "maxLength": 4096,
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -130859,6 +133051,15 @@
                           "minLength": 1,
                           "type": "string"
                         },
+                        "tagIds": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "tags": {
                           "items": {
                             "maxLength": 4096,
@@ -131295,6 +133496,25 @@
                   "subject": {
                     "maxLength": 4096,
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "tags": {
+                    "items": {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tenantId": {
                     "maxLength": 512,
@@ -131898,6 +134118,155 @@
                         "maxLength": 4096,
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "visibility": {
+                        "enum": [
+                          "private",
+                          "public",
+                          "team"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tags"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "body": {
+                        "maxLength": 30000,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "bodyHtml": {
+                        "maxLength": 131072,
+                        "type": "string"
+                      },
+                      "isPinned": {
+                        "type": "boolean"
+                      },
+                      "isResolved": {
+                        "type": "boolean"
+                      },
+                      "mentionedUserIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "subject": {
+                        "maxLength": 4096,
+                        "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "visibility": {
+                        "enum": [
+                          "private",
+                          "public",
+                          "team"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tagIds"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "body": {
+                        "maxLength": 30000,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "bodyHtml": {
+                        "maxLength": 131072,
+                        "type": "string"
+                      },
+                      "isPinned": {
+                        "type": "boolean"
+                      },
+                      "isResolved": {
+                        "type": "boolean"
+                      },
+                      "mentionedUserIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "subject": {
+                        "maxLength": 4096,
+                        "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "visibility": {
                         "enum": [
                           "private",
@@ -131943,6 +134312,25 @@
                       "subject": {
                         "maxLength": 4096,
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "visibility": {
                         "enum": [
@@ -131990,6 +134378,25 @@
                         "maxLength": 4096,
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "visibility": {
                         "enum": [
                           "private",
@@ -132035,6 +134442,25 @@
                       "subject": {
                         "maxLength": 4096,
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "visibility": {
                         "enum": [
@@ -132082,6 +134508,25 @@
                         "maxLength": 4096,
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "visibility": {
                         "enum": [
                           "private",
@@ -132128,6 +134573,25 @@
                         "maxLength": 4096,
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "visibility": {
                         "enum": [
                           "private",
@@ -132173,6 +134637,25 @@
                       "subject": {
                         "maxLength": 4096,
                         "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "visibility": {
                         "enum": [
@@ -145435,6 +147918,19 @@
             "x-synatra-query-multiplicity": "reject"
           },
           {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 32768,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
             "description": "Canonical Synatra dealId query parameter.",
             "explode": true,
             "in": "query",
@@ -145638,6 +148134,37 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "maxLength": 5120,
+              "minLength": 1,
+              "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagMatch query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagMatch",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "any"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
           }
         ],
         "responses": {
@@ -145786,6 +148313,15 @@
                                   }
                                 ]
                               },
+                              "tagIds": {
+                                "items": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
+                              },
                               "tags": {
                                 "items": {
                                   "type": "string"
@@ -145843,9 +148379,12 @@
                           "maxItems": 100,
                           "type": "array"
                         },
+                        "nextCursor": {
+                          "type": "string"
+                        },
                         "totalCount": {
                           "maximum": 9007199254740991,
-                          "minimum": 0,
+                          "minimum": -1,
                           "type": "integer"
                         },
                         "totalCountIsExact": {
@@ -146085,6 +148624,10 @@
                   "pattern": "^\\s*(?:true|false|1|0|yes|no)\\s*$",
                   "type": "string"
                 },
+                "cursor": {
+                  "maxLength": 32768,
+                  "type": "string"
+                },
                 "dealId": {
                   "maxLength": 512,
                   "minLength": 1,
@@ -146172,6 +148715,19 @@
                     "desc"
                   ],
                   "type": "string"
+                },
+                "tagIds": {
+                  "maxLength": 5120,
+                  "minLength": 1,
+                  "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                  "type": "string"
+                },
+                "tagMatch": {
+                  "enum": [
+                    "all",
+                    "any"
+                  ],
+                  "type": "string"
                 }
               },
               "type": "object"
@@ -146194,6 +148750,11 @@
                   "style": "form"
                 },
                 "contactIdIsEmpty": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "cursor": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -146259,6 +148820,16 @@
                   "style": "form"
                 },
                 "sortOrder": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagIds": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagMatch": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -146452,6 +149023,15 @@
                     "minLength": 1,
                     "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -147952,6 +150532,15 @@
                             }
                           ]
                         },
+                        "tagIds": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "tags": {
                           "items": {
                             "type": "string"
@@ -148461,6 +151050,15 @@
                           }
                         ]
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "maxLength": 256,
@@ -148691,6 +151289,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -148946,6 +151553,15 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       "tags": {
                         "items": {
@@ -163038,6 +165654,37 @@
             "x-synatra-query-multiplicity": "reject"
           },
           {
+            "description": "Canonical Synatra tagIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagIds",
+            "required": false,
+            "schema": {
+              "maxLength": 5120,
+              "minLength": 1,
+              "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra tagMatch query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "tagMatch",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "any"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
             "description": "Canonical Synatra taskType query parameter.",
             "explode": true,
             "in": "query",
@@ -163361,6 +166008,15 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "tagIds": {
+                                "items": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
                               },
                               "tags": {
                                 "items": {
@@ -163834,6 +166490,19 @@
                   "pattern": "^[^\\u0000-\\u001F\\u007F]+$",
                   "type": "string"
                 },
+                "tagIds": {
+                  "maxLength": 5120,
+                  "minLength": 1,
+                  "pattern": "^[^,\\s]+(?:,[^,\\s]+){0,9}$",
+                  "type": "string"
+                },
+                "tagMatch": {
+                  "enum": [
+                    "all",
+                    "any"
+                  ],
+                  "type": "string"
+                },
                 "taskType": {
                   "enum": [
                     "milestone",
@@ -163984,6 +166653,16 @@
                   "style": "form"
                 },
                 "sprintId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagIds": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "tagMatch": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -164216,6 +166895,15 @@
                         "minLength": 1,
                         "type": "string"
                       },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
                       "tags": {
                         "items": {
                           "maxLength": 1024,
@@ -164442,6 +167130,15 @@
                               "maxLength": 1024,
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "tagIds": {
+                              "items": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 100,
+                              "type": "array"
                             },
                             "tags": {
                               "items": {
@@ -165309,6 +168006,15 @@
                             }
                           ]
                         },
+                        "tagIds": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "tags": {
                           "items": {
                             "type": "string"
@@ -165956,6 +168662,15 @@
                     "maxLength": 1024,
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "tags": {
                     "items": {
@@ -167949,6 +170664,15 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "tagIds": {
+                                "items": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 100,
+                                "type": "array"
                               },
                               "tags": {
                                 "items": {
@@ -171439,5 +174163,5 @@
   "x-synatra-http-endpoint-count": 338,
   "x-synatra-logical-operation-count": 405,
   "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-73f7eae7b07e1563"
+  "x-synatra-registry-version": "synatra-capabilities-v1-1670f4743ca53876"
 }
