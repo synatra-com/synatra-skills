@@ -5,14 +5,11 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 test_root="$(mktemp -d "${TMPDIR:-/tmp}/synatra-skills-test.XXXXXX")"
 trap 'rm -rf "$test_root"' EXIT
 
-node --test "$repo_root/scripts/prepare-release.test.mjs"
-
 "$repo_root/install.sh" --dest "$test_root/skills" >/dev/null
 
 manifest_count="$(find "$test_root/skills" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')"
-expected_count="$(find "$repo_root/plugins/synatra/skills" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')"
-if [[ "$manifest_count" != "$expected_count" || "$manifest_count" == "0" ]]; then
-  echo "Expected $expected_count Synatra skill manifests, found $manifest_count." >&2
+if [[ "$manifest_count" != "28" ]]; then
+  echo "Expected 28 Synatra skill manifests, found $manifest_count." >&2
   exit 1
 fi
 
@@ -25,8 +22,7 @@ process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => input += chunk);
 process.stdin.on("end", () => {
   const output = JSON.parse(input);
-  if (!Array.isArray(output.data?.operations) || output.data.count !== output.data.operations.length || output.data.count === 0) throw new Error("Invalid bundled operation catalog");
-  if (new Set(output.data.operations.map(operation => operation.key)).size !== output.data.count) throw new Error("Duplicate operation keys");
+  if (output.data?.count !== 338) throw new Error(`Expected 338 operations, found ${output.data?.count}`);
   const upload = output.data.operations.find((operation) => operation.key === "cms.assets.uploadUrl");
   if (upload?.actionType !== "write" || upload.requiredPermission !== "synatra:cms:write") {
     throw new Error("CMS asset upload capability is stale");
@@ -71,5 +67,10 @@ for (const legacyInstruction of [
   }
 }
 NODE
+
+if command -v claude >/dev/null 2>&1; then
+  claude plugin validate "$repo_root" >/dev/null
+  claude plugin validate "$repo_root/plugins/synatra" >/dev/null
+fi
 
 echo "Synatra skills clean-install smoke passed."

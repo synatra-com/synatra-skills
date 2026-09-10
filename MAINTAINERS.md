@@ -17,34 +17,64 @@ Supported consumers:
 
 ## Source Of Truth
 
-This repository owns the authored files in `plugins/synatra/skills/`, including
-hidden `.shared` helpers, plugin manifests, branding and marketplace catalogs.
-Edit authored skills here. Consumer directories are symlink views of that package.
-The former CirceAura source-copy pipeline has been retired.
+The canonical skill sources live in the private CirceAura repository under
+`skills/synatra-*` and `skills/shared`. This repository contains a copied,
+self-contained release bundle under `plugins/synatra/`.
 
-CirceAura owns the generated CLI and API references. Files named
-`references/operations.generated.md`, `references/capabilities.generated.md`, and
-`references/swagger.json` are generated from its capability registry. Do not edit
-them manually or use runtime export to replace authored skill instructions.
+Do **not** edit skills directly in this repo. Make skill changes in CirceAura
+first, then sync. The `plugins/synatra/skills/.sync-provenance.json` file
+records that this is a generated copy.
+
+The consumer folders are views over that bundle:
+
+```text
+.agents/plugins/    Codex marketplace catalog
+.claude-plugin/     Claude marketplace catalog
+.agents/skills/     Codex compatibility view
+.claude/skills/     Claude compatibility view
+openclaw-skills/    OpenClaw compatibility view
+```
 
 ## Update Workflow
 
-1. Edit authored skills here, maintaining their capability-preflight convention.
-2. For API/CLI changes, run `bun run skills:export:synatra-runtime` in CirceAura.
-3. Run `node scripts/prepare-release.mjs <runtime-export> patch` here. It verifies
-   hashes and file destinations, imports only generated artifacts, and updates
-   both plugin versions together. It does not commit or push.
-4. Run `./test.sh`, review the diff, then commit and push only when authorized.
-5. In CirceAura, run `bun run skills:import:synatra <this-checkout>` after authored
-   changes are committed, followed by `skills:sync` and `skills:validate`.
+This bundle is synced **from** CirceAura using the push-based external-sync
+mechanism in that repo (`scripts/sync-external-skills.ts`), configured by the
+`synatra` target in `skills/external-targets.json`.
 
-CirceAura retains a revision-pinned authored snapshot so a fresh checkout can
-build offline. Its snapshot guard rejects direct authored edits. Its API
-references remain generated locally. Adding or removing a skill also requires
-updating CirceAura's skill registry/capability ownership mapping before import.
+From a CirceAura checkout (with this repo cloned alongside at `../synatra-skills`):
 
-For a skill-only release, bump both plugin manifests together, run the same tests,
-and publish after review. Preserve their runtime catalog/protocol metadata.
+```bash
+# 1. Make and validate the skill change in CirceAura
+bun run skills:sync
+bun run skills:validate
+bun run skills:test
+
+# 2. Bump the plugin version once for the release
+bun run skills:version:synatra -- patch
+
+# 3. Copy the complete package here for review without committing
+bun run skills:sync:external --target synatra --no-commit
+
+# 4. Validate this checkout, then commit and publish only after approval
+cd ../synatra-skills
+./test.sh
+```
+
+`skills:sync:external` clean-copies each listed skill into
+`plugins/synatra/skills/`, copies both plugin manifests, both marketplace
+catalogs, the canonical logo assets, and the generated standalone CLI, then
+rebuilds all three compatibility views. It rejects substantive changes when
+the published manifest version has not changed. Push remains opt-in and must
+only happen after review.
+
+To add or drop a published skill, edit the `synatra.skills` list in CirceAura's
+`skills/external-targets.json` — not here.
+
+### Consumer view symlinks
+
+The CirceAura external-sync target rebuilds the consumer-view symlinks from its
+canonical skill list. Do not maintain the views by hand. When adding a skill,
+update the target configuration and the included-skill list in `README.md`.
 
 ## Validation Checklist
 

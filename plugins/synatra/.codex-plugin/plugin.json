@@ -1,6 +1,6 @@
 {
   "name": "synatra",
-  "version": "0.3.8",
+  "version": "0.3.7",
   "capabilityRegistryVersion": "synatra-capabilities-v1-1670f4743ca53876",
   "apiProtocolVersion": 1,
   "description": "Synatra operational skills for CRM, workspace directory, tasks, calendar, email, contacts, projects, forms, and context workflows.",
