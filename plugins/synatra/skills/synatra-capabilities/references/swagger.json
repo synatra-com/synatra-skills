@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+1670f4743ca5"
+    "version": "1.0.0+9db55141c674"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -64973,6 +64973,2483 @@
         },
         "x-synatra-wire-contracts": [
           "context.thread.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/creation-runs": {
+      "post": {
+        "description": "Prepare a durable creation run from a manifest of projects, tasks and subtasks (up to 250 items, 256 KiB encoded; at least one task — a project-only manifest is refused, use projects.create). Idempotent on the manifest's source thread and message: a repeat call returns the existing run with created=false. The run waits for one acceptance when the workspace's approval policy requires it, or when reviewFirst is set; otherwise it starts immediately. A manifest that creates projects also requires synatra:projects:write.",
+        "operationId": "tasks.creation_runs.prepare",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "projects": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "assignment": {
+                          "oneOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "user",
+                                  "type": "string"
+                                },
+                                "userId": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "userId"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "unassigned",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "default",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ],
+                              "type": "object"
+                            }
+                          ]
+                        },
+                        "companyId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "contactId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "dealId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "description": {
+                          "maxLength": 32000,
+                          "type": "string"
+                        },
+                        "itemKey": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[^\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "key": {
+                          "maxLength": 64,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "lifecyclePipelineId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "lifecycleStageId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "parentProjectId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "sourceActionKeys": {
+                          "items": {
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 64,
+                          "type": "array"
+                        },
+                        "startDate": {
+                          "maxLength": 64,
+                          "type": "string"
+                        },
+                        "tags": {
+                          "items": {
+                            "maxLength": 128,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        },
+                        "targetEndDate": {
+                          "maxLength": 64,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "assignment",
+                        "itemKey",
+                        "key",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 250,
+                    "type": "array"
+                  },
+                  "reviewFirst": {
+                    "type": "boolean"
+                  },
+                  "source": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "artifactId": {
+                        "maxLength": 1024,
+                        "minLength": 1,
+                        "pattern": "^[^\\/\\\\\\p{C}]+$",
+                        "type": "string"
+                      },
+                      "messageId": {
+                        "maxLength": 1024,
+                        "minLength": 1,
+                        "pattern": "^[^\\/\\\\\\p{C}]+$",
+                        "type": "string"
+                      },
+                      "threadId": {
+                        "maxLength": 1024,
+                        "minLength": 1,
+                        "pattern": "^[^\\/\\\\\\p{C}]+$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "messageId",
+                      "threadId"
+                    ],
+                    "type": "object"
+                  },
+                  "targetWorkspaceId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\/\\\\\\p{C}]+$",
+                    "type": "string"
+                  },
+                  "tasks": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "assignment": {
+                          "oneOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "user",
+                                  "type": "string"
+                                },
+                                "userId": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "userId"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "unassigned",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "default",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ],
+                              "type": "object"
+                            }
+                          ]
+                        },
+                        "category": {
+                          "maxLength": 64,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "description": {
+                          "maxLength": 32000,
+                          "type": "string"
+                        },
+                        "dueDate": {
+                          "maxLength": 64,
+                          "type": "string"
+                        },
+                        "effortPoints": {
+                          "maximum": 100000,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "estimatedHours": {
+                          "maximum": 100000,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "itemKey": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[^\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "labels": {
+                          "items": {
+                            "maxLength": 128,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        },
+                        "parent": {
+                          "oneOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "const": "existing",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "kind"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "itemKey": {
+                                  "maxLength": 128,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\p{C}]+$",
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "const": "planned",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "itemKey",
+                                "kind"
+                              ],
+                              "type": "object"
+                            }
+                          ]
+                        },
+                        "phaseId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "priority": {
+                          "maxLength": 32,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "project": {
+                          "oneOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "const": "existing",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "kind"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "itemKey": {
+                                  "maxLength": 128,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\p{C}]+$",
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "const": "planned",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "itemKey",
+                                "kind"
+                              ],
+                              "type": "object"
+                            }
+                          ]
+                        },
+                        "sourceActionKeys": {
+                          "items": {
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 64,
+                          "type": "array"
+                        },
+                        "startDate": {
+                          "maxLength": 64,
+                          "type": "string"
+                        },
+                        "tags": {
+                          "items": {
+                            "maxLength": 128,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        },
+                        "taskType": {
+                          "enum": [
+                            "milestone",
+                            "task"
+                          ],
+                          "type": "string"
+                        },
+                        "title": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "assignment",
+                        "itemKey",
+                        "title"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 250,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "projects",
+                  "source",
+                  "targetWorkspaceId",
+                  "tasks"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 262144
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "acceptanceRequired": {
+                          "type": "boolean"
+                        },
+                        "created": {
+                          "type": "boolean"
+                        },
+                        "jobId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "payloadDigest": {
+                          "maxLength": 256,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "reusedTerminal": {
+                          "type": "boolean"
+                        },
+                        "revision": {
+                          "maximum": 9007199254740991,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "status": {
+                          "enum": [
+                            "cancelled",
+                            "completed",
+                            "expired",
+                            "failed",
+                            "paused",
+                            "pending",
+                            "queued",
+                            "running"
+                          ],
+                          "type": "string"
+                        },
+                        "totals": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "blocked": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "failed": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "projects": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "succeeded": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "tasks": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "blocked",
+                            "failed",
+                            "projects",
+                            "succeeded",
+                            "tasks"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "acceptanceRequired",
+                        "created",
+                        "jobId",
+                        "payloadDigest",
+                        "reusedTerminal",
+                        "revision",
+                        "status",
+                        "totals"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Prepare creation run",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:projects:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          },
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.prepare",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.creation_runs.prepare"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "tasks.creation_runs.prepare",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ],
+              "conditional": [
+                {
+                  "permission": "synatra:projects:write",
+                  "when": {
+                    "bodyField": "projects",
+                    "nonEmptyArray": true
+                  }
+                }
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/creation-runs",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.creation_runs.prepare"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.creation_runs.prepare",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ],
+              "conditional": [
+                {
+                  "permission": "synatra:projects:write",
+                  "when": {
+                    "bodyField": "projects",
+                    "nonEmptyArray": true
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.prepare",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.creation_runs.prepare"
+        ]
+      }
+    },
+    "/api/v1/synatra/creation-runs/{jobId}": {
+      "get": {
+        "description": "Read one creation run: its status, acceptance binding, totals, and the state of every item. Item titles and result record ids are returned only to the run's creator or a caller with GLOBAL task visibility (synatra:tasks:read under an 'all' task read policy, or CRM admin).",
+        "operationId": "tasks.creation_runs.get",
+        "parameters": [
+          {
+            "description": "Canonical Synatra jobId identifier.",
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "canSeeContent": {
+                          "type": "boolean"
+                        },
+                        "envelope": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "acceptance": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "acceptedAt": {
+                                  "type": "number"
+                                },
+                                "acceptedByUserId": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                },
+                                "payloadDigest": {
+                                  "maxLength": 256,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "revision": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "acceptedAt",
+                                "acceptedByUserId",
+                                "payloadDigest",
+                                "revision"
+                              ],
+                              "type": "object"
+                            },
+                            "errorCode": {
+                              "maxLength": 256,
+                              "type": "string"
+                            },
+                            "payloadDigest": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "revision": {
+                              "maximum": 9007199254740991,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "schemaVersion": {
+                              "maximum": 9007199254740991,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "source": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "artifactId": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                },
+                                "messageId": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                },
+                                "threadId": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "messageId",
+                                "threadId"
+                              ],
+                              "type": "object"
+                            },
+                            "targetWorkspaceId": {
+                              "maxLength": 1024,
+                              "minLength": 1,
+                              "pattern": "^[^\\/\\\\\\p{C}]+$",
+                              "type": "string"
+                            },
+                            "totals": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "blocked": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "failed": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "projects": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "succeeded": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "tasks": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "blocked",
+                                "failed",
+                                "projects",
+                                "succeeded",
+                                "tasks"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "payloadDigest",
+                            "revision",
+                            "schemaVersion",
+                            "source",
+                            "targetWorkspaceId",
+                            "totals"
+                          ],
+                          "type": "object"
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "chunkKey": {
+                                "maxLength": 256,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "errorCode": {
+                                "maxLength": 256,
+                                "type": "string"
+                              },
+                              "itemKey": {
+                                "maxLength": 128,
+                                "minLength": 1,
+                                "pattern": "^[^\\p{C}]+$",
+                                "type": "string"
+                              },
+                              "kind": {
+                                "enum": [
+                                  "project",
+                                  "task"
+                                ],
+                                "type": "string"
+                              },
+                              "order": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "resultEntityId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\/\\\\\\p{C}]+$",
+                                "type": "string"
+                              },
+                              "sourceActionKeys": {
+                                "items": {
+                                  "maxLength": 256,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 64,
+                                "type": "array"
+                              },
+                              "state": {
+                                "enum": [
+                                  "blocked",
+                                  "cancelled",
+                                  "failed",
+                                  "pending",
+                                  "succeeded"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "chunkKey",
+                              "itemKey",
+                              "kind",
+                              "order",
+                              "state"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 260,
+                          "type": "array"
+                        },
+                        "jobId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "jobType": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "cancelled",
+                            "completed",
+                            "expired",
+                            "failed",
+                            "paused",
+                            "pending",
+                            "queued",
+                            "running"
+                          ],
+                          "type": "string"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canSeeContent",
+                        "envelope",
+                        "items",
+                        "jobId",
+                        "jobType",
+                        "status",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Get creation run",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.creation_runs.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "tasks.creation_runs.get",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "jobId": "jobId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/creation-runs/:jobId",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.creation_runs.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.creation_runs.get",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.creation_runs.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/creation-runs/{jobId}/accept": {
+      "post": {
+        "description": "Approve a prepared creation run and start it. Binds the approval to the run's current revision and payload digest, so `expectedRevision` must match what the caller reviewed; a changed plan is refused rather than approved on the caller's behalf. Owner-only: the run executes as its creator's identity. Approving an already-approved run is a no-op that reports alreadyAccepted. A run that lost its authorisation mid-flight is re-armed and re-dispatched by this same call. A run that creates projects also requires synatra:projects:write on the calling credential.",
+        "operationId": "tasks.creation_runs.accept",
+        "parameters": [
+          {
+            "description": "Canonical Synatra jobId identifier.",
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expectedRevision": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "expectedRevision"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 8192
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "alreadyAccepted": {
+                          "type": "boolean"
+                        },
+                        "jobId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "rearmedItems": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "revision": {
+                          "maximum": 9007199254740991,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "status": {
+                          "enum": [
+                            "cancelled",
+                            "completed",
+                            "expired",
+                            "failed",
+                            "paused",
+                            "pending",
+                            "queued",
+                            "running"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "alreadyAccepted",
+                        "jobId",
+                        "rearmedItems",
+                        "revision",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Approve creation run",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.accept",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.creation_runs.accept"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "tasks.creation_runs.accept",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "jobId": "jobId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/creation-runs/:jobId/accept",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.creation_runs.accept"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.creation_runs.accept",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.accept",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.creation_runs.accept"
+        ]
+      }
+    },
+    "/api/v1/synatra/creation-runs/{jobId}/cancel": {
+      "post": {
+        "description": "Stop an already-approved creation run. Undispatched work is abandoned; every record the run already committed is retained, so this is not an undo. Owner-only, because the run is executing as its creator's identity. Cancelling a run that has already finished reports cancelled=false rather than failing.",
+        "operationId": "tasks.creation_runs.cancel",
+        "parameters": [
+          {
+            "description": "Canonical Synatra jobId identifier.",
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "maxLength": 4000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 8192
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "cancelled": {
+                          "type": "boolean"
+                        },
+                        "jobId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "cancelled",
+                        "jobId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Cancel creation run",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.cancel",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.creation_runs.cancel"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "tasks.creation_runs.cancel",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "jobId": "jobId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/creation-runs/:jobId/cancel",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.creation_runs.cancel"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.creation_runs.cancel",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.cancel",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "optional",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.creation_runs.cancel"
+        ]
+      }
+    },
+    "/api/v1/synatra/creation-runs/{jobId}/reject": {
+      "post": {
+        "description": "Reject a creation run that is still awaiting a decision, so nothing it planned is created. Owner-only. Rejection IS cancellation — there is no separate rejected status — so a run that was already approved is refused here; cancel it instead.",
+        "operationId": "tasks.creation_runs.reject",
+        "parameters": [
+          {
+            "description": "Canonical Synatra jobId identifier.",
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "maxLength": 4000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 8192
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "cancelled": {
+                          "type": "boolean"
+                        },
+                        "jobId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "cancelled",
+                        "jobId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Reject creation run",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.reject",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.creation_runs.reject"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "tasks.creation_runs.reject",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "jobId": "jobId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/creation-runs/:jobId/reject",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.creation_runs.reject"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.creation_runs.reject",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.reject",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "optional",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.creation_runs.reject"
+        ]
+      }
+    },
+    "/api/v1/synatra/creation-runs/{jobId}/retry": {
+      "post": {
+        "description": "Re-dispatch the failed and blocked items of a failed creation run under its existing approval. Succeeded items are skipped by state and by receipt replay, so a retry can never create a second copy. Owner-only, and refused when the revision or payload digest has moved. A run that failed because its authorisation was lost is refused with needs_reacceptance and must be approved again instead. A run that creates projects also requires synatra:projects:write on the calling credential.",
+        "operationId": "tasks.creation_runs.retry",
+        "parameters": [
+          {
+            "description": "Canonical Synatra jobId identifier.",
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\/\\\\\\p{C}]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expectedRevision": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "expectedRevision"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 8192
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "jobId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\/\\\\\\p{C}]+$",
+                          "type": "string"
+                        },
+                        "rearmedItems": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "jobId",
+                        "rearmedItems"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Retry creation run",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.retry",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.creation_runs.retry"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "tasks.creation_runs.retry",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "jobId": "jobId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/creation-runs/:jobId/retry",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.creation_runs.retry"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.creation_runs.retry",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.creation_runs.retry",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.creation_runs.retry"
         ]
       }
     },
@@ -148862,6 +151339,12 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "clientOperationId": {
+                    "description": "Optional idempotency key. Reusing it with the identical body returns the original result; reusing it with a different body is rejected.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
                   "companyId": {
                     "anyOf": [
                       {
@@ -166783,17 +169266,25 @@
                         "type": "string"
                       },
                       "ownerId": {
-                        "allOf": [
+                        "anyOf": [
                           {
-                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                            "allOf": [
+                              {
+                                "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                              },
+                              {
+                                "pattern": "^[^/]+$"
+                              }
+                            ],
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
                           },
                           {
-                            "pattern": "^[^/]+$"
+                            "type": "null"
                           }
                         ],
-                        "maxLength": 512,
-                        "minLength": 1,
-                        "type": "string"
+                        "description": "Assignee user id. Omit to default to the acting user; pass null to create the task unassigned."
                       },
                       "parentTaskId": {
                         "format": "uuid",
@@ -167019,17 +169510,25 @@
                               "type": "string"
                             },
                             "ownerId": {
-                              "allOf": [
+                              "anyOf": [
                                 {
-                                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                                  "allOf": [
+                                    {
+                                      "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                                    },
+                                    {
+                                      "pattern": "^[^/]+$"
+                                    }
+                                  ],
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
                                 },
                                 {
-                                  "pattern": "^[^/]+$"
+                                  "type": "null"
                                 }
                               ],
-                              "maxLength": 512,
-                              "minLength": 1,
-                              "type": "string"
+                              "description": "Assignee user id. Omit to default to the acting user; pass null to create the task unassigned."
                             },
                             "parentTaskId": {
                               "format": "uuid",
@@ -174021,25 +176520,25 @@
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 34,
     "canonicalQueryContracts": 100,
-    "canonicalRequestTuples": 404,
-    "conservativeRequestBodyContracts": 1,
+    "canonicalRequestTuples": 410,
+    "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
-    "exactOptionalRequestBodyContracts": 31,
-    "exactRequestBodyContracts": 404,
-    "exactRequiredRequestBodyContracts": 195,
-    "exactSuccessStatusContracts": 404,
-    "fieldLevelRequestDtos": 226,
-    "fieldLevelResponseDtos": 370,
-    "liveHttpOperations": 404,
-    "logicalOperations": 405,
-    "noRequestBodyContracts": 172,
+    "exactOptionalRequestBodyContracts": 33,
+    "exactRequestBodyContracts": 410,
+    "exactRequiredRequestBodyContracts": 198,
+    "exactSuccessStatusContracts": 411,
+    "fieldLevelRequestDtos": 231,
+    "fieldLevelResponseDtos": 376,
+    "liveHttpOperations": 410,
+    "logicalOperations": 412,
+    "noRequestBodyContracts": 173,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 404,
-    "runtimeBoundPhysicalRoutes": 233,
+    "runtimeBoundOperations": 410,
+    "runtimeBoundPhysicalRoutes": 236,
     "schemaFidelity": "mixed",
-    "structuralContracts": 405,
-    "unknownRequestBodyRequirednessContracts": 7
+    "structuralContracts": 412,
+    "unknownRequestBodyRequirednessContracts": 8
   },
   "x-synatra-contract-profile-definitions": {
     "body_read": {
@@ -174159,9 +176658,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 404,
-  "x-synatra-http-endpoint-count": 338,
-  "x-synatra-logical-operation-count": 405,
-  "x-synatra-omitted-non-live-http-operation-count": 1,
-  "x-synatra-registry-version": "synatra-capabilities-v1-1670f4743ca53876"
+  "x-synatra-documented-live-http-operation-count": 410,
+  "x-synatra-http-endpoint-count": 344,
+  "x-synatra-logical-operation-count": 412,
+  "x-synatra-omitted-non-live-http-operation-count": 2,
+  "x-synatra-registry-version": "synatra-capabilities-v1-9db55141c674c5f5"
 }
