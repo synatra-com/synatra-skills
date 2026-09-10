@@ -8,14 +8,14 @@ agents that load filesystem-based skills directly.
 > authoritative while retaining existing workspace aliases and OpenClaw
 > credential profiles as migration inputs.
 
-The canonical source is the `skills/` directory in the private CirceAura
-monorepo. The self-contained published package lives at `plugins/synatra/`.
+This repository owns the authored skills and release package at `plugins/synatra/`.
+CirceAura supplies the generated CLI and API references through a validated runtime export.
 Consumer-specific folders are convenience views over that package rather than
 separate copies.
 
 Maintainers should read `MAINTAINERS.md` before changing this repository. It
-documents how this public bundle is synced from the private CirceAura assistant
-skill sources and what validation should run before each push.
+documents authored skill maintenance, generated runtime imports, and validation
+before each push.
 
 ## Layout
 
