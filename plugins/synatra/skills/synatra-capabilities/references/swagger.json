@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+9db55141c674"
+    "version": "1.0.0+932678fdd881"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -131893,6 +131893,22 @@
                         "childrenHasMore": {
                           "type": "boolean"
                         },
+                        "documentStatus": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "archived",
+                                "deleted",
+                                "draft",
+                                "published"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "item": {
                           "additionalProperties": false,
                           "properties": {
@@ -176662,5 +176678,5 @@
   "x-synatra-http-endpoint-count": 344,
   "x-synatra-logical-operation-count": 412,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-9db55141c674c5f5"
+  "x-synatra-registry-version": "synatra-capabilities-v1-932678fdd881a6e0"
 }
