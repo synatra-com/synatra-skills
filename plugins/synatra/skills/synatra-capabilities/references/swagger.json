@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+80491bc312b5"
+    "version": "1.0.0+f7f0f6bd2465"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -26143,6 +26143,1875 @@
         },
         "x-synatra-wire-contracts": [
           "channels.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/circles/private/evidence": {
+      "get": {
+        "description": "Read current recent evidence and active-anchor supporting evidence for your personal or current-role circle using the owning human's live personal credential and exact workspace token. Supply profile identity, selection and revision from the overview. Sources are revalidated natively; unavailable, withdrawn or other-workspace sources are omitted entirely. Coverage is bounded to recent evidence and active anchor bases, without totals or continuations. A readable quote proves provenance, not preference intent; automatic learning and external writes are unavailable. Scoped assistants and legacy keys cannot read private evidence.",
+        "operationId": "circles.private.evidence.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra expectedProfileIdentity query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "expectedProfileIdentity",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra expectedProfileSelection query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "expectedProfileSelection",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra expectedRevision query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "expectedRevision",
+            "required": true,
+            "schema": {
+              "pattern": "^(0|[1-9]\\d{0,15})$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra scope query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "personal",
+                "role"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "coverage": {
+                          "const": "recent_and_active_basis",
+                          "type": "string"
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "anchor": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "centrality": {
+                                    "maximum": 1,
+                                    "minimum": 0,
+                                    "type": "number"
+                                  },
+                                  "connections": {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "anchorId": {
+                                          "maxLength": 200,
+                                          "type": "string"
+                                        },
+                                        "meaning": {
+                                          "maxLength": 300,
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "anchorId",
+                                        "meaning"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 8,
+                                    "type": "array"
+                                  },
+                                  "label": {
+                                    "maxLength": 120,
+                                    "type": "string"
+                                  },
+                                  "meaning": {
+                                    "maxLength": 2000,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "centrality",
+                                  "connections",
+                                  "label",
+                                  "meaning"
+                                ],
+                                "type": "object"
+                              },
+                              "assertion": {
+                                "const": "unclassified",
+                                "type": "string"
+                              },
+                              "automaticLearningEligible": {
+                                "const": false,
+                                "type": "boolean"
+                              },
+                              "decision": {
+                                "enum": [
+                                  "accepted",
+                                  "excluded",
+                                  "proposed",
+                                  "rejected"
+                                ],
+                                "type": "string"
+                              },
+                              "id": {
+                                "maxLength": 400,
+                                "type": "string"
+                              },
+                              "origin": {
+                                "enum": [
+                                  "curated",
+                                  "explicit",
+                                  "inferred"
+                                ],
+                                "type": "string"
+                              },
+                              "rationale": {
+                                "maxLength": 2000,
+                                "type": "string"
+                              },
+                              "source": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "kind": {
+                                        "enum": [
+                                          "aria_message",
+                                          "profile_answer"
+                                        ],
+                                        "type": "string"
+                                      },
+                                      "quote": {
+                                        "maxLength": 2000,
+                                        "type": "string"
+                                      },
+                                      "version": {
+                                        "pattern": "^[a-f0-9]{64}$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "quote",
+                                      "version"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "supportConstraint": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "owner_not_independent"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "anchor",
+                              "assertion",
+                              "automaticLearningEligible",
+                              "decision",
+                              "id",
+                              "origin",
+                              "rationale",
+                              "source",
+                              "supportConstraint"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 75,
+                          "type": "array"
+                        },
+                        "profileIdentity": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "profileSelection": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "revision": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "scope": {
+                          "enum": [
+                            "personal",
+                            "role"
+                          ],
+                          "type": "string"
+                        },
+                        "tenantId": {
+                          "maxLength": 200,
+                          "type": "string"
+                        },
+                        "version": {
+                          "const": 1,
+                          "type": "number"
+                        },
+                        "writesAvailable": {
+                          "const": false,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "coverage",
+                        "items",
+                        "profileIdentity",
+                        "profileSelection",
+                        "revision",
+                        "scope",
+                        "tenantId",
+                        "version",
+                        "writesAvailable"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Read my circle evidence",
+        "tags": [
+          "synatra-capabilities"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "circles.private.evidence.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "circles.private.evidence.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "circles.private.evidence.list",
+            "ownerSkill": "synatra-capabilities",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/circles/private/evidence",
+            "statusFidelity": "exact",
+            "wireContract": "circles.private.evidence.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-capabilities"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "circles.private.evidence.list",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "circles.private.evidence.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "expectedProfileIdentity": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "expectedProfileSelection": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "expectedRevision": {
+                  "pattern": "^(0|[1-9]\\d{0,15})$",
+                  "type": "string"
+                },
+                "scope": {
+                  "enum": [
+                    "personal",
+                    "role"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "expectedProfileIdentity",
+                "expectedProfileSelection",
+                "expectedRevision",
+                "scope"
+              ],
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "expectedProfileIdentity": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "expectedProfileSelection": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "expectedRevision": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "scope": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "circles.private.evidence.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/circles/private/evidence/history": {
+      "get": {
+        "description": "Read bounded pages of currently readable historical evidence for your personal or current-role circle. Requires the owning human's live personal credential and exact workspace token, plus profile identity, selection and revision from the overview. Sources are revalidated for each page; other-workspace, withdrawn and inaccessible source rows are absent. A continuation is returned only after another authorised item is found and is bound to this profile revision and workspace token. Bounded-history coverage: a null cursor does not prove all history was exhausted. No external writes, assistant/service-account access or legacy keys.",
+        "operationId": "circles.private.evidence.history.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 16384,
+              "minLength": 1,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra expectedProfileIdentity query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "expectedProfileIdentity",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra expectedProfileSelection query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "expectedProfileSelection",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra expectedRevision query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "expectedRevision",
+            "required": true,
+            "schema": {
+              "pattern": "^(0|[1-9]\\d{0,15})$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra scope query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "personal",
+                "role"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "coverage": {
+                          "const": "bounded_history",
+                          "type": "string"
+                        },
+                        "cursor": {
+                          "anyOf": [
+                            {
+                              "maxLength": 16384,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "anchor": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "centrality": {
+                                    "maximum": 1,
+                                    "minimum": 0,
+                                    "type": "number"
+                                  },
+                                  "connections": {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "anchorId": {
+                                          "maxLength": 200,
+                                          "type": "string"
+                                        },
+                                        "meaning": {
+                                          "maxLength": 300,
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "anchorId",
+                                        "meaning"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 8,
+                                    "type": "array"
+                                  },
+                                  "label": {
+                                    "maxLength": 120,
+                                    "type": "string"
+                                  },
+                                  "meaning": {
+                                    "maxLength": 2000,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "centrality",
+                                  "connections",
+                                  "label",
+                                  "meaning"
+                                ],
+                                "type": "object"
+                              },
+                              "assertion": {
+                                "const": "unclassified",
+                                "type": "string"
+                              },
+                              "automaticLearningEligible": {
+                                "const": false,
+                                "type": "boolean"
+                              },
+                              "decision": {
+                                "enum": [
+                                  "accepted",
+                                  "excluded",
+                                  "proposed",
+                                  "rejected"
+                                ],
+                                "type": "string"
+                              },
+                              "id": {
+                                "maxLength": 400,
+                                "type": "string"
+                              },
+                              "origin": {
+                                "enum": [
+                                  "curated",
+                                  "explicit",
+                                  "inferred"
+                                ],
+                                "type": "string"
+                              },
+                              "rationale": {
+                                "maxLength": 2000,
+                                "type": "string"
+                              },
+                              "source": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "kind": {
+                                        "enum": [
+                                          "aria_message",
+                                          "profile_answer"
+                                        ],
+                                        "type": "string"
+                                      },
+                                      "quote": {
+                                        "maxLength": 2000,
+                                        "type": "string"
+                                      },
+                                      "version": {
+                                        "pattern": "^[a-f0-9]{64}$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "quote",
+                                      "version"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "supportConstraint": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "owner_not_independent"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "anchor",
+                              "assertion",
+                              "automaticLearningEligible",
+                              "decision",
+                              "id",
+                              "origin",
+                              "rationale",
+                              "source",
+                              "supportConstraint"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 3,
+                          "type": "array"
+                        },
+                        "profileIdentity": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "profileSelection": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "revision": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "scope": {
+                          "enum": [
+                            "personal",
+                            "role"
+                          ],
+                          "type": "string"
+                        },
+                        "tenantId": {
+                          "maxLength": 200,
+                          "type": "string"
+                        },
+                        "version": {
+                          "const": 1,
+                          "type": "number"
+                        },
+                        "writesAvailable": {
+                          "const": false,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "coverage",
+                        "cursor",
+                        "items",
+                        "profileIdentity",
+                        "profileSelection",
+                        "revision",
+                        "scope",
+                        "tenantId",
+                        "version",
+                        "writesAvailable"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Read my older circle evidence",
+        "tags": [
+          "synatra-capabilities"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "circles.private.evidence.history.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "circles.private.evidence.history.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "circles.private.evidence.history.list",
+            "ownerSkill": "synatra-capabilities",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/circles/private/evidence/history",
+            "statusFidelity": "exact",
+            "wireContract": "circles.private.evidence.history.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-capabilities"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "circles.private.evidence.history.list",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "circles.private.evidence.history.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "cursor": {
+                  "maxLength": 16384,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "expectedProfileIdentity": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "expectedProfileSelection": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "expectedRevision": {
+                  "pattern": "^(0|[1-9]\\d{0,15})$",
+                  "type": "string"
+                },
+                "scope": {
+                  "enum": [
+                    "personal",
+                    "role"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "expectedProfileIdentity",
+                "expectedProfileSelection",
+                "expectedRevision",
+                "scope"
+              ],
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "expectedProfileIdentity": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "expectedProfileSelection": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "expectedRevision": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "scope": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "circles.private.evidence.history.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/circles/private/history": {
+      "get": {
+        "description": "Read bounded pages of adopted anchor changes and independent correction declarations for your personal or current-role circle. Requires the owning human's live personal credential and exact workspace grant. Supply the profile identity, selection and revision returned by the overview. Continuations are bound to that selection, revision and workspace token; start again after changes or token renewal. Profile-history-only coverage: source quotes, evidence, source links, support endpoints and source review payloads are excluded. External undo and other writes are unavailable. Scoped assistants and legacy credentials cannot read private history.",
+        "operationId": "circles.private.history.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 16384,
+              "minLength": 1,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra expectedProfileIdentity query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "expectedProfileIdentity",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra expectedProfileSelection query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "expectedProfileSelection",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra expectedRevision query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "expectedRevision",
+            "required": true,
+            "schema": {
+              "pattern": "^(0|[1-9]\\d{0,15})$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra scope query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "personal",
+                "role"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "changes": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "after": {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "centrality": {
+                                      "maximum": 1,
+                                      "minimum": 0,
+                                      "type": "number"
+                                    },
+                                    "confidence": {
+                                      "maximum": 1,
+                                      "minimum": 0,
+                                      "type": "number"
+                                    },
+                                    "connections": {
+                                      "items": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "anchorId": {
+                                            "maxLength": 200,
+                                            "type": "string"
+                                          },
+                                          "meaning": {
+                                            "maxLength": 300,
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "anchorId",
+                                          "meaning"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "maxItems": 8,
+                                      "type": "array"
+                                    },
+                                    "corrected": {
+                                      "type": "boolean"
+                                    },
+                                    "id": {
+                                      "maxLength": 200,
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "maxLength": 120,
+                                      "type": "string"
+                                    },
+                                    "meaning": {
+                                      "maxLength": 2000,
+                                      "type": "string"
+                                    },
+                                    "origin": {
+                                      "enum": [
+                                        "curated",
+                                        "explicit",
+                                        "inferred"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "active",
+                                        "retired"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "centrality",
+                                    "confidence",
+                                    "connections",
+                                    "corrected",
+                                    "id",
+                                    "label",
+                                    "meaning",
+                                    "origin",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
+                                "maxItems": 64,
+                                "type": "array"
+                              },
+                              "before": {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "centrality": {
+                                      "maximum": 1,
+                                      "minimum": 0,
+                                      "type": "number"
+                                    },
+                                    "confidence": {
+                                      "maximum": 1,
+                                      "minimum": 0,
+                                      "type": "number"
+                                    },
+                                    "connections": {
+                                      "items": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "anchorId": {
+                                            "maxLength": 200,
+                                            "type": "string"
+                                          },
+                                          "meaning": {
+                                            "maxLength": 300,
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "anchorId",
+                                          "meaning"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "maxItems": 8,
+                                      "type": "array"
+                                    },
+                                    "corrected": {
+                                      "type": "boolean"
+                                    },
+                                    "id": {
+                                      "maxLength": 200,
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "maxLength": 120,
+                                      "type": "string"
+                                    },
+                                    "meaning": {
+                                      "maxLength": 2000,
+                                      "type": "string"
+                                    },
+                                    "origin": {
+                                      "enum": [
+                                        "curated",
+                                        "explicit",
+                                        "inferred"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "active",
+                                        "retired"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "centrality",
+                                    "confidence",
+                                    "connections",
+                                    "corrected",
+                                    "id",
+                                    "label",
+                                    "meaning",
+                                    "origin",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
+                                "maxItems": 64,
+                                "type": "array"
+                              },
+                              "canUndo": {
+                                "const": false,
+                                "type": "boolean"
+                              },
+                              "correctionChange": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "after": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "id": {
+                                                "maxLength": 200,
+                                                "type": "string"
+                                              },
+                                              "intent": {
+                                                "enum": [
+                                                  "not_my_interest",
+                                                  "wrong_meaning"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "label": {
+                                                "maxLength": 120,
+                                                "type": "string"
+                                              },
+                                              "meaning": {
+                                                "maxLength": 2000,
+                                                "type": "string"
+                                              },
+                                              "revision": {
+                                                "exclusiveMinimum": 0,
+                                                "maximum": 9007199254740991,
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "id",
+                                              "intent",
+                                              "label",
+                                              "meaning",
+                                              "revision"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "before": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "id": {
+                                                "maxLength": 200,
+                                                "type": "string"
+                                              },
+                                              "intent": {
+                                                "enum": [
+                                                  "not_my_interest",
+                                                  "wrong_meaning"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "label": {
+                                                "maxLength": 120,
+                                                "type": "string"
+                                              },
+                                              "meaning": {
+                                                "maxLength": 2000,
+                                                "type": "string"
+                                              },
+                                              "revision": {
+                                                "exclusiveMinimum": 0,
+                                                "maximum": 9007199254740991,
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "id",
+                                              "intent",
+                                              "label",
+                                              "meaning",
+                                              "revision"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "correctionId": {
+                                        "maxLength": 200,
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "after",
+                                      "before",
+                                      "correctionId"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "createdAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "id": {
+                                "maxLength": 200,
+                                "type": "string"
+                              },
+                              "operation": {
+                                "maxLength": 100,
+                                "type": "string"
+                              },
+                              "revision": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "after",
+                              "before",
+                              "canUndo",
+                              "correctionChange",
+                              "createdAt",
+                              "id",
+                              "operation",
+                              "revision"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 3,
+                          "type": "array"
+                        },
+                        "coverage": {
+                          "const": "profile_history_only",
+                          "type": "string"
+                        },
+                        "cursor": {
+                          "anyOf": [
+                            {
+                              "maxLength": 16384,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "profileIdentity": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "profileSelection": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "revision": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "scope": {
+                          "enum": [
+                            "personal",
+                            "role"
+                          ],
+                          "type": "string"
+                        },
+                        "tenantId": {
+                          "maxLength": 200,
+                          "type": "string"
+                        },
+                        "version": {
+                          "const": 1,
+                          "type": "number"
+                        },
+                        "writesAvailable": {
+                          "const": false,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "changes",
+                        "coverage",
+                        "cursor",
+                        "profileIdentity",
+                        "profileSelection",
+                        "revision",
+                        "scope",
+                        "tenantId",
+                        "version",
+                        "writesAvailable"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Read my circle history",
+        "tags": [
+          "synatra-capabilities"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "circles.private.history.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "circles.private.history.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "circles.private.history.list",
+            "ownerSkill": "synatra-capabilities",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/circles/private/history",
+            "statusFidelity": "exact",
+            "wireContract": "circles.private.history.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-capabilities"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "circles.private.history.list",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "circles.private.history.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "cursor": {
+                  "maxLength": 16384,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "expectedProfileIdentity": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "expectedProfileSelection": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "expectedRevision": {
+                  "pattern": "^(0|[1-9]\\d{0,15})$",
+                  "type": "string"
+                },
+                "scope": {
+                  "enum": [
+                    "personal",
+                    "role"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "expectedProfileIdentity",
+                "expectedProfileSelection",
+                "expectedRevision",
+                "scope"
+              ],
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "expectedProfileIdentity": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "expectedProfileSelection": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "expectedRevision": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "scope": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "circles.private.history.list"
         ]
       }
     },
@@ -169696,8 +171565,47 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                         "type": "string"
                       },
+                      "companyId": {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
                       "component": {
                         "maxLength": 1024,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "contactId": {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "dealId": {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
                         "minLength": 1,
                         "type": "string"
                       },
@@ -169725,6 +171633,19 @@
                         },
                         "maxItems": 100,
                         "type": "array"
+                      },
+                      "leadId": {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
                       },
                       "lifecyclePipelineId": {
                         "allOf": [
@@ -169940,8 +171861,47 @@
                               "minLength": 1,
                               "type": "string"
                             },
+                            "companyId": {
+                              "allOf": [
+                                {
+                                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                                },
+                                {
+                                  "pattern": "^[^/]+$"
+                                }
+                              ],
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "component": {
                               "maxLength": 1024,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "contactId": {
+                              "allOf": [
+                                {
+                                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                                },
+                                {
+                                  "pattern": "^[^/]+$"
+                                }
+                              ],
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "dealId": {
+                              "allOf": [
+                                {
+                                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                                },
+                                {
+                                  "pattern": "^[^/]+$"
+                                }
+                              ],
+                              "maxLength": 512,
                               "minLength": 1,
                               "type": "string"
                             },
@@ -169969,6 +171929,19 @@
                               },
                               "maxItems": 100,
                               "type": "array"
+                            },
+                            "leadId": {
+                              "allOf": [
+                                {
+                                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                                },
+                                {
+                                  "pattern": "^[^/]+$"
+                                }
+                              ],
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
                             },
                             "lifecyclePipelineId": {
                               "allOf": [
@@ -171397,10 +173370,70 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "companyId": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "component": {
                     "maxLength": 1024,
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "contactId": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "dealId": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "description": {
                     "maxLength": 32768,
@@ -171463,6 +173496,26 @@
                       "jobType"
                     ],
                     "type": "object"
+                  },
+                  "leadId": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "lifecyclePipelineId": {
                     "allOf": [
@@ -177006,25 +179059,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 34,
-    "canonicalQueryContracts": 101,
-    "canonicalRequestTuples": 411,
+    "canonicalQueryContracts": 104,
+    "canonicalRequestTuples": 414,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 33,
-    "exactRequestBodyContracts": 411,
+    "exactRequestBodyContracts": 414,
     "exactRequiredRequestBodyContracts": 198,
-    "exactSuccessStatusContracts": 412,
+    "exactSuccessStatusContracts": 415,
     "fieldLevelRequestDtos": 231,
-    "fieldLevelResponseDtos": 377,
-    "liveHttpOperations": 411,
-    "logicalOperations": 413,
-    "noRequestBodyContracts": 174,
+    "fieldLevelResponseDtos": 380,
+    "liveHttpOperations": 414,
+    "logicalOperations": 416,
+    "noRequestBodyContracts": 177,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 411,
-    "runtimeBoundPhysicalRoutes": 237,
+    "runtimeBoundOperations": 414,
+    "runtimeBoundPhysicalRoutes": 240,
     "schemaFidelity": "mixed",
-    "structuralContracts": 413,
+    "structuralContracts": 416,
     "unknownRequestBodyRequirednessContracts": 8
   },
   "x-synatra-contract-profile-definitions": {
@@ -177145,9 +179198,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 411,
-  "x-synatra-http-endpoint-count": 345,
-  "x-synatra-logical-operation-count": 413,
+  "x-synatra-documented-live-http-operation-count": 414,
+  "x-synatra-http-endpoint-count": 348,
+  "x-synatra-logical-operation-count": 416,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-80491bc312b537e8"
+  "x-synatra-registry-version": "synatra-capabilities-v1-f7f0f6bd2465a643"
 }
