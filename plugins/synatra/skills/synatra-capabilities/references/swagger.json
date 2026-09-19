@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+f7f0f6bd2465"
+    "version": "1.0.0+b17d11917bcf"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -48729,6 +48729,9 @@
                               "vibe": {
                                 "type": "string"
                               },
+                              "webUrl": {
+                                "type": "string"
+                              },
                               "website": {
                                 "type": "string"
                               },
@@ -48743,7 +48746,8 @@
                               "ownerId",
                               "tags",
                               "tenantId",
-                              "updatedAt"
+                              "updatedAt",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -49548,10 +49552,14 @@
                       "properties": {
                         "id": {
                           "type": "string"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
-                        "id"
+                        "id",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -50093,6 +50101,9 @@
                             "vibe": {
                               "type": "string"
                             },
+                            "webUrl": {
+                              "type": "string"
+                            },
                             "website": {
                               "type": "string"
                             },
@@ -50107,7 +50118,8 @@
                             "ownerId",
                             "tags",
                             "tenantId",
-                            "updatedAt"
+                            "updatedAt",
+                            "webUrl"
                           ],
                           "type": "object"
                         },
@@ -50668,6 +50680,9 @@
                         "vibe": {
                           "type": "string"
                         },
+                        "webUrl": {
+                          "type": "string"
+                        },
                         "website": {
                           "type": "string"
                         },
@@ -50682,7 +50697,8 @@
                         "ownerId",
                         "tags",
                         "tenantId",
-                        "updatedAt"
+                        "updatedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -55414,6 +55430,9 @@
                               "vibe": {
                                 "type": "string"
                               },
+                              "webUrl": {
+                                "type": "string"
+                              },
                               "website": {
                                 "type": "string"
                               }
@@ -55426,7 +55445,8 @@
                               "ownerId",
                               "tags",
                               "tenantId",
-                              "updatedAt"
+                              "updatedAt",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -55967,10 +55987,14 @@
                       "properties": {
                         "id": {
                           "type": "string"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
-                        "id"
+                        "id",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -56556,6 +56580,9 @@
                             "vibe": {
                               "type": "string"
                             },
+                            "webUrl": {
+                              "type": "string"
+                            },
                             "website": {
                               "type": "string"
                             }
@@ -56568,7 +56595,8 @@
                             "ownerId",
                             "tags",
                             "tenantId",
-                            "updatedAt"
+                            "updatedAt",
+                            "webUrl"
                           ],
                           "type": "object"
                         },
@@ -57147,6 +57175,9 @@
                         "vibe": {
                           "type": "string"
                         },
+                        "webUrl": {
+                          "type": "string"
+                        },
                         "website": {
                           "type": "string"
                         }
@@ -57159,7 +57190,8 @@
                         "ownerId",
                         "tags",
                         "tenantId",
-                        "updatedAt"
+                        "updatedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -72415,6 +72447,9 @@
                               "updatedAt": {
                                 "type": "number"
                               },
+                              "webUrl": {
+                                "type": "string"
+                              },
                               "wonReason": {
                                 "anyOf": [
                                   {
@@ -72452,6 +72487,7 @@
                               "territoryId",
                               "title",
                               "updatedAt",
+                              "webUrl",
                               "wonReason"
                             ],
                             "type": "object"
@@ -72855,11 +72891,15 @@
                         },
                         "title": {
                           "type": "string"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
                         "id",
-                        "title"
+                        "title",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -73489,6 +73529,9 @@
                         "updatedAt": {
                           "type": "number"
                         },
+                        "webUrl": {
+                          "type": "string"
+                        },
                         "wonReason": {
                           "anyOf": [
                             {
@@ -73526,6 +73569,7 @@
                         "territoryId",
                         "title",
                         "updatedAt",
+                        "webUrl",
                         "wonReason"
                       ],
                       "type": "object"
@@ -104755,6 +104799,9 @@
                               },
                               "updatedAt": {
                                 "type": "number"
+                              },
+                              "webUrl": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -104776,7 +104823,8 @@
                               "referenceNumber",
                               "territoryId",
                               "total",
-                              "updatedAt"
+                              "updatedAt",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -105457,6 +105505,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -105486,7 +105537,8 @@
                         "territoryId",
                         "total",
                         "updatedAt",
-                        "voidedAt"
+                        "voidedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -106029,6 +106081,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -106057,7 +106112,8 @@
                         "territoryId",
                         "total",
                         "updatedAt",
-                        "voidedAt"
+                        "voidedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -106938,6 +106994,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -106966,7 +107025,8 @@
                         "territoryId",
                         "total",
                         "updatedAt",
-                        "voidedAt"
+                        "voidedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -107987,6 +108047,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -108015,7 +108078,8 @@
                         "territoryId",
                         "total",
                         "updatedAt",
-                        "voidedAt"
+                        "voidedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -108591,6 +108655,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -108619,7 +108686,8 @@
                         "territoryId",
                         "total",
                         "updatedAt",
-                        "voidedAt"
+                        "voidedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -109193,6 +109261,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -109221,7 +109292,8 @@
                         "territoryId",
                         "total",
                         "updatedAt",
-                        "voidedAt"
+                        "voidedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -113631,6 +113703,9 @@
                                   }
                                 ]
                               },
+                              "webUrl": {
+                                "type": "string"
+                              },
                               "website": {
                                 "anyOf": [
                                   {
@@ -113691,6 +113766,7 @@
                               "utmTerm",
                               "vatNumber",
                               "visitorId",
+                              "webUrl",
                               "website",
                               "yearsInBusiness"
                             ],
@@ -114399,11 +114475,15 @@
                         },
                         "id": {
                           "type": "string"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
                         "email",
-                        "id"
+                        "id",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -115256,6 +115336,9 @@
                             }
                           ]
                         },
+                        "webUrl": {
+                          "type": "string"
+                        },
                         "website": {
                           "anyOf": [
                             {
@@ -115324,6 +115407,7 @@
                         "utmTerm",
                         "vatNumber",
                         "visitorId",
+                        "webUrl",
                         "website",
                         "yearsInBusiness"
                       ],
@@ -133027,6 +133111,10 @@
                                 "maximum": 9007199254740991,
                                 "minimum": 0,
                                 "type": "integer"
+                              },
+                              "webUrl": {
+                                "maxLength": 4096,
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -133054,7 +133142,8 @@
                               "title",
                               "updatedAt",
                               "url",
-                              "versionCount"
+                              "versionCount",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -133590,6 +133679,10 @@
                         },
                         "ok": {
                           "type": "boolean"
+                        },
+                        "webUrl": {
+                          "maxLength": 4096,
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -133598,7 +133691,8 @@
                         "documentId",
                         "linkedEntity",
                         "linkedSources",
-                        "ok"
+                        "ok",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -134637,6 +134731,10 @@
                               "maximum": 9007199254740991,
                               "minimum": 0,
                               "type": "integer"
+                            },
+                            "webUrl": {
+                              "maxLength": 4096,
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -134664,7 +134762,8 @@
                             "title",
                             "updatedAt",
                             "url",
-                            "versionCount"
+                            "versionCount",
+                            "webUrl"
                           ],
                           "type": "object"
                         },
@@ -141219,6 +141318,9 @@
                               },
                               "updatedAt": {
                                 "type": "number"
+                              },
+                              "webUrl": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -141241,7 +141343,8 @@
                               "teamId",
                               "territoryId",
                               "total",
-                              "updatedAt"
+                              "updatedAt",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -142113,6 +142216,9 @@
                         },
                         "updatedAt": {
                           "type": "number"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -142147,7 +142253,8 @@
                         "teamId",
                         "territoryId",
                         "total",
-                        "updatedAt"
+                        "updatedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -142772,6 +142879,9 @@
                         },
                         "updatedAt": {
                           "type": "number"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -142806,7 +142916,8 @@
                         "teamId",
                         "territoryId",
                         "total",
-                        "updatedAt"
+                        "updatedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -143780,6 +143891,9 @@
                         },
                         "updatedAt": {
                           "type": "number"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -143814,7 +143928,8 @@
                         "teamId",
                         "territoryId",
                         "total",
-                        "updatedAt"
+                        "updatedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -144919,6 +145034,9 @@
                         },
                         "updatedAt": {
                           "type": "number"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -144953,7 +145071,8 @@
                         "teamId",
                         "territoryId",
                         "total",
-                        "updatedAt"
+                        "updatedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -146293,6 +146412,9 @@
                               },
                               "updatedAt": {
                                 "type": "number"
+                              },
+                              "webUrl": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -146321,7 +146443,8 @@
                               "teamId",
                               "unit",
                               "unitPrice",
-                              "updatedAt"
+                              "updatedAt",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -146763,10 +146886,14 @@
                       "properties": {
                         "id": {
                           "type": "string"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
-                        "id"
+                        "id",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -147391,6 +147518,9 @@
                               },
                               "updatedAt": {
                                 "type": "number"
+                              },
+                              "webUrl": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -147418,7 +147548,8 @@
                               "taxRate",
                               "unit",
                               "unitPrice",
-                              "updatedAt"
+                              "updatedAt",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -148408,6 +148539,9 @@
                         },
                         "updatedAt": {
                           "type": "number"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -148435,7 +148569,8 @@
                         "taxRate",
                         "unit",
                         "unitPrice",
-                        "updatedAt"
+                        "updatedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -153184,6 +153319,9 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "webUrl": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -153205,7 +153343,8 @@
                               "tags",
                               "tagsTruncated",
                               "targetEndDate",
-                              "updatedAt"
+                              "updatedAt",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -153914,10 +154053,14 @@
                       "properties": {
                         "id": {
                           "type": "string"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
-                        "id"
+                        "id",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -155398,6 +155541,9 @@
                         },
                         "updatedAt": {
                           "type": "number"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -155422,7 +155568,8 @@
                         "startDate",
                         "tags",
                         "targetEndDate",
-                        "updatedAt"
+                        "updatedAt",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -157430,6 +157577,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -157455,7 +157605,8 @@
                         "total",
                         "updatedAt",
                         "validFrom",
-                        "validUntil"
+                        "validUntil",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -158015,6 +158166,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -158040,7 +158194,8 @@
                         "total",
                         "updatedAt",
                         "validFrom",
-                        "validUntil"
+                        "validUntil",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -158660,6 +158815,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -158685,7 +158843,8 @@
                         "total",
                         "updatedAt",
                         "validFrom",
-                        "validUntil"
+                        "validUntil",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -160121,6 +160280,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -160146,7 +160308,8 @@
                         "total",
                         "updatedAt",
                         "validFrom",
-                        "validUntil"
+                        "validUntil",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -170903,6 +171066,9 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "webUrl": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -170942,7 +171108,8 @@
                               "taskType",
                               "teamId",
                               "title",
-                              "updatedAt"
+                              "updatedAt",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -172174,13 +172341,17 @@
                             },
                             "title": {
                               "type": "string"
+                            },
+                            "webUrl": {
+                              "type": "string"
                             }
                           },
                           "required": [
                             "documentId",
                             "id",
                             "taskId",
-                            "title"
+                            "title",
+                            "webUrl"
                           ],
                           "type": "object"
                         },
@@ -172206,12 +172377,16 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "webUrl": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "clientRef",
                                   "id",
-                                  "taskId"
+                                  "taskId",
+                                  "webUrl"
                                 ],
                                 "type": "object"
                               },
@@ -173025,6 +173200,9 @@
                           "maximum": 9007199254740991,
                           "minimum": 0,
                           "type": "integer"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -173068,7 +173246,8 @@
                         "teamId",
                         "title",
                         "updatedAt",
-                        "version"
+                        "version",
+                        "webUrl"
                       ],
                       "type": "object"
                     },
@@ -175764,6 +175943,9 @@
                                 "maximum": 9007199254740991,
                                 "minimum": 0,
                                 "type": "integer"
+                              },
+                              "webUrl": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -175807,7 +175989,8 @@
                               "teamId",
                               "title",
                               "updatedAt",
-                              "version"
+                              "version",
+                              "webUrl"
                             ],
                             "type": "object"
                           },
@@ -179202,5 +179385,5 @@
   "x-synatra-http-endpoint-count": 348,
   "x-synatra-logical-operation-count": 416,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-f7f0f6bd2465a643"
+  "x-synatra-registry-version": "synatra-capabilities-v1-b17d11917bcfccdb"
 }
