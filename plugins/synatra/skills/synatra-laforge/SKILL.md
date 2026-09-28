@@ -148,7 +148,7 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation laforge.workers.list --env "$SYNATRA_WORKSPACE" --json
 "$SYNATRA_CLI" request --operation laforge.runs.list --env "$SYNATRA_WORKSPACE" --input '{"limit":20}' --json
 "$SYNATRA_CLI" request --operation laforge.runs.get --env "$SYNATRA_WORKSPACE" --input '{"runId":"RUN-ID"}' --json
-"$SYNATRA_CLI" request --operation laforge.runs.dispatch --env "$SYNATRA_WORKSPACE" --input '{"taskId":"TASK-UUID","workerNodeId":"vega-laforge-general","model":"Opus 4.8"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation laforge.runs.dispatch --env "$SYNATRA_WORKSPACE" --input '{"taskId":"TASK-UUID","workerNodeId":"polaris-laforge-general","model":"Opus 4.8"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation laforge.questions.answer --env "$SYNATRA_WORKSPACE" --input '{"questionId":"QUESTION-ID","answer":"..."}' --confirm yes --json
 "$SYNATRA_CLI" request --operation laforge.runs.cancel --env "$SYNATRA_WORKSPACE" --input '{"runId":"RUN-ID"}' --confirm yes --json
 ```

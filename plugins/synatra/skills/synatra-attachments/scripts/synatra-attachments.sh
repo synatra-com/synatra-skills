@@ -86,11 +86,11 @@ unlink Options:
   --hard-delete-if-orphan <bool>  true|false (default: false; true may permanently delete the stored file)
 
 Examples:
-  synatra-attachments.sh list --entity-type task --entity-id TASK-123
-  synatra-attachments.sh upload --entity-type task --entity-id TASK-123 --file ./spec.pdf
-  synatra-attachments.sh download-url att-123 --entity-type task --entity-id TASK-123
+  synatra-attachments.sh list --entity-type task --entity-id TASK_UUID
+  synatra-attachments.sh upload --entity-type task --entity-id TASK_UUID --file ./spec.pdf
+  synatra-attachments.sh download-url att-123 --entity-type task --entity-id TASK_UUID
   synatra-attachments.sh link att-123 --entity-type deal --entity-id DEAL-42 --relationship reference
-  synatra-attachments.sh unlink att-123 --entity-type task --entity-id TASK-123
+  synatra-attachments.sh unlink att-123 --entity-type task --entity-id TASK_UUID
 USAGE
 }
 

@@ -1,0 +1,8 @@
+interface:
+  display_name: "Memory"
+  short_description: "Shared, repo-scoped agent memory."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-memory to read or save a durable lesson in shared agent memory, or to initialise the store."
+
+policy:
+  allow_implicit_invocation: true

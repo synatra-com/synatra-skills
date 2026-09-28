@@ -390,9 +390,26 @@ build_query_string() {
   echo "$1" | jq -r 'to_entries | map("\(.key)=\(.value | tostring | @uri)") | join("&")'
 }
 
+# Bodies are delivered as HTML unless --body-type says otherwise, so a plain
+# paragraph with newlines collapses into one line on the recipient's screen.
+# When the caller gives a body with no --body-type and no HTML tags, escape it
+# and turn blank-line-separated blocks into <p> and single newlines into <br>.
+# A body that already contains a known HTML element is passed through as
+# HTML untouched. Detection is by element name, not "anything in angle
+# brackets", so prose placeholders like "<Alice>" are still escaped.
 default_body_type_html() {
   if echo "$JSON_BODY" | jq -e 'has("body") and (has("bodyType") | not)' >/dev/null 2>&1; then
-    JSON_BODY=$(echo "$JSON_BODY" | jq '. + {bodyType: "html"}')
+    JSON_BODY=$(echo "$JSON_BODY" | jq '
+      if (.body | test("</?(p|br|div|span|a|b|i|u|strong|em|ul|ol|li|h[1-6]|table|thead|tbody|tr|td|th|blockquote|pre|code|img|hr|html|body)(\\s[^>]*)?/?>"; "i")) then . + {bodyType: "html"}
+      else . + {
+        bodyType: "html",
+        body: (.body
+          | gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;")
+          | gsub("\\r\\n"; "\n")
+          | split("\n\n+"; "")
+          | map(gsub("^\\s+|\\s+$"; "") | select(length > 0) | "<p>" + gsub("\n"; "<br>") + "</p>")
+          | join(""))
+      } end')
   fi
 }
 
@@ -1014,18 +1031,21 @@ case "$SUB" in
   # ── WRITE ────────────────────────────────────────────────────────────────
   send)
     build_json_body query "$@"
+    default_body_type_html
     api_call POST /api/v1/synatra/emails/send "$JSON_BODY"
     ;;
   reply)
     [[ -z "${1:-}" ]] && { echo "ERROR: reply requires <emailId>" >&2; exit 1; }
     EID="$1"; shift
     build_json_body query "$@"
+    default_body_type_html
     api_call POST "/api/v1/synatra/emails/$EID/reply" "$JSON_BODY"
     ;;
   forward)
     [[ -z "${1:-}" ]] && { echo "ERROR: forward requires <emailId>" >&2; exit 1; }
     EID="$1"; shift
     build_json_body query "$@"
+    default_body_type_html
     api_call POST "/api/v1/synatra/emails/$EID/forward" "$JSON_BODY"
     ;;
   mark-read)

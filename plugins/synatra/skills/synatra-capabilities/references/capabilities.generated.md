@@ -7,7 +7,7 @@ This reference joins the canonical permission catalogue, assistant HTTP operatio
 - Logical operations: 416
 - HTTP paths: 257
 - HTTP method/path endpoints: 348
-- Permission definitions: 216
+- Permission definitions: 218
 - Owned operations: 416
 - Explicitly unassigned operations: 0
 - Live HTTP operations: 414
@@ -78,6 +78,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 
 ## Workflow skills
 
+- `synatra-memory` composes `synatra-notebook`.
 - `synatra-theme-builder` composes `synatra-cms`.
 
 ## Operations
@@ -703,6 +704,8 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `synatra:template:delete` | area | grantable | grantable | standard |
 | `synatra:template:read` | area | grantable | grantable | standard |
 | `synatra:template:write` | area | grantable | grantable | standard |
+| `synatra:time-entries:adjust-billable` | area | grantable | grantable | standard |
+| `synatra:time-entries:read-all` | area | grantable | grantable | standard |
 | `synatra:timeline:read` | area | grantable | grantable | standard |
 | `synatra:user:assign_roles` | tenant-admin | grantable | grantable | standard |
 | `synatra:user:create` | tenant-admin | grantable | grantable | standard |

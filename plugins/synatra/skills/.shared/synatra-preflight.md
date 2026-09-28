@@ -24,13 +24,16 @@ test -n "${SYNATRA_CLI:-}" || { echo "Synatra CLI launcher not found" >&2; exit 
 ## Credentials and diagnostics
 
 On macOS use the native Keychain; Windows uses its native store. On Linux the
-CLI uses the calling process's complete Synatra key/binding triple first. If the
-process has no key, it reads only `SYNATRA_PERSONAL_KEY`,
-`SYNATRA_PERSONAL_KEY_BASE_URL` and `SYNATRA_PERSONAL_KEY_PROFILE` as dotenv data
-from `SYNATRA_CREDENTIAL_ENV_FILE`, defaulting to `~/.env`. The file must be owned
-by this user, regular, not a symlink, private (0600 or stricter), and at most
-64 KiB. Other variables are never exported. Do not source the file or print it.
-A process key is never combined with bindings from another source.
+CLI uses the calling process's Synatra key first. If the process has no key, it
+reads only `SYNATRA_PERSONAL_KEY` and the optional `SYNATRA_PERSONAL_KEY_BASE_URL`
+as dotenv data from `SYNATRA_CREDENTIAL_ENV_FILE`, defaulting to `~/.env`. The key
+alone is sufficient — it targets the default (production) host. Set
+`SYNATRA_PERSONAL_KEY_BASE_URL` only to pin the key to a non-default host such as
+staging or development; a pin that disagrees with the requested host is rejected.
+Profiles are retired, so `SYNATRA_PERSONAL_KEY_PROFILE` is no longer read. The file
+must be owned by this user, regular, not a symlink, private (0600 or stricter), and
+at most 64 KiB. Other variables are never exported. Do not source the file or print
+it. A process key is never combined with a base-URL pin from another source.
 
 For access trouble run one diagnostic:
 

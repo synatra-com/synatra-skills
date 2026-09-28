@@ -25,6 +25,9 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 1. Identify the intended workspace, confirm it in the authoritative discovery response, then set `SYNATRA_WORKSPACE` to the selected local routing alias. Never rely on a default workspace or an unverified cached alias.
 2. Resolve a display task number to the canonical task UUID before a write. Use `synatra-directory` in the same workspace when an assignee, reporter, or reviewer is supplied as a name or email.
+
+   Task numbers are labels, not identities. A task in a project is numbered with the project key (`WEB-12`), and a milestone in a project has its own sequence (`WEB-M3`); a task or milestone with no project is numbered from the workspace series as bare digits — the API returns `43`, and people see it as `#43`, so write `#43` when you report it. Tasks numbered before September 2026 may still carry `TASK-0042`; those keep that number. Moving a task to another project, turning a project task into a milestone or back, or renaming a project's key, gives it a new number — so never assume a number's shape, and never carry a number across a move as if it were stable. As a ref, the API accepts `43`, `#43`, a project number, or a legacy `TASK-0042`, matched exactly (`043` is not `43`). Old numbers still resolve: `tasks.get` accepts a former number (`TASK-0475`, `WEB-5`) and returns the task under its current number, so report the current number back to the user.
+
 3. Read the current task before changing it. Resolve linked project, phase, sprint, pipeline, stage, contact, company, deal, lead, parent task, and dependency IDs rather than guessing.
 4. Show the workspace and exact proposed payload. Obtain explicit user approval before adding `--confirm yes`, regardless of the server's risk classification.
 5. Execute through the canonical CLI, preserve any approval challenge, then re-read the task and verify the requested fields.
@@ -37,7 +40,7 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 
 ```bash
 "$SYNATRA_CLI" request --operation tasks.list --env "$SYNATRA_WORKSPACE" --input '{"isClosed":false,"limit":20}' --json
-"$SYNATRA_CLI" request --operation tasks.get --env "$SYNATRA_WORKSPACE" --input '{"taskId":"TASK-ID-OR-UUID"}' --json
+"$SYNATRA_CLI" request --operation tasks.get --env "$SYNATRA_WORKSPACE" --input '{"taskId":"43"}' --json
 "$SYNATRA_CLI" request --operation tasks.create --env "$SYNATRA_WORKSPACE" --input '{"title":"Review quarterly report","priority":"high"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation tasks.update --env "$SYNATRA_WORKSPACE" --input '{"taskId":"TASK-UUID","priority":"medium"}' --confirm yes --json
 ```

@@ -136,7 +136,7 @@ Both `create` and `update` forward the following body fields to the internal mut
 - `--parent-project-id` (nullable on update)
 - `--contact-id`, `--company-id`, `--deal-id` (nullable on update — pass an empty string to clear the link)
 
-`--key` is required at create time and is intentionally immutable through the REST API. Raw `metadata` is also intentionally not exposed; manage it via the UI or internal tooling.
+`--key` is required at create time. It is the prefix of the project's task numbers (`ONB-1`, `ONB-2`, …): it is normalised to 2–10 upper-case letters or digits starting with a letter (so `content-backlog` becomes a shorter generated key), and if it is taken the project gets the next free variant (`ONB2`) — read the created project back and report the key it actually got. This script does not rename keys. A rename (UI, or the `projects.update` operation's `key` field) renumbers the project's tasks with the same numbers and the new prefix (`ONB-5` → `OB-5`); old numbers keep resolving, and a rename to a key another project holds or held is rejected with a suggested alternative. Raw `metadata` is intentionally not exposed; manage it via the UI or internal tooling.
 
 ## Notes
 

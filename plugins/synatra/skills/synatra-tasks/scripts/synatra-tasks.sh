@@ -60,7 +60,7 @@ Usage: synatra-tasks.sh [--env <workspace>] <command> [options]
 
 Commands (read):
   list              List tasks with optional filters
-  get <id|number>   Get full task details (UUID from list, or entity number e.g. TASK-0345)
+  get <id|number>   Get full task details (UUID from list, or task number e.g. 43, WEB-12, legacy TASK-0345)
   subtasks <id|number>  Get subtasks for a task (UUID or entity number)
 
 Commands (write — require --confirm yes):
@@ -141,7 +141,7 @@ Examples:
   # List high priority tasks on dev
   synatra-tasks.sh --env dev list --priority high
 
-  # Get task details (UUID from list output, or entity number e.g. TASK-0345)
+  # Get task details (UUID from list output, or task number e.g. 43, WEB-12, legacy TASK-0345)
   synatra-tasks.sh get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
 
   # Create a task in a project
@@ -189,7 +189,7 @@ Usage: $(basename "$0") [--env <workspace>] <command> [options]
 
 Commands (read):
   list              List tasks with optional filters
-  get <id|number>   Get full task details (UUID from list, or entity number e.g. TASK-0345)
+  get <id|number>   Get full task details (UUID from list, or task number e.g. 43, WEB-12, legacy TASK-0345)
   subtasks <id|number>  Get subtasks for a task (UUID or entity number)
 
 Commands (write — require --confirm yes):
@@ -264,7 +264,7 @@ Examples:
   # List high priority tasks on dev
   $(basename "$0") --env dev list --priority high
 
-  # Get task details (UUID from list output, or entity number e.g. TASK-0345)
+  # Get task details (UUID from list output, or task number e.g. 43, WEB-12, legacy TASK-0345)
   $(basename "$0") get f7388c6a-c718-4584-bfe3-c5b6b4a8fe41
 
   # Get subtasks
@@ -413,9 +413,9 @@ list_tasks() {
 }
 
 get_task() {
-  local task_id="$1"
+  local task_id="${1#\#}" # `#43` is the display form of task 43
   if [[ -z "$task_id" ]]; then
-    echo "Error: task id or number (e.g. TASK-0345) is required" >&2
+    echo "Error: task id or number (e.g. 43, WEB-12) is required" >&2
     exit 1
   fi
   if [[ "$SYNATRA_USE_DEDICATED_CLI" -eq 1 ]]; then
@@ -427,9 +427,9 @@ get_task() {
 }
 
 get_subtasks() {
-  local task_id="$1"
+  local task_id="${1#\#}" # `#43` is the display form of task 43
   if [[ -z "$task_id" ]]; then
-    echo "Error: task id or number (e.g. TASK-0345) is required" >&2
+    echo "Error: task id or number (e.g. 43, WEB-12) is required" >&2
     exit 1
   fi
   if [[ "$SYNATRA_USE_DEDICATED_CLI" -eq 1 ]]; then
@@ -575,6 +575,7 @@ create_task() {
 
 update_task() {
   local task_id="${1:-}"
+  task_id="${task_id#\#}" # `#43` is the display form of task 43
   if [[ -z "$task_id" ]]; then
     echo "Error: task UUID is required" >&2
     exit 1
@@ -592,6 +593,7 @@ update_task() {
 
 complete_task() {
   local task_id="${1:-}"
+  task_id="${task_id#\#}" # `#43` is the display form of task 43
   if [[ -z "$task_id" ]]; then
     echo "Error: task UUID is required" >&2
     exit 1
@@ -611,6 +613,7 @@ complete_task() {
 
 delete_task() {
   local task_id="${1:-}"
+  task_id="${task_id#\#}" # `#43` is the display form of task 43
   if [[ -z "$task_id" ]]; then
     echo "Error: task UUID is required" >&2
     exit 1

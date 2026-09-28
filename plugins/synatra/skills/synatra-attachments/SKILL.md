@@ -67,22 +67,22 @@ Signed upload and download URLs are temporary bearer credentials. Do not expose 
 
 ```bash
 # Read current state
-skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" list --entity-type task --entity-id TASK-123
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" list --entity-type task --entity-id TASK_UUID
 
 # Upload, confirm, and then verify with list
-skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes upload --entity-type task --entity-id TASK-123 --file ./proposal.pdf
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes upload --entity-type task --entity-id TASK_UUID --file ./proposal.pdf
 
 # Create a temporary signed download URL
-skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" download-url ATTACHMENT-ID --entity-type task --entity-id TASK-123
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" download-url ATTACHMENT-ID --entity-type task --entity-id TASK_UUID
 
 # Link an existing attachment
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes link ATTACHMENT-ID --entity-type deal --entity-id DEAL-42 --relationship reference
 
 # Unlink while retaining an orphaned underlying file (the safe default)
-skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes unlink ATTACHMENT-ID --entity-type task --entity-id TASK-123
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes unlink ATTACHMENT-ID --entity-type task --entity-id TASK_UUID
 
 # Permanently delete the stored file if this unlink makes it orphaned; requires separate explicit approval
-skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes unlink ATTACHMENT-ID --entity-type task --entity-id TASK-123 --hard-delete-if-orphan true
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes unlink ATTACHMENT-ID --entity-type task --entity-id TASK_UUID --hard-delete-if-orphan true
 ```
 
 For “create a task with files”, create and verify the task with `synatra-tasks`, upload each file, then list the task attachments. If one file fails, name the successful and failed files separately instead of rolling them into a single success claim.

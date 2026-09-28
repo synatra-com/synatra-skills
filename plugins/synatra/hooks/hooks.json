@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -x \"${CLAUDE_PLUGIN_ROOT}/bin/synatra\" ] || \"${CLAUDE_PLUGIN_ROOT}/bin/synatra\" memory index --hook",
+            "timeout": 45
+          }
+        ]
+      }
+    ]
+  }
+}

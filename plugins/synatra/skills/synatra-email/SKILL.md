@@ -174,6 +174,11 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" unread 
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" unread --mailbox james@company.com --well-known-folder inbox
 
 # ── SEND / REPLY / FORWARD ─────────────────────────────────────────────────
+# Bodies are delivered as HTML. Write plain text with blank lines between
+# paragraphs and the helper wraps each paragraph in <p> (single newlines
+# become <br>). A body containing common HTML elements (<p>, <br>, <a>,
+# <ul>, <table>, ...) is sent as-is. Pass --body-type html explicitly for
+# any other markup, and --body-type text for literal plain text.
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes send --mailbox you@co.com --to alice@co.com --subject "Hi" --body "Hello"
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes reply <emailId> --mailbox you@co.com --body "Thanks!"
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes forward <emailId> --mailbox you@co.com --to bob@co.com --body "FYI"

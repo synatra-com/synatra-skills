@@ -17,7 +17,7 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
   draft reply <emailId> --mailbox you@co.com --body "<p>Thanks for the update…</p>"
 ```
 
-Draft bodies default to HTML. Use `--body-type text` only for literal plain text.
+Draft bodies default to HTML. Plain text without tags is wrapped into `<p>` paragraphs on blank lines (single newlines become `<br>`); text containing common HTML elements is sent as-is. Pass `--body-type html` explicitly for any other markup, and `--body-type text` only for literal plain text.
 
 ## Provider support
 
