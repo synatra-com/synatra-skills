@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-b17d11917bcfccdb`
-- Logical operations: 416
-- HTTP paths: 257
-- HTTP method/path endpoints: 348
+- Registry version: `synatra-capabilities-v1-a000ae93dda72abf`
+- Logical operations: 429
+- HTTP paths: 264
+- HTTP method/path endpoints: 361
 - Permission definitions: 218
-- Owned operations: 416
+- Owned operations: 429
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 414
-- Live CLI operations: 413
+- Live HTTP operations: 427
+- Live CLI operations: 426
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 416/416
-- Runtime-bound operations: 414/414 live HTTP operations
-- Runtime-bound physical routes: 240
-- Canonical request tuples: 414/414 live HTTP operations
+- Structural request/response/status contracts: 429/429
+- Runtime-bound operations: 427/427 live HTTP operations
+- Runtime-bound physical routes: 252
+- Canonical request tuples: 427/427 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 231/416
-- Field-level response DTOs: 380/416
-- Canonical no-content response variants: 34
-- Canonical query contracts: 104/416
-- Canonical header contracts: 6/416
-- run_id auto-supply contracts: 6/416
-- Exact request-body mode contracts: 414/416
-- Conservative request-body mode contracts: 2/416
-- No request body: 177/416
-- Exact required request body: 198/416
-- Exact optional request body: 33/416
-- Unknown body requiredness: 8/416
-- Exact success-status contracts: 415/416
-- Conservative multi-status contracts: 1/416
+- Field-level request DTOs: 238/429
+- Field-level response DTOs: 391/429
+- Canonical no-content response variants: 36
+- Canonical query contracts: 106/429
+- Canonical header contracts: 6/429
+- run_id auto-supply contracts: 6/429
+- Exact request-body mode contracts: 427/429
+- Conservative request-body mode contracts: 2/429
+- No request body: 183/429
+- Exact required request body: 205/429
+- Exact optional request body: 33/429
+- Unknown body requiredness: 8/429
+- Exact success-status contracts: 428/429
+- Conservative multi-status contracts: 1/429
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -47,6 +47,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-attention | 9 | 9 |
 | synatra-calendar | 7 | 7 |
 | synatra-calls | 5 | 5 |
+| synatra-campaigns | 13 | 13 |
 | synatra-capabilities | 24 | 22 |
 | synatra-capture | 4 | 4 |
 | synatra-cms | 50 | 50 |
@@ -179,6 +180,19 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `calls.get` | read | GET | `/api/v1/synatra/calls/:callId` | `synatra:calls:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calls |
 | `calls.list` | read | GET | `/api/v1/synatra/calls` | `synatra:calls:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calls |
 | `calls.update` | write | PATCH | `/api/v1/synatra/calls/:callId` | `synatra:calls:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-calls |
+| `campaigns.cancel` | delete | DELETE | `/api/v1/synatra/campaigns/:campaignId` | `synatra:campaign:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.create` | write | POST | `/api/v1/synatra/campaigns` | `synatra:campaign:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.get` | read | GET | `/api/v1/synatra/campaigns/:campaignId` | `synatra:campaign:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.launch` | write | POST | `/api/v1/synatra/campaigns/:campaignId/launch` | `synatra:campaign:execute` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.list` | read | GET | `/api/v1/synatra/campaigns` | `synatra:campaign:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.sendTest` | write | POST | `/api/v1/synatra/campaigns/:campaignId/test-send` | `synatra:campaign:execute` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.setAudience` | write | PUT | `/api/v1/synatra/campaigns/:campaignId/audience` | `synatra:campaign:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.templates.create` | write | POST | `/api/v1/synatra/campaign-templates` | `synatra:template:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.templates.delete` | delete | DELETE | `/api/v1/synatra/campaign-templates/:templateId` | `synatra:template:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.templates.get` | read | GET | `/api/v1/synatra/campaign-templates/:templateId` | `synatra:template:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.templates.list` | read | GET | `/api/v1/synatra/campaign-templates` | `synatra:template:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.templates.update` | write | PATCH | `/api/v1/synatra/campaign-templates/:templateId` | `synatra:template:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.update` | write | PATCH | `/api/v1/synatra/campaigns/:campaignId` | `synatra:campaign:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
 | `channels.list` | read | GET | `/api/v1/synatra/channels` | `synatra:api:access` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `circles.organisation.curate` | write | POST | `/api/v1/synatra/circles/organisation/commands` | `synatra:circles:curate` | require_grant | unavailable | unavailable | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `circles.private.evidence.history.list` | read | GET | `/api/v1/synatra/circles/private/evidence/history` | `synatra:api:access` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |

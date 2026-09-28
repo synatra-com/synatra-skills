@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Campaigns"
+  short_description: "Author email templates and run email campaigns"
+  default_prompt: "Use $synatra-campaigns to author a campaign email template, prepare an email campaign and its audience, send a test, and launch it once the user approves."
