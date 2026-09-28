@@ -2,6 +2,15 @@
 
 Run this preflight once at the beginning of every Synatra capability task, before trusting local workspace state or making an operation request.
 
+## Prefer the Synatra MCP tools when connected
+
+If `synatra_*` MCP tools are available, use them instead of the CLI and skip the
+rest of this preflight. Operation `a.b` in any skill is tool `a_b` with the same
+flat input, plus `workspaceId` chosen from `synatra_workspaces_list`. Workflow
+rules still apply: confirm writes with the user first. If a write returns an
+approval URL, show it to the user and retry the same call once they have
+approved. Otherwise continue with the CLI below.
+
 ## Resolve the canonical launcher
 
 The skill directory may be a consumer symlink. Canonicalize it before taking its parent; do not lexically resolve `..` from `.claude/skills`, `.agents/skills`, or another consumer view.
