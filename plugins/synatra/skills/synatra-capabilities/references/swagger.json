@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+a000ae93dda7"
+    "version": "1.0.0+82b71d57da92"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -56782,7 +56782,16 @@
                         "id": {
                           "type": "string"
                         },
+                        "industry": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
                         "webUrl": {
+                          "type": "string"
+                        },
+                        "website": {
                           "type": "string"
                         }
                       },
@@ -59550,9 +59559,24 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "industry": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
                         "updated": {
                           "const": true,
                           "type": "boolean"
+                        },
+                        "webUrl": {
+                          "type": "string"
+                        },
+                        "website": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -63214,7 +63238,19 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "email": {
+                          "type": "string"
+                        },
+                        "firstName": {
+                          "type": "string"
+                        },
                         "id": {
+                          "type": "string"
+                        },
+                        "jobTitle": {
+                          "type": "string"
+                        },
+                        "lastName": {
                           "type": "string"
                         },
                         "webUrl": {
@@ -65432,9 +65468,27 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "email": {
+                          "type": "string"
+                        },
+                        "firstName": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "jobTitle": {
+                          "type": "string"
+                        },
+                        "lastName": {
+                          "type": "string"
+                        },
                         "updated": {
                           "const": true,
                           "type": "boolean"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -80115,6 +80169,15 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "amount": {
+                          "type": "number"
+                        },
+                        "closeDate": {
+                          "type": "string"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
                         "id": {
                           "type": "string"
                         },
@@ -82090,9 +82153,27 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "amount": {
+                          "type": "number"
+                        },
+                        "closeDate": {
+                          "type": "string"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
                         "updated": {
                           "const": true,
                           "type": "boolean"
+                        },
+                        "webUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -186618,5 +186699,5 @@
   "x-synatra-http-endpoint-count": 361,
   "x-synatra-logical-operation-count": 429,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-a000ae93dda72abf"
+  "x-synatra-registry-version": "synatra-capabilities-v1-82b71d57da92165c"
 }
