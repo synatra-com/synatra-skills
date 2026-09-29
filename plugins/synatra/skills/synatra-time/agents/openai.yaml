@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Time"
+  short_description: "Draft and file your own timesheet"
+  default_prompt: "Use $synatra-time to draft my timesheet for this week from my work calendar, meetings and tasks, show it to me once, and log it after I approve."

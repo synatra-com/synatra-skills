@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Budgets"
+  short_description: "Manage client budgets, lines, and retainer periods"
+  default_prompt: "Use $synatra-budgets to inspect a Synatra client budget and safely create one, change a service line, roll a retainer into a new month, or close it."
