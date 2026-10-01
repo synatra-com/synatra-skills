@@ -1,0 +1,8 @@
+interface:
+  display_name: "Onboarding"
+  short_description: "Set up a Synatra workspace for a company."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-onboarding to audit a Synatra workspace, interview the admin, configure pipelines, products, mail routing and forms, and guide the remaining setup steps in the app."
+
+policy:
+  allow_implicit_invocation: true

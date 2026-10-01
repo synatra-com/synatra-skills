@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Briefing"
+  short_description: "Set up and read a personal daily briefing"
+  default_prompt: "Use $synatra-briefing to set up someone's Synatra briefing bundles, category modes and schedule, read today's edition, or catch up on a thread."

@@ -9,7 +9,9 @@ Shared agent memory is one curated store of short, durable lessons that every co
 agent on every device reads at session start. The Synatra plugin's `SessionStart` hook
 runs `synatra memory index --hook`, which injects the index of the memories scoped to
 the repo the session is working in, plus the fleet-wide ones. It works like a
-per-folder `CLAUDE.md` that lives in Synatra instead of in the repo.
+per-folder `CLAUDE.md` that lives in Synatra instead of in the repo. That hook is
+Claude Code only: Codex and other agents run `"$SYNATRA_CLI" memory index` themselves
+before substantive work.
 
 ## Setup
 

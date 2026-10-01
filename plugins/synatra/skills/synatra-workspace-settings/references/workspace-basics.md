@@ -1,0 +1,57 @@
+# Workspace basics: regional settings, name, brand kits
+
+Use the capability list for exact operations, fields and permissions. This page is
+workflow guidance only.
+
+## Regional settings
+
+- Currency, locale, timezone and country drive **all** formatting in the workspace:
+  money, dates, times and numbers on every screen, document and email.
+  Treat a change as workspace-wide, not cosmetic, and confirm it with the admin.
+- Read the current settings first. A value that reads as unset means the app is
+  falling back to its country defaults; say so rather than guessing what the admin
+  sees.
+- Send only the keys you are changing. The update is partial and the server keeps
+  every other workspace setting as it is.
+- Use standard codes: an ISO 4217 currency (`GBP`, `EUR`, `USD`), a BCP 47 locale
+  (`en-GB`, `de-DE`), an IANA timezone (`Europe/London`, `America/New_York`) or
+  `UTC`, and a two-letter upper-case country code (`GB`, `DE`). The server stores
+  the canonical spelling of locale and timezone, so read the settings back after a
+  change. Pick the locale and currency that match
+  the country unless the admin says otherwise.
+- Never hard-code a currency or locale in anything you produce for the workspace
+  (templates, quotes, copy). Read the workspace settings and let them drive
+  formatting.
+- Changing the currency does not convert existing amounts on deals, quotes, orders
+  or budgets; each record keeps the currency it was created in. Mention this when
+  the admin changes currency on a workspace that already has financial records.
+
+## Workspace name
+
+- The name appears across the app, in notifications and on customer-facing
+  documents. Confirm the exact spelling and capitalisation before renaming.
+
+## Brand kits
+
+- List the kits first and change an existing kit rather than creating a near-copy.
+  Archived kits are hidden unless you ask for them.
+- A kit is a palette of swatches plus mappings: the three foundations (surface,
+  primary text, primary action) and optional role overrides point at swatch ids.
+  Swatch ids are stable; keep them when you edit a colour. To remove a swatch,
+  reassign every foundation or role that uses it in the same update.
+- Colours are hex values; fonts come from the shared web-safe catalogue. If the
+  server rejects a value, report its message rather than retrying variations.
+- Logos: create an upload URL, POST the image bytes to it with the file's content
+  type, and pass the returned `storageId` as the kit's logo. Only PNG or JPEG up to
+  2 MB is accepted, because the quote PDF cannot render other formats. Each upload
+  URL works once, and a `storageId` is only accepted in the workspace it was
+  uploaded to: to reuse another workspace's logo, upload the file again here. Treat
+  the upload URL as a short-lived secret: use it straight away and do not show or
+  store it.
+- The workspace default kit brands every form and site without an explicit kit.
+  Setting a new default replaces the old one. Archiving the default clears it;
+  forms and sites already using an archived kit keep their branding.
+- Published forms and sites keep the branding they were published with; tell the
+  admin that pages need republishing to pick up kit changes.
+- Creating a kit needs a stable `clientOperationId` (for example
+  `brand-kit:<workspace-slug>:<kit-name>`); reuse it if you retry.
