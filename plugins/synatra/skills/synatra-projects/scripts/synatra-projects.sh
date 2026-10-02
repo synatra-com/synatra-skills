@@ -64,6 +64,29 @@ Commands:
   phase-reorder <projectId>    Reorder project phases
   phase-delete <phaseId>       Delete a project phase
 
+Project templates (using):
+  templates [--archived]       List active templates (--archived: archived ones, admins)
+  template <templateId>        Read a template's phases and tasks
+  create-from-template <templateId> --name <text> --key <text> [create options]
+                               [--client-operation-id <uuid>] [--wait]
+                               Create a project from a template; --wait polls until done
+  instantiation <jobId>        Read the progress of a create-from-template
+  instantiation-cancel <jobId> Stop a create-from-template (the partial project is kept)
+
+Project templates (curating; template admins):
+  template-create --name <text> [--description <text>]
+  template-capture <projectId> --name <text> [--description <text>]
+  template-update <templateId> [--name] [--description] [--archive|--restore]
+  template-delete <templateId> --confirm yes
+  template-phase-create <templateId> --name <text> [--description] [--sort-order]
+  template-phase-update <templateId> <phaseId> [--name] [--description] [--sort-order]
+  template-phase-delete <templateId> <phaseId> --confirm yes
+  template-task-create <templateId> --title <text> [--description] [--phase-id]
+                               [--parent-id] [--category] [--priority]
+                               [--estimated-hours] [--sort-order]
+  template-task-update <templateId> <taskId> [same fields; empty value clears]
+  template-task-delete <templateId> <taskId> --confirm yes
+
 Global Options:
   --env <env>                  Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
 
@@ -732,6 +755,340 @@ if [[ "$confirm" != "yes" && "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
   print_or_fail "phase-delete"
 }
 
+# ---------------------------------------------------------------------------
+# Project templates
+# ---------------------------------------------------------------------------
+
+TEMPLATES_URL="${BASE_URL}/api/v1/synatra/project-templates"
+INSTANTIATIONS_URL="${BASE_URL}/api/v1/synatra/project-template-instantiations"
+
+new_client_operation_id() {
+  if command -v uuidgen >/dev/null 2>&1; then
+    uuidgen | tr '[:upper:]' '[:lower:]'
+  else
+    python3 -c 'import uuid; print(uuid.uuid4())'
+  fi
+}
+
+require_arg() {
+  local value="$1" label="$2"
+  if [[ -z "$value" ]]; then
+    echo "Error: ${label} is required" >&2
+    exit 1
+  fi
+}
+
+require_confirm() {
+  local confirm="$1" command="$2"
+  if [[ "$confirm" != "yes" && "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
+    echo "Error: ${command} is destructive; pass --confirm yes to proceed." >&2
+    exit 1
+  fi
+  export SYNATRA_CLI_WRITE_CONFIRMED=1
+}
+
+command_templates() {
+  local url="$TEMPLATES_URL" separator="?"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --archived) url="${TEMPLATES_URL}/archived"; shift ;;
+      --limit) url+="${separator}limit=$(uri "$2")"; separator="&"; shift 2 ;;
+      --cursor) url+="${separator}cursor=$(uri "$2")"; separator="&"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  request_json "GET" "$url"
+  print_or_fail "templates"
+}
+
+command_template() {
+  local template_id="${1:-}"
+  require_arg "$template_id" "templateId"
+  request_json "GET" "${TEMPLATES_URL}/$(uri "$template_id")"
+  print_or_fail "template"
+}
+
+command_instantiation() {
+  local job_id="${1:-}"
+  require_arg "$job_id" "jobId"
+  request_json "GET" "${INSTANTIATIONS_URL}/$(uri "$job_id")"
+  print_or_fail "instantiation"
+}
+
+# Polls until the instantiation reaches a state that will not change by itself.
+wait_for_instantiation() {
+  local job_id="$1" delay=1 waited=0 status=""
+  while (( waited < 300 )); do
+    request_json "GET" "${INSTANTIATIONS_URL}/$(uri "$job_id")"
+    status=$(echo "$BODY" | jq -r '.data.status // .status // empty' 2>/dev/null || true)
+    case "$status" in
+      completed|failed|cancelled|paused) break ;;
+    esac
+    sleep "$delay"; waited=$((waited + delay))
+    delay=$(( delay < 8 ? delay * 2 : 10 ))
+  done
+  print_or_fail "instantiation"
+}
+
+command_create_from_template() {
+  local template_id="${1:-}"
+  shift || true
+  require_arg "$template_id" "templateId"
+  local name="" key="" description="" start_date="" target_end_date="" owner_id=""
+  local lifecycle_pipeline_id="" lifecycle_stage_id="" repository="" default_branch=""
+  local tags_csv="" parent_project_id="" contact_id="" company_id="" deal_id=""
+  local client_operation_id="" wait="false"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --name) name="$2"; shift 2 ;;
+      --key) key="$2"; shift 2 ;;
+      --description) description="$2"; shift 2 ;;
+      --start-date) start_date="$2"; shift 2 ;;
+      --target-end-date) target_end_date="$2"; shift 2 ;;
+      --owner-id) owner_id="$2"; shift 2 ;;
+      --lifecycle-pipeline-id) lifecycle_pipeline_id="$2"; shift 2 ;;
+      --lifecycle-stage-id) lifecycle_stage_id="$2"; shift 2 ;;
+      --repository) repository="$2"; shift 2 ;;
+      --default-branch) default_branch="$2"; shift 2 ;;
+      --tag|--tags) tags_csv="${tags_csv:+$tags_csv,}$2"; shift 2 ;;
+      --parent-project-id) parent_project_id="$2"; shift 2 ;;
+      --contact-id) contact_id="$2"; shift 2 ;;
+      --company-id) company_id="$2"; shift 2 ;;
+      --deal-id) deal_id="$2"; shift 2 ;;
+      --client-operation-id) client_operation_id="$2"; shift 2 ;;
+      --wait) wait="true"; shift ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  if [[ -z "$name" || -z "$key" ]]; then
+    echo "Error: --name and --key are required" >&2
+    exit 1
+  fi
+  client_operation_id="${client_operation_id:-$(new_client_operation_id)}"
+  local payload='{}'
+  payload=$(add_string_field "$payload" "templateId" "$template_id")
+  payload=$(add_string_field "$payload" "name" "$name")
+  payload=$(add_string_field "$payload" "key" "$key")
+  payload=$(add_string_field "$payload" "description" "$description")
+  payload=$(add_string_field "$payload" "startDate" "$start_date")
+  payload=$(add_string_field "$payload" "targetEndDate" "$target_end_date")
+  payload=$(add_string_field "$payload" "ownerId" "$owner_id")
+  payload=$(add_string_field "$payload" "lifecyclePipelineId" "$lifecycle_pipeline_id")
+  payload=$(add_string_field "$payload" "lifecycleStageId" "$lifecycle_stage_id")
+  payload=$(add_string_field "$payload" "repository" "$repository")
+  payload=$(add_string_field "$payload" "defaultBranch" "$default_branch")
+  payload=$(add_string_array_field "$payload" "tags" "$tags_csv")
+  payload=$(add_string_field "$payload" "parentProjectId" "$parent_project_id")
+  payload=$(add_string_field "$payload" "contactId" "$contact_id")
+  payload=$(add_string_field "$payload" "companyId" "$company_id")
+  payload=$(add_string_field "$payload" "dealId" "$deal_id")
+  payload=$(add_string_field "$payload" "clientOperationId" "$client_operation_id")
+  # Shown so a transport failure can be retried with the SAME id.
+  echo "clientOperationId: ${client_operation_id}" >&2
+  request_json "POST" "$INSTANTIATIONS_URL" "$payload" "true"
+  if [[ "$wait" == "true" && "$HTTP_CODE" -ge 200 && "$HTTP_CODE" -lt 300 ]]; then
+    local job_id
+    job_id=$(echo "$BODY" | jq -r '.data.jobId // .jobId // empty')
+    echo "$BODY" | jq . >&2
+    wait_for_instantiation "$job_id"
+    return
+  fi
+  print_or_fail "create-from-template"
+}
+
+command_instantiation_cancel() {
+  local job_id="${1:-}"
+  shift || true
+  require_arg "$job_id" "jobId"
+  [[ $# -eq 0 ]] || { echo "Unknown option: $1" >&2; exit 1; }
+  request_json "POST" "${INSTANTIATIONS_URL}/$(uri "$job_id")/cancel" "" "true"
+  print_or_fail "instantiation-cancel"
+}
+
+command_template_create() {
+  local name="" description="" client_operation_id=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --name) name="$2"; shift 2 ;;
+      --description) description="$2"; shift 2 ;;
+      --client-operation-id) client_operation_id="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  require_arg "$name" "--name"
+  local payload='{}'
+  payload=$(add_string_field "$payload" "name" "$name")
+  payload=$(add_string_field "$payload" "description" "$description")
+  payload=$(add_string_field "$payload" "clientOperationId" "${client_operation_id:-$(new_client_operation_id)}")
+  request_json "POST" "$TEMPLATES_URL" "$payload" "true"
+  print_or_fail "template-create"
+}
+
+command_template_capture() {
+  local project_id="${1:-}"
+  shift || true
+  require_arg "$project_id" "projectId"
+  local name="" description="" client_operation_id=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --name) name="$2"; shift 2 ;;
+      --description) description="$2"; shift 2 ;;
+      --client-operation-id) client_operation_id="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  require_arg "$name" "--name"
+  local payload='{}'
+  payload=$(add_string_field "$payload" "projectId" "$project_id")
+  payload=$(add_string_field "$payload" "name" "$name")
+  payload=$(add_string_field "$payload" "description" "$description")
+  payload=$(add_string_field "$payload" "clientOperationId" "${client_operation_id:-$(new_client_operation_id)}")
+  request_json "POST" "${TEMPLATES_URL}/capture" "$payload" "true"
+  print_or_fail "template-capture"
+}
+
+command_template_update() {
+  local template_id="${1:-}"
+  shift || true
+  require_arg "$template_id" "templateId"
+  local payload='{}' name="" description="" description_set="false"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --name) name="$2"; shift 2 ;;
+      --description) description="$2"; description_set="true"; shift 2 ;;
+      --archive) payload=$(echo "$payload" | jq '. + {archived: true}'); shift ;;
+      --restore) payload=$(echo "$payload" | jq '. + {archived: false}'); shift ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  payload=$(add_string_field "$payload" "name" "$name")
+  payload=$(add_clearable_string_field "$payload" "description" "$description_set" "$description")
+  request_json "PATCH" "${TEMPLATES_URL}/$(uri "$template_id")" "$payload" "true"
+  print_or_fail "template-update"
+}
+
+command_template_delete() {
+  local template_id="${1:-}"
+  shift || true
+  require_arg "$template_id" "templateId"
+  local confirm=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --confirm) confirm="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  require_confirm "$confirm" "template-delete"
+  request_json "DELETE" "${TEMPLATES_URL}/$(uri "$template_id")" "" "true"
+  print_or_fail "template-delete"
+}
+
+# create: <templateId>; update/delete: <templateId> <phaseId>
+command_template_phase() {
+  local mode="$1" template_id="${2:-}"
+  shift 2 || true
+  require_arg "$template_id" "templateId"
+  local phase_id=""
+  if [[ "$mode" != "create" ]]; then
+    phase_id="${1:-}"; shift || true
+    require_arg "$phase_id" "phaseId"
+  fi
+  local payload='{}' name="" description="" description_set="false" sort_order="" confirm=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --name) name="$2"; shift 2 ;;
+      --description) description="$2"; description_set="true"; shift 2 ;;
+      --sort-order) sort_order="$2"; shift 2 ;;
+      --confirm) confirm="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  local base="${TEMPLATES_URL}/$(uri "$template_id")/phases"
+  case "$mode" in
+    create)
+      require_arg "$name" "--name"
+      payload=$(add_string_field "$payload" "name" "$name")
+      payload=$(add_string_field "$payload" "description" "$description")
+      payload=$(add_number_field "$payload" "sortOrder" "$sort_order")
+      request_json "POST" "$base" "$payload" "true"
+      ;;
+    update)
+      payload=$(add_string_field "$payload" "name" "$name")
+      payload=$(add_clearable_string_field "$payload" "description" "$description_set" "$description")
+      payload=$(add_number_field "$payload" "sortOrder" "$sort_order")
+      request_json "PATCH" "${base}/$(uri "$phase_id")" "$payload" "true"
+      ;;
+    delete)
+      require_confirm "$confirm" "template-phase-delete"
+      request_json "DELETE" "${base}/$(uri "$phase_id")" "" "true"
+      ;;
+  esac
+  print_or_fail "template-phase-${mode}"
+}
+
+# create: <templateId>; update/delete: <templateId> <taskId>
+command_template_task() {
+  local mode="$1" template_id="${2:-}"
+  shift 2 || true
+  require_arg "$template_id" "templateId"
+  local task_id=""
+  if [[ "$mode" != "create" ]]; then
+    task_id="${1:-}"; shift || true
+    require_arg "$task_id" "taskId"
+  fi
+  local payload='{}' title="" sort_order="" hours="" confirm="" client_operation_id=""
+  local description="" description_set="false" phase_id="" phase_set="false" parent_id="" parent_set="false"
+  local category="" category_set="false" priority="" priority_set="false"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --title) title="$2"; shift 2 ;;
+      --description) description="$2"; description_set="true"; shift 2 ;;
+      --phase-id) phase_id="$2"; phase_set="true"; shift 2 ;;
+      --parent-id) parent_id="$2"; parent_set="true"; shift 2 ;;
+      --category) category="$2"; category_set="true"; shift 2 ;;
+      --priority) priority="$2"; priority_set="true"; shift 2 ;;
+      --estimated-hours) hours="$2"; shift 2 ;;
+      --sort-order) sort_order="$2"; shift 2 ;;
+      --client-operation-id) client_operation_id="$2"; shift 2 ;;
+      --confirm) confirm="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+  local base="${TEMPLATES_URL}/$(uri "$template_id")/tasks"
+  case "$mode" in
+    create)
+      require_arg "$title" "--title"
+      payload=$(add_string_field "$payload" "title" "$title")
+      payload=$(add_string_field "$payload" "description" "$description")
+      payload=$(add_string_field "$payload" "templatePhaseId" "$phase_id")
+      payload=$(add_string_field "$payload" "parentTemplateTaskId" "$parent_id")
+      payload=$(add_string_field "$payload" "category" "$category")
+      payload=$(add_string_field "$payload" "priority" "$priority")
+      payload=$(add_number_field "$payload" "estimatedHours" "$hours")
+      payload=$(add_number_field "$payload" "sortOrder" "$sort_order")
+      payload=$(add_string_field "$payload" "clientOperationId" "${client_operation_id:-$(new_client_operation_id)}")
+      request_json "POST" "$base" "$payload" "true"
+      ;;
+    update)
+      # An empty value clears a field (sent as JSON null).
+      payload=$(add_string_field "$payload" "title" "$title")
+      payload=$(add_clearable_string_field "$payload" "description" "$description_set" "$description")
+      payload=$(add_clearable_string_field "$payload" "templatePhaseId" "$phase_set" "$phase_id")
+      payload=$(add_clearable_string_field "$payload" "parentTemplateTaskId" "$parent_set" "$parent_id")
+      payload=$(add_clearable_string_field "$payload" "category" "$category_set" "$category")
+      payload=$(add_clearable_string_field "$payload" "priority" "$priority_set" "$priority")
+      payload=$(add_number_field "$payload" "estimatedHours" "$hours")
+      payload=$(add_number_field "$payload" "sortOrder" "$sort_order")
+      request_json "PATCH" "${base}/$(uri "$task_id")" "$payload" "true"
+      ;;
+    delete)
+      require_confirm "$confirm" "template-task-delete"
+      request_json "DELETE" "${base}/$(uri "$task_id")" "" "true"
+      ;;
+  esac
+  print_or_fail "template-task-${mode}"
+}
+
 case "${1:-}" in
   list)
     shift
@@ -777,6 +1134,21 @@ case "${1:-}" in
     shift
     command_phase_delete "$@"
     ;;
+  templates) shift; command_templates "$@" ;;
+  template) shift; command_template "$@" ;;
+  create-from-template) shift; command_create_from_template "$@" ;;
+  instantiation) shift; command_instantiation "$@" ;;
+  instantiation-cancel) shift; command_instantiation_cancel "$@" ;;
+  template-create) shift; command_template_create "$@" ;;
+  template-capture) shift; command_template_capture "$@" ;;
+  template-update) shift; command_template_update "$@" ;;
+  template-delete) shift; command_template_delete "$@" ;;
+  template-phase-create) shift; command_template_phase "create" "$@" ;;
+  template-phase-update) shift; command_template_phase "update" "$@" ;;
+  template-phase-delete) shift; command_template_phase "delete" "$@" ;;
+  template-task-create) shift; command_template_task "create" "$@" ;;
+  template-task-update) shift; command_template_task "update" "$@" ;;
+  template-task-delete) shift; command_template_task "delete" "$@" ;;
   *)
     echo "Error: Unknown command '${1:-}'" >&2
     usage

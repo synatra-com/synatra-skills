@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-fcaa5da75e7943a1`
-- Logical operations: 537
-- HTTP paths: 339
-- HTTP method/path endpoints: 469
+- Registry version: `synatra-capabilities-v1-901325276171ad3f`
+- Logical operations: 553
+- HTTP paths: 350
+- HTTP method/path endpoints: 485
 - Permission definitions: 220
-- Owned operations: 537
+- Owned operations: 553
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 535
-- Live CLI operations: 534
+- Live HTTP operations: 551
+- Live CLI operations: 550
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 537/537
-- Runtime-bound operations: 535/535 live HTTP operations
-- Runtime-bound physical routes: 350
-- Canonical request tuples: 535/535 live HTTP operations
+- Structural request/response/status contracts: 553/553
+- Runtime-bound operations: 551/551 live HTTP operations
+- Runtime-bound physical routes: 361
+- Canonical request tuples: 551/551 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 299/537
-- Field-level response DTOs: 487/537
-- Canonical no-content response variants: 48
-- Canonical query contracts: 128/537
-- Canonical header contracts: 6/537
-- run_id auto-supply contracts: 6/537
-- Exact request-body mode contracts: 535/537
-- Conservative request-body mode contracts: 2/537
-- No request body: 230/537
-- Exact required request body: 260/537
-- Exact optional request body: 39/537
-- Unknown body requiredness: 8/537
-- Exact success-status contracts: 536/537
-- Conservative multi-status contracts: 1/537
+- Field-level request DTOs: 307/553
+- Field-level response DTOs: 500/553
+- Canonical no-content response variants: 51
+- Canonical query contracts: 130/553
+- Canonical header contracts: 6/553
+- run_id auto-supply contracts: 6/553
+- Exact request-body mode contracts: 551/553
+- Conservative request-body mode contracts: 2/553
+- No request body: 237/553
+- Exact required request body: 268/553
+- Exact optional request body: 39/553
+- Unknown body requiredness: 9/553
+- Exact success-status contracts: 552/553
+- Conservative multi-status contracts: 1/553
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -69,7 +69,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-orders | 18 | 18 |
 | synatra-pipelines | 9 | 9 |
 | synatra-products | 7 | 7 |
-| synatra-projects | 12 | 12 |
+| synatra-projects | 28 | 28 |
 | synatra-quotes | 5 | 5 |
 | synatra-segments | 5 | 5 |
 | synatra-social | 11 | 10 |
@@ -532,6 +532,22 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `project_phases.list` | read | GET | `/api/v1/synatra/project-phases` | `synatra:projects:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `project_phases.reorder` | write | POST | `/api/v1/synatra/project-phases/reorder` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `project_phases.update` | write | PATCH | `/api/v1/synatra/project-phases/:phaseId` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_template_instantiations.cancel` | write | POST | `/api/v1/synatra/project-template-instantiations/:jobId/cancel` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_template_instantiations.get` | read | GET | `/api/v1/synatra/project-template-instantiations/:jobId` | `synatra:projects:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.archived.list` | read | GET | `/api/v1/synatra/project-templates/archived` | `synatra:config:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.capture` | write | POST | `/api/v1/synatra/project-templates/capture` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.create` | write | POST | `/api/v1/synatra/project-templates` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.delete` | delete | DELETE | `/api/v1/synatra/project-templates/:templateId` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.get` | read | GET | `/api/v1/synatra/project-templates/:templateId` | `synatra:projects:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.instantiate` | write | POST | `/api/v1/synatra/project-template-instantiations` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.list` | read | GET | `/api/v1/synatra/project-templates` | `synatra:projects:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.phases.create` | write | POST | `/api/v1/synatra/project-templates/:templateId/phases` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.phases.delete` | delete | DELETE | `/api/v1/synatra/project-templates/:templateId/phases/:phaseId` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.phases.update` | write | PATCH | `/api/v1/synatra/project-templates/:templateId/phases/:phaseId` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.tasks.create` | write | POST | `/api/v1/synatra/project-templates/:templateId/tasks` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.tasks.delete` | delete | DELETE | `/api/v1/synatra/project-templates/:templateId/tasks/:taskId` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.tasks.update` | write | PATCH | `/api/v1/synatra/project-templates/:templateId/tasks/:taskId` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
+| `project_templates.update` | write | PATCH | `/api/v1/synatra/project-templates/:templateId` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `projects.archive` | delete | POST | `/api/v1/synatra/projects/:projectId/archive` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `projects.create` | write | POST | `/api/v1/synatra/projects` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `projects.custom_fields_schema.get` | read | GET | `/api/v1/synatra/projects/custom-fields/schema` | `synatra:projects:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |

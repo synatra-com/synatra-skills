@@ -1,6 +1,6 @@
 ---
 name: synatra-projects
-description: "Read and manage Synatra projects and project phases over the external REST API. Use when a user wants to list, create, update, or archive projects; manage ordered phases and closing milestones; or inspect project types and custom fields."
+description: "Read and manage Synatra projects, project phases and project templates over the external REST API. Use when a user wants to list, create, update, or archive projects; create a project from a template; add, edit or remove a template's tasks and phases; manage ordered phases and closing milestones; or inspect project types and custom fields."
 metadata:
   {
     "openclaw":
@@ -105,7 +105,41 @@ skills/synatra-projects/scripts/synatra-projects.sh --env "$SYNATRA_WORKSPACE" -
 
 # Delete a phase (also deletes its canonical closing milestone and leaves other tasks unphased)
 skills/synatra-projects/scripts/synatra-projects.sh --env "$SYNATRA_WORKSPACE" phase-delete PHASE-ID --confirm yes
+# Create a project from a template and wait for its tasks
+skills/synatra-projects/scripts/synatra-projects.sh --env "$SYNATRA_WORKSPACE" templates
+skills/synatra-projects/scripts/synatra-projects.sh --env "$SYNATRA_WORKSPACE" --confirm yes create-from-template TEMPLATE-ID \
+  --name "Acme website" --key "ACME" --company-id COMPANY-ID --wait
+
+# Add a subtask to a template, then remove it
+skills/synatra-projects/scripts/synatra-projects.sh --env "$SYNATRA_WORKSPACE" --confirm yes template-task-create TEMPLATE-ID \
+  --title "Send agenda" --parent-id TEMPLATE-TASK-ID
+skills/synatra-projects/scripts/synatra-projects.sh --env "$SYNATRA_WORKSPACE" template-task-delete TEMPLATE-ID TEMPLATE-TASK-ID --confirm yes
 ```
+
+## Create a Project from a Template
+
+A **project template** is a reusable blueprint of phases and tasks. Creating a project from one builds the project and its phases immediately, then copies the template's tasks in the background.
+
+1. Run `templates` and match the template the user named. If two names are close, ask which one; never guess.
+2. Optionally run `template TEMPLATE-ID` to tell the user what it will create (phases and tasks).
+3. Resolve owner, company, contact and deal IDs the same way as for `create`.
+4. Run `create-from-template TEMPLATE-ID --name ... --key ... --wait` with `--confirm yes`. The script prints the `clientOperationId` it used. Use a fresh id for each user request; reuse the same id **only** to retry a request whose response was lost. That returns the original project instead of building a second one.
+5. Read the final status:
+   - `completed`: report the project link (`webUrl`).
+   - `failed` or `cancelled`: a partially created project exists. Give the user its link and let them decide whether to keep or archive it. A new attempt needs a new id.
+   - `paused`: it will not finish by itself. Cancel it (`instantiation-cancel JOB-ID`) only if the user asks.
+
+Archived templates cannot be used for new projects.
+
+## Curate Templates (template administrators)
+
+Template curation needs workspace settings rights, the same as Settings → Objects → Project → Templates.
+
+- `template-create` starts an empty template. `template-capture PROJECT-ID` saves an existing project's phases and tasks as a template. The response counts what was left out: dates, dependencies and notes are never copied, and tasks the user cannot see are skipped. Tell the user those counts.
+- `template-task-create` / `template-task-update` / `template-task-delete` add, edit and remove tasks. `--parent-id` makes a subtask of another task in the same template. A task that still has subtasks cannot be removed: remove its subtasks first. Task dependencies are not part of templates.
+- `template-phase-create` / `-update` / `-delete` manage phases. Removing a phase keeps its tasks in the template, without a phase.
+- `template-update --archive` hides a template from selection, and `--restore` brings it back. `templates --archived` lists archived templates. `template-delete` is refused once any project was created from the template; archive it instead.
+- Edits only affect projects created afterwards. Editing a template while a project is being created from it makes that creation fail rather than mix old and new content, so finish or cancel running creations first.
 
 ## Project Phases and Milestones
 
