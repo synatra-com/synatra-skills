@@ -1,0 +1,8 @@
+interface:
+  display_name: "Audit"
+  short_description: "Review how well a team is using Synatra."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-audit to review how well this team is using Synatra across marketing, sales, operations and finance, check the workspace against its onboarding plan, and list the highest-value fixes."
+
+policy:
+  allow_implicit_invocation: true

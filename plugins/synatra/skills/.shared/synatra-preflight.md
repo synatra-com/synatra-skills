@@ -2,6 +2,20 @@
 
 Run this preflight once at the beginning of every Synatra capability task, before trusting local workspace state or making an operation request.
 
+## Operating rules (apply with the MCP tools or the CLI)
+
+- **Prove outcomes, not configuration.** Something is working only when a read
+  shows what it produced (recent mail, a delivered briefing, a form response),
+  not because it is switched on. Otherwise say "configured, unproven" or "can't
+  verify".
+- **Degrade honestly.** When a grant, operation or workspace is missing, name it,
+  do the part that is still possible, hand the rest over as concrete steps, and
+  never imply a write happened.
+
+`synatra-operating-rules.md` beside this preflight has the evidence table and the
+guide to where a rule or fact belongs (configuration, notebook, task, capture,
+agent memory, repo instructions or skill text).
+
 ## Prefer the Synatra MCP tools when connected
 
 If `synatra_*` MCP tools are available, use them instead of the CLI and skip the

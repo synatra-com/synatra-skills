@@ -1,0 +1,26 @@
+<style>
+.task-launch{margin-top:16px;font-size:13px}.launch-dialog{width:min(760px,calc(100% - 28px));max-height:90vh;border:1px solid var(--line);border-radius:14px;padding:24px;color:var(--ink);background:var(--paper);overflow:auto}.launch-dialog::backdrop{background:#142d36a8}.launch-heading{display:flex;justify-content:space-between;gap:16px}.launch-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.launch-dialog input{width:100%;padding:10px 12px;border:1px solid #c6d4d1;border-radius:8px;min-height:44px}.launch-wide{grid-column:1/-1}.launch-preview{max-height:180px;overflow:auto;background:var(--wash);border-radius:8px;padding:12px;font-size:13px}.launch-preview p{margin-bottom:8px}.launch-receipts{overflow-wrap:anywhere;font-size:13px;margin-top:14px}.launch-receipts p{padding:10px;border:1px solid var(--line);border-radius:8px}.launch-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.launch-error{color:#9b4027}.launch-dialog code{overflow-wrap:anywhere;font-size:12px}@media(max-width:480px){.launch-fields{grid-template-columns:1fr}.launch-dialog{padding:17px}.launch-wide{grid-column:auto}}
+</style>
+<dialog class="launch-dialog" id="launch-dialog" aria-labelledby="launch-heading">
+<div class="launch-heading"><div><h2 id="launch-heading">Start tasks in T3 Code</h2><p class="subtext">One task, one thread, one separate worktree.</p></div><button id="close-launch" type="button" aria-label="Close T3 launcher">Close</button></div>
+<div class="launch-fields">
+<div class="field"><label for="launch-target">Computer</label><select id="launch-target"></select></div>
+<div class="field"><label for="launch-origin">T3 server URL</label><input id="launch-origin" type="url" autocomplete="off" spellcheck="false"></div>
+<div class="field launch-wide"><label for="launch-token">T3 access token (kept only in this open page)</label><input id="launch-token" type="password" autocomplete="off" spellcheck="false" placeholder="Connect to this server"></div>
+</div>
+<div class="launch-actions"><button id="connect-launch" type="button">Connect &amp; load models</button><button id="disconnect-launch" type="button" disabled>Disconnect</button></div>
+<details><summary>Connect a server</summary><div class="details-body"><p>Run this on the computer that hosts T3, then paste the resulting token above. Use that server’s actual data directory and installed CLI path.</p><p><code>node ~/code/t3code/apps/server/dist/bin.mjs auth session issue --base-dir ~/.t3code --ttl 8h --token-only</code></p><p>Tokens are never included in the shared report or saved in browser storage. A page refresh requires reconnecting. For a local desktop server, use its real port and data directory. Allow local-network access if your browser asks.</p></div></details>
+<div class="launch-fields">
+<div class="field launch-wide"><label for="launch-project">T3 project</label><select id="launch-project" disabled><option value="">Connect first</option></select></div>
+<div class="field"><label for="launch-model">Model / provider</label><select id="launch-model" disabled><option value="">Connect first</option></select></div>
+<div class="field"><label for="launch-mode">Work to start</label><select id="launch-mode"><option value="implement">Implement (check readiness first)</option><option value="investigate">Read-only investigation</option></select></div>
+<div class="field"><label for="launch-base">Worktree base branch</label><input id="launch-base" value="origin/main" autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="launch-permissions">T3 permissions</label><select id="launch-permissions"><option value="full-access">Full access</option><option value="auto-accept-edits">Accept edits</option><option value="approval-required">Ask for approval</option></select></div>
+</div>
+<p id="launch-connection" class="subtext" role="status" aria-live="polite">Not connected.</p>
+<div id="launch-preview" class="launch-preview"></div>
+<p class="subtext">Start sends each agent its task briefing. It must read the latest task and comments, resolve blockers and overlaps, and stop at local validation. Merge and deployment stay with you.</p>
+<div class="launch-actions"><button id="start-launch" class="primary" type="button" disabled>Start separate threads</button></div>
+<p id="launch-status" class="status" role="status" aria-live="polite"></p>
+<div id="launch-receipts" class="launch-receipts"></div>
+</dialog>

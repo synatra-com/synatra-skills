@@ -57,18 +57,22 @@ Read commands:
 
 Pipeline write commands:
   create-pipeline                       Create a new pipeline
-    --object-type <type>                Required (task | deal | contact | company | lead)
+    --object-type <type>                Required (task | deal | contact | company | lead | project)
     --name <text>                       Required
     --description <text>
     --is-default
     --transition-mode <mode>            open | sequential | explicit (default: open)
     --no-allow-backward                 Disable backward moves (sequential only)
+    --phase-gate-mode <mode>            Project pipelines only: off | block
+    --phase-gate-signoff <who>          Project pipelines only: any_editor | phase_owner
   update-pipeline <pipelineId>          Update an existing pipeline
     --name <text>
     --description <text>
     --is-default | --no-default
     --transition-mode <mode>
     --no-allow-backward | --allow-backward
+    --phase-gate-mode <mode>            Project pipelines only: off | block
+    --phase-gate-signoff <who>          Project pipelines only: any_editor | phase_owner
   delete-pipeline <pipelineId>          Soft-delete a pipeline (and all its stages)
 
 Stage write commands:
@@ -143,7 +147,7 @@ resolve_stage_id() {
 
 create_pipeline() {
   local object_type="" name="" description="" is_default=""
-  local transition_mode="open" allow_backward=""
+  local transition_mode="open" allow_backward="" gate_mode="" gate_signoff=""
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --object-type) object_type="$2"; shift 2;;
@@ -152,6 +156,8 @@ create_pipeline() {
       --is-default) is_default="true"; shift;;
       --transition-mode) transition_mode="$2"; shift 2;;
       --no-allow-backward) allow_backward="false"; shift;;
+      --phase-gate-mode) gate_mode="$2"; shift 2;;
+      --phase-gate-signoff) gate_signoff="$2"; shift 2;;
       *) echo "Unknown option: $1" >&2; exit 2;;
     esac
   done
@@ -166,10 +172,14 @@ create_pipeline() {
     --arg transitionMode "$transition_mode" \
     --argjson isDefault "${is_default:-null}" \
     --argjson allowBackwardMoves "${allow_backward:-null}" \
+    --arg phaseGateMode "$gate_mode" \
+    --arg phaseGateSignOff "$gate_signoff" \
     '{ objectType: $objectType, name: $name, transitionMode: $transitionMode }
      + (if $description != "" then { description: $description } else {} end)
      + (if $isDefault != null then { isDefault: $isDefault } else {} end)
-     + (if $allowBackwardMoves != null then { allowBackwardMoves: $allowBackwardMoves } else {} end)')
+     + (if $allowBackwardMoves != null then { allowBackwardMoves: $allowBackwardMoves } else {} end)
+     + (if $phaseGateMode != "" then { phaseGateMode: $phaseGateMode } else {} end)
+     + (if $phaseGateSignOff != "" then { phaseGateSignOff: $phaseGateSignOff } else {} end)')
 
   synatra_curl "${CURL_JSON[@]}" -X POST -d "$body" \
     "${BASE_URL}/api/v1/synatra/lifecycle-pipelines" | jq .
@@ -179,6 +189,7 @@ update_pipeline() {
   local pid="${1:-}"; [[ -z "$pid" ]] && { echo "Missing pipelineId" >&2; exit 2; }
   shift
   local name="" description="" is_default="" transition_mode="" allow_backward=""
+  local gate_mode="" gate_signoff=""
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --name) name="$2"; shift 2;;
@@ -188,6 +199,8 @@ update_pipeline() {
       --transition-mode) transition_mode="$2"; shift 2;;
       --no-allow-backward) allow_backward="false"; shift;;
       --allow-backward) allow_backward="true"; shift;;
+      --phase-gate-mode) gate_mode="$2"; shift 2;;
+      --phase-gate-signoff) gate_signoff="$2"; shift 2;;
       *) echo "Unknown option: $1" >&2; exit 2;;
     esac
   done
@@ -199,12 +212,16 @@ update_pipeline() {
     --arg transitionMode "$transition_mode" \
     --argjson isDefault "${is_default:-null}" \
     --argjson allowBackwardMoves "${allow_backward:-null}" \
+    --arg phaseGateMode "$gate_mode" \
+    --arg phaseGateSignOff "$gate_signoff" \
     '{}
      + (if $name != "" then { name: $name } else {} end)
      + (if $description != "" then { description: $description } else {} end)
      + (if $transitionMode != "" then { transitionMode: $transitionMode } else {} end)
      + (if $isDefault != null then { isDefault: $isDefault } else {} end)
-     + (if $allowBackwardMoves != null then { allowBackwardMoves: $allowBackwardMoves } else {} end)')
+     + (if $allowBackwardMoves != null then { allowBackwardMoves: $allowBackwardMoves } else {} end)
+     + (if $phaseGateMode != "" then { phaseGateMode: $phaseGateMode } else {} end)
+     + (if $phaseGateSignOff != "" then { phaseGateSignOff: $phaseGateSignOff } else {} end)')
 
   synatra_curl "${CURL_JSON[@]}" -X PATCH -d "$body" \
     "${BASE_URL}/api/v1/synatra/lifecycle-pipelines/${pid}" | jq .

@@ -157,6 +157,27 @@ New projects normally receive a default **Planning** phase. Each newly created p
 
 Deleting a phase is destructive: Synatra soft-deletes its canonical closing milestone and clears `phaseId` from the phase's remaining tasks. It does not delete those ordinary tasks. Always confirm the intended phase with `phases PROJECT-ID`, then pass the required `--confirm yes` to `phase-delete`.
 
+## Phase gates
+
+The project's pipeline can turn each phase's closing milestone into a sign-off gate (settings live on the pipeline; see `synatra-pipelines` → Phase gates). `phases PROJECT-ID` returns them as `phaseGate`:
+
+- `mode: "block"`: the closing milestone (`closingMilestoneTaskId`) cannot be completed while any other task in the phase, subtasks included, is open. Tasks moved to a closed, not-won stage such as "Not applicable" count as finished.
+- `signOff: "phase_owner"`: only the phase's `ownerId`, or `projectOwnerId` when the phase has no owner, can complete it. Under this rule only that person (or a tenant admin) can change the phase owner, change the closing milestone, delete the phase, or — while any phase has no owner — change the project owner. The closing milestone is reassigned to the signatory automatically.
+
+Before completing a closing milestone, read `phaseGate` and the phase's open tasks. Do not try to work around a refusal:
+
+- `PHASE_GATE_OPEN_TASKS`: tell the user which tasks are still open. Close them or mark them not applicable only if the user asks.
+- `PHASE_GATE_SIGN_OFF_FORBIDDEN`: name the signatory and stop. Do not reassign owners to get past it.
+
+Setting up a gated delivery process:
+
+1. Gate the project pipeline (`synatra-pipelines`).
+2. In the template, mark each phase's closing task: `template-phase-update TEMPLATE-ID PHASE-ID --closing-task-id TEMPLATE-TASK-ID --confirm yes`. It must be a top-level task in that phase. An empty value clears it. While a task closes a phase it cannot be moved to another phase or made a subtask.
+3. Create projects from the template. Each phase gets its closing task as its closing milestone.
+4. Set phase owners with `phase-update PHASE-ID --owner-id USER-ID`.
+
+`template-capture` carries each phase's closing milestone across as its closing task.
+
 ## Create / Update Fields
 
 Both `create` and `update` forward the following body fields to the internal mutation:

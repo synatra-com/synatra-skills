@@ -3,7 +3,7 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-901325276171ad3f`
+- Registry version: `synatra-capabilities-v1-c92fc623b056d955`
 - Logical operations: 553
 - HTTP paths: 350
 - HTTP method/path endpoints: 485
@@ -83,8 +83,10 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 
 ## Workflow skills
 
+- `synatra-audit` composes `synatra-attention`, `synatra-briefing`, `synatra-budgets`, `synatra-calendar`, `synatra-calls`, `synatra-campaigns`, `synatra-capabilities`, `synatra-cms`, `synatra-companies`, `synatra-contacts`, `synatra-deals`, `synatra-directory`, `synatra-email`, `synatra-forms`, `synatra-leads`, `synatra-meetings`, `synatra-notebook`, `synatra-orders`, `synatra-pipelines`, `synatra-products`, `synatra-projects`, `synatra-social`, `synatra-tasks`, `synatra-time`.
 - `synatra-memory` composes `synatra-notebook`.
-- `synatra-onboarding` composes `synatra-calendar`, `synatra-capabilities`, `synatra-directory`, `synatra-email`, `synatra-forms`, `synatra-notebook`, `synatra-pipelines`, `synatra-products`, `synatra-projects`, `synatra-workspace-settings`.
+- `synatra-onboarding` composes `synatra-briefing`, `synatra-calendar`, `synatra-capabilities`, `synatra-deals`, `synatra-directory`, `synatra-email`, `synatra-forms`, `synatra-leads`, `synatra-meetings`, `synatra-notebook`, `synatra-pipelines`, `synatra-products`, `synatra-projects`, `synatra-workspace-settings`.
+- `synatra-task-review` composes `synatra-tasks`, `synatra-projects`, `synatra-entity-comments`.
 - `synatra-theme-builder` composes `synatra-cms`.
 
 ## Operations

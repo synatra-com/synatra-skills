@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+901325276171"
+    "version": "1.0.0+c92fc623b056"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -156853,6 +156853,22 @@
                               "objectType": {
                                 "type": "string"
                               },
+                              "phaseGateMode": {
+                                "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                                "enum": [
+                                  "block",
+                                  "off"
+                                ],
+                                "type": "string"
+                              },
+                              "phaseGateSignOff": {
+                                "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                                "enum": [
+                                  "any_editor",
+                                  "phase_owner"
+                                ],
+                                "type": "string"
+                              },
                               "stages": {
                                 "items": {
                                   "additionalProperties": false,
@@ -156920,6 +156936,16 @@
                                     },
                                     "reservesStock": {
                                       "type": "boolean"
+                                    },
+                                    "setsCompanyStageId": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
                                     },
                                     "slaPolicy": {
                                       "additionalProperties": false,
@@ -157001,6 +157027,7 @@
                                     "name",
                                     "probability",
                                     "reservesStock",
+                                    "setsCompanyStageId",
                                     "unleashedOrderStatus"
                                   ],
                                   "type": "object"
@@ -157306,6 +157333,22 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "phaseGateMode": {
+                    "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                    "enum": [
+                      "block",
+                      "off"
+                    ],
+                    "type": "string"
+                  },
+                  "phaseGateSignOff": {
+                    "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                    "enum": [
+                      "any_editor",
+                      "phase_owner"
+                    ],
+                    "type": "string"
+                  },
                   "transitionMode": {
                     "enum": [
                       "explicit",
@@ -157353,6 +157396,22 @@
                           "type": "string"
                         },
                         "objectType": {
+                          "type": "string"
+                        },
+                        "phaseGateMode": {
+                          "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                          "enum": [
+                            "block",
+                            "off"
+                          ],
+                          "type": "string"
+                        },
+                        "phaseGateSignOff": {
+                          "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                          "enum": [
+                            "any_editor",
+                            "phase_owner"
+                          ],
                           "type": "string"
                         },
                         "transitionMode": {
@@ -157788,6 +157847,22 @@
                         "objectType": {
                           "type": "string"
                         },
+                        "phaseGateMode": {
+                          "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                          "enum": [
+                            "block",
+                            "off"
+                          ],
+                          "type": "string"
+                        },
+                        "phaseGateSignOff": {
+                          "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                          "enum": [
+                            "any_editor",
+                            "phase_owner"
+                          ],
+                          "type": "string"
+                        },
                         "transitionMode": {
                           "enum": [
                             "explicit",
@@ -158065,6 +158140,22 @@
                       "name": {
                         "type": "string"
                       },
+                      "phaseGateMode": {
+                        "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                        "enum": [
+                          "block",
+                          "off"
+                        ],
+                        "type": "string"
+                      },
+                      "phaseGateSignOff": {
+                        "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                        "enum": [
+                          "any_editor",
+                          "phase_owner"
+                        ],
+                        "type": "string"
+                      },
                       "transitionMode": {
                         "enum": [
                           "explicit",
@@ -158092,6 +158183,22 @@
                         "type": "boolean"
                       },
                       "name": {
+                        "type": "string"
+                      },
+                      "phaseGateMode": {
+                        "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                        "enum": [
+                          "block",
+                          "off"
+                        ],
+                        "type": "string"
+                      },
+                      "phaseGateSignOff": {
+                        "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                        "enum": [
+                          "any_editor",
+                          "phase_owner"
+                        ],
                         "type": "string"
                       },
                       "transitionMode": {
@@ -158123,6 +158230,22 @@
                       "name": {
                         "type": "string"
                       },
+                      "phaseGateMode": {
+                        "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                        "enum": [
+                          "block",
+                          "off"
+                        ],
+                        "type": "string"
+                      },
+                      "phaseGateSignOff": {
+                        "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                        "enum": [
+                          "any_editor",
+                          "phase_owner"
+                        ],
+                        "type": "string"
+                      },
                       "transitionMode": {
                         "enum": [
                           "explicit",
@@ -158150,6 +158273,22 @@
                         "type": "boolean"
                       },
                       "name": {
+                        "type": "string"
+                      },
+                      "phaseGateMode": {
+                        "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                        "enum": [
+                          "block",
+                          "off"
+                        ],
+                        "type": "string"
+                      },
+                      "phaseGateSignOff": {
+                        "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                        "enum": [
+                          "any_editor",
+                          "phase_owner"
+                        ],
                         "type": "string"
                       },
                       "transitionMode": {
@@ -158181,6 +158320,22 @@
                       "name": {
                         "type": "string"
                       },
+                      "phaseGateMode": {
+                        "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                        "enum": [
+                          "block",
+                          "off"
+                        ],
+                        "type": "string"
+                      },
+                      "phaseGateSignOff": {
+                        "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                        "enum": [
+                          "any_editor",
+                          "phase_owner"
+                        ],
+                        "type": "string"
+                      },
                       "transitionMode": {
                         "enum": [
                           "explicit",
@@ -158192,6 +158347,96 @@
                     },
                     "required": [
                       "allowBackwardMoves"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "allowBackwardMoves": {
+                        "type": "boolean"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "isDefault": {
+                        "type": "boolean"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "phaseGateMode": {
+                        "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                        "enum": [
+                          "block",
+                          "off"
+                        ],
+                        "type": "string"
+                      },
+                      "phaseGateSignOff": {
+                        "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                        "enum": [
+                          "any_editor",
+                          "phase_owner"
+                        ],
+                        "type": "string"
+                      },
+                      "transitionMode": {
+                        "enum": [
+                          "explicit",
+                          "open",
+                          "sequential"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "phaseGateMode"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "allowBackwardMoves": {
+                        "type": "boolean"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "isDefault": {
+                        "type": "boolean"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "phaseGateMode": {
+                        "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                        "enum": [
+                          "block",
+                          "off"
+                        ],
+                        "type": "string"
+                      },
+                      "phaseGateSignOff": {
+                        "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                        "enum": [
+                          "any_editor",
+                          "phase_owner"
+                        ],
+                        "type": "string"
+                      },
+                      "transitionMode": {
+                        "enum": [
+                          "explicit",
+                          "open",
+                          "sequential"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "phaseGateSignOff"
                     ],
                     "type": "object"
                   }
@@ -158239,6 +158484,22 @@
                           "type": "string"
                         },
                         "objectType": {
+                          "type": "string"
+                        },
+                        "phaseGateMode": {
+                          "description": "Project pipelines only. block: a phase's closing milestone cannot be completed while any other task in the phase (subtasks included) is open; a task in a closed, not-won stage such as Not applicable counts as finished.",
+                          "enum": [
+                            "block",
+                            "off"
+                          ],
+                          "type": "string"
+                        },
+                        "phaseGateSignOff": {
+                          "description": "Project pipelines only. phase_owner: only the phase owner (else the project owner) or a tenant admin may complete a phase's closing milestone.",
+                          "enum": [
+                            "any_editor",
+                            "phase_owner"
+                          ],
                           "type": "string"
                         },
                         "transitionMode": {
@@ -158605,6 +158866,16 @@
                   "reservesStock": {
                     "type": "boolean"
                   },
+                  "setsCompanyStageId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "unleashedOrderStatus": {
                     "anyOf": [
                       {
@@ -158675,6 +158946,16 @@
                         "reservesStock": {
                           "type": "boolean"
                         },
+                        "setsCompanyStageId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "unleashedOrderStatus": {
                           "anyOf": [
                             {
@@ -158695,6 +158976,7 @@
                         "name",
                         "probability",
                         "reservesStock",
+                        "setsCompanyStageId",
                         "unleashedOrderStatus"
                       ],
                       "type": "object"
@@ -159492,6 +159774,16 @@
                       "reservesStock": {
                         "type": "boolean"
                       },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -159608,6 +159900,16 @@
                       },
                       "reservesStock": {
                         "type": "boolean"
+                      },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -159726,6 +160028,16 @@
                       "reservesStock": {
                         "type": "boolean"
                       },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -159842,6 +160154,16 @@
                       },
                       "reservesStock": {
                         "type": "boolean"
+                      },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -159960,6 +160282,16 @@
                       "reservesStock": {
                         "type": "boolean"
                       },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -160076,6 +160408,16 @@
                       },
                       "reservesStock": {
                         "type": "boolean"
+                      },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -160194,6 +160536,16 @@
                       "reservesStock": {
                         "type": "boolean"
                       },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -160310,6 +160662,16 @@
                       },
                       "reservesStock": {
                         "type": "boolean"
+                      },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -160428,6 +160790,143 @@
                       "reservesStock": {
                         "type": "boolean"
                       },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "unleashedOrderStatus": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "setsCompanyStageId"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "approvalConfig": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoAdvanceOnApproval": {
+                            "type": "boolean"
+                          },
+                          "checklist": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "description": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "type": "object"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          },
+                          "layer": {
+                            "enum": [
+                              "both",
+                              "client",
+                              "internal"
+                            ],
+                            "type": "string"
+                          },
+                          "rejectionTargetStageId": {
+                            "type": "string"
+                          },
+                          "requiredApprovers": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "autoAdvanceOnApproval",
+                          "layer"
+                        ],
+                        "type": "object"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
+                      },
+                      "isClosed": {
+                        "type": "boolean"
+                      },
+                      "isWon": {
+                        "type": "boolean"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "probability": {
+                        "type": "number"
+                      },
+                      "reservesStock": {
+                        "type": "boolean"
+                      },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -160544,6 +161043,16 @@
                       },
                       "reservesStock": {
                         "type": "boolean"
+                      },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -160662,6 +161171,16 @@
                       "reservesStock": {
                         "type": "boolean"
                       },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -160778,6 +161297,16 @@
                       },
                       "reservesStock": {
                         "type": "boolean"
+                      },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -192098,12 +192627,49 @@
                           "maxItems": 100,
                           "type": "array"
                         },
+                        "phaseGate": {
+                          "additionalProperties": false,
+                          "description": "Sign-off rules from the project's pipeline. A phase's gate is its closingMilestoneTaskId. block: it cannot be completed while other tasks in the phase are open (Not applicable counts as finished). phase_owner: only the phase's ownerId, or projectOwnerId when the phase has no owner, or a tenant admin may complete it, change the phase owner or closing milestone, or delete the phase.",
+                          "properties": {
+                            "mode": {
+                              "enum": [
+                                "block",
+                                "off"
+                              ],
+                              "type": "string"
+                            },
+                            "projectOwnerId": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "signOff": {
+                              "enum": [
+                                "any_editor",
+                                "phase_owner"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "projectOwnerId",
+                            "signOff"
+                          ],
+                          "type": "object"
+                        },
                         "truncated": {
                           "type": "boolean"
                         }
                       },
                       "required": [
                         "items",
+                        "phaseGate",
                         "truncated"
                       ],
                       "type": "object"
@@ -196752,6 +197318,17 @@
                           "items": {
                             "additionalProperties": false,
                             "properties": {
+                              "closingTaskId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Template task that becomes this phase's closing milestone (its sign-off gate) in each project built from the template."
+                              },
                               "description": {
                                 "anyOf": [
                                   {
@@ -196773,6 +197350,7 @@
                               }
                             },
                             "required": [
+                              "closingTaskId",
                               "description",
                               "id",
                               "name",
@@ -197508,6 +198086,17 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "closingTaskId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Template task that becomes this phase's closing milestone (its sign-off gate) in each project built from the template."
+                        },
                         "description": {
                           "anyOf": [
                             {
@@ -197529,6 +198118,7 @@
                         }
                       },
                       "required": [
+                        "closingTaskId",
                         "description",
                         "id",
                         "name",
@@ -197977,6 +198567,27 @@
                 "additionalProperties": false,
                 "minProperties": 1,
                 "properties": {
+                  "closingTaskId": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                          },
+                          {
+                            "pattern": "\\S"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "A top-level task of this template in this phase to become the phase's closing milestone, or null to clear."
+                  },
                   "description": {
                     "anyOf": [
                       {
@@ -198019,6 +198630,17 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "closingTaskId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Template task that becomes this phase's closing milestone (its sign-off gate) in each project built from the template."
+                        },
                         "description": {
                           "anyOf": [
                             {
@@ -198040,6 +198662,7 @@
                         }
                       },
                       "required": [
+                        "closingTaskId",
                         "description",
                         "id",
                         "name",
@@ -241396,5 +242019,5 @@
   "x-synatra-http-endpoint-count": 485,
   "x-synatra-logical-operation-count": 553,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-901325276171ad3f"
+  "x-synatra-registry-version": "synatra-capabilities-v1-c92fc623b056d955"
 }

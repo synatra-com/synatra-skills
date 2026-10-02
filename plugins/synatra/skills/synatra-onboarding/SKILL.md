@@ -1,14 +1,17 @@
 ---
 name: synatra-onboarding
-description: "Set up a Synatra workspace for a company: interview the admin about how they sell and work, audit what the workspace already has, then configure pipelines, custom fields, record layouts and list views, teams and team experiences, regional settings and brand kit, finance and inbox settings, products, mail routing and forms through the owning Synatra skills, and walk the admin through the steps that stay human (inviting users and roles, connecting mailboxes and calendars, mailbox sharing, integrations, imports). Use when someone says 'onboard us to Synatra', 'set up our portal/workspace', 'get Synatra ready for <company>', or asks which Synatra settings a new company should configure."
+description: "Set up a Synatra workspace for a company: interview the admin about how they sell and work, audit what the workspace already has, then configure pipelines, custom fields, record layouts and list views, teams and team experiences, regional settings and brand kit, finance and inbox settings, products, mail routing and forms through the owning Synatra skills, and walk the admin through the steps that stay human (inviting users and roles, connecting mailboxes and calendars, mailbox sharing, integrations, imports). Use when someone says 'onboard us to Synatra', 'set up our portal/workspace', 'get Synatra ready for <company>', or asks which Synatra settings a new company should configure. Also the standing entry point after setup: re-run it ('where are we with Synatra?', 'what's next for our workspace?') to check the saved onboarding plan against the live workspace, show a status board, and continue the next steps."
 ---
 
 # Synatra Onboarding
 
-A guided setup for a new (or half-configured) Synatra workspace. This skill owns no
-API operations: it decides *what* a company needs and in what order, then hands each
-change to the skill that owns it. The goal is a workspace the team can use on day one,
-not every setting touched.
+A guided setup for a new (or half-configured) Synatra workspace, and the place to come
+back to afterwards. This skill owns no API operations: it decides *what* a company
+needs and in what order, then hands each change to the skill that owns it. The goal is
+a workspace the team actually uses, not every setting touched.
+
+The saved plan page ("Synatra onboarding — <Company>") is the state between runs. On a
+first run you build it; on every later run you start from it (see **Returning**).
 
 ## Setup
 
@@ -16,7 +19,7 @@ Run the shared preflight in `../shared/synatra-preflight.md` (repository layout)
 `../.shared/synatra-preflight.md` (installed plugin layout); it resolves `SYNATRA_CLI`
 (or points you at the `synatra_*` MCP tools). Select the target workspace explicitly and
 set `SYNATRA_WORKSPACE`. Follow `synatra-task-state.md` beside the preflight for every
-write.
+write, and `synatra-operating-rules.md` beside it for what counts as verified.
 
 Then check what this credential can do before promising anything:
 
@@ -42,10 +45,34 @@ stopping.
 | Lead-capture and intake forms | `synatra-forms` |
 | Project types (read) and phases on named projects | `synatra-projects` |
 | Onboarding plan and progress page | `synatra-notebook` |
+| Outcome checks: recent deals and leads, meetings, briefing runs, form responses | `synatra-deals`, `synatra-leads`, `synatra-meetings`, `synatra-briefing`, `synatra-forms` |
 | Operation and permission facts | `synatra-capabilities` |
 
 Load the owning skill before its first write and use its operations and safety rules;
 do not reconstruct requests from memory.
+
+## Returning: status board
+
+Start here whenever a plan page already exists. Find it with `synatra-notebook`
+(search "Synatra onboarding") and read its **Plan** table. If there is none, go to the
+Workflow below.
+
+1. **Check every row against the live workspace,** using the row's success check, not
+   its recorded status. A row marked done on the page is a claim to re-check.
+2. **Show a status board** grouped by state: verified (with the evidence and its
+   date), configured but unproven, drifted (was verified, no longer true — for
+   example a renamed stage or a mailbox that stopped receiving mail), not started,
+   waiting on a person (name them), and can't verify.
+3. **Pick the next steps:** drifted rows first, then rows now unblocked (for example
+   mail routing once mailboxes are connected), then the rest in plan order. Propose
+   them as one batch and continue from step 4 of the Workflow. UI-only rows go back
+   to the admin with the exact path.
+4. **Update the page:** each row's status and evidence date. Add new needs the admin
+   raises as new rows with their own success checks. Do not silently drop a row;
+   mark it "dropped" with the reason.
+
+If the admin asks how well the team is *using* Synatra, rather than what is left to
+set up, hand over to `synatra-audit`.
 
 ## Workflow
 
@@ -115,8 +142,17 @@ Write the plan as a concrete diff against the audit, grouped by area:
 - forms to create (as drafts);
 - UI steps the admin must do themselves, in order.
 
-Offer to save it as a notebook page ("Synatra onboarding — <Company>") via
-`synatra-notebook` so the admin can tick it off later. Ask for approval once for the
+Give every item a **success check**: the read that will prove it is working, not just
+configured (see `synatra-operating-rules.md`). For example "Sales pipeline: deals in
+it updated in the last 14 days", "support@ connected: inbox has mail from the last two
+days", "Contact form live: a response since publishing", "Each seller's briefing:
+recent runs delivered". Some checks can only pass after the team starts using
+Synatra; that is expected.
+
+Save it as a notebook page ("Synatra onboarding — <Company>") via `synatra-notebook`
+with a **Plan** table: area, change, owner (agent or a named person), success check,
+status, evidence date. This page is what later runs start from, so save it unless the
+admin declines; if they do, say that the next run will have to audit from scratch. Ask for approval once for the
 whole batch; that approval covers the listed writes. Anything not on the list, or a
 change to the list, needs a fresh yes.
 
@@ -180,14 +216,19 @@ paths from [references/ui-setup-paths.md](references/ui-setup-paths.md), in this
 
 After the admin says a step is done, re-run the matching read (e.g.
 `emails.mailboxes.list`, `calendar.targets.list`, `directory.users.list`) to confirm,
-then continue any step that was waiting on it (usually mail routing).
+then continue any step that was waiting on it (usually mail routing). A connected
+mailbox or calendar is "configured, unproven" until its success check passes; mailbox,
+calendar and briefing reads only show the credential owner's own, so other people's
+connections stay "can't verify" unless they run the check themselves.
 
 ### 6. Hand over
 
-Finish with: what is configured and verified, what the admin still owes (from step 5),
-and three first actions for the team (e.g. "log your open deals into the Sales
-pipeline", "connect your mailbox", "check Attention each morning"). Update the notebook
-plan page if one was created.
+Finish with: what is verified, what is configured but unproven, what the admin still
+owes (from step 5), and three first actions for the team (e.g. "log your open deals
+into the Sales pipeline", "connect your mailbox", "check Attention each morning").
+Update the plan page's statuses and evidence dates, and tell the admin to come back to
+this skill ("where are we with Synatra?") in a week or two: the usage checks only pass
+once the team has worked in it.
 
 ## Guardrails
 

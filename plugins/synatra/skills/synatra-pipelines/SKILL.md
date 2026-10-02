@@ -71,6 +71,10 @@ skills/synatra-pipelines/scripts/synatra-pipelines.sh --env "$SYNATRA_WORKSPACE"
   --name "Software Dev (renamed)" --is-default
 skills/synatra-pipelines/scripts/synatra-pipelines.sh --env "$SYNATRA_WORKSPACE" --confirm yes delete-pipeline <pipelineId>
 
+# Phase gates (project pipelines only; needs workspace settings rights)
+skills/synatra-pipelines/scripts/synatra-pipelines.sh --env "$SYNATRA_WORKSPACE" --confirm yes update-pipeline <pipelineId> \
+  --phase-gate-mode block --phase-gate-signoff phase_owner
+
 # Stage write
 skills/synatra-pipelines/scripts/synatra-pipelines.sh --env "$SYNATRA_WORKSPACE" --confirm yes create-stage <pipelineId> \
   --name "Backlog" --color "#fab"
@@ -122,6 +126,20 @@ STAGE_ID=$(skills/synatra-pipelines/scripts/synatra-pipelines.sh --env "$SYNATRA
 # 3. Hand the resolved IDs to `synatra-tasks`, which owns task creation.
 # Ask for approval there before issuing the write; this skill does not create tasks.
 ```
+
+## Phase gates (project pipelines)
+
+A project pipeline can make each phase's **closing milestone** a real sign-off for every project on it. Two independent settings:
+
+- `phaseGateMode`: `off` (default) or `block`. With `block`, a phase's closing milestone cannot be completed while any other task in that phase, subtasks included, is still open. A task in a closed stage that is not a win (for example "Not applicable") counts as finished.
+- `phaseGateSignOff`: `any_editor` (default) or `phase_owner`. With `phase_owner`, only the phase owner, or the project owner when the phase has no owner, can complete the closing milestone. Tenant admins always can.
+
+How to use them:
+
+- Read them from `list` or `get`. Project pipelines always report both fields; pipelines for other object types omit them, and sending them on one is refused.
+- Turning gates on or off, deleting a gated pipeline, or moving a project to a pipeline with looser gates needs workspace settings rights. A plain lifecycle write key gets a 403. Re-sending the current values alongside other changes is fine.
+- Changes apply to every existing project on the pipeline straight away. Confirm the pipeline with the user before changing it.
+- Setting up gated projects end to end (closing tasks in a template, phase owners) is covered in `synatra-projects` → Phase gates.
 
 ## Notes
 

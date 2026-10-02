@@ -1,9 +1,9 @@
 {
   "name": "synatra",
-  "version": "0.3.22",
-  "capabilityRegistryVersion": "synatra-capabilities-v1-901325276171ad3f",
+  "version": "0.3.23",
+  "capabilityRegistryVersion": "synatra-capabilities-v1-c92fc623b056d955",
   "apiProtocolVersion": 1,
-  "description": "Synatra operational skills for CRM, workspace directory, tasks, calendar, email, contacts, projects, forms, context workflows, and shared agent memory.",
+  "description": "Synatra operational skills for CRM, workspace directory, tasks, calendar, email, contacts, projects, forms, context workflows, workspace onboarding and usage audits, and shared agent memory.",
   "author": {
     "name": "CirceAura",
     "url": "https://synatra.app"
@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "Synatra",
     "shortDescription": "CRM and operations skills for Synatra.",
-    "longDescription": "Use Synatra skills to find workspace users and manage contacts, leads, projects, tasks, forms, content, email, Teams, calendar events, attachments, attention items, durable context, daily briefings, and shared agent memory (run synatra memory index at the start of work).",
+    "longDescription": "Use Synatra skills to find workspace users and manage contacts, leads, projects, tasks, forms, content, email, Teams, calendar events, attachments, attention items, durable context, daily briefings, workspace setup and usage audits, and shared agent memory (run synatra memory index at the start of work).",
     "developerName": "CirceAura",
     "category": "Productivity",
     "capabilities": [

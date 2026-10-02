@@ -80,6 +80,7 @@ Project templates (curating; template admins):
   template-delete <templateId> --confirm yes
   template-phase-create <templateId> --name <text> [--description] [--sort-order]
   template-phase-update <templateId> <phaseId> [--name] [--description] [--sort-order]
+                               [--closing-task-id <templateTaskId>; empty clears]
   template-phase-delete <templateId> <phaseId> --confirm yes
   template-task-create <templateId> --title <text> [--description] [--phase-id]
                                [--parent-id] [--category] [--priority]
@@ -994,11 +995,13 @@ command_template_phase() {
     require_arg "$phase_id" "phaseId"
   fi
   local payload='{}' name="" description="" description_set="false" sort_order="" confirm=""
+  local closing_task_id="" closing_task_set="false"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --name) name="$2"; shift 2 ;;
       --description) description="$2"; description_set="true"; shift 2 ;;
       --sort-order) sort_order="$2"; shift 2 ;;
+      --closing-task-id) closing_task_id="$2"; closing_task_set="true"; shift 2 ;;
       --confirm) confirm="$2"; shift 2 ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
@@ -1016,6 +1019,7 @@ command_template_phase() {
       payload=$(add_string_field "$payload" "name" "$name")
       payload=$(add_clearable_string_field "$payload" "description" "$description_set" "$description")
       payload=$(add_number_field "$payload" "sortOrder" "$sort_order")
+      payload=$(add_clearable_string_field "$payload" "closingTaskId" "$closing_task_set" "$closing_task_id")
       request_json "PATCH" "${base}/$(uri "$phase_id")" "$payload" "true"
       ;;
     delete)

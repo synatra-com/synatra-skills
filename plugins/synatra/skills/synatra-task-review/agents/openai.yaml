@@ -1,0 +1,4 @@
+interface:
+  display_name: "Task Review"
+  short_description: "Review task readiness and collaborate through HTML"
+  default_prompt: "Use $synatra-task-review to assess this backlog and generate a filterable collaboration report."
