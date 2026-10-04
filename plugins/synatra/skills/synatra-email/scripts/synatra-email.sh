@@ -68,6 +68,10 @@ READ
   attachment-download <emailId> <attId> --out <path>
                                       Download an attachment straight to a file
   thread <conversationId> [--mailbox X] [--limit N]
+  thread handling <threadId> [--mailbox X]
+                 # How Aria handled one thread: its line, the feeder that put
+                 # it there, where it ends up, and why (threadId is the inbox
+                 # thread id, not a provider conversation id).
   unread [--folder ID | --well-known-folder KIND] [--mailbox X]
                  # Without a mailbox this sums every mailbox you can read.
 
@@ -144,6 +148,47 @@ CATEGORIES / MAIL ORGANISATION
   routing-policies create --json '{...}'
   routing-policies update <policyId> --json '{...}'
   routing-policies delete <policyId>
+  lines get [--mailbox X]            # Your lines: where mail goes, feeders, volume, recent changes
+  lines stop add --line KEY --moment now|morning [--when COND] [--as status|highlights]
+                 [--resolve-pattern REGEX] [--feeder-rule ID | --feeder-sender ID | --feeder-company ID]
+                 [--mailbox X] --confirm yes
+                 # When a line's mail reaches you. COND: always (default),
+                 # unresolved:5|10|30|60, waiting-on-me, over:AMOUNT:CUR, unsure,
+                 # zone:inner|team|clients (from that zone or closer).
+                 # "morning" is the person's morning brief (always or waiting-on-me,
+                 # --as for always; whole line, own lines only). End of day and
+                 # weekend are refused (MOMENT_NOT_SUPPORTED).
+  lines stop update <stopId> --when COND [--as status|highlights] [--resolve-pattern REGEX] --confirm yes
+  lines stop remove <stopId> --confirm yes
+  lines question answer <questionId> --line KEY [--scope domain|sender] [--mailbox X] --confirm yes
+                 # Put the sender behind a "Not sure yet" question on a line
+                 # (its whole domain by default). Question ids come from
+                 # `lines get` (feeders[].question.candidateId on the unsure line).
+  lines question dismiss <questionId> [--stop-asking] [--mailbox X] --confirm yes
+                 # Not now (ask again in 7 days), or stop asking.
+  lines sentence --line KEY --name "Line name" --ends-up inbox|reading|archive|junk|trash
+                 [--stop MOMENT[=COND]]...   # Preview the sentence a set of stops reads as
+  lines search <text> [--mailbox X]  # Where does a person, address, domain or company go? Matching
+                 # feeders with their line, why they matched and the sender's zone;
+                 # `unknown: true` means Aria hasn't seen mail from it yet.
+  lines feeder add <sender> --to LINE_KEY [--scope domain|sender] [--mailbox X] --confirm yes
+                 # Put a sender that is not on your lines yet on a line, by its whole
+                 # domain (an address or a domain). From now on; a repeat changes nothing.
+  lines mailbox get <address>        # A shared mailbox's own lines (same as lines get --mailbox)
+  lines handoff list [--state pending|active|declined|returned|revoked] [--mailbox X]
+                 # Lines handed to you (incoming) and handed out (outgoing; a shared mailbox's with --mailbox)
+  lines handoff create --line KEY --to USER_ID [--history-days 0-14] --confirm yes
+                 # Hand one of your lines to an active member: once they accept, conversations
+                 # filed on it from then on are shared with them, one by one. --history-days also
+                 # shares recent ones (at most 200) at accept. A shared mailbox's line (and a
+                 # condition with --when) can only be handed from the web app.
+  lines handoff accept <handoffId> [--stop morning:highlights|morning:status|now[=COND]|none] --confirm yes
+                 # Take a line handed to you; keeps the suggested morning brief stop by default.
+  lines handoff decline|return|revoke <handoffId> --confirm yes
+                 # Turn down; hand back (yours to give back); take back (yours to take back).
+  starting-lines get                 # Workspace template new members' lines start from (admin)
+  starting-lines set --json '{"lines":[{"lineKey":"money","stops":[{"moment":"now","condition":{"kind":"waitingOnMe"}}]}]}' --confirm yes
+                 # Replace the template (admin). Copied once onto a new member's lines; never enforced.
   routing-inspection --mailbox X --email-json '{"id":"EML-...","subject":"...","from":"...","isDraft":false}'
                      [--thread-json '{"id":"thread-..."}']
   organise-domain preview --domain DOMAIN [--mailbox X] [--limit N]
@@ -651,6 +696,70 @@ category_mutation() {
   api_call POST "$path" "$body"
 }
 
+# Canonical CLI write for Your lines stops: needs the dedicated transport and
+# the person's explicit approval (`--confirm yes`).
+canonical_write() {
+  local operation="$1"
+  local input_json="$2"
+  if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -ne 1 ]]; then
+    echo "ERROR: this write requires the canonical synatra CLI transport" >&2
+    exit 1
+  fi
+  if [[ "${SYNATRA_CLI_WRITE_CONFIRMED:-0}" != "1" ]]; then
+    echo "ERROR: changing your lines requires --confirm yes after the person approved it" >&2
+    exit 1
+  fi
+  local cli_status=0
+  local cli_response
+  cli_response=$(_synatra_cli_exec request \
+    --env "$SYNATRA_ENV" \
+    --operation "$operation" \
+    --input "$input_json" \
+    --confirm yes \
+    --json) || cli_status=$?
+  printf '%s\n' "$cli_response" | jq '.data'
+  [[ "$cli_status" -eq 0 ]] || exit "$cli_status"
+}
+
+# --as word -> wire briefMode (how a morning brief stop shows in the brief).
+lines_brief_mode() {
+  case "${1:-}" in
+    status|highlights) printf '%s' "$1" ;;
+    *) echo "ERROR: --as must be status or highlights" >&2; exit 1 ;;
+  esac
+}
+
+# MOMENT word -> wire moment.
+lines_moment() {
+  case "$1" in
+    now|straight-away) echo "now" ;;
+    morning) echo "morning" ;;
+    end-of-day|endOfDay) echo "endOfDay" ;;
+    weekend) echo "weekend" ;;
+    *) echo "ERROR: moment must be now, morning, end-of-day or weekend" >&2; exit 1 ;;
+  esac
+}
+
+# COND word (+ optional resolve pattern) -> condition JSON.
+lines_condition() {
+  local cond="${1:-always}" pattern="${2:-}"
+  case "$cond" in
+    always) jq -nc '{kind:"always"}' ;;
+    unresolved:5|unresolved:10|unresolved:30|unresolved:60)
+      jq -nc --argjson minutes "${cond#unresolved:}" --arg pattern "$pattern" \
+        '{kind:"unresolvedAfter", minutes:$minutes} + (if $pattern == "" then {} else {resolvePattern:$pattern} end)' ;;
+    waiting-on-me) jq -nc '{kind:"waitingOnMe"}' ;;
+    unsure) jq -nc '{kind:"ariaUnsure"}' ;;
+    zone:inner|zone:team|zone:clients) jq -nc --arg zone "${cond#zone:}" '{kind:"fromZone", zone:$zone}' ;;
+    over:*:*)
+      local rest="${cond#over:}"
+      local amount="${rest%%:*}" currency="${rest#*:}"
+      [[ "$amount" =~ ^[0-9]+(\.[0-9]+)?$ && "$currency" =~ ^[A-Z]{3}$ ]] || { echo "ERROR: over:AMOUNT:CUR needs a number and a three-letter currency code" >&2; exit 1; }
+      jq -nc --argjson amount "$amount" --arg currency "$currency" '{kind:"overAmount", amount:$amount, currency:$currency}' ;;
+    *) echo "ERROR: condition must be always, unresolved:5|10|30|60, waiting-on-me, over:AMOUNT:CUR, unsure or zone:inner|team|clients" >&2; exit 1 ;;
+  esac
+}
+
 # ── Subcommand dispatch ─────────────────────────────────────────────────────
 
 case "$SUB" in
@@ -853,6 +962,266 @@ case "$SUB" in
       *) echo "ERROR: Unknown routing-policies subcommand: $RPSUB" >&2; exit 1 ;;
     esac
     ;;
+  lines)
+    LSUB="${1:-}"; shift || true
+    case "$LSUB" in
+      get)
+        LINES_MAILBOX=""
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --mailbox) LINES_MAILBOX="${2:-}"; shift 2 ;;
+            *) echo "ERROR: Unknown lines get option: $1" >&2; exit 1 ;;
+          esac
+        done
+        selected_read emails.lines.get "$(jq -n --arg mailboxAddress "$LINES_MAILBOX" \
+          'if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end')"
+        ;;
+      stop)
+        STOP_ACTION="${1:-}"; shift || true
+        case "$STOP_ACTION" in
+          add)
+            LINE_KEY="" MOMENT="" WHEN="always" PATTERN="" FEEDER_JSON="" LINES_MAILBOX="" BRIEF_MODE=""
+            while [[ $# -gt 0 ]]; do
+              case "$1" in
+                --line) LINE_KEY="${2:-}"; shift 2 ;;
+                --moment) MOMENT="$(lines_moment "${2:-}")"; shift 2 ;;
+                --as) BRIEF_MODE="$(lines_brief_mode "${2:-}")"; shift 2 ;;
+                --when) WHEN="${2:-}"; shift 2 ;;
+                --resolve-pattern) PATTERN="${2:-}"; shift 2 ;;
+                --feeder-rule) FEEDER_JSON="$(jq -nc --arg id "${2:-}" '{kind:"domainRule", ruleId:$id}')"; shift 2 ;;
+                --feeder-sender) FEEDER_JSON="$(jq -nc --arg id "${2:-}" '{kind:"senderPolicy", policyId:$id}')"; shift 2 ;;
+                --feeder-company) FEEDER_JSON="$(jq -nc --arg id "${2:-}" '{kind:"companyRule", companyId:$id}')"; shift 2 ;;
+                --mailbox) LINES_MAILBOX="${2:-}"; shift 2 ;;
+                *) echo "ERROR: Unknown lines stop add option: $1" >&2; exit 1 ;;
+              esac
+            done
+            [[ -n "$LINE_KEY" && -n "$MOMENT" ]] || { echo "ERROR: lines stop add requires --line and --moment" >&2; exit 1; }
+            CONDITION_JSON="$(lines_condition "$WHEN" "$PATTERN")"
+            canonical_write emails.lines.stop.add "$(jq -nc \
+              --arg lineKey "$LINE_KEY" --arg moment "$MOMENT" --argjson condition "$CONDITION_JSON" \
+              --arg feeder "$FEEDER_JSON" --arg mailboxAddress "$LINES_MAILBOX" --arg briefMode "$BRIEF_MODE" \
+              '{lineKey:$lineKey, moment:$moment, condition:$condition,
+                scope:(if $feeder == "" then "line" else {feeder:($feeder | fromjson)} end)}
+               + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)
+               + (if $briefMode == "" then {} else {briefMode:$briefMode} end)')"
+            ;;
+          update)
+            STOP_ID="${1:-}"
+            [[ -n "$STOP_ID" && "$STOP_ID" != --* ]] || { echo "ERROR: lines stop update requires <stopId>" >&2; exit 1; }
+            shift
+            WHEN="" PATTERN="" BRIEF_MODE=""
+            while [[ $# -gt 0 ]]; do
+              case "$1" in
+                --when) WHEN="${2:-}"; shift 2 ;;
+                --as) BRIEF_MODE="$(lines_brief_mode "${2:-}")"; shift 2 ;;
+                --resolve-pattern) PATTERN="${2:-}"; shift 2 ;;
+                *) echo "ERROR: Unknown lines stop update option: $1" >&2; exit 1 ;;
+              esac
+            done
+            [[ -n "$WHEN" ]] || { echo "ERROR: lines stop update requires --when" >&2; exit 1; }
+            CONDITION_JSON="$(lines_condition "$WHEN" "$PATTERN")"
+            canonical_write emails.lines.stop.update "$(jq -nc --arg stopId "$STOP_ID" \
+              --argjson condition "$CONDITION_JSON" --arg briefMode "$BRIEF_MODE" \
+              '{stopId:$stopId, condition:$condition} + (if $briefMode == "" then {} else {briefMode:$briefMode} end)')"
+            ;;
+          remove)
+            STOP_ID="${1:-}"
+            [[ -n "$STOP_ID" && "$STOP_ID" != --* ]] || { echo "ERROR: lines stop remove requires <stopId>" >&2; exit 1; }
+            shift
+            [[ $# -eq 0 ]] || { echo "ERROR: Unknown lines stop remove option: $1" >&2; exit 1; }
+            canonical_write emails.lines.stop.remove "$(jq -nc --arg stopId "$STOP_ID" '{stopId:$stopId}')"
+            ;;
+          *) echo "ERROR: lines stop supports: add | update <stopId> | remove <stopId>" >&2; exit 1 ;;
+        esac
+        ;;
+      search)
+        SEARCH_TEXT="${1:-}"
+        [[ -n "$SEARCH_TEXT" && "$SEARCH_TEXT" != --* ]] || { echo "ERROR: lines search requires <text>" >&2; exit 1; }
+        shift
+        LINES_MAILBOX=""
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --mailbox) LINES_MAILBOX="${2:-}"; shift 2 ;;
+            *) echo "ERROR: Unknown lines search option: $1" >&2; exit 1 ;;
+          esac
+        done
+        selected_read emails.lines.search "$(jq -nc --arg q "$SEARCH_TEXT" --arg mailboxAddress "$LINES_MAILBOX" \
+          '{q:$q} + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)')"
+        ;;
+      feeder)
+        [[ "${1:-}" == "add" ]] || { echo "ERROR: lines feeder supports: add <sender>" >&2; exit 1; }
+        SENDER="${2:-}"
+        [[ -n "$SENDER" && "$SENDER" != --* ]] || { echo "ERROR: lines feeder add requires <sender>" >&2; exit 1; }
+        shift 2
+        LINE_KEY="" SCOPE="domain" LINES_MAILBOX=""
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --to) LINE_KEY="${2:-}"; shift 2 ;;
+            --scope) SCOPE="${2:-}"; shift 2 ;;
+            --mailbox) LINES_MAILBOX="${2:-}"; shift 2 ;;
+            *) echo "ERROR: Unknown lines feeder add option: $1" >&2; exit 1 ;;
+          esac
+        done
+        [[ -n "$LINE_KEY" ]] || { echo "ERROR: lines feeder add requires --to" >&2; exit 1; }
+        [[ "$SCOPE" == "domain" || "$SCOPE" == "sender" ]] || { echo "ERROR: --scope must be domain or sender" >&2; exit 1; }
+        canonical_write emails.lines.feeder.add "$(jq -nc --arg sender "$SENDER" --arg toLineKey "$LINE_KEY" \
+          --arg scope "$SCOPE" --arg mailboxAddress "$LINES_MAILBOX" \
+          '{sender:$sender, toLineKey:$toLineKey, scope:$scope}
+           + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)')"
+        ;;
+      question)
+        QUESTION_ACTION="${1:-}"
+        QUESTION_ID="${2:-}"
+        [[ -n "$QUESTION_ID" && "$QUESTION_ID" != --* ]] || { echo "ERROR: lines question $QUESTION_ACTION requires <questionId>" >&2; exit 1; }
+        shift 2
+        LINE_KEY="" SCOPE="domain" LINES_MAILBOX="" SNOOZE_DAYS="7"
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --line) LINE_KEY="${2:-}"; shift 2 ;;
+            --scope) SCOPE="${2:-}"; shift 2 ;;
+            --mailbox) LINES_MAILBOX="${2:-}"; shift 2 ;;
+            --stop-asking) SNOOZE_DAYS="0"; shift ;;
+            *) echo "ERROR: Unknown lines question option: $1" >&2; exit 1 ;;
+          esac
+        done
+        case "$QUESTION_ACTION" in
+          answer)
+            [[ -n "$LINE_KEY" ]] || { echo "ERROR: lines question answer requires --line" >&2; exit 1; }
+            [[ "$SCOPE" == "domain" || "$SCOPE" == "sender" ]] || { echo "ERROR: --scope must be domain or sender" >&2; exit 1; }
+            canonical_write emails.lines.question.answer "$(jq -nc --arg candidateId "$QUESTION_ID" \
+              --arg toLineKey "$LINE_KEY" --arg scope "$SCOPE" --arg mailboxAddress "$LINES_MAILBOX" \
+              '{candidateId:$candidateId, toLineKey:$toLineKey, scope:$scope}
+               + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)')"
+            ;;
+          dismiss)
+            canonical_write emails.lines.question.dismiss "$(jq -nc --arg candidateId "$QUESTION_ID" \
+              --argjson snoozeDays "$SNOOZE_DAYS" --arg mailboxAddress "$LINES_MAILBOX" \
+              '{candidateId:$candidateId, snoozeDays:$snoozeDays}
+               + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)')"
+            ;;
+          *) echo "ERROR: lines question supports: answer <questionId> | dismiss <questionId>" >&2; exit 1 ;;
+        esac
+        ;;
+      sentence)
+        LINE_KEY="" LINE_NAME="" ENDS_UP="" STOPS_JSON="[]"
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --line) LINE_KEY="${2:-}"; shift 2 ;;
+            --name) LINE_NAME="${2:-}"; shift 2 ;;
+            --ends-up) ENDS_UP="${2:-}"; shift 2 ;;
+            --stop)
+              STOP_SPEC="${2:-}"
+              STOP_MOMENT="$(lines_moment "${STOP_SPEC%%=*}")"
+              if [[ "$STOP_SPEC" == *=* ]]; then STOP_COND="${STOP_SPEC#*=}"; else STOP_COND="always"; fi
+              STOP_CONDITION_JSON="$(lines_condition "$STOP_COND")"
+              STOPS_JSON="$(jq -nc --argjson stops "$STOPS_JSON" --arg moment "$STOP_MOMENT" \
+                --argjson condition "$STOP_CONDITION_JSON" '$stops + [{moment:$moment, condition:$condition}]')"
+              shift 2 ;;
+            *) echo "ERROR: Unknown lines sentence option: $1" >&2; exit 1 ;;
+          esac
+        done
+        [[ -n "$LINE_KEY" && -n "$LINE_NAME" ]] || { echo "ERROR: lines sentence requires --line and --name" >&2; exit 1; }
+        case "$ENDS_UP" in
+          inbox|reading|archive|junk|trash) ;;
+          *) echo "ERROR: --ends-up must be inbox, reading, archive, junk or trash" >&2; exit 1 ;;
+        esac
+        selected_read emails.lines.sentence.preview "$(jq -nc --arg lineKey "$LINE_KEY" --arg lineName "$LINE_NAME" \
+          --arg place "$ENDS_UP" --argjson stops "$STOPS_JSON" \
+          '{lineKey:$lineKey, lineName:$lineName, stops:$stops, endsUp:{kind:"place", place:$place}}')"
+        ;;
+      mailbox)
+        [[ "${1:-}" == "get" && -n "${2:-}" && "${2:-}" != --* ]] || { echo "ERROR: lines mailbox supports: get <address>" >&2; exit 1; }
+        selected_read emails.lines.get "$(jq -nc --arg mailboxAddress "$2" '{mailboxAddress:$mailboxAddress}')"
+        ;;
+      handoff)
+        HANDOFF_ACTION="${1:-}"; shift || true
+        case "$HANDOFF_ACTION" in
+          list)
+            HANDOFF_STATE="" LINES_MAILBOX=""
+            while [[ $# -gt 0 ]]; do
+              case "$1" in
+                --state) HANDOFF_STATE="${2:-}"; shift 2 ;;
+                --mailbox) LINES_MAILBOX="${2:-}"; shift 2 ;;
+                *) echo "ERROR: Unknown lines handoff list option: $1" >&2; exit 1 ;;
+              esac
+            done
+            case "$HANDOFF_STATE" in
+              ""|pending|active|declined|returned|revoked) ;;
+              *) echo "ERROR: --state must be pending, active, declined, returned or revoked" >&2; exit 1 ;;
+            esac
+            selected_read emails.lines.handoff.list "$(jq -nc --arg state "$HANDOFF_STATE" --arg mailboxAddress "$LINES_MAILBOX" \
+              '(if $state == "" then {} else {state:$state} end) + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)')"
+            ;;
+          create)
+            LINE_KEY="" TO_USER="" HISTORY_DAYS=""
+            while [[ $# -gt 0 ]]; do
+              case "$1" in
+                --line) LINE_KEY="${2:-}"; shift 2 ;;
+                --to) TO_USER="${2:-}"; shift 2 ;;
+                --history-days) HISTORY_DAYS="${2:-}"; shift 2 ;;
+                *) echo "ERROR: Unknown lines handoff create option: $1" >&2; exit 1 ;;
+              esac
+            done
+            [[ -n "$LINE_KEY" && -n "$TO_USER" ]] || { echo "ERROR: lines handoff create requires --line and --to" >&2; exit 1; }
+            [[ -z "$HISTORY_DAYS" || "$HISTORY_DAYS" =~ ^([0-9]|1[0-4])$ ]] || { echo "ERROR: --history-days must be 0 to 14" >&2; exit 1; }
+            canonical_write emails.lines.handoff.create "$(jq -nc --arg lineKey "$LINE_KEY" --arg toUserId "$TO_USER" --arg days "$HISTORY_DAYS" \
+              '{lineKey:$lineKey, toUserId:$toUserId} + (if $days == "" then {} else {includeHistoryDays:($days|tonumber)} end)')"
+            ;;
+          accept|decline|return|revoke)
+            HANDOFF_ID="${1:-}"
+            [[ -n "$HANDOFF_ID" && "$HANDOFF_ID" != --* ]] || { echo "ERROR: lines handoff $HANDOFF_ACTION requires <handoffId>" >&2; exit 1; }
+            shift
+            STOP_SPEC=""
+            while [[ $# -gt 0 ]]; do
+              case "$1" in
+                --stop) [[ "$HANDOFF_ACTION" == "accept" ]] || { echo "ERROR: --stop applies to accept only" >&2; exit 1; }; STOP_SPEC="${2:-}"; shift 2 ;;
+                *) echo "ERROR: Unknown lines handoff $HANDOFF_ACTION option: $1" >&2; exit 1 ;;
+              esac
+            done
+            if [[ "$HANDOFF_ACTION" != "accept" ]]; then
+              canonical_write "emails.lines.handoff.$HANDOFF_ACTION" "$(jq -nc --arg handoffId "$HANDOFF_ID" '{handoffId:$handoffId}')"
+            else
+              case "$STOP_SPEC" in
+                "") STOP_JSON="" ;;
+                none) STOP_JSON="null" ;;
+                morning:status|morning:highlights) STOP_JSON="$(jq -nc --arg briefMode "${STOP_SPEC#morning:}" '{moment:"morning", briefMode:$briefMode}')" ;;
+                now|now=*)
+                  if [[ "$STOP_SPEC" == now=* ]]; then STOP_COND="${STOP_SPEC#now=}"; else STOP_COND="always"; fi
+                  STOP_JSON="$(jq -nc --argjson condition "$(lines_condition "$STOP_COND")" '{moment:"now", condition:$condition}')" ;;
+                *) echo "ERROR: --stop must be morning:highlights, morning:status, now[=COND] or none" >&2; exit 1 ;;
+              esac
+              canonical_write emails.lines.handoff.accept "$(jq -nc --arg handoffId "$HANDOFF_ID" --arg stop "$STOP_JSON" \
+                '{handoffId:$handoffId} + (if $stop == "" then {} else {stop:($stop|fromjson)} end)')"
+            fi
+            ;;
+          *) echo "ERROR: lines handoff supports: list | create | accept|decline|return|revoke <handoffId>" >&2; exit 1 ;;
+        esac
+        ;;
+      *) echo "ERROR: lines supports: get | search | feeder add | stop add|update|remove | question answer|dismiss | sentence | mailbox get | handoff" >&2; exit 1 ;;
+    esac
+    ;;
+  starting-lines)
+    SLSUB="${1:-}"; shift || true
+    case "$SLSUB" in
+      get)
+        [[ $# -eq 0 ]] || { echo "ERROR: Unknown starting-lines get option: $1" >&2; exit 1; }
+        selected_read emails.lines.startingLines.get '{}'
+        ;;
+      set)
+        TEMPLATE_JSON=""
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --json) TEMPLATE_JSON="${2:-}"; shift 2 ;;
+            *) echo "ERROR: Unknown starting-lines set option: $1" >&2; exit 1 ;;
+          esac
+        done
+        printf '%s' "$TEMPLATE_JSON" | jq -e '.lines | type == "array"' >/dev/null 2>&1 \
+          || { echo "ERROR: starting-lines set requires --json '{\"lines\":[...]}'" >&2; exit 1; }
+        canonical_write emails.lines.startingLines.set "$(printf '%s' "$TEMPLATE_JSON" | jq -c '{lines:.lines}')"
+        ;;
+      *) echo "ERROR: starting-lines supports: get | set" >&2; exit 1 ;;
+    esac
+    ;;
   routing-inspection)
     MAILBOX_ADDRESS=""
     EMAIL_JSON=""
@@ -1009,6 +1378,26 @@ case "$SUB" in
     ;;
   thread)
     [[ -z "${1:-}" ]] && { echo "ERROR: thread requires <conversationId>" >&2; exit 1; }
+    # `thread handling <threadId>` explains one thread in line terms. A
+    # provider conversation id is never the literal word "handling".
+    if [[ "$1" == "handling" ]]; then
+      shift
+      HANDLING_THREAD_ID="${1:-}"
+      [[ -n "$HANDLING_THREAD_ID" && "$HANDLING_THREAD_ID" != --* ]] || { echo "ERROR: thread handling requires <threadId>" >&2; exit 1; }
+      shift
+      HANDLING_MAILBOX=""
+      while [[ $# -gt 0 ]]; do
+        case "$1" in
+          --mailbox) HANDLING_MAILBOX="${2:-}"; shift 2 ;;
+          *) echo "ERROR: Unknown thread handling option: $1" >&2; exit 1 ;;
+        esac
+      done
+      selected_read emails.thread.handling.get "$(jq -n \
+        --arg threadId "$HANDLING_THREAD_ID" \
+        --arg mailboxAddress "$HANDLING_MAILBOX" \
+        '{threadId:$threadId} + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)')"
+      exit 0
+    fi
     CONV_ID="$1"; shift
     build_json_body query "$@"
     QS=$(build_query_string "$JSON_BODY")

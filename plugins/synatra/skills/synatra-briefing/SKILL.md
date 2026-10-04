@@ -25,6 +25,8 @@ A briefing belongs to one person. Every operation runs as the owner of the perso
 
 Mail arrives in **categories**. The user groups categories into **bundles** (sections of their briefing, in their order). Each category has a **mode**: `status` (one line per conversation that moved, with who it is waiting on), `highlights` (items worth knowing), `if_needed` (only when something needs them) or `never`. The workspace sets a **default** mode per category; each person may **override** it for themselves. The **edition** is today's briefing built from that; the **schedule** decides when it is prepared and delivered.
 
+A person's own mode for a category is also their **morning brief stop** on that line in Your lines (`synatra-email`, `lines get`): `status` and `highlights` read as a stop that always reaches the brief, `if_needed` as one that reaches it only when something needs them, `never` as no stop. Setting an override here moves that stop and records the change in their lines history; adding the stop there sets the override. It is one setting, so change it in one place and re-read the other before writing again. Adding the stop there also puts the category in the person's first bundle (or a new private "Your lines" bundle) when it is in none, because the edition shows only bundled categories. Workspace defaults are never copied into anyone's lines.
+
 ## Guided setup for someone's briefing
 
 1. Select the workspace explicitly and inspect the live `synatra-briefing` capabilities.

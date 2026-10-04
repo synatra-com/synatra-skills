@@ -31,7 +31,8 @@ the path to show the admin where the result lives.
 | Mail categories (**API**, `synatra-email`) | Connections → Mail categories | `settings/mail-categories` |
 | Connect calendar | Open a mailbox → Calendar settings | `settings/calendar` |
 | Integrations (Xero, QuickBooks, WhatsApp, read.ai, Plaud, …) | Connections → Integrations → Browse → Connect | `settings/integrations` |
-| Tax profiles (**API**) | Connections → Integrations → Tax profiles tab | `settings/integrations` |
+| Tax profiles and the default sales tax (**API**) | Data & Admin → General → Regional → Sales tax | `settings/general/regional` |
+| Map provider tax codes to tax profiles | Connections → Integrations → Tax mappings tab | `settings/integrations` |
 | Microsoft Teams | My Settings → Microsoft Teams | `settings/microsoft-teams` |
 | AI assistants (connect Claude/ChatGPT/Codex) | Connections → AI assistants | `settings/ai-assistants` |
 | Pipelines and stages (**API**, `synatra-pipelines`) | Data & Admin → Objects → pick object → Pipelines | `settings/objects/<objectType>` |

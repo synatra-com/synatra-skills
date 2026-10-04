@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-c92fc623b056d955`
-- Logical operations: 553
-- HTTP paths: 350
-- HTTP method/path endpoints: 485
+- Registry version: `synatra-capabilities-v1-61d90032cf335deb`
+- Logical operations: 575
+- HTTP paths: 369
+- HTTP method/path endpoints: 507
 - Permission definitions: 220
-- Owned operations: 553
+- Owned operations: 575
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 551
-- Live CLI operations: 550
+- Live HTTP operations: 573
+- Live CLI operations: 572
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 553/553
-- Runtime-bound operations: 551/551 live HTTP operations
-- Runtime-bound physical routes: 361
-- Canonical request tuples: 551/551 live HTTP operations
+- Structural request/response/status contracts: 575/575
+- Runtime-bound operations: 573/573 live HTTP operations
+- Runtime-bound physical routes: 383
+- Canonical request tuples: 573/573 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 307/553
-- Field-level response DTOs: 500/553
+- Field-level request DTOs: 320/575
+- Field-level response DTOs: 522/575
 - Canonical no-content response variants: 51
-- Canonical query contracts: 130/553
-- Canonical header contracts: 6/553
-- run_id auto-supply contracts: 6/553
-- Exact request-body mode contracts: 551/553
-- Conservative request-body mode contracts: 2/553
-- No request body: 237/553
-- Exact required request body: 268/553
-- Exact optional request body: 39/553
-- Unknown body requiredness: 9/553
-- Exact success-status contracts: 552/553
-- Conservative multi-status contracts: 1/553
+- Canonical query contracts: 134/575
+- Canonical header contracts: 6/575
+- run_id auto-supply contracts: 6/575
+- Exact request-body mode contracts: 573/575
+- Conservative request-body mode contracts: 2/575
+- No request body: 242/575
+- Exact required request body: 279/575
+- Exact optional request body: 41/575
+- Unknown body requiredness: 13/575
+- Exact success-status contracts: 574/575
+- Conservative multi-status contracts: 1/575
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -59,7 +59,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-deals | 9 | 9 |
 | synatra-digest | 4 | 4 |
 | synatra-directory | 1 | 1 |
-| synatra-email | 52 | 52 |
+| synatra-email | 74 | 74 |
 | synatra-entity-comments | 4 | 4 |
 | synatra-forms | 9 | 9 |
 | synatra-laforge | 8 | 8 |
@@ -382,6 +382,27 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `emails.forward` | write | POST | `/api/v1/synatra/emails/:emailId/forward` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.get` | read | GET | `/api/v1/synatra/emails/:emailId` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.hydrate` | read | POST | `/api/v1/synatra/emails/hydrate` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.endsUp.set` | write | POST | `/api/v1/synatra/email-lines/ends-up` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.feeder.add` | write | POST | `/api/v1/synatra/email-lines/feeders` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.feeder.applyRecent` | write | POST | `/api/v1/synatra/email-lines/feeder/apply-recent` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.feeder.move` | write | POST | `/api/v1/synatra/email-lines/feeder/move` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.get` | read | GET | `/api/v1/synatra/email-lines` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.handoff.accept` | write | POST | `/api/v1/synatra/email-lines/handoffs/accept/:handoffId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.handoff.create` | write | POST | `/api/v1/synatra/email-lines/handoffs` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.handoff.decline` | write | POST | `/api/v1/synatra/email-lines/handoffs/decline/:handoffId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.handoff.list` | read | GET | `/api/v1/synatra/email-lines/handoffs` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.handoff.return` | write | POST | `/api/v1/synatra/email-lines/handoffs/return/:handoffId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.handoff.revoke` | write | POST | `/api/v1/synatra/email-lines/handoffs/revoke/:handoffId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.question.answer` | write | POST | `/api/v1/synatra/email-lines/questions/answer/:candidateId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.question.dismiss` | write | POST | `/api/v1/synatra/email-lines/questions/dismiss/:candidateId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.search` | read | GET | `/api/v1/synatra/email-lines/search` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.sentence.preview` | read | POST | `/api/v1/synatra/email-lines/sentence` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.startingLines.get` | read | GET | `/api/v1/synatra/email-lines/starting-lines` | `synatra:config:admin` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.startingLines.set` | write | PUT | `/api/v1/synatra/email-lines/starting-lines` | `synatra:config:admin` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.stop.add` | write | POST | `/api/v1/synatra/email-lines/stops` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.stop.remove` | write | DELETE | `/api/v1/synatra/email-lines/stops/:stopId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.stop.update` | write | PATCH | `/api/v1/synatra/email-lines/stops/:stopId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.lines.undo` | write | POST | `/api/v1/synatra/email-lines/undo` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.list` | read | GET | `/api/v1/synatra/emails` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.mailOrganisation.categories.list` | read | GET | `/api/v1/synatra/mail-organisation/categories` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.mailOrganisation.categories.save` | write | POST | `/api/v1/synatra/mail-organisation/categories` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
@@ -407,6 +428,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `emails.thread.categories.remove` | write | POST | `/api/v1/synatra/emails/thread/:threadId/categories/remove` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.thread.delete` | delete | DELETE | `/api/v1/synatra/emails/thread/:conversationId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.thread.get` | read | GET | `/api/v1/synatra/emails/thread/:threadId` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.thread.handling.get` | read | GET | `/api/v1/synatra/email-lines/threads/:threadId/handling` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.thread.place` | write | POST | `/api/v1/synatra/emails/thread/:conversationId/:placement` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.unread.get` | read | GET | `/api/v1/synatra/emails/unread` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `externalIdentities.list` | read | GET | `/api/v1/synatra/external-identities` | `synatra:external-identities:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-contacts |
