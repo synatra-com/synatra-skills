@@ -441,21 +441,31 @@ list_events() {
   fi
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Calendar events from ${BASE_URL}" >&2
-  local response
-  response=$(synatra_curl "${CURL_OPTS[@]}" -w "\n%{http_code}" "${BASE_URL}/api/v1/synatra/calendar/events${query}")
-  split_response "$response"
-  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
-    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
-    return 1
-  fi
-  if ! echo "$BODY" | jq -e '.success == true and (.data.items | type == "array")' >/dev/null; then
-    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
-    return 1
-  fi
-  echo "$BODY" | jq '{
-    success: .success,
-    count: (.data.items | length),
-    events: [.data.items[] | {
+  # The API pages events (nextCursor); collect every page for the range.
+  # Pages go through a temp file: a busy range is too large for jq arguments.
+  local response cursor="" pages
+  pages=$(mktemp) || return 1
+  trap 'rm -f "$pages"; trap - RETURN' RETURN
+  query+="&limit=200"
+  while :; do
+    response=$(synatra_curl "${CURL_OPTS[@]}" -w "\n%{http_code}" "${BASE_URL}/api/v1/synatra/calendar/events${query}${cursor:+&cursor=$cursor}")
+    split_response "$response"
+    if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+      echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+      return 1
+    fi
+    if ! echo "$BODY" | jq -e '.success == true and (.data.items | type == "array")' >/dev/null; then
+      echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+      return 1
+    fi
+    echo "$BODY" | jq -c '.data.items' >> "$pages"
+    cursor=$(echo "$BODY" | jq -r '.data.nextCursor // empty')
+    [[ -z "$cursor" ]] && break
+  done
+  jq -s 'add // []' "$pages" | jq '{
+    success: true,
+    count: length,
+    events: [.[] | {
       id: .id,
       subject: (.subject // "(No subject)"),
       resourceId: .resourceId,
@@ -655,7 +665,7 @@ get_upcoming() {
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Getting upcoming events from ${BASE_URL}" >&2
 
   local events_json
-  events_json=$(synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/events?startDateTime=$(printf '%s' "$now_iso" | jq -sRr @uri)&endDateTime=$(printf '%s' "$end_iso" | jq -sRr @uri)" 2>/dev/null || echo '{"data":{"items":[]}}')
+  events_json=$(synatra_curl "${CURL_OPTS[@]}" "${BASE_URL}/api/v1/synatra/calendar/events?startDateTime=$(printf '%s' "$now_iso" | jq -sRr @uri)&endDateTime=$(printf '%s' "$end_iso" | jq -sRr @uri)&limit=200" 2>/dev/null || echo '{"data":{"items":[]}}')
 
   local meetings_query="?limit=${limit}"
   if [[ -n "$owner" ]]; then

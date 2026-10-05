@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+61d90032cf33"
+    "version": "1.0.0+52261f47e102"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -14889,7 +14889,7 @@
     },
     "/api/v1/synatra/auth/context": {
       "get": {
-        "description": "Read the current API key auth context.",
+        "description": "Read who you are (current user identity and user id), the workspace and the permissions this connection holds. Use the returned user id wherever a tool asks for your own user, such as a task owner.",
         "operationId": "auth.context.get",
         "parameters": [],
         "responses": {
@@ -35916,9 +35916,23 @@
     },
     "/api/v1/synatra/calendar/events": {
       "get": {
-        "description": "Read calendar events.",
+        "description": "List calendar events (meetings) between startDateTime and endDateTime, sorted by start. Returns 25 events per page by default; pass limit (up to 200) and follow nextCursor for the rest. The full invite body is left out unless includeBody=true; bodyPreview is always included.",
         "operationId": "calendar.events.list",
         "parameters": [
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 9,
+              "pattern": "^(?:0|[1-9]\\d*)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
           {
             "description": "Canonical Synatra end query parameter.",
             "explode": true,
@@ -35948,6 +35962,22 @@
             "x-synatra-query-multiplicity": "reject"
           },
           {
+            "description": "Canonical Synatra includeBody query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "includeBody",
+            "required": false,
+            "schema": {
+              "enum": [
+                "false",
+                "true"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
             "description": "Canonical Synatra includeCancelled query parameter.",
             "explode": true,
             "in": "query",
@@ -35958,6 +35988,19 @@
                 "false",
                 "true"
               ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d*)$",
               "type": "string"
             },
             "style": "form",
@@ -36404,8 +36447,18 @@
                             ],
                             "type": "object"
                           },
-                          "maxItems": 10000,
+                          "maxItems": 200,
                           "type": "array"
+                        },
+                        "nextCursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "totalCount": {
                           "maximum": 9007199254740991,
@@ -36415,6 +36468,7 @@
                       },
                       "required": [
                         "items",
+                        "nextCursor",
                         "totalCount"
                       ],
                       "type": "object"
@@ -36624,6 +36678,11 @@
             "schema": {
               "additionalProperties": false,
               "properties": {
+                "cursor": {
+                  "maxLength": 9,
+                  "pattern": "^(?:0|[1-9]\\d*)$",
+                  "type": "string"
+                },
                 "end": {
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
@@ -36634,11 +36693,22 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                   "type": "string"
                 },
+                "includeBody": {
+                  "enum": [
+                    "false",
+                    "true"
+                  ],
+                  "type": "string"
+                },
                 "includeCancelled": {
                   "enum": [
                     "false",
                     "true"
                   ],
+                  "type": "string"
+                },
+                "limit": {
+                  "pattern": "^(?:0|[1-9]\\d*)$",
                   "type": "string"
                 },
                 "resourceId": {
@@ -36670,6 +36740,11 @@
             },
             "serialization": {
               "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
                 "end": {
                   "explode": true,
                   "multiplicity": "reject",
@@ -36680,7 +36755,17 @@
                   "multiplicity": "reject",
                   "style": "form"
                 },
+                "includeBody": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
                 "includeCancelled": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "limit": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -266518,7 +266603,7 @@
     },
     "/api/v1/synatra/tasks": {
       "get": {
-        "description": "List tasks for the workspace.",
+        "description": "List tasks for the workspace. Sort with sortBy and sortOrder (for example sortBy=updatedAt, sortOrder=desc for the latest), and filter by ownerId (a user id; auth_context_get returns your own), isClosed, lifecycleStageId, projectId, due dates or searchTerm. Follow nextCursor for more.",
         "operationId": "tasks.list",
         "parameters": [
           {
@@ -269133,6 +269218,84 @@
                             }
                           ]
                         },
+                        "attachments": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "contentType": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "createdAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "displayOrder": {
+                                "maximum": 9007199254740991,
+                                "minimum": -9007199254740991,
+                                "type": "integer"
+                              },
+                              "fileName": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "id": {
+                                "allOf": [
+                                  {
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                  },
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ],
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "relationship": {
+                                "enum": [
+                                  "primary",
+                                  "reference"
+                                ],
+                                "type": "string"
+                              },
+                              "sizeBytes": {
+                                "exclusiveMinimum": 0,
+                                "maximum": 26214400,
+                                "type": "integer"
+                              },
+                              "updatedAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "uploadState": {
+                                "enum": [
+                                  "failed",
+                                  "pending",
+                                  "uploaded"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "contentType",
+                              "createdAt",
+                              "fileName",
+                              "id",
+                              "relationship",
+                              "sizeBytes",
+                              "updatedAt",
+                              "uploadState"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        },
                         "blocks": {
                           "items": {
                             "type": "string"
@@ -269479,6 +269642,7 @@
                       "required": [
                         "acceptanceCriteria",
                         "actualHours",
+                        "attachments",
                         "blocks",
                         "category",
                         "companyId",
@@ -290868,5 +291032,5 @@
   "x-synatra-http-endpoint-count": 507,
   "x-synatra-logical-operation-count": 575,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-61d90032cf335deb"
+  "x-synatra-registry-version": "synatra-capabilities-v1-52261f47e1024482"
 }

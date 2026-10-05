@@ -222,7 +222,7 @@ The response includes `nextCursor` and `hasMore` for sequential pagination.
 skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" events --today
 ```
 
-This returns all Exchange/Google calendar events for today with times, attendees, and join URLs.
+This returns all Exchange/Google calendar events for today with times, attendees, and join URLs. The API itself returns events in pages (25 by default, `limit` up to 200, then `nextCursor`) and leaves out the full invite body unless `includeBody=true`; the helper follows every page for you.
 
 ### "When am I free today?"
 
