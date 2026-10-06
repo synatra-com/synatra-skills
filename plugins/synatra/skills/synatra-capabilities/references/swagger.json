@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+ccf8d6f39795"
+    "version": "1.0.0+624a43d1ad92"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -27843,7 +27843,7 @@
     },
     "/api/v1/synatra/briefing/threads/{threadId}/catch-up": {
       "get": {
-        "description": "Read the current state of one mail thread for the caller: status line, key moves, who it is waiting on, staleness, coverage and mute. A thread the caller cannot see is not found. Requires the owning person's live personal credential for this workspace; scoped assistants, service accounts and legacy keys are refused.",
+        "description": "Read the current state of one mail thread for the caller: status line, key moves, who it is waiting on, staleness, coverage and mute. A thread the caller cannot see is not found. threadId is the Synatra inbox thread id (thr-…) from inbox_triage_list or the attention tools, not an email's conversationId. Requires the owning person's live personal credential for this workspace; scoped assistants, service accounts and legacy keys are refused.",
         "operationId": "briefing.thread.catchUp.get",
         "parameters": [
           {
@@ -55513,7 +55513,7 @@
     },
     "/api/v1/synatra/cms/assets": {
       "get": {
-        "description": "List media assets usable by CMS blocks.",
+        "description": "List media assets usable by CMS blocks. limit is 1 to 100.",
         "operationId": "cms.assets.list",
         "parameters": [
           {
@@ -80793,7 +80793,7 @@
     },
     "/api/v1/synatra/contact-company-roles": {
       "get": {
-        "description": "List imported contact-company role rows by indexed filters.",
+        "description": "List imported contact-company role rows. Pass exactly one of contactId or companyId, plus the required roleKey (billing_contact, primary_contact, technical_contact or business_owner) and status (active or retired). limit is 1 to 8; follow nextCursor for more.",
         "operationId": "contactCompanyRoles.list",
         "parameters": [
           {
@@ -155300,7 +155300,7 @@
     },
     "/api/v1/synatra/email-lines/threads/{threadId}/handling": {
       "get": {
-        "description": "Explain one visible email thread in line terms: the line it rides, the feeder that put it there, where it ends up, whether your own move is protecting it, a one-sentence reason, and the underlying routing inspection.",
+        "description": "Explain one visible email thread in line terms: the line it rides, the feeder that put it there, where it ends up, whether your own move is protecting it, a one-sentence reason, and the underlying routing inspection. threadId is the Synatra inbox thread id (thr-…) from inbox_triage_list or the attention tools, not an email's conversationId.",
         "operationId": "emails.thread.handling.get",
         "parameters": [
           {
@@ -167096,7 +167096,7 @@
         ]
       },
       "get": {
-        "description": "Read a single email thread.",
+        "description": "Read a single email thread. threadId is the conversationId that emails_list and emails_get return.",
         "operationId": "emails.thread.get",
         "parameters": [
           {
@@ -183437,7 +183437,7 @@
     },
     "/api/v1/synatra/graph/thread/{threadId}": {
       "get": {
-        "description": "Return the graph-backed neighbourhood for an inbox thread.",
+        "description": "Return the graph-backed neighbourhood for an inbox thread. threadId is the Synatra inbox thread id (thr-…) from inbox_triage_list or the attention tools, not an email's conversationId.",
         "operationId": "graph.thread.get",
         "parameters": [
           {
@@ -188009,7 +188009,7 @@
     },
     "/api/v1/synatra/inbox/triage": {
       "get": {
-        "description": "Read a bounded email-only PPP triage queue.",
+        "description": "Read a bounded email-only PPP triage queue. limit is at most 25.",
         "operationId": "inbox.triage.list",
         "parameters": [
           {
@@ -266617,7 +266617,7 @@
     },
     "/api/v1/synatra/tasks": {
       "get": {
-        "description": "List tasks for the workspace. Sort with sortBy and sortOrder (for example sortBy=updatedAt, sortOrder=desc for the latest), and filter by ownerId (a user id; auth_context_get returns your own), isClosed, lifecycleStageId, projectId, due dates or searchTerm. Follow nextCursor for more.",
+        "description": "List tasks for the workspace. Sort with sortBy and sortOrder (for example sortBy=updatedAt, sortOrder=desc for the latest), and filter by ownerId (a user id; auth_context_get returns your own), isClosed, lifecycleStageId, projectId, due dates or searchTerm. includeSubtasks cannot be combined with projectId. Follow nextCursor for more.",
         "operationId": "tasks.list",
         "parameters": [
           {
@@ -291046,5 +291046,5 @@
   "x-synatra-http-endpoint-count": 507,
   "x-synatra-logical-operation-count": 575,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-ccf8d6f39795bd16"
+  "x-synatra-registry-version": "synatra-capabilities-v1-624a43d1ad92228e"
 }
