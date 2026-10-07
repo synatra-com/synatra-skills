@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+624a43d1ad92"
+    "version": "1.0.0+84572e140e3d"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -12313,7 +12313,7 @@
     },
     "/api/v1/synatra/attention/focus": {
       "get": {
-        "description": "Read the focus queue.",
+        "description": "Read the focus queue: threads from every channel, pinned first, then by active sprint rank, score and recency. Filter by bucket (now, next, later), channel, status, priority, needsResponse or search. energy (low, medium, high) boosts matching threads. Snoozed threads are hidden unless includeSnoozed=true. maxItems 1 to 250, default 50; not paginated, and bucket is applied after the maxItems cut. Use attention_summary_get for counts and attention_explain_get for why a thread ranks where it does.",
         "operationId": "attention.focus.get",
         "parameters": [
           {
@@ -14207,7 +14207,7 @@
     },
     "/api/v1/synatra/attention/summary": {
       "get": {
-        "description": "Read the attention summary.",
+        "description": "Read the attention summary: counts per bucket (now, next, later), the total, how many need a response, the active sprint, and the top five now threads. Snoozed threads are not counted, and at most 250 threads are counted. energy (low, medium, high) boosts matching threads. Use attention_focus_get for the full list.",
         "operationId": "attention.summary.get",
         "parameters": [
           {
@@ -35335,7 +35335,7 @@
     },
     "/api/v1/synatra/calendar/availability": {
       "get": {
-        "description": "Read availability for calendar resources.",
+        "description": "Read availability for calendar resources: busy and free slots. Pass date (YYYY-MM-DD) for one day, or both startDateTime and endDateTime. With date, the window runs from workingStartHour to workingEndHour, default 9 to 18, in UTC. Free slots are at least durationMinutes long (5 to 480, default 30). Every accessible calendar is used unless resourceId or resourceIds (from calendar_resources_list) is given.",
         "operationId": "calendar.availability.get",
         "parameters": [
           {
@@ -37999,7 +37999,7 @@
     },
     "/api/v1/synatra/calendar/resources": {
       "get": {
-        "description": "Read calendar resources.",
+        "description": "Read calendar resources: the calendar mailboxes you can access, as a plain array of resourceId, mailboxAddress, provider, canView and canEdit. Takes no inputs and is not paginated. Pass resourceId values to calendar_events_list or calendar_availability_get; both use every accessible resource when none is given. Use calendar_targets_list for the calendars inside each mailbox.",
         "operationId": "calendar.resources.list",
         "parameters": [],
         "responses": {
@@ -38629,7 +38629,7 @@
     },
     "/api/v1/synatra/calls": {
       "get": {
-        "description": "List calls for the workspace.",
+        "description": "List calls for the workspace, newest callDate first; pass sortOrder=asc for oldest first (sortBy only accepts callDate). Filter by one of direction, status, contactId, companyId, dealId, projectId, leadId or ownerId, or by lifecyclePipelineId with lifecycleStageId; two filters at once are refused. limit 1 to 100, default 50; follow nextCursor. Pass an item's id (not its CALL- callId) to calls_get.",
         "operationId": "calls.list",
         "parameters": [
           {
@@ -40419,7 +40419,7 @@
         ]
       },
       "get": {
-        "description": "Read a single call.",
+        "description": "Read a single call by its id from calls_list. Use the id field, not the CALL- callId field, or you get 404. Returns direction, duration, outcome, phone number, subject, body, recordingUrl, the linked record ids, tags and metadata.",
         "operationId": "calls.get",
         "parameters": [
           {
@@ -56920,7 +56920,7 @@
     },
     "/api/v1/synatra/cms/sites": {
       "get": {
-        "description": "List CMS websites for the workspace.",
+        "description": "List CMS websites for the workspace, oldest first, with id, slug, name, status and domains. Deleted sites are left out. Takes no filters and returns every site as a plain array. Pass a site id to cms_pages_list, or to cms_sites_get for one site's details.",
         "operationId": "cms.sites.list",
         "parameters": [],
         "responses": {
@@ -61832,7 +61832,7 @@
     },
     "/api/v1/synatra/cms/sites/{siteId}/pages": {
       "get": {
-        "description": "List pages for a CMS website.",
+        "description": "List pages for a CMS website. siteId comes from cms_sites_list. Returns every page as a plain array (id, slug, title, status, parentPageId, displayOrder, isHomepage), grouped by parent and then in display order. Deleted pages are left out; there are no filters. Use cms_pages_get for one page's settings and cms_blocks_list for its content.",
         "operationId": "cms.pages.list",
         "parameters": [
           {
@@ -62698,7 +62698,7 @@
         ]
       },
       "get": {
-        "description": "Read a CMS page.",
+        "description": "Read a CMS page's settings: title, slug, status, template, SEO and navigation fields. siteId comes from cms_sites_list and pageId from cms_pages_list; a page from another site is refused. Deleted or unknown pages return not found. Page content is not included; use cms_blocks_list and cms_sections_list.",
         "operationId": "cms.pages.get",
         "parameters": [
           {
@@ -63431,7 +63431,7 @@
     },
     "/api/v1/synatra/cms/sites/{siteId}/pages/{pageId}/blocks": {
       "get": {
-        "description": "List blocks for a CMS page.",
+        "description": "List blocks for a CMS page, in display order, with each block's id, type, sectionId and data. siteId comes from cms_sites_list and pageId from cms_pages_list; the page must belong to that site. Returns every block as a plain array, with no filters. Deleted blocks are left out. Use cms_sections_list for the page's layout sections.",
         "operationId": "cms.blocks.list",
         "parameters": [
           {
@@ -73880,7 +73880,7 @@
     },
     "/api/v1/synatra/comments": {
       "get": {
-        "description": "List comments for an entity.",
+        "description": "List comments for an entity, ordered by last update, oldest first. entityType and entityId are required; for a task, entityId must be the task's id from tasks_list, not its number. Resolved comments are included unless includeResolved=false. limit 1 to 200, default 200; not paginated. A task the caller cannot read returns an empty list.",
         "operationId": "comments.list",
         "parameters": [
           {
@@ -75394,7 +75394,7 @@
     },
     "/api/v1/synatra/companies": {
       "get": {
-        "description": "List companies for the workspace.",
+        "description": "List companies for the workspace, most recently updated first. Returns id, name, domain, industry, ownerId, lifecycle stage and webUrl. search and searchTerm are the same free-text match on name, domain, website, industry and description; send only one. sortBy is name or updatedAt, sortOrder defaults to desc. Use one filter at a time, except pipeline with stage; search can add owner, team, territory or lifecycle filters, but not a sort. limit 1 to 100, default 50; follow nextCursor.",
         "operationId": "companies.list",
         "parameters": [
           {
@@ -77550,7 +77550,7 @@
         ]
       },
       "get": {
-        "description": "Read a single company.",
+        "description": "Read a single company by companyId (the id from companies_list, or a contact's primaryCompanyId). Returns the full record: name, domain, website, phone, address, industry, size, revenue, ownerId, lifecycle pipeline and stage, tags, metadata and webUrl. For its contacts by role, use companies_listContactsByRole.",
         "operationId": "companies.get",
         "parameters": [
           {
@@ -79604,7 +79604,7 @@
     },
     "/api/v1/synatra/companies/{companyId}/contacts": {
       "get": {
-        "description": "List contacts associated to a company by normalized role.",
+        "description": "List contacts associated to a company by normalized role. Pass companyId (from companies_list) and the required roleKey: billing_contact, primary_contact, technical_contact or business_owner. Returns active roles only, each with the contact id, email, name and roleKey. limit 1 to 8, default 8; follow nextCursor. Use contactCompanyRoles_list for retired roles or the role's source.",
         "operationId": "companies.listContactsByRole",
         "parameters": [
           {
@@ -82074,7 +82074,7 @@
     },
     "/api/v1/synatra/contacts": {
       "get": {
-        "description": "List contacts for the workspace.",
+        "description": "List contacts for the workspace, most recently updated first. Returns id, name, email, jobTitle, primaryCompanyId, ownerId, lifecycle stage and webUrl. search and searchTerm are the same free-text match on name, email, phone, job title and company (search wins if both are set). email is an exact match. companyId is an alias of primaryCompanyId. Use one filter at a time, except pipeline with stage; search can add owner, team, territory, company or lifecycle filters, but not sortBy. limit 1 to 100, default 50; follow nextCursor.",
         "operationId": "contacts.list",
         "parameters": [
           {
@@ -84054,7 +84054,7 @@
         ]
       },
       "get": {
-        "description": "Read a single contact.",
+        "description": "Read a single contact by contactId (the id from contacts_list). Returns the full record: name, email, phones, job title, department, address, primaryCompanyId, ownerId, lifecycle pipeline and stage, tags, metadata and webUrl. For the companies a contact holds a role at, use contacts_listCompaniesByRole.",
         "operationId": "contacts.get",
         "parameters": [
           {
@@ -85516,7 +85516,7 @@
     },
     "/api/v1/synatra/contacts/{contactId}/companies": {
       "get": {
-        "description": "List companies associated to a contact by normalized role.",
+        "description": "List companies associated to a contact by normalized role. Pass contactId (from contacts_list) and the required roleKey: billing_contact, primary_contact, technical_contact or business_owner. Returns active roles only, each with the company id, name, domain and roleKey. limit 1 to 8, default 8; follow nextCursor. Use contactCompanyRoles_list for retired roles or the role's source.",
         "operationId": "contacts.listCompaniesByRole",
         "parameters": [
           {
@@ -105008,7 +105008,7 @@
         ]
       },
       "get": {
-        "description": "Read a single deal.",
+        "description": "Read a single deal by dealId (the id from deals_list). Returns title, amount, currency, closeDate, companyId, primaryContactId, ownerId, lifecycle pipeline and stage, probability, won/lost flags and reasons, tags, metadata and webUrl. Payment roll-ups (invoiced, paid, outstanding) appear only on deals_list items. Use deals_line_items_list for the deal's line items.",
         "operationId": "deals.get",
         "parameters": [
           {
@@ -108829,7 +108829,7 @@
     },
     "/api/v1/synatra/digest": {
       "get": {
-        "description": "Read the current digest.",
+        "description": "Read the current digest: what was completed, what needs attention, an upcoming horizon and active projects. date defaults to today in the user's timezone; timezone takes an IANA name such as Europe/London. daysAhead sets the horizon (1 to 14, default 5). channels is a comma-separated list or all (the default). includeDetails=true adds the completed item lists. Use digest_briefing_get for a short written briefing.",
         "operationId": "digest.get",
         "parameters": [
           {
@@ -111001,6 +111001,7 @@
                                   "stop.remove",
                                   "stop.seed",
                                   "stop.update",
+                                  "suggestion.accept",
                                   "undo"
                                 ],
                                 "type": "string"
@@ -111138,7 +111139,7 @@
                                     }
                                   ]
                                 },
-                                "maxItems": 16,
+                                "maxItems": 64,
                                 "type": "array"
                               },
                               "sentence": {
@@ -113543,6 +113544,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -113680,7 +113682,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -113764,6 +113766,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -113901,7 +113904,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -116360,6 +116363,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -116497,7 +116501,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -116954,6 +116958,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -117091,7 +117096,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -117175,6 +117180,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -117312,7 +117318,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -119693,6 +119699,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -119830,7 +119837,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -119914,6 +119921,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -120051,7 +120059,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -124216,6 +124224,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -124353,7 +124362,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -125107,6 +125116,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -125244,7 +125254,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -127784,6 +127794,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -127921,7 +127932,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -128005,6 +128016,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -128142,7 +128154,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -130505,6 +130517,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -130642,7 +130655,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -130726,6 +130739,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -130863,7 +130877,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -133226,6 +133240,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -133363,7 +133378,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -133447,6 +133462,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -133584,7 +133600,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -135947,6 +135963,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -136084,7 +136101,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -136168,6 +136185,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -136305,7 +136323,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -138695,6 +138713,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -138832,7 +138851,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -138916,6 +138935,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -139053,7 +139073,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -141438,6 +141458,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -141575,7 +141596,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -141659,6 +141680,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -141796,7 +141818,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -147085,6 +147107,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -147222,7 +147245,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -147306,6 +147329,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -147443,7 +147467,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -149804,6 +149828,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -149941,7 +149966,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -150025,6 +150050,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -150162,7 +150188,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -152665,6 +152691,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -152802,7 +152829,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -152886,6 +152913,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -153023,7 +153051,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -155690,6 +155718,7 @@
                                   "stop.remove",
                                   "stop.seed",
                                   "stop.update",
+                                  "suggestion.accept",
                                   "undo"
                                 ],
                                 "type": "string"
@@ -155827,7 +155856,7 @@
                                     }
                                   ]
                                 },
-                                "maxItems": 16,
+                                "maxItems": 64,
                                 "type": "array"
                               },
                               "sentence": {
@@ -156660,6 +156689,7 @@
                                 "stop.remove",
                                 "stop.seed",
                                 "stop.update",
+                                "suggestion.accept",
                                 "undo"
                               ],
                               "type": "string"
@@ -156797,7 +156827,7 @@
                                   }
                                 ]
                               },
-                              "maxItems": 16,
+                              "maxItems": 64,
                               "type": "array"
                             },
                             "sentence": {
@@ -156881,6 +156911,7 @@
                                       "stop.remove",
                                       "stop.seed",
                                       "stop.update",
+                                      "suggestion.accept",
                                       "undo"
                                     ],
                                     "type": "string"
@@ -157018,7 +157049,7 @@
                                         }
                                       ]
                                     },
-                                    "maxItems": 16,
+                                    "maxItems": 64,
                                     "type": "array"
                                   },
                                   "sentence": {
@@ -163456,7 +163487,7 @@
     },
     "/api/v1/synatra/emails/drafts": {
       "get": {
-        "description": "List the authenticated user's email drafts.",
+        "description": "List the authenticated user's email drafts, with subject, recipients, mailbox, draft kind, sync status and app link. limit 1 to 200, default 50; not paginated. Drafts being sent, with an unconfirmed send, or being deleted are left out. Pass a draft id to emails_draft_get to read its body.",
         "operationId": "emails.draft.list",
         "parameters": [
           {
@@ -165901,7 +165932,7 @@
     },
     "/api/v1/synatra/emails/search": {
       "post": {
-        "description": "Search emails and threads.",
+        "description": "Search emails across your mailboxes, newest first. Pass at least one of query, from, to or hasAttachments; after and before narrow the date range. Every mailbox is searched unless mailboxAddress is set. limit 1 to 50, default 25. There is no paging: metadata.truncated says results were cut off. A result without an id needs emails_hydrate before emails_get. To browse a folder, use emails_list.",
         "operationId": "emails.search",
         "parameters": [],
         "requestBody": {
@@ -168578,7 +168609,7 @@
     },
     "/api/v1/synatra/emails/unread": {
       "get": {
-        "description": "Read unread email count and preview data.",
+        "description": "Read the unread email count, returned as count (no previews). With no arguments it sums every folder of every mailbox you can read. Narrow it with wellKnownFolder (inbox, sent, drafts, archive, trash) or a folderId from emails_folders_list, not both. mailboxAddress limits it to one mailbox; without it, wellKnownFolder sums across mailboxes. An unknown folder is refused; a mailbox you cannot read counts as 0.",
         "operationId": "emails.unread.get",
         "parameters": [
           {
@@ -169180,7 +169211,7 @@
         ]
       },
       "get": {
-        "description": "Read a single email.",
+        "description": "Read a single email: subject, sender and recipients, bodyPreview, receivedAt, read state, conversationId, CRM links and, when it has any, attachments. emailId comes from emails_list or emails_search; a search result without an id needs emails_hydrate first. The full body is not included; use emails_content_get. For the whole conversation, pass conversationId to emails_thread_get.",
         "operationId": "emails.get",
         "parameters": [
           {
@@ -175572,7 +175603,7 @@
     },
     "/api/v1/synatra/forms": {
       "get": {
-        "description": "List forms for the workspace.",
+        "description": "List forms for the workspace, ordered by name, with summary fields only (id, name, type, step count, active and published state); use forms_get for full configuration. Filter with isActive and isPublished (true or false). limit 1 to 100, default 50; follow nextCursor with the same filters. A page can hold fewer items than limit while hasMore is still true.",
         "operationId": "forms.list",
         "parameters": [
           {
@@ -176807,7 +176838,7 @@
         ]
       },
       "get": {
-        "description": "Read a single form with full configuration.",
+        "description": "Read a single form with full configuration: steps and fields, layout, theme, settings, automation, publication state, embedCode and publicUrl. formId comes from forms_list. Use forms_responses_list for its submissions.",
         "operationId": "forms.get",
         "parameters": [
           {
@@ -179612,7 +179643,7 @@
     },
     "/api/v1/synatra/forms/{formId}/responses": {
       "get": {
-        "description": "List submissions for a form.",
+        "description": "List submissions for a form, newest first. formId comes from forms_list. from and to optionally bound the submission time and are inclusive; use ISO 8601 datetimes with a timezone offset, and from must not be later than to. limit 1 to 100, default 50; follow nextCursor with the same from and to. Use forms_responses_get for one response's UTM and step detail.",
         "operationId": "forms.responses.list",
         "parameters": [
           {
@@ -190146,7 +190177,7 @@
     },
     "/api/v1/synatra/invoices": {
       "get": {
-        "description": "List invoices for the workspace.",
+        "description": "List invoices for the workspace, most recently updated first, without line items (use invoices_get). Filter by status (exact, e.g. draft, sent, paid, void), companyId from companies_list, orderId from orders_list, or overdueOnly=true (past due and not paid or void). search matches invoice or reference number, not company names. limit 1 to 100, default 25; follow nextCursor. Very broad searches are refused; narrow the filters.",
         "operationId": "invoices.list",
         "parameters": [
           {
@@ -198657,7 +198688,7 @@
     },
     "/api/v1/synatra/leads": {
       "get": {
-        "description": "List leads for the workspace.",
+        "description": "List leads for the workspace. Returns id, name, email, company, source, score, formId, ownerId and lifecycle stage. search and searchTerm are the same free-text match on name, email, company, job title, phone and VAT number (search wins if both are set). email is an exact match. Other filters work one at a time, except pipeline with stage; search can add any of them except email and scoreMin/scoreMax. The default order is not by date: pass sortBy=createdAt or updatedAt (desc by default). limit 1 to 100, default 50; follow nextCursor.",
         "operationId": "leads.list",
         "parameters": [
           {
@@ -200440,7 +200471,7 @@
         ]
       },
       "get": {
-        "description": "Read a single lead.",
+        "description": "Read a single lead by leadId (the id from leads_list). Returns the full lead, including UTM and attribution data, referrer and landing page URLs, metadata, and convertedToContactId, convertedToCompanyId and convertedToDealId once the lead has been converted.",
         "operationId": "leads.get",
         "parameters": [
           {
@@ -205647,7 +205678,7 @@
     },
     "/api/v1/synatra/lifecycle-pipelines": {
       "get": {
-        "description": "List lifecycle pipelines and their stages for the workspace. Optionally filter by objectType (e.g. task, deal, contact).",
+        "description": "List lifecycle pipelines and their stages for the workspace. Optionally filter by objectType (e.g. task, deal, contact). Pipelines and stages come in display order; each stage shows whether it is closed or won, and its probability. Not paginated. This is where pipeline and stage ids for other tools come from; lifecycle_pipelines_get does not include stages.",
         "operationId": "lifecycle.pipelines.list",
         "parameters": [
           {
@@ -206647,7 +206678,7 @@
         ]
       },
       "get": {
-        "description": "Read a single lifecycle pipeline by ID.",
+        "description": "Read a single lifecycle pipeline by ID (from lifecycle_pipelines_list): name, objectType, default flag, transition mode and whether backward moves are allowed. Stages are not included; use lifecycle_pipelines_list with objectType to read them. Returns 404 when the pipeline does not exist.",
         "operationId": "lifecycle.pipelines.get",
         "parameters": [
           {
@@ -217053,7 +217084,7 @@
     },
     "/api/v1/synatra/meetings": {
       "get": {
-        "description": "List meetings for the workspace.",
+        "description": "List meetings for the workspace, oldest startTime first; there is no sort or date filter. Filter by one of status, contactId, companyId, dealId, projectId, leadId or ownerId, or by lifecyclePipelineId with lifecycleStageId; two filters at once are refused. limit 1 to 100, default 50; follow nextCursor. Pass an item's id (not its MTG- meetingId) to meetings_get. For future meetings use meetings_upcoming_get.",
         "operationId": "meetings.list",
         "parameters": [
           {
@@ -218497,7 +218528,7 @@
     },
     "/api/v1/synatra/meetings/upcoming": {
       "get": {
-        "description": "Read upcoming meeting data.",
+        "description": "Read upcoming meeting data: meetings starting from now, earliest first, with cancelled ones left out. Pass ownerId for one user's meetings. Items include subject, start and end, location and meetingUrl. limit 1 to 100, default 10; follow nextCursor. Pass an item's id to meetings_get. Use meetings_list for past meetings or record filters, and calendar_events_list for synced diary events.",
         "operationId": "meetings.upcoming.get",
         "parameters": [
           {
@@ -219124,7 +219155,7 @@
         ]
       },
       "get": {
-        "description": "Read a single meeting.",
+        "description": "Read a single meeting by its id from meetings_list or meetings_upcoming_get. Use the id field, not the MTG- meetingId field, or you get 404. Returns subject, body, start and end, location, meetingUrl, outcome, the linked contact, company, deal and project ids, and tags. Use meetings_transcript_get for the transcript.",
         "operationId": "meetings.get",
         "parameters": [
           {
@@ -221438,7 +221469,7 @@
     },
     "/api/v1/synatra/notebook/items": {
       "get": {
-        "description": "List notebook items.",
+        "description": "List notebook items, most recently updated first. Without search, only top-level items are listed; use notebook_get for an item's child pages. Filter by type, status, stageId, ownerId or search (title, body and tags). sortBy is title, createdAt, updatedAt, status, type or contentType. pageSize 1 to 100, default 25; increase page while hasMore is true. Use notebook_markdown_get for a page's content.",
         "operationId": "notebook.list",
         "parameters": [
           {
@@ -222967,7 +222998,7 @@
         ]
       },
       "get": {
-        "description": "Read a single notebook item.",
+        "description": "Read a single notebook item by its id from notebook_list: metadata, breadcrumbs, up to 50 child pages (childrenHasMore says when there are more), linked distributions and recent versions. The page body is not included; use notebook_markdown_get for the markdown. Returns 404 when the item does not exist or the caller cannot see it.",
         "operationId": "notebook.get",
         "parameters": [
           {
@@ -231850,7 +231881,7 @@
     },
     "/api/v1/synatra/orders": {
       "get": {
-        "description": "List sales orders for the workspace.",
+        "description": "List sales orders for the workspace, most recently updated first, without line items (use orders_get). Filter by status (exact, e.g. draft, confirmed, fulfilled, cancelled), or by companyId, contactId or dealId from the matching list tools. search matches order or reference number, not names. limit 1 to 100, default 25; follow nextCursor. Very broad searches are refused; narrow the filters.",
         "operationId": "orders.list",
         "parameters": [
           {
@@ -236834,7 +236865,7 @@
     },
     "/api/v1/synatra/products": {
       "get": {
-        "description": "List product catalog entries for the workspace.",
+        "description": "List product catalog entries for the workspace, by name A to Z by default. Filter by category, isRecurring, billingFrequency, or lifecyclePipelineId and lifecycleStageId from lifecycle_pipelines_list. sortBy is name, updatedAt, createdAt or availableQty; sortOrder defaults to asc. search and searchTerm are the same match (searchTerm wins if both are set). limit 1 to 100, default 50. To find one product by name, SKU or id, use products_lookup.",
         "operationId": "products.list",
         "parameters": [
           {
@@ -239021,7 +239052,7 @@
         ]
       },
       "get": {
-        "description": "Read a single product catalog entry.",
+        "description": "Read a single product catalog entry by productId from products_list or products_lookup: price, tax, stock levels, supplier details and custom fields. If you only have a name or SKU, use products_lookup instead. Returns 404 when the product does not exist or you cannot see it.",
         "operationId": "products.get",
         "parameters": [
           {
@@ -248910,7 +248941,7 @@
     },
     "/api/v1/synatra/projects": {
       "get": {
-        "description": "List projects for the workspace.",
+        "description": "List projects for the workspace, most recently updated first. Filter by ownerId, companyId, contactId, dealId, parentProjectId or lifecycle stage. sortBy is updatedAt, createdAt, name, targetEndDate or startDate. search and searchTerm are the same full-text match: send only one, and not with sortBy or sortOrder, as results are ranked by relevance. limit 1 to 100, default 50; page with offset (0 to 500) while hasMore is true.",
         "operationId": "projects.list",
         "parameters": [
           {
@@ -251377,7 +251408,7 @@
     },
     "/api/v1/synatra/projects/{projectId}": {
       "get": {
-        "description": "Read a single project.",
+        "description": "Read a single project by its id from projects_list; the project key is not accepted. Returns name, key, description, owner, lifecycle stage, dates, the linked contact, company and deal, tags, metadata and webUrl. Use project_phases_list for its phases and time_entries_project_list for time logged on it.",
         "operationId": "projects.get",
         "parameters": [
           {
@@ -256918,7 +256949,7 @@
     },
     "/api/v1/synatra/reminders/due": {
       "get": {
-        "description": "Read due reminders.",
+        "description": "Read due reminders: tasks, meetings and SLA threads due soon, most urgent first, with ready-made notification text. withinMinutes sets the look-ahead (1 to 120, default 15). minUrgency defaults to soon, which drops items 30 or more minutes away; pass upcoming to keep them. Overdue tasks and SLA threads from the last 24 hours are included. includeTypes narrows the types. excludeNotified=true skips items marked with reminders_notified_mark.",
         "operationId": "reminders.due.get",
         "parameters": [
           {
@@ -257767,7 +257798,7 @@
     },
     "/api/v1/synatra/reports": {
       "get": {
-        "description": "List saved sales report definitions for the workspace.",
+        "description": "List saved sales report definitions for the workspace, with object type, dimensions, measures, filters, chart type and cadence. Takes no filters and is not paginated. Use reports_execute to run one and get rows and totals, reports_get for one definition, and reports_templates_list for starter templates.",
         "operationId": "reports.list",
         "parameters": [],
         "responses": {
@@ -269142,7 +269173,7 @@
         ]
       },
       "get": {
-        "description": "Read a single task.",
+        "description": "Read one task by id or task number (#43); tasks_list supplies ids. Returns its fields and attachments. Set include to subtasks, dependencies or both (comma-separated) to add the first 25 subtasks (oldest first) and up to 25 visible dependency links each way (blockedBy, blocking). Without workspace-wide task access, subtasks come back unavailable. With view or fields, also name subtasks and dependencyDetail in fields. For more, use tasks_subtasks_list or tasks_dependencies_list.",
         "operationId": "tasks.get",
         "parameters": [
           {
@@ -269180,6 +269211,21 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "repeat"
+          },
+          {
+            "description": "Canonical Synatra include query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "include",
+            "required": false,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^\\s*(?:subtasks|dependencies)\\s*(?:,\\s*(?:subtasks|dependencies)\\s*)?$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
           },
           {
             "description": "Canonical Synatra view query parameter.",
@@ -269387,6 +269433,284 @@
                           "maxItems": 8192,
                           "type": "array"
                         },
+                        "dependencyDetail": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "blockedBy": {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "createdAt": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "direction": {
+                                        "enum": [
+                                          "blocked_by",
+                                          "blocking"
+                                        ],
+                                        "type": "string"
+                                      },
+                                      "fromTaskId": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "relatedTask": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "completedAt": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "number"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "isClosed": {
+                                                "type": "boolean"
+                                              },
+                                              "lifecycleStageId": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "phaseId": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "projectId": {
+                                                "type": "string"
+                                              },
+                                              "taskType": {
+                                                "anyOf": [
+                                                  {
+                                                    "enum": [
+                                                      "milestone",
+                                                      "task"
+                                                    ],
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "title": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "completedAt",
+                                              "id",
+                                              "isClosed",
+                                              "lifecycleStageId",
+                                              "phaseId",
+                                              "projectId",
+                                              "taskType",
+                                              "title"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "toTaskId": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "createdAt",
+                                      "direction",
+                                      "fromTaskId",
+                                      "id",
+                                      "relatedTask",
+                                      "toTaskId"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "maxItems": 25,
+                                  "type": "array"
+                                },
+                                "blocking": {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "createdAt": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "direction": {
+                                        "enum": [
+                                          "blocked_by",
+                                          "blocking"
+                                        ],
+                                        "type": "string"
+                                      },
+                                      "fromTaskId": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "relatedTask": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "completedAt": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "number"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "isClosed": {
+                                                "type": "boolean"
+                                              },
+                                              "lifecycleStageId": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "phaseId": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "projectId": {
+                                                "type": "string"
+                                              },
+                                              "taskType": {
+                                                "anyOf": [
+                                                  {
+                                                    "enum": [
+                                                      "milestone",
+                                                      "task"
+                                                    ],
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "title": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "completedAt",
+                                              "id",
+                                              "isClosed",
+                                              "lifecycleStageId",
+                                              "phaseId",
+                                              "projectId",
+                                              "taskType",
+                                              "title"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "toTaskId": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "createdAt",
+                                      "direction",
+                                      "fromTaskId",
+                                      "id",
+                                      "relatedTask",
+                                      "toTaskId"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "maxItems": 25,
+                                  "type": "array"
+                                },
+                                "truncated": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "blockedBy",
+                                "blocking",
+                                "truncated"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "unavailable": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "unavailable"
+                              ],
+                              "type": "object"
+                            }
+                          ]
+                        },
                         "description": {
                           "anyOf": [
                             {
@@ -269585,6 +269909,420 @@
                             },
                             {
                               "type": "null"
+                            }
+                          ]
+                        },
+                        "subtasks": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "hasMore": {
+                                  "type": "boolean"
+                                },
+                                "items": {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "actualHours": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "category": {
+                                        "type": "string"
+                                      },
+                                      "companyId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "completedAt": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "component": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "contactId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "createdAt": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "dealId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "description": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "dueDate": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "effortPoints": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "estimatedHours": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "isClosed": {
+                                        "type": "boolean"
+                                      },
+                                      "labels": {
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "maxItems": 8192,
+                                        "type": "array"
+                                      },
+                                      "leadId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "lifecyclePipelineId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "lifecycleStageId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "openSubtaskCount": {
+                                        "maximum": 9007199254740991,
+                                        "minimum": 0,
+                                        "type": "integer"
+                                      },
+                                      "ownerId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "parentTaskId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "phaseId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "priority": {
+                                        "type": "string"
+                                      },
+                                      "projectId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "projectOrder": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "reminderAt": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "reporterId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "reviewerId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "sprintId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "startDate": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "subcategory": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "tagIds": {
+                                        "items": {
+                                          "maxLength": 512,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        },
+                                        "maxItems": 100,
+                                        "type": "array"
+                                      },
+                                      "tags": {
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "maxItems": 8192,
+                                        "type": "array"
+                                      },
+                                      "taskId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "taskType": {
+                                        "enum": [
+                                          "milestone",
+                                          "task"
+                                        ],
+                                        "type": "string"
+                                      },
+                                      "teamId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "updatedAt": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "webUrl": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "actualHours",
+                                      "category",
+                                      "companyId",
+                                      "completedAt",
+                                      "component",
+                                      "contactId",
+                                      "createdAt",
+                                      "dealId",
+                                      "description",
+                                      "dueDate",
+                                      "effortPoints",
+                                      "estimatedHours",
+                                      "id",
+                                      "isClosed",
+                                      "labels",
+                                      "leadId",
+                                      "lifecyclePipelineId",
+                                      "lifecycleStageId",
+                                      "openSubtaskCount",
+                                      "ownerId",
+                                      "parentTaskId",
+                                      "phaseId",
+                                      "priority",
+                                      "projectId",
+                                      "projectOrder",
+                                      "reminderAt",
+                                      "reporterId",
+                                      "reviewerId",
+                                      "sprintId",
+                                      "startDate",
+                                      "subcategory",
+                                      "tags",
+                                      "taskId",
+                                      "taskType",
+                                      "teamId",
+                                      "title",
+                                      "updatedAt",
+                                      "webUrl"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "maxItems": 25,
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "hasMore",
+                                "items"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "unavailable": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "unavailable"
+                              ],
+                              "type": "object"
                             }
                           ]
                         },
@@ -269915,6 +270653,12 @@
                   "maxItems": 64,
                   "type": "array"
                 },
+                "include": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^\\s*(?:subtasks|dependencies)\\s*(?:,\\s*(?:subtasks|dependencies)\\s*)?$",
+                  "type": "string"
+                },
                 "view": {
                   "enum": [
                     "expanded",
@@ -269930,6 +270674,11 @@
                 "fields": {
                   "explode": true,
                   "multiplicity": "repeat",
+                  "style": "form"
+                },
+                "include": {
+                  "explode": true,
+                  "multiplicity": "reject",
                   "style": "form"
                 },
                 "view": {
@@ -270912,7 +271661,7 @@
     },
     "/api/v1/synatra/tasks/{taskId}/dependencies": {
       "get": {
-        "description": "Read the dependency links for a task: what it is blocked by, and what it blocks.",
+        "description": "Read the dependency links for a task: what it is blocked by, and what it blocks. Returns blockedBy and blocking (each with the related task's title and closed state) and hasActiveBlockers. taskId comes from tasks_list or tasks_get; a task number such as #43 also works. Not paginated: up to 500 links per side, with truncated set when there are more.",
         "operationId": "tasks.dependencies.list",
         "parameters": [
           {
@@ -271929,7 +272678,7 @@
     },
     "/api/v1/synatra/tasks/{taskId}/subtasks": {
       "get": {
-        "description": "Read subtasks for a task.",
+        "description": "Read subtasks for a task, oldest first. taskId comes from tasks_list or tasks_get; a task number such as #43 or WEB-12 also works. limit 1 to 100, default 50; follow nextCursor. Callers without workspace-wide task read access are refused with UNSUPPORTED_SUBTASK_LIST_PLAN.",
         "operationId": "tasks.subtasks.list",
         "parameters": [
           {
@@ -281894,7 +282643,7 @@
     },
     "/api/v1/synatra/time-entries": {
       "get": {
-        "description": "List the caller's own time entries over a date window of at most 62 days.",
+        "description": "List the caller's own time entries over a date window of at most 62 days, oldest date first. fromDate and toDate (YYYY-MM-DD) are both required and inclusive, so they may span at most 62 days, e.g. 2026-08-05 to 2026-10-05; 2026-08-04 to 2026-10-05 is 63 days and is refused. No other filters. Not paginated: up to 1000 entries, with truncated set when there are more. Use time_entries_project_list for one project.",
         "operationId": "time_entries.list",
         "parameters": [
           {
@@ -283719,7 +284468,7 @@
     },
     "/api/v1/synatra/time-entries/projects/{projectId}": {
       "get": {
-        "description": "List time logged on one project the caller can see over at most 62 days: the caller's own entries, or the whole team's with time-entries read-all. No rates or costs.",
+        "description": "List time logged on one project the caller can see, newest date first: the caller's own entries, or the whole team's with time-entries read-all. No rates or costs. projectId comes from projects_list. fromDate and toDate (YYYY-MM-DD) are required and inclusive, so they may span at most 62 days, e.g. 2026-08-05 to 2026-10-05. Not paginated: up to 500 entries, with truncated set when there are more.",
         "operationId": "time_entries.project.list",
         "parameters": [
           {
@@ -291046,5 +291795,5 @@
   "x-synatra-http-endpoint-count": 507,
   "x-synatra-logical-operation-count": 575,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-624a43d1ad92228e"
+  "x-synatra-registry-version": "synatra-capabilities-v1-84572e140e3d17fe"
 }
