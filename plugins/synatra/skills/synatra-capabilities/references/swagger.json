@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+84572e140e3d"
+    "version": "1.0.0+0f70330630e0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -103804,7 +103804,7 @@
     },
     "/api/v1/synatra/deals": {
       "get": {
-        "description": "List deals for the workspace.",
+        "description": "Returns a page of deals with amount, currency and stage. Filters: status (open, won, lost), lifecyclePipelineId/lifecycleStageId (from lifecycle_pipelines_list), tagIds with tagMatch, or search alone (relevance order). sortBy updatedAt, createdAt or title; sortOrder asc/desc; default updatedAt desc. There is no amount sort (deals can be in different currencies): for the largest open deal, list status=open with limit 100 and compare amounts. limit 1–100, default 50. A page can be short or empty while hasMore is true; keep passing nextCursor with the same filters, sort and limit.",
         "operationId": "deals.list",
         "parameters": [
           {
@@ -103864,6 +103864,56 @@
             "name": "search",
             "required": false,
             "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra sortBy query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "enum": [
+                "createdAt",
+                "title",
+                "updatedAt"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra sortOrder query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra status query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "lost",
+                "open",
+                "won"
+              ],
               "type": "string"
             },
             "style": "form",
@@ -104464,6 +104514,29 @@
                 "search": {
                   "type": "string"
                 },
+                "sortBy": {
+                  "enum": [
+                    "createdAt",
+                    "title",
+                    "updatedAt"
+                  ],
+                  "type": "string"
+                },
+                "sortOrder": {
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ],
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "lost",
+                    "open",
+                    "won"
+                  ],
+                  "type": "string"
+                },
                 "tagIds": {
                   "maxLength": 5120,
                   "minLength": 1,
@@ -104503,6 +104576,21 @@
                   "style": "form"
                 },
                 "search": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "sortBy": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "sortOrder": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "status": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -181608,7 +181696,6 @@
                           "project",
                           "project_phase",
                           "signal",
-                          "social_brand",
                           "source_corpus_item",
                           "sprint",
                           "task",
@@ -181661,7 +181748,6 @@
                           "project",
                           "project_phase",
                           "signal",
-                          "social_brand",
                           "source_corpus_item",
                           "sprint",
                           "task",
@@ -287618,6 +287704,385 @@
         ]
       }
     },
+    "/api/v1/synatra/user-rates/current": {
+      "get": {
+        "description": "List the hourly billing and cost rate in force today (UTC) for every active workspace member, up to 50 members per page in membership order; a page can hold fewer, even none, while hasMore is true, so keep passing nextCursor as cursor until hasMore is false. Each item has userId, name, email and rate, which is null when no rate is in force. Cost rates are redacted unless the caller may see them. Refused without the Rates screen's people-admin access. For one member's history use user_rates_list.",
+        "operationId": "user_rates.current.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "asOf": {
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                          "type": "string"
+                        },
+                        "costRateVisible": {
+                          "type": "boolean"
+                        },
+                        "hasMore": {
+                          "type": "boolean"
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "email": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "rate": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "billingRate": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "costRate": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "costRateRedacted": {
+                                        "type": "boolean"
+                                      },
+                                      "currency": {
+                                        "type": "string"
+                                      },
+                                      "effectiveFrom": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "billingRate",
+                                      "costRate",
+                                      "costRateRedacted",
+                                      "currency",
+                                      "effectiveFrom"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "userId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "email",
+                              "name",
+                              "rate",
+                              "userId"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 50,
+                          "type": "array"
+                        },
+                        "nextCursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "asOf",
+                        "costRateVisible",
+                        "hasMore",
+                        "items",
+                        "nextCursor"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List current user rates",
+        "tags": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:team-members:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "user_rates.current.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "user_rates.current.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "user_rates.current.list",
+            "ownerSkill": "synatra-workspace-settings",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:team-members:write"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:team-members:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/user-rates/current",
+            "statusFidelity": "exact",
+            "wireContract": "user_rates.current.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "user_rates.current.list",
+            "requirement": {
+              "allOf": [
+                "synatra:team-members:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "user_rates.current.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "cursor": {
+                  "maxLength": 4096,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:team-members:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "user_rates.current.list"
+        ]
+      }
+    },
     "/api/v1/synatra/widgets/catalog": {
       "get": {
         "description": "Read the canonical widget datasource, renderer, and definition key catalog.",
@@ -291652,25 +292117,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 51,
-    "canonicalQueryContracts": 134,
-    "canonicalRequestTuples": 573,
+    "canonicalQueryContracts": 135,
+    "canonicalRequestTuples": 574,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 41,
-    "exactRequestBodyContracts": 573,
+    "exactRequestBodyContracts": 574,
     "exactRequiredRequestBodyContracts": 279,
-    "exactSuccessStatusContracts": 574,
+    "exactSuccessStatusContracts": 575,
     "fieldLevelRequestDtos": 320,
-    "fieldLevelResponseDtos": 522,
-    "liveHttpOperations": 573,
-    "logicalOperations": 575,
-    "noRequestBodyContracts": 242,
+    "fieldLevelResponseDtos": 523,
+    "liveHttpOperations": 574,
+    "logicalOperations": 576,
+    "noRequestBodyContracts": 243,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 573,
-    "runtimeBoundPhysicalRoutes": 383,
+    "runtimeBoundOperations": 574,
+    "runtimeBoundPhysicalRoutes": 384,
     "schemaFidelity": "mixed",
-    "structuralContracts": 575,
+    "structuralContracts": 576,
     "unknownRequestBodyRequirednessContracts": 13
   },
   "x-synatra-contract-profile-definitions": {
@@ -291791,9 +292256,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 573,
-  "x-synatra-http-endpoint-count": 507,
-  "x-synatra-logical-operation-count": 575,
+  "x-synatra-documented-live-http-operation-count": 574,
+  "x-synatra-http-endpoint-count": 508,
+  "x-synatra-logical-operation-count": 576,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-84572e140e3d17fe"
+  "x-synatra-registry-version": "synatra-capabilities-v1-0f70330630e0053c"
 }

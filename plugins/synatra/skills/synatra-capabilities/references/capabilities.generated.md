@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-84572e140e3d17fe`
-- Logical operations: 575
-- HTTP paths: 369
-- HTTP method/path endpoints: 507
+- Registry version: `synatra-capabilities-v1-0f70330630e0053c`
+- Logical operations: 576
+- HTTP paths: 370
+- HTTP method/path endpoints: 508
 - Permission definitions: 220
-- Owned operations: 575
+- Owned operations: 576
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 573
-- Live CLI operations: 572
+- Live HTTP operations: 574
+- Live CLI operations: 573
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 575/575
-- Runtime-bound operations: 573/573 live HTTP operations
-- Runtime-bound physical routes: 383
-- Canonical request tuples: 573/573 live HTTP operations
+- Structural request/response/status contracts: 576/576
+- Runtime-bound operations: 574/574 live HTTP operations
+- Runtime-bound physical routes: 384
+- Canonical request tuples: 574/574 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 320/575
-- Field-level response DTOs: 522/575
+- Field-level request DTOs: 320/576
+- Field-level response DTOs: 523/576
 - Canonical no-content response variants: 51
-- Canonical query contracts: 134/575
-- Canonical header contracts: 6/575
-- run_id auto-supply contracts: 6/575
-- Exact request-body mode contracts: 573/575
-- Conservative request-body mode contracts: 2/575
-- No request body: 242/575
-- Exact required request body: 279/575
-- Exact optional request body: 41/575
-- Unknown body requiredness: 13/575
-- Exact success-status contracts: 574/575
-- Conservative multi-status contracts: 1/575
+- Canonical query contracts: 135/576
+- Canonical header contracts: 6/576
+- run_id auto-supply contracts: 6/576
+- Exact request-body mode contracts: 574/576
+- Conservative request-body mode contracts: 2/576
+- No request body: 243/576
+- Exact required request body: 279/576
+- Exact optional request body: 41/576
+- Unknown body requiredness: 13/576
+- Exact success-status contracts: 575/576
+- Conservative multi-status contracts: 1/576
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -76,7 +76,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-tasks | 16 | 16 |
 | synatra-teams | 4 | 4 |
 | synatra-time | 12 | 12 |
-| synatra-workspace-settings | 76 | 76 |
+| synatra-workspace-settings | 77 | 77 |
 
 ## Explicit gaps
 
@@ -653,6 +653,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `time_entries.timer.stop` | write | POST | `/api/v1/synatra/time-entries/timer/stop` | `synatra:time-entries:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-time |
 | `time_entries.update` | write | PATCH | `/api/v1/synatra/time-entries/:entryId` | `synatra:time-entries:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-time |
 | `time_entries.work_calendar.get` | read | GET | `/api/v1/synatra/time-entries/work-calendar` | `synatra:time-entries:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-time |
+| `user_rates.current.list` | read | GET | `/api/v1/synatra/user-rates/current` | `synatra:team-members:write` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `user_rates.list` | read | GET | `/api/v1/synatra/user-rates` | `synatra:team-members:write` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `user_rates.set` | write | POST | `/api/v1/synatra/user-rates` | `synatra:team-members:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `widgets.catalog.get` | read | GET | `/api/v1/synatra/widgets/catalog` | `synatra:dashboards:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
