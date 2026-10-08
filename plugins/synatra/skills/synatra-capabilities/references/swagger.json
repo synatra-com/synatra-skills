@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+c9a63a491bc8"
+    "version": "1.0.0+ceb4084a497f"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -55524,7 +55524,7 @@
     },
     "/api/v1/synatra/circles/private/overview": {
       "get": {
-        "description": "Read current personal or role circle anchors, independent corrections and settings using the owning person's personal credential. Requires a live workspace token for that circle's storage workspace. API access is only the transport baseline; scoped assistants, service accounts and legacy keys cannot read private circles. Profile-only coverage: evidence, source text, setup answers, source links and history are not included. All circle writes remain unavailable externally.",
+        "description": "Read your own personal-relevance profile (circle), the interests and priorities behind your Briefing: current personal or role anchors, independent corrections and settings, using the owning person's personal credential. This is not a relationship view; for a contact's companies, deals, threads and meetings use graph.person.get. Requires a live workspace token for that circle's storage workspace: scope personal works only in your personal workspace, and scope role only in the business workspace that holds your role. API access is only the transport baseline; scoped assistants, service accounts and legacy keys cannot read private circles. Profile-only coverage: evidence, source text, setup answers, source links and history are not included. All circle writes remain unavailable externally.",
         "operationId": "circles.private.overview.get",
         "parameters": [
           {
@@ -270150,7 +270150,7 @@
     },
     "/api/v1/synatra/tasks": {
       "get": {
-        "description": "List tasks for the workspace. Sort with sortBy and sortOrder (for example sortBy=updatedAt, sortOrder=desc for the latest), and filter by ownerId (a user id; auth_context_get returns your own), isClosed, lifecycleStageId, projectId, due dates or searchTerm. includeSubtasks cannot be combined with projectId. Follow nextCursor for more.",
+        "description": "List tasks for the workspace. Sort with sortBy and sortOrder (for example sortBy=updatedAt, sortOrder=desc for the latest), and filter by ownerId (a user id; auth_context_get returns your own), isClosed, lifecycleStageId, projectId, due dates or searchTerm. includeSubtasks cannot be combined with projectId. To spot parents, subtasks and dependencies, add openSubtaskCount, parentTaskId, dependencies and blocks to fields; dependencies and blocks are the ids of tasks this one is blocked by and blocks, and are null when they could not all be checked (then use tasks_get include=dependencies). Follow nextCursor for more.",
         "operationId": "tasks.list",
         "parameters": [
           {
@@ -270650,6 +270650,20 @@
                                   }
                                 ]
                               },
+                              "blocks": {
+                                "anyOf": [
+                                  {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "maxItems": 8192,
+                                    "type": "array"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "category": {
                                 "type": "string"
                               },
@@ -270707,6 +270721,20 @@
                                 "anyOf": [
                                   {
                                     "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "dependencies": {
+                                "anyOf": [
+                                  {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "maxItems": 8192,
+                                    "type": "array"
                                   },
                                   {
                                     "type": "null"
@@ -270976,6 +271004,7 @@
                             },
                             "required": [
                               "actualHours",
+                              "blocks",
                               "category",
                               "companyId",
                               "completedAt",
@@ -270983,6 +271012,7 @@
                               "contactId",
                               "createdAt",
                               "dealId",
+                              "dependencies",
                               "description",
                               "dueDate",
                               "effortPoints",
@@ -273436,6 +273466,20 @@
                                           }
                                         ]
                                       },
+                                      "blocks": {
+                                        "anyOf": [
+                                          {
+                                            "items": {
+                                              "type": "string"
+                                            },
+                                            "maxItems": 8192,
+                                            "type": "array"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
                                       "category": {
                                         "type": "string"
                                       },
@@ -273493,6 +273537,20 @@
                                         "anyOf": [
                                           {
                                             "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "dependencies": {
+                                        "anyOf": [
+                                          {
+                                            "items": {
+                                              "type": "string"
+                                            },
+                                            "maxItems": 8192,
+                                            "type": "array"
                                           },
                                           {
                                             "type": "null"
@@ -273762,6 +273820,7 @@
                                     },
                                     "required": [
                                       "actualHours",
+                                      "blocks",
                                       "category",
                                       "companyId",
                                       "completedAt",
@@ -273769,6 +273828,7 @@
                                       "contactId",
                                       "createdAt",
                                       "dealId",
+                                      "dependencies",
                                       "description",
                                       "dueDate",
                                       "effortPoints",
@@ -295689,5 +295749,5 @@
   "x-synatra-http-endpoint-count": 516,
   "x-synatra-logical-operation-count": 584,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-c9a63a491bc8e216"
+  "x-synatra-registry-version": "synatra-capabilities-v1-ceb4084a497f242f"
 }
