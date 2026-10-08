@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+0f70330630e0"
+    "version": "1.0.0+f80e5afbe60c"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -35335,7 +35335,7 @@
     },
     "/api/v1/synatra/calendar/availability": {
       "get": {
-        "description": "Read availability for calendar resources: busy and free slots. Pass date (YYYY-MM-DD) for one day, or both startDateTime and endDateTime. With date, the window runs from workingStartHour to workingEndHour, default 9 to 18, in UTC. Free slots are at least durationMinutes long (5 to 480, default 30). Every accessible calendar is used unless resourceId or resourceIds (from calendar_resources_list) is given.",
+        "description": "Read availability for calendar resources: busy and free slots. Pass date (YYYY-MM-DD) for one day, or both startDateTime and endDateTime. With date, the window runs from workingStartHour to workingEndHour, default 9 to 18, in UTC. Free slots are at least durationMinutes long (5 to 480, default 30). Every accessible calendar is used unless resourceId or resourceIds (from calendar_resources_list) is given. When workingStartHour and workingEndHour are omitted, the acting user's saved scheduling preferences (working hours, buffers, minimum notice) shape the result, and a range entirely before now plus minNoticeMinutes returns no slots.",
         "operationId": "calendar.availability.get",
         "parameters": [
           {
@@ -292260,5 +292260,5 @@
   "x-synatra-http-endpoint-count": 508,
   "x-synatra-logical-operation-count": 576,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-0f70330630e0053c"
+  "x-synatra-registry-version": "synatra-capabilities-v1-f80e5afbe60c664a"
 }
