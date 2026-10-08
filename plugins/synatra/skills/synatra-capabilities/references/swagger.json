@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+f80e5afbe60c"
+    "version": "1.0.0+c9a63a491bc8"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -28395,7 +28395,14 @@
                                 "type": "string"
                               },
                               "companyId": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "createdAt": {
                                 "type": "number"
@@ -29010,7 +29017,14 @@
                               "type": "string"
                             },
                             "companyId": {
-                              "type": "string"
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "createdAt": {
                               "type": "number"
@@ -29152,6 +29166,17 @@
                           "items": {
                             "additionalProperties": false,
                             "properties": {
+                              "billing": {
+                                "enum": [
+                                  "fixed",
+                                  "none",
+                                  "used"
+                                ],
+                                "type": "string"
+                              },
+                              "bookable": {
+                                "type": "boolean"
+                              },
                               "budgetId": {
                                 "type": "string"
                               },
@@ -29174,6 +29199,16 @@
                               "name": {
                                 "type": "string"
                               },
+                              "plannedQuantity": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "quantity": {
                                 "type": "string"
                               },
@@ -29189,6 +29224,9 @@
                               },
                               "sortOrder": {
                                 "type": "number"
+                              },
+                              "tracksTime": {
+                                "type": "boolean"
                               },
                               "unit": {
                                 "enum": [
@@ -29209,14 +29247,18 @@
                               }
                             },
                             "required": [
+                              "billing",
+                              "bookable",
                               "budgetId",
                               "createdAt",
                               "hoursPerDay",
                               "id",
                               "name",
+                              "plannedQuantity",
                               "quantity",
                               "serviceTypeKey",
                               "sortOrder",
+                              "tracksTime",
                               "unit",
                               "unitRate",
                               "updatedAt",
@@ -29510,7 +29552,14 @@
                                 "type": "string"
                               },
                               "companyId": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "consumedPercent": {
                                 "type": "number"
@@ -29909,6 +29958,292 @@
         ]
       }
     },
+    "/api/v1/synatra/budgets/service-types": {
+      "get": {
+        "description": "List the workspace's active service types; a budget line's serviceTypeKey must be one of their keys.",
+        "operationId": "budgets.service_types.list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "archivedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "key": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "sortOrder": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "archivedAt",
+                              "id",
+                              "key",
+                              "name",
+                              "sortOrder"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List service types",
+        "tags": [
+          "synatra-budgets"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "budgets.service_types.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "budgets.service_types.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "budgets.service_types.list",
+            "ownerSkill": "synatra-budgets",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/budgets/service-types",
+            "statusFidelity": "exact",
+            "wireContract": "budgets.service_types.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-budgets"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "budgets.service_types.list",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "budgets.service_types.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {},
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "budgets.service_types.list"
+        ]
+      }
+    },
     "/api/v1/synatra/budgets/{budgetId}": {
       "get": {
         "description": "Read a budget and its service lines.",
@@ -29943,7 +30278,14 @@
                               "type": "string"
                             },
                             "companyId": {
-                              "type": "string"
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "createdAt": {
                               "type": "number"
@@ -30085,6 +30427,17 @@
                           "items": {
                             "additionalProperties": false,
                             "properties": {
+                              "billing": {
+                                "enum": [
+                                  "fixed",
+                                  "none",
+                                  "used"
+                                ],
+                                "type": "string"
+                              },
+                              "bookable": {
+                                "type": "boolean"
+                              },
                               "budgetId": {
                                 "type": "string"
                               },
@@ -30107,6 +30460,16 @@
                               "name": {
                                 "type": "string"
                               },
+                              "plannedQuantity": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "quantity": {
                                 "type": "string"
                               },
@@ -30122,6 +30485,9 @@
                               },
                               "sortOrder": {
                                 "type": "number"
+                              },
+                              "tracksTime": {
+                                "type": "boolean"
                               },
                               "unit": {
                                 "enum": [
@@ -30142,14 +30508,18 @@
                               }
                             },
                             "required": [
+                              "billing",
+                              "bookable",
                               "budgetId",
                               "createdAt",
                               "hoursPerDay",
                               "id",
                               "name",
+                              "plannedQuantity",
                               "quantity",
                               "serviceTypeKey",
                               "sortOrder",
+                              "tracksTime",
                               "unit",
                               "unitRate",
                               "updatedAt",
@@ -30490,7 +30860,14 @@
                               "type": "string"
                             },
                             "companyId": {
-                              "type": "string"
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "createdAt": {
                               "type": "number"
@@ -30632,6 +31009,17 @@
                           "items": {
                             "additionalProperties": false,
                             "properties": {
+                              "billing": {
+                                "enum": [
+                                  "fixed",
+                                  "none",
+                                  "used"
+                                ],
+                                "type": "string"
+                              },
+                              "bookable": {
+                                "type": "boolean"
+                              },
                               "budgetId": {
                                 "type": "string"
                               },
@@ -30654,6 +31042,16 @@
                               "name": {
                                 "type": "string"
                               },
+                              "plannedQuantity": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "quantity": {
                                 "type": "string"
                               },
@@ -30669,6 +31067,9 @@
                               },
                               "sortOrder": {
                                 "type": "number"
+                              },
+                              "tracksTime": {
+                                "type": "boolean"
                               },
                               "unit": {
                                 "enum": [
@@ -30689,14 +31090,18 @@
                               }
                             },
                             "required": [
+                              "billing",
+                              "bookable",
                               "budgetId",
                               "createdAt",
                               "hoursPerDay",
                               "id",
                               "name",
+                              "plannedQuantity",
                               "quantity",
                               "serviceTypeKey",
                               "sortOrder",
+                              "tracksTime",
                               "unit",
                               "unitRate",
                               "updatedAt",
@@ -31312,7 +31717,14 @@
                               "type": "string"
                             },
                             "companyId": {
-                              "type": "string"
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "createdAt": {
                               "type": "number"
@@ -31457,6 +31869,17 @@
                           "items": {
                             "additionalProperties": false,
                             "properties": {
+                              "billing": {
+                                "enum": [
+                                  "fixed",
+                                  "none",
+                                  "used"
+                                ],
+                                "type": "string"
+                              },
+                              "bookable": {
+                                "type": "boolean"
+                              },
                               "budgetId": {
                                 "type": "string"
                               },
@@ -31479,6 +31902,16 @@
                               "name": {
                                 "type": "string"
                               },
+                              "plannedQuantity": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "quantity": {
                                 "type": "string"
                               },
@@ -31494,6 +31927,9 @@
                               },
                               "sortOrder": {
                                 "type": "number"
+                              },
+                              "tracksTime": {
+                                "type": "boolean"
                               },
                               "unit": {
                                 "enum": [
@@ -31514,14 +31950,18 @@
                               }
                             },
                             "required": [
+                              "billing",
+                              "bookable",
                               "budgetId",
                               "createdAt",
                               "hoursPerDay",
                               "id",
                               "name",
+                              "plannedQuantity",
                               "quantity",
                               "serviceTypeKey",
                               "sortOrder",
+                              "tracksTime",
                               "unit",
                               "unitRate",
                               "updatedAt",
@@ -31965,9 +32405,16 @@
                     "type": "string"
                   },
                   "serviceTypeKey": {
-                    "maxLength": 200,
-                    "minLength": 1,
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "maxLength": 60,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "sortOrder": {
                     "maximum": 9007199254740991,
@@ -32013,7 +32460,14 @@
                               "type": "string"
                             },
                             "companyId": {
-                              "type": "string"
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "createdAt": {
                               "type": "number"
@@ -32155,6 +32609,17 @@
                           "items": {
                             "additionalProperties": false,
                             "properties": {
+                              "billing": {
+                                "enum": [
+                                  "fixed",
+                                  "none",
+                                  "used"
+                                ],
+                                "type": "string"
+                              },
+                              "bookable": {
+                                "type": "boolean"
+                              },
                               "budgetId": {
                                 "type": "string"
                               },
@@ -32177,6 +32642,16 @@
                               "name": {
                                 "type": "string"
                               },
+                              "plannedQuantity": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "quantity": {
                                 "type": "string"
                               },
@@ -32192,6 +32667,9 @@
                               },
                               "sortOrder": {
                                 "type": "number"
+                              },
+                              "tracksTime": {
+                                "type": "boolean"
                               },
                               "unit": {
                                 "enum": [
@@ -32212,14 +32690,18 @@
                               }
                             },
                             "required": [
+                              "billing",
+                              "bookable",
                               "budgetId",
                               "createdAt",
                               "hoursPerDay",
                               "id",
                               "name",
+                              "plannedQuantity",
                               "quantity",
                               "serviceTypeKey",
                               "sortOrder",
+                              "tracksTime",
                               "unit",
                               "unitRate",
                               "updatedAt",
@@ -161357,6 +161839,7 @@
                       "spacegrotesk",
                       "system",
                       "tahoma",
+                      "tasaorbiter",
                       "times",
                       "trebuchet",
                       "verdana",
@@ -161867,6 +162350,7 @@
                           "spacegrotesk",
                           "system",
                           "tahoma",
+                          "tasaorbiter",
                           "times",
                           "trebuchet",
                           "verdana",
@@ -221555,7 +222039,7 @@
     },
     "/api/v1/synatra/notebook/items": {
       "get": {
-        "description": "List notebook items, most recently updated first. Without search, only top-level items are listed; use notebook_get for an item's child pages. Filter by type, status, stageId, ownerId or search (title, body and tags). sortBy is title, createdAt, updatedAt, status, type or contentType. pageSize 1 to 100, default 25; increase page while hasMore is true. Use notebook_markdown_get for a page's content.",
+        "description": "List notebook items, most recently updated first. Without search, only top-level items are listed; use notebook_get for an item's child pages. Filter by type, status, stageId, ownerId or search (title, body and tags). sortBy is title, createdAt, updatedAt, status, type or contentType. pageSize 1 to 100, default 25; increase page while hasMore is true. Without search the list reads at most the newest 1,000 items: past them total and totalPages are -1, hasMore stays true to the last page, and the next page fails with NOTEBOOK_LIST_WINDOW_EXCEEDED, so narrow with type, ownerId or search. Use notebook_markdown_get for a page's content.",
         "operationId": "notebook.list",
         "parameters": [
           {
@@ -261075,6 +261559,2938 @@
         ]
       }
     },
+    "/api/v1/synatra/resourcing/bookings": {
+      "get": {
+        "description": "List a person's planned bookings over a date window of at most 93 days. Members see their own; time-entries:read-all sees everyone's.",
+        "operationId": "resourcing.bookings.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra fromDate query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "fromDate",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra toDate query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "toDate",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra userId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "userId",
+            "required": false,
+            "schema": {
+              "description": "The person whose bookings to list. Defaults to the caller.",
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "allocation": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "mode": {
+                                    "description": "hoursPerDay: `value` hours on each working day; percent: `value`% (0-100] of each working day's capacity; total: `value` hours spread over the working days of the range.",
+                                    "enum": [
+                                      "hoursPerDay",
+                                      "percent",
+                                      "total"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 100000,
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "mode",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "budgetId": {
+                                "type": "string"
+                              },
+                              "budgetLineId": {
+                                "type": "string"
+                              },
+                              "budgetName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "fromDate": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "isAbsence": {
+                                "type": "boolean"
+                              },
+                              "lineName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "note": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "status": {
+                                "enum": [
+                                  "confirmed",
+                                  "tentative"
+                                ],
+                                "type": "string"
+                              },
+                              "subject": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "kind": {
+                                        "const": "user",
+                                        "type": "string"
+                                      },
+                                      "userId": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "userId"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "kind": {
+                                        "const": "placeholder",
+                                        "type": "string"
+                                      },
+                                      "placeholderId": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "placeholderId"
+                                    ],
+                                    "type": "object"
+                                  }
+                                ]
+                              },
+                              "toDate": {
+                                "type": "string"
+                              },
+                              "updatedAt": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "allocation",
+                              "budgetId",
+                              "budgetLineId",
+                              "budgetName",
+                              "createdAt",
+                              "fromDate",
+                              "id",
+                              "isAbsence",
+                              "lineName",
+                              "note",
+                              "status",
+                              "subject",
+                              "toDate",
+                              "updatedAt"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 500,
+                          "type": "array"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List resource bookings",
+        "tags": [
+          "synatra-budgets"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:time-entries:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "resourcing.bookings.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "resourcing.bookings.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "resourcing.bookings.list",
+            "ownerSkill": "synatra-budgets",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:time-entries:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:time-entries:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/resourcing/bookings",
+            "statusFidelity": "exact",
+            "wireContract": "resourcing.bookings.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-budgets"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "resourcing.bookings.list",
+            "requirement": {
+              "allOf": [
+                "synatra:time-entries:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "resourcing.bookings.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "fromDate": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                "toDate": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                "userId": {
+                  "description": "The person whose bookings to list. Defaults to the caller.",
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fromDate",
+                "toDate"
+              ],
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "fromDate": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "toDate": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "userId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:time-entries:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "resourcing.bookings.list"
+        ]
+      },
+      "post": {
+        "description": "Plan a person on a bookable budget line for a date range (tentative unless confirmed). Requires a deterministic clientOperationId so a retry replays instead of double-booking.",
+        "operationId": "resourcing.bookings.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "allocation": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "mode": {
+                        "description": "hoursPerDay: `value` hours on each working day; percent: `value`% (0-100] of each working day's capacity; total: `value` hours spread over the working days of the range.",
+                        "enum": [
+                          "hoursPerDay",
+                          "percent",
+                          "total"
+                        ],
+                        "type": "string"
+                      },
+                      "value": {
+                        "exclusiveMinimum": 0,
+                        "maximum": 100000,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "mode",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  "budgetLineId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "clientOperationId": {
+                    "description": "Required idempotency key. Reusing it with the identical body returns the original result; reusing it with a different body is refused with 409.",
+                    "pattern": "^[A-Za-z0-9:_-]{8,128}$",
+                    "type": "string"
+                  },
+                  "fromDate": {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  "note": {
+                    "maxLength": 1000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "confirmed",
+                      "tentative"
+                    ],
+                    "type": "string"
+                  },
+                  "toDate": {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  "userId": {
+                    "description": "The workspace member to book.",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "allocation",
+                  "budgetLineId",
+                  "clientOperationId",
+                  "fromDate",
+                  "toDate",
+                  "userId"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "booking": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "allocation": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "mode": {
+                                  "description": "hoursPerDay: `value` hours on each working day; percent: `value`% (0-100] of each working day's capacity; total: `value` hours spread over the working days of the range.",
+                                  "enum": [
+                                    "hoursPerDay",
+                                    "percent",
+                                    "total"
+                                  ],
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 100000,
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "mode",
+                                "value"
+                              ],
+                              "type": "object"
+                            },
+                            "budgetId": {
+                              "type": "string"
+                            },
+                            "budgetLineId": {
+                              "type": "string"
+                            },
+                            "budgetName": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "createdAt": {
+                              "type": "number"
+                            },
+                            "fromDate": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "isAbsence": {
+                              "type": "boolean"
+                            },
+                            "lineName": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "note": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "status": {
+                              "enum": [
+                                "confirmed",
+                                "tentative"
+                              ],
+                              "type": "string"
+                            },
+                            "subject": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "kind": {
+                                      "const": "user",
+                                      "type": "string"
+                                    },
+                                    "userId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "userId"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "kind": {
+                                      "const": "placeholder",
+                                      "type": "string"
+                                    },
+                                    "placeholderId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "placeholderId"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "toDate": {
+                              "type": "string"
+                            },
+                            "updatedAt": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "allocation",
+                            "budgetId",
+                            "budgetLineId",
+                            "budgetName",
+                            "createdAt",
+                            "fromDate",
+                            "id",
+                            "isAbsence",
+                            "lineName",
+                            "note",
+                            "status",
+                            "subject",
+                            "toDate",
+                            "updatedAt"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "booking"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Book a person onto a budget line",
+        "tags": [
+          "synatra-budgets"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "resourcing.bookings.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "resourcing.bookings.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "resourcing.bookings.create",
+            "ownerSkill": "synatra-budgets",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/resourcing/bookings",
+            "statusFidelity": "exact",
+            "wireContract": "resourcing.bookings.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-budgets"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "resourcing.bookings.create",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "resourcing.bookings.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "resourcing.bookings.create"
+        ]
+      }
+    },
+    "/api/v1/synatra/resourcing/bookings/reassign": {
+      "post": {
+        "description": "Move a CONFIRMED placeholder booking to a workspace member (a tentative one is refused). Requires a deterministic clientOperationId so a retry replays.",
+        "operationId": "resourcing.bookings.reassign",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "bookingId": {
+                    "description": "The placeholder booking to staff.",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "clientOperationId": {
+                    "description": "Required idempotency key. Reusing it with the identical body returns the original result; reusing it with a different body is refused with 409.",
+                    "pattern": "^[A-Za-z0-9:_-]{8,128}$",
+                    "type": "string"
+                  },
+                  "userId": {
+                    "description": "The workspace member who takes it over.",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "bookingId",
+                  "clientOperationId",
+                  "userId"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "booking": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "allocation": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "mode": {
+                                  "description": "hoursPerDay: `value` hours on each working day; percent: `value`% (0-100] of each working day's capacity; total: `value` hours spread over the working days of the range.",
+                                  "enum": [
+                                    "hoursPerDay",
+                                    "percent",
+                                    "total"
+                                  ],
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 100000,
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "mode",
+                                "value"
+                              ],
+                              "type": "object"
+                            },
+                            "budgetId": {
+                              "type": "string"
+                            },
+                            "budgetLineId": {
+                              "type": "string"
+                            },
+                            "budgetName": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "createdAt": {
+                              "type": "number"
+                            },
+                            "fromDate": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "isAbsence": {
+                              "type": "boolean"
+                            },
+                            "lineName": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "note": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "status": {
+                              "enum": [
+                                "confirmed",
+                                "tentative"
+                              ],
+                              "type": "string"
+                            },
+                            "subject": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "kind": {
+                                      "const": "user",
+                                      "type": "string"
+                                    },
+                                    "userId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "userId"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "kind": {
+                                      "const": "placeholder",
+                                      "type": "string"
+                                    },
+                                    "placeholderId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "placeholderId"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "toDate": {
+                              "type": "string"
+                            },
+                            "updatedAt": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "allocation",
+                            "budgetId",
+                            "budgetLineId",
+                            "budgetName",
+                            "createdAt",
+                            "fromDate",
+                            "id",
+                            "isAbsence",
+                            "lineName",
+                            "note",
+                            "status",
+                            "subject",
+                            "toDate",
+                            "updatedAt"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "booking"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Assign a placeholder booking to a person",
+        "tags": [
+          "synatra-budgets"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "resourcing.bookings.reassign",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "resourcing.bookings.reassign"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "resourcing.bookings.reassign",
+            "ownerSkill": "synatra-budgets",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/resourcing/bookings/reassign",
+            "statusFidelity": "exact",
+            "wireContract": "resourcing.bookings.reassign"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-budgets"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "resourcing.bookings.reassign",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "resourcing.bookings.reassign",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "resourcing.bookings.reassign"
+        ]
+      }
+    },
+    "/api/v1/synatra/resourcing/demand": {
+      "get": {
+        "description": "For each bookable line of an open or draft budget: planned quantity, booked (people confirmed/tentative, placeholders confirmed/tentative) and what is still unallocated, in the line's unit. A draft budget with a dealId is a pipeline plan.",
+        "operationId": "resourcing.demand.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra budgetId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "budgetId",
+            "required": true,
+            "schema": {
+              "description": "The budget (open or draft) whose bookable lines to compare plan against bookings.",
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "budgetId": {
+                          "type": "string"
+                        },
+                        "budgetName": {
+                          "type": "string"
+                        },
+                        "budgetStatus": {
+                          "enum": [
+                            "closed",
+                            "draft",
+                            "open"
+                          ],
+                          "type": "string"
+                        },
+                        "dealId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "bookedConfirmed": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              },
+                              "bookedPlaceholderConfirmed": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              },
+                              "bookedPlaceholderTentative": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              },
+                              "bookedTentative": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              },
+                              "lineId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "plannedQuantity": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              },
+                              "truncated": {
+                                "type": "boolean"
+                              },
+                              "unallocated": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              },
+                              "unit": {
+                                "enum": [
+                                  "day",
+                                  "hour"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "bookedConfirmed",
+                              "bookedPlaceholderConfirmed",
+                              "bookedPlaceholderTentative",
+                              "bookedTentative",
+                              "lineId",
+                              "name",
+                              "plannedQuantity",
+                              "truncated",
+                              "unallocated",
+                              "unit"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 200,
+                          "type": "array"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "budgetId",
+                        "budgetName",
+                        "budgetStatus",
+                        "dealId",
+                        "items",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List unstaffed demand for a budget",
+        "tags": [
+          "synatra-budgets"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "resourcing.demand.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "resourcing.demand.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "resourcing.demand.list",
+            "ownerSkill": "synatra-budgets",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/resourcing/demand",
+            "statusFidelity": "exact",
+            "wireContract": "resourcing.demand.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-budgets"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "resourcing.demand.list",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "resourcing.demand.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "budgetId": {
+                  "description": "The budget (open or draft) whose bookable lines to compare plan against bookings.",
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "budgetId"
+              ],
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "budgetId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "resourcing.demand.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/resourcing/forecast": {
+      "get": {
+        "description": "For each bookable line of an open or draft budget: booked hours (confirmed/tentative, people and placeholders), forecast revenue (hours x unit rate for fixed and used lines) and, only when the caller holds the cost-rate permission, forecast cost and margin (null otherwise). Pass scenarioId to forecast a draft scenario's bookings instead of the live ones.",
+        "operationId": "resourcing.forecast.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra budgetId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "budgetId",
+            "required": true,
+            "schema": {
+              "description": "The budget (open or draft) to forecast.",
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra scenarioId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "scenarioId",
+            "required": false,
+            "schema": {
+              "description": "Forecast this draft scenario's bookings only. Omit for the live bookings.",
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "budgetId": {
+                          "type": "string"
+                        },
+                        "budgetName": {
+                          "type": "string"
+                        },
+                        "budgetStatus": {
+                          "enum": [
+                            "closed",
+                            "draft",
+                            "open"
+                          ],
+                          "type": "string"
+                        },
+                        "costComplete": {
+                          "type": "boolean"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "forecastCost": {
+                          "anyOf": [
+                            {
+                              "description": "Decimal-as-string money in the budget's currency.",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "forecastRevenue": {
+                          "description": "Decimal-as-string money in the budget's currency.",
+                          "type": "string"
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "billing": {
+                                "enum": [
+                                  "fixed",
+                                  "none",
+                                  "used"
+                                ],
+                                "type": "string"
+                              },
+                              "bookedConfirmedHours": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              },
+                              "bookedTentativeHours": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              },
+                              "costComplete": {
+                                "type": "boolean"
+                              },
+                              "forecastCost": {
+                                "anyOf": [
+                                  {
+                                    "description": "Decimal-as-string money in the budget's currency.",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "forecastRevenue": {
+                                "description": "Decimal-as-string money in the budget's currency.",
+                                "type": "string"
+                              },
+                              "lineId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "plannedQuantity": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              },
+                              "truncated": {
+                                "type": "boolean"
+                              },
+                              "unit": {
+                                "enum": [
+                                  "day",
+                                  "hour"
+                                ],
+                                "type": "string"
+                              },
+                              "usedQuantity": {
+                                "description": "Decimal-as-string in the line's own unit.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "billing",
+                              "bookedConfirmedHours",
+                              "bookedTentativeHours",
+                              "costComplete",
+                              "forecastCost",
+                              "forecastRevenue",
+                              "lineId",
+                              "name",
+                              "plannedQuantity",
+                              "truncated",
+                              "unit",
+                              "usedQuantity"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 200,
+                          "type": "array"
+                        },
+                        "margin": {
+                          "anyOf": [
+                            {
+                              "description": "Decimal-as-string money in the budget's currency.",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scenarioId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "budgetId",
+                        "budgetName",
+                        "budgetStatus",
+                        "costComplete",
+                        "currency",
+                        "forecastCost",
+                        "forecastRevenue",
+                        "items",
+                        "margin",
+                        "scenarioId",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Forecast a budget from its bookings",
+        "tags": [
+          "synatra-budgets"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "resourcing.forecast.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "resourcing.forecast.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "resourcing.forecast.list",
+            "ownerSkill": "synatra-budgets",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/resourcing/forecast",
+            "statusFidelity": "exact",
+            "wireContract": "resourcing.forecast.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-budgets"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "resourcing.forecast.list",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "resourcing.forecast.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "budgetId": {
+                  "description": "The budget (open or draft) to forecast.",
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "scenarioId": {
+                  "description": "Forecast this draft scenario's bookings only. Omit for the live bookings.",
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "budgetId"
+              ],
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "budgetId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "scenarioId": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "resourcing.forecast.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/resourcing/placeholders": {
+      "get": {
+        "description": "List the workspace's active placeholders (unfilled roles that can be booked like a person) with their schedules. Never returns a cost rate.",
+        "operationId": "resourcing.placeholders.list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "currency": {
+                                "type": "string"
+                              },
+                              "holidays": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "hoursPerWeekday": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "fri": {
+                                    "type": "number"
+                                  },
+                                  "mon": {
+                                    "type": "number"
+                                  },
+                                  "sat": {
+                                    "type": "number"
+                                  },
+                                  "sun": {
+                                    "type": "number"
+                                  },
+                                  "thu": {
+                                    "type": "number"
+                                  },
+                                  "tue": {
+                                    "type": "number"
+                                  },
+                                  "wed": {
+                                    "type": "number"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "timezone": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "currency",
+                              "holidays",
+                              "hoursPerWeekday",
+                              "id",
+                              "name",
+                              "timezone"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 500,
+                          "type": "array"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List resource placeholders",
+        "tags": [
+          "synatra-budgets"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:invoices:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "resourcing.placeholders.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "resourcing.placeholders.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "resourcing.placeholders.list",
+            "ownerSkill": "synatra-budgets",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:invoices:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/resourcing/placeholders",
+            "statusFidelity": "exact",
+            "wireContract": "resourcing.placeholders.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-budgets"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "resourcing.placeholders.list",
+            "requirement": {
+              "allOf": [
+                "synatra:invoices:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "resourcing.placeholders.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {},
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:invoices:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "resourcing.placeholders.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/resourcing/utilisation": {
+      "get": {
+        "description": "For up to 25 people over a window of at most 93 days: capacity (calendar minus absence), confirmed and tentative booked minutes, absence, worked minutes (confirmed time entries), available minutes and utilisation percent. Members see themselves; time-entries:read-all sees everyone.",
+        "operationId": "resourcing.utilisation.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra fromDate query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "fromDate",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra toDate query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "toDate",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra userIds query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "userIds",
+            "required": true,
+            "schema": {
+              "description": "The people to report on (repeat the parameter). Those the caller may not see are dropped.",
+              "items": {
+                "maxLength": 512,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 50,
+              "minItems": 1,
+              "type": "array"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "repeat"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "fromDate": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "absenceMinutes": {
+                                "type": "number"
+                              },
+                              "availableMinutes": {
+                                "type": "number"
+                              },
+                              "capacityMinutes": {
+                                "type": "number"
+                              },
+                              "confirmedMinutes": {
+                                "type": "number"
+                              },
+                              "tentativeMinutes": {
+                                "type": "number"
+                              },
+                              "truncated": {
+                                "type": "boolean"
+                              },
+                              "userId": {
+                                "type": "string"
+                              },
+                              "utilisationPercent": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "workedMinutes": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "absenceMinutes",
+                              "availableMinutes",
+                              "capacityMinutes",
+                              "confirmedMinutes",
+                              "tentativeMinutes",
+                              "truncated",
+                              "userId",
+                              "utilisationPercent",
+                              "workedMinutes"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 25,
+                          "type": "array"
+                        },
+                        "toDate": {
+                          "type": "string"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "fromDate",
+                        "items",
+                        "toDate",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Report people's utilisation",
+        "tags": [
+          "synatra-budgets"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:time-entries:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "resourcing.utilisation.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "resourcing.utilisation.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "resourcing.utilisation.list",
+            "ownerSkill": "synatra-budgets",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:time-entries:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:time-entries:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/resourcing/utilisation",
+            "statusFidelity": "exact",
+            "wireContract": "resourcing.utilisation.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-budgets"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "resourcing.utilisation.list",
+            "requirement": {
+              "allOf": [
+                "synatra:time-entries:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "resourcing.utilisation.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "fromDate": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                "toDate": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                "userIds": {
+                  "description": "The people to report on (repeat the parameter). Those the caller may not see are dropped.",
+                  "items": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "fromDate",
+                "toDate",
+                "userIds"
+              ],
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "fromDate": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "toDate": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "userIds": {
+                  "explode": true,
+                  "multiplicity": "repeat",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:time-entries:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "resourcing.utilisation.list"
+        ]
+      }
+    },
     "/api/v1/synatra/segments": {
       "post": {
         "description": "Create or ensure a system static segment shell.",
@@ -283561,6 +286977,14 @@
                           "items": {
                             "additionalProperties": false,
                             "properties": {
+                              "billing": {
+                                "enum": [
+                                  "fixed",
+                                  "none",
+                                  "used"
+                                ],
+                                "type": "string"
+                              },
                               "budgetId": {
                                 "type": "string"
                               },
@@ -283645,6 +287069,9 @@
                                   }
                                 ]
                               },
+                              "tracksTime": {
+                                "type": "boolean"
+                              },
                               "unit": {
                                 "type": "string"
                               },
@@ -283653,6 +287080,7 @@
                               }
                             },
                             "required": [
+                              "billing",
                               "budgetId",
                               "budgetName",
                               "budgetNumber",
@@ -283667,6 +287095,7 @@
                               "projectId",
                               "quantity",
                               "serviceTypeKey",
+                              "tracksTime",
                               "unit",
                               "usedQuantity"
                             ],
@@ -292117,25 +295546,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 51,
-    "canonicalQueryContracts": 135,
-    "canonicalRequestTuples": 574,
+    "canonicalQueryContracts": 141,
+    "canonicalRequestTuples": 582,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 41,
-    "exactRequestBodyContracts": 574,
-    "exactRequiredRequestBodyContracts": 279,
-    "exactSuccessStatusContracts": 575,
-    "fieldLevelRequestDtos": 320,
-    "fieldLevelResponseDtos": 523,
-    "liveHttpOperations": 574,
-    "logicalOperations": 576,
-    "noRequestBodyContracts": 243,
+    "exactRequestBodyContracts": 582,
+    "exactRequiredRequestBodyContracts": 281,
+    "exactSuccessStatusContracts": 583,
+    "fieldLevelRequestDtos": 322,
+    "fieldLevelResponseDtos": 531,
+    "liveHttpOperations": 582,
+    "logicalOperations": 584,
+    "noRequestBodyContracts": 249,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 574,
-    "runtimeBoundPhysicalRoutes": 384,
+    "runtimeBoundOperations": 582,
+    "runtimeBoundPhysicalRoutes": 391,
     "schemaFidelity": "mixed",
-    "structuralContracts": 576,
+    "structuralContracts": 584,
     "unknownRequestBodyRequirednessContracts": 13
   },
   "x-synatra-contract-profile-definitions": {
@@ -292256,9 +295685,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 574,
-  "x-synatra-http-endpoint-count": 508,
-  "x-synatra-logical-operation-count": 576,
+  "x-synatra-documented-live-http-operation-count": 582,
+  "x-synatra-http-endpoint-count": 516,
+  "x-synatra-logical-operation-count": 584,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-f80e5afbe60c664a"
+  "x-synatra-registry-version": "synatra-capabilities-v1-c9a63a491bc8e216"
 }

@@ -25,6 +25,8 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 - Add, change, or remove a service line with `budgets.lines.create`, `budgets.lines.update`, and `budgets.lines.delete`.
 - Generate a retainer's budget for a month with `budgets.next_period.create`.
 - List open budgets at or past a consumption threshold (default 75%) with `budgets.consumption_warnings.list`.
+- List the workspace's active service types with `budgets.service_types.list`. A line's optional `serviceTypeKey` must be the `key` of one of them; read the list before setting it and never invent a key. `budgets.lines.update` can also clear a line's type: send `serviceTypeKey: null`.
+- List and create resource bookings (people planned onto budget lines) with `resourcing.bookings.list` and `resourcing.bookings.create`, assign a confirmed placeholder booking to a person with `resourcing.bookings.reassign`, and read `resourcing.placeholders.list`, `resourcing.demand.list`, `resourcing.forecast.list` and `resourcing.utilisation.list`; see Bookings below.
 - **Not on this surface:** invoicing from budgets, and billable write-downs, releases, or invoice unlinks on time entries. If the user asks for either, say plainly that this skill cannot do it and that it is done in the Synatra app by someone with finance rights. Do not approximate it by editing lines, quantities, or rates.
 
 ## Access is the finance boundary
@@ -54,6 +56,23 @@ Build the id **deterministically** from what the write means, so a re-run of the
 
 A retainer template (`kind: "retainer"` with a `recurrence` rule, status `open`) generates one budget per calendar month. `budgets.next_period.create` generates the month containing `asOfDate` (today's month when omitted). It is **idempotent per month**: asking again for a month that exists answers `created: false` with `reason: "already-exists"` and that period's `budgetId`. Pass `asOfDate` explicitly when a task might be retried across a month boundary. `reason: "generation-window-closed"` means the retainer's `generateUntil` has passed; `"company-inactive"` means its client is gone — report either, do not retry around it.
 
+## Bookings
+
+A booking plans a person on a budget line for a date range. It is plan, never worked time, and it never changes a budget's money. List a person's bookings with `resourcing.bookings.list` (`userId` defaults to you; `fromDate` and `toDate` at most 93 days apart; people without time-read-all rights see only their own, and another person's bookings read as empty). Book someone with `resourcing.bookings.create`.
+
+- `allocation` is `{"mode":"hoursPerDay","value":4}` (hours on each working day), `{"mode":"percent","value":50}` (percent of each working day, at most 100), or `{"mode":"total","value":12}` (hours spread over the working days of the range). Working days follow the person's work calendar.
+- A booking is `tentative` unless you send `status: "confirmed"`. Only confirmed bookings reduce a person's availability; do not confirm unless the user said the person is committed.
+- The line must be a bookable line on an open or draft budget. A retainer template cannot be booked; book the period budget for the month. When the budget has a period, the whole range must fall inside it. A range is at most 366 days. Overlapping bookings for one person are allowed.
+- Absence (holiday, sick) is a booking on a line of the workspace Absence budget; read its line ids with `budgets.list`/`budgets.get` rather than guessing. That budget does not exist until someone with budget write access first opens "Set up absence" in the web booking dialog; there is no operation to create it, so if `budgets.list` shows no Absence budget, ask the user to set it up in the web app rather than trying to create one. Confirmed absence reduces a person's capacity and no booking is allocated onto an absent day.
+- In the web app a member may create, change and delete a booking for THEMSELVES on an Absence line without budget write access (everything else needs it). `resourcing.bookings.create` is unchanged: it still needs budget write access (the invoices write permission) for everyone.
+- `allocation.value` is at most 100000.
+- A placeholder is an unfilled role (not a person) that can be booked like one. `resourcing.placeholders.list` returns the active placeholders and their weekly schedules; it never returns a cost rate. A booking's `subject` is `{kind:"user",userId}` or `{kind:"placeholder",placeholderId}`; placeholders are created and edited in the web app only.
+- `resourcing.bookings.reassign` moves a CONFIRMED placeholder booking to a workspace member (`bookingId`, `userId`). A tentative booking is refused (confirm it first), as is a target who is not a member. Reassigning re-bases `percent` and `total` bookings onto the person's calendar minus absence, so booked hours can change; it does not warn about an absent or over-capacity person. It needs a `clientOperationId`.
+- `resourcing.demand.list` (`budgetId`) shows, for each bookable line of an open or draft budget, the planned quantity, what is booked by people and by placeholders (confirmed and tentative) and what is still unallocated, in the line's unit. A draft budget with a deal is a pipeline plan.
+- `resourcing.forecast.list` (`budgetId`, optional `scenarioId`) prices the plan for an open or draft budget: per bookable line the booked hours (confirmed and tentative, people and placeholders), `forecastRevenue` (hours at the line's unit rate for fixed and used lines, zero for lines that are never invoiced) and the budget totals. `forecastCost` and `margin` are salary-derived: they are null unless the caller also holds the cost-rate permission, and also null where no booking has a cost rate. Do not infer or estimate them when null. A person's cost rate is the one in force on the booking's start date. `scenarioId` forecasts a draft scenario's bookings instead of the live ones; scenarios themselves are created and applied in the web app only.
+- `resourcing.utilisation.list` (`userIds`, repeated, `fromDate`, `toDate` at most 93 days apart) reports per person the capacity (working calendar minus confirmed absence), confirmed and tentative booked minutes, absence, worked minutes (confirmed time entries), available minutes and the utilisation percent. Members see only themselves; people the caller may not see are left out without a refusal. Scenario bookings never count.
+- `resourcing.bookings.create` **requires** a deterministic `clientOperationId`, with the same replay and 409 rules as the budget creates, for example `booking:<userId>:<budgetLineId>:<fromDate>`.
+
 ## Required workflow
 
 1. Select the exact workspace and inspect the live `synatra-budgets` capabilities.
@@ -79,6 +98,13 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation budgets.next_period.create --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"RETAINER-ID","asOfDate":"2026-10-01"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation budgets.close --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"BUDGET-ID"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation budgets.consumption_warnings.list --env "$SYNATRA_WORKSPACE" --input '{"thresholdPercent":90}' --json
+"$SYNATRA_CLI" request --operation budgets.service_types.list --env "$SYNATRA_WORKSPACE" --input '{}' --json
+"$SYNATRA_CLI" request --operation resourcing.bookings.list --env "$SYNATRA_WORKSPACE" --input '{"userId":"USER-ID","fromDate":"2026-10-05","toDate":"2026-10-11"}' --json
+"$SYNATRA_CLI" request --operation resourcing.demand.list --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"BUDGET-ID"}' --json
+"$SYNATRA_CLI" request --operation resourcing.forecast.list --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"BUDGET-ID"}' --json
+"$SYNATRA_CLI" request --operation resourcing.utilisation.list --env "$SYNATRA_WORKSPACE" --input '{"userIds":["USER-ID"],"fromDate":"2026-10-05","toDate":"2026-10-11"}' --json
+"$SYNATRA_CLI" request --operation resourcing.bookings.reassign --env "$SYNATRA_WORKSPACE" --input '{"clientOperationId":"reassign:BOOKING-ID:USER-ID","bookingId":"BOOKING-ID","userId":"USER-ID"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation resourcing.bookings.create --env "$SYNATRA_WORKSPACE" --input '{"clientOperationId":"booking:USER-ID:LINE-ID:2026-10-05","userId":"USER-ID","budgetLineId":"LINE-ID","fromDate":"2026-10-05","toDate":"2026-10-09","allocation":{"mode":"hoursPerDay","value":4}}' --confirm yes --json
 ```
 
 ## Reporting

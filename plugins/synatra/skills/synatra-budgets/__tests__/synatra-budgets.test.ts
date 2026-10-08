@@ -18,6 +18,14 @@ describe("synatra-budgets scope contract", () => {
       "budgets.lines.delete",
       "budgets.next_period.create",
       "budgets.consumption_warnings.list",
+      "budgets.service_types.list",
+      "resourcing.bookings.list",
+      "resourcing.bookings.create",
+      "resourcing.bookings.reassign",
+      "resourcing.placeholders.list",
+      "resourcing.demand.list",
+      "resourcing.forecast.list",
+      "resourcing.utilisation.list",
     ]) expect(skill).toContain(operation);
   });
 
