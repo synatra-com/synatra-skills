@@ -20,6 +20,7 @@ that object, so read first and confirm the exact change with the admin.
 | Rename a built-in field | `built_in_field_options.list` (shows the current override) | `built_in_field_overrides.update`; `built_in_field_overrides.reset` restores the default name |
 | Rename an object ("Deals" to "Opportunities") | `object_settings.get` | `object_labels.update` with singular and plural |
 | Record numbering (enabled, prefix, starting number) | `object_settings.get` | `object_settings.update` |
+| Project delivery role roster defaults | `object_settings.get` for `project` and `synatra-directory` | `object_settings.update` with the complete `projectRoleRoster` |
 | Lead conversion field mappings | `object_settings.get` for `lead` | `object_settings.conversion_mappings.update` |
 
 ## Custom fields
@@ -52,6 +53,35 @@ that object, so read first and confirm the exact change with the admin.
   (filtering and sorting indexes). Saved views, forms and layouts that
   reference it are not rewritten, so check them and say so when asking for
   approval.
+
+## Project delivery role roster
+
+Delivery roles name responsibilities such as project manager or estimator; they
+are independent of access-control roles and never grant permissions. Read
+`object_settings.get` for `project`, then resolve the Staff List against active
+workspace members through `synatra-directory`. Write the full roster as
+`projectRoleRoster: [{roleKey, label, userId?}]` with `object_settings.update` and
+`objectType: "project"`. Omission preserves it; `[]` clears it. Other object types
+cannot carry a roster. Use at most 100 entries with unique stable keys; a key starts
+with a letter and contains up to 64 letters, digits, underscores or hyphens.
+
+```bash
+"$SYNATRA_CLI" request --operation object_settings.update --env "$SYNATRA_WORKSPACE" --input '{"objectType":"project","projectRoleRoster":[{"roleKey":"project_manager","label":"Project manager","userId":"USER-ID"}]}' --confirm yes --json
+```
+
+An entry may have no default person so creators select one at instantiation. All
+roles used by a template must resolve before creation. Templates refer to the key;
+renaming/removing a used key can make future creation require an explicit override.
+Existing projects retain their resolved team. Configure R/A/C/I task roles and
+phase owner roles through `synatra-projects`; the create sheet displays defaults
+and accepts per-project overrides.
+
+Custom-field **definitions** belong here; record **values** belong to the owning
+record operations. Projects and deals accept a top-level `customFields` map on
+create/update (and project template instantiation); it replaces the full map, so
+preserve other values when changing one. Company values use the existing
+`companies.update` metadata path: preserve the complete metadata bag when writing
+`metadata.customFields`, since that operation replaces the supplied bag.
 
 ## Built-in field options and names
 

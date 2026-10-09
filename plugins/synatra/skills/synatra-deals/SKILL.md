@@ -1,6 +1,6 @@
 ---
 name: synatra-deals
-description: "Read and safely manage Synatra CRM deals through synatra-cli. Use when a user wants to find or inspect opportunities, create a deal, update commercial details or ownership, move a deal between lifecycle stages, or delete a deal."
+description: "Read and safely manage Synatra CRM deals through synatra-cli. Use when a user wants to find or inspect opportunities, create a deal, update commercial details, custom-field values or ownership, move a deal between lifecycle stages, or delete a deal."
 ---
 
 # Synatra Deals
@@ -42,6 +42,22 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation deals.get --env "$SYNATRA_WORKSPACE" --input '{"dealId":"DEAL-ID"}' --json
 "$SYNATRA_CLI" request --operation deals.create --env "$SYNATRA_WORKSPACE" --input '{"title":"Renewal","companyId":"COMPANY-ID"}' --confirm yes --json
 ```
+
+## Custom-field values
+
+`deals.create` and `deals.update` accept a `customFields` JSON map keyed by the
+object's `fieldKey`; resolve field definitions through `synatra-workspace-settings`.
+Read existing values from `metadata.customFields` before an update. Omission keeps
+them; a supplied map replaces the complete map; `{}` clears it. To change one
+field, include the unchanged values too. Other metadata, including integration
+links, is preserved. The map is bounded to 100 fields and 64 KiB of JSON.
+
+```bash
+"$SYNATRA_CLI" request --operation deals.update --env "$SYNATRA_WORKSPACE" --input '{"dealId":"DEAL-ID","customFields":{"contract_type":"Design and build","po_number":"PO-123"}}' --confirm yes --json
+```
+
+This example replaces all custom-field values. Preserve the current map unless
+the user authorised a complete replacement or clear.
 
 ## Deal line items
 

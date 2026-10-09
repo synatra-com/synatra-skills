@@ -1,6 +1,6 @@
 ---
 name: synatra-projects
-description: "Read and manage Synatra projects, project phases and project templates over the external REST API. Use when a user wants to list, create, update, or archive projects; create a project from a template; add, edit or remove a template's tasks and phases; manage ordered phases and closing milestones; or inspect project types and custom fields."
+description: "Read and manage Synatra projects, project phases and project templates over the external REST API. Use when a user wants to list, create, update, or archive projects; create a project from a template; add, edit or remove a template's tasks and phases; manage ordered phases and closing milestones; assign template delivery roles, or inspect project types and custom fields."
 metadata:
   {
     "openclaw":
@@ -141,6 +141,35 @@ Template curation needs workspace settings rights, the same as Settings → Obje
 - `template-update --archive` hides a template from selection, and `--restore` brings it back. `templates --archived` lists archived templates. `template-delete` is refused once any project was created from the template; archive it instead.
 - Edits only affect projects created afterwards. Editing a template while a project is being created from it makes that creation fail rather than mix old and new content, so finish or cancel running creations first.
 
+## Template delivery roles
+
+Delivery roles are separate from access-control roles. Configure the workspace
+roster through `synatra-workspace-settings` (`objectType: "project"`), resolving
+people through `synatra-directory` first. Templates refer to stable roster keys:
+`roleKey` is the responsible task owner, `reviewerRoleKey` is the reviewer,
+`consultedRoleKeys` and `informedRoleKeys` produce informational task labels,
+and a phase's `ownerRoleKey` determines its owner. C/I labels do not grant access
+or subscribe people to notifications. A reviewer is not automatically the gate
+signatory; the pipeline's phase-owner sign-off policy decides that.
+
+Use the canonical CLI `request` command and the generated reference for these
+fields; the legacy shell helper does not expose every new option. Instantiation
+uses roster defaults; optional `roleAssignments: {"role_key":"USER-ID"}` overrides
+individual roles for this project. Declared roles must resolve to active workspace
+members before any project is created. The resolved roster is frozen for the run;
+later roster changes affect future projects. Reuse the identical assignments and
+`clientOperationId` for a transport retry; changing the body requires a new id.
+
+```bash
+"$SYNATRA_CLI" request --operation project_templates.tasks.update --env "$SYNATRA_WORKSPACE" --input '{"templateId":"TEMPLATE-ID","taskId":"TASK-ID","roleKey":"project_manager","reviewerRoleKey":"director","consultedRoleKeys":["estimator"]}' --confirm yes --json
+"$SYNATRA_CLI" request --operation project_templates.instantiate --env "$SYNATRA_WORKSPACE" --input '{"templateId":"TEMPLATE-ID","clientOperationId":"11111111-1111-4111-8111-111111111111","name":"Client project","key":"CLIENT","roleAssignments":{"project_manager":"USER-ID"},"customFields":{"location":"Bristol"}}' --confirm yes --json
+```
+
+For a new request, replace the example operation id with a newly generated UUID.
+Read the run status to completion; a returned project id alone does not mean all
+tasks are ready. Successful template runs batch assignments into one summary per
+recipient; failures/cancellations do not announce a completed project.
+
 ## Project Phases and Milestones
 
 A **project phase** is an ordered container for work inside one project, such as Discovery, Planning, or Delivery. It is not the same as any of the following:
@@ -174,7 +203,7 @@ Setting up a gated delivery process:
 1. Gate the project pipeline (`synatra-pipelines`).
 2. In the template, mark each phase's closing task: `template-phase-update TEMPLATE-ID PHASE-ID --closing-task-id TEMPLATE-TASK-ID --confirm yes`. It must be a top-level task in that phase. An empty value clears it. While a task closes a phase it cannot be moved to another phase or made a subtask.
 3. Create projects from the template. Each phase gets its closing task as its closing milestone.
-4. Set phase owners with `phase-update PHASE-ID --owner-id USER-ID`.
+4. Set `ownerRoleKey` on each template phase to resolve its owner from the workspace roster at creation; use `phase-update PHASE-ID --owner-id USER-ID` for an authorised later change.
 
 `template-capture` carries each phase's closing milestone across as its closing task.
 
@@ -192,6 +221,25 @@ Both `create` and `update` forward the following body fields to the internal mut
 - `--contact-id`, `--company-id`, `--deal-id` (nullable on update — pass an empty string to clear the link)
 
 `--key` is required at create time. It is the prefix of the project's task numbers (`ONB-1`, `ONB-2`, …): it is normalised to 2–10 upper-case letters or digits starting with a letter (so `content-backlog` becomes a shorter generated key), and if it is taken the project gets the next free variant (`ONB2`) — read the created project back and report the key it actually got. This script does not rename keys. A rename (UI, or the `projects.update` operation's `key` field) renumbers the project's tasks with the same numbers and the new prefix (`ONB-5` → `OB-5`); old numbers keep resolving, and a rename to a key another project holds or held is rejected with a suggested alternative. Raw `metadata` is intentionally not exposed; manage it via the UI or internal tooling.
+
+## Custom-field values
+
+Read the object's field definitions and current record before writing values.
+`projects.create`, `projects.update` and `project_templates.instantiate` accept
+`customFields` as a JSON map keyed by `fieldKey`. Reads expose that map at
+`metadata.customFields`, the same storage used by the app. Omission preserves
+existing values; a supplied map replaces the whole map; `{}` clears it. To change
+one field, read the existing map and send it with that one change. Unrelated
+metadata, including integration provenance and the frozen template role snapshot,
+is preserved. The API accepts at most 100 fields and 64 KiB of JSON values.
+
+```bash
+"$SYNATRA_CLI" request --operation projects.update --env "$SYNATRA_WORKSPACE" --input '{"projectId":"PROJECT-ID","customFields":{"location":"Bristol","gifa":1240.5,"tcp":0,"po_number":""}}' --confirm yes --json
+```
+
+The example replaces every existing custom-field value; merge the current map
+first unless replacing it all is the authorised intent. Use canonical `request`
+for these values rather than inventing flags for the legacy shell helper.
 
 ## Notes
 

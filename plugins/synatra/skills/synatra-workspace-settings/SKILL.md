@@ -1,6 +1,6 @@
 ---
 name: synatra-workspace-settings
-description: "Read and change Synatra workspace configuration through synatra-cli: custom fields and object settings (field options, labels, numbering, lead conversion mappings), record layouts, create templates and list views, workspace teams and team experiences, regional settings, workspace name and brand kits, finance settings (tax profiles, invoice settings, territories, user rates, work calendars; quote settings read-only), and inbox SLA, business hours and email signatures. Use when an admin or the synatra-onboarding skill wants to configure how a workspace works. Inviting users, roles and permissions, and mailbox connection or sharing stay in the app."
+description: "Read and change Synatra workspace configuration through synatra-cli: custom fields and object settings (field options, labels, numbering, project delivery role rosters, lead conversion mappings), record layouts, create templates and list views, workspace teams and team experiences, regional settings, workspace name and brand kits, finance settings (tax profiles, invoice settings, territories, user rates, work calendars; quote settings read-only), and inbox SLA, business hours and email signatures. Use when an admin or the synatra-onboarding skill wants to configure how a workspace works. Inviting users, access-control roles and permissions, and mailbox connection or sharing stay in the app."
 ---
 
 # Synatra Workspace Settings
@@ -27,7 +27,7 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
   create whose response was lost.
 - **Revisions.** Where an operation returns a revision, send it back unchanged on the
   next write; a conflict means someone else edited it — re-read and re-plan.
-- **Stays in the app:** inviting users, roles and permissions, workspace admin changes,
+- **Stays in the app:** inviting users, access-control roles and permissions, workspace admin changes,
   removing members, connecting mailboxes and mailbox sharing or privacy.
 
 ## Areas

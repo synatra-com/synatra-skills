@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+ceb4084a497f"
+    "version": "1.0.0+38991fca0df1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -105106,13 +105106,46 @@
         ]
       },
       "post": {
-        "description": "Create a new deal.",
+        "description": "Create a new deal. Optional customFields maps field keys to JSON values; values are read back in metadata.customFields.",
         "operationId": "deals.create",
         "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
+                "$defs": {
+                  "__schema0": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
                 "additionalProperties": false,
                 "properties": {
                   "amount": {
@@ -105131,6 +105164,20 @@
                     "minLength": 1,
                     "pattern": "\\S",
                     "type": "string"
+                  },
+                  "customFields": {
+                    "additionalProperties": {
+                      "$ref": "#/$defs/__schema0"
+                    },
+                    "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                    "maxProperties": 100,
+                    "propertyNames": {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                      "type": "string"
+                    },
+                    "type": "object"
                   },
                   "description": {
                     "type": "string"
@@ -106109,7 +106156,7 @@
         ]
       },
       "patch": {
-        "description": "Update a deal.",
+        "description": "Update a deal. Omit customFields to preserve values; a supplied customFields map replaces all custom-field values, and {} clears them. Unrelated metadata is preserved.",
         "operationId": "deals.update",
         "parameters": [
           {
@@ -106128,6 +106175,39 @@
           "content": {
             "application/json": {
               "schema": {
+                "$defs": {
+                  "__schema0": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
                 "anyOf": [
                   {
                     "additionalProperties": false,
@@ -106160,6 +106240,113 @@
                       },
                       "currency": {
                         "type": "string"
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "lifecyclePipelineId": {
+                        "type": "string"
+                      },
+                      "lifecycleStageId": {
+                        "type": "string"
+                      },
+                      "priority": {
+                        "type": "string"
+                      },
+                      "referenceNumber": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "customFields"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      },
+                      "closeDate": {
+                        "type": "string"
+                      },
+                      "companyId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "contactId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "description": {
                         "type": "string"
@@ -106240,6 +106427,20 @@
                       "currency": {
                         "type": "string"
                       },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
                       "description": {
                         "type": "string"
                       },
@@ -106318,6 +106519,20 @@
                       },
                       "currency": {
                         "type": "string"
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "description": {
                         "type": "string"
@@ -106398,6 +106613,20 @@
                       "currency": {
                         "type": "string"
                       },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
                       "description": {
                         "type": "string"
                       },
@@ -106476,6 +106705,20 @@
                       },
                       "currency": {
                         "type": "string"
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "description": {
                         "type": "string"
@@ -106556,6 +106799,20 @@
                       "currency": {
                         "type": "string"
                       },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
                       "description": {
                         "type": "string"
                       },
@@ -106634,6 +106891,20 @@
                       },
                       "currency": {
                         "type": "string"
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "description": {
                         "type": "string"
@@ -106714,6 +106985,20 @@
                       "currency": {
                         "type": "string"
                       },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
                       "description": {
                         "type": "string"
                       },
@@ -106792,6 +107077,20 @@
                       },
                       "currency": {
                         "type": "string"
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "description": {
                         "type": "string"
@@ -106872,6 +107171,20 @@
                       "currency": {
                         "type": "string"
                       },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
                       "description": {
                         "type": "string"
                       },
@@ -106950,6 +107263,20 @@
                       },
                       "currency": {
                         "type": "string"
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "description": {
                         "type": "string"
@@ -107030,6 +107357,20 @@
                       "currency": {
                         "type": "string"
                       },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
                       "description": {
                         "type": "string"
                       },
@@ -107108,6 +107449,20 @@
                       },
                       "currency": {
                         "type": "string"
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "description": {
                         "type": "string"
@@ -230026,6 +230381,37 @@
                         "objectType": {
                           "type": "string"
                         },
+                        "projectRoleRoster": {
+                          "description": "Project objects only: delivery roles and their workspace default users.",
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "label": {
+                                "maxLength": 120,
+                                "minLength": 1,
+                                "pattern": "\\S",
+                                "type": "string"
+                              },
+                              "roleKey": {
+                                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                                "type": "string"
+                              },
+                              "userId": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "\\S",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "roleKey"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "updatedAt": {
                           "anyOf": [
                             {
@@ -230268,7 +230654,7 @@
     },
     "/api/v1/synatra/object-settings/{objectType}": {
       "get": {
-        "description": "Read an object's labels, record numbering, and conversion mappings.",
+        "description": "Read an object's labels, record numbering, project delivery role roster, and conversion mappings.",
         "operationId": "object_settings.get",
         "parameters": [
           {
@@ -230502,6 +230888,37 @@
                         },
                         "objectType": {
                           "type": "string"
+                        },
+                        "projectRoleRoster": {
+                          "description": "Project objects only: delivery roles and their workspace default users.",
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "label": {
+                                "maxLength": 120,
+                                "minLength": 1,
+                                "pattern": "\\S",
+                                "type": "string"
+                              },
+                              "roleKey": {
+                                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                                "type": "string"
+                              },
+                              "userId": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "\\S",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "roleKey"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
                         },
                         "updatedAt": {
                           "anyOf": [
@@ -230745,7 +231162,7 @@
         ]
       },
       "patch": {
-        "description": "Change an object's record numbering: enabled, prefix, or starting number.",
+        "description": "Change record numbering (enabled, prefix, starting number) or the project delivery role roster. A supplied projectRoleRoster replaces the full roster; [] clears it. Omitted settings are preserved.",
         "operationId": "object_settings.update",
         "parameters": [
           {
@@ -230777,6 +231194,7 @@
             "application/json": {
               "schema": {
                 "additionalProperties": false,
+                "minProperties": 1,
                 "properties": {
                   "numbering": {
                     "additionalProperties": false,
@@ -230795,11 +231213,38 @@
                       }
                     },
                     "type": "object"
+                  },
+                  "projectRoleRoster": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "label": {
+                          "maxLength": 120,
+                          "minLength": 1,
+                          "pattern": "\\S",
+                          "type": "string"
+                        },
+                        "roleKey": {
+                          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                          "type": "string"
+                        },
+                        "userId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "\\S",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "roleKey"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   }
                 },
-                "required": [
-                  "numbering"
-                ],
                 "type": "object"
               }
             }
@@ -231016,6 +231461,37 @@
                         "objectType": {
                           "type": "string"
                         },
+                        "projectRoleRoster": {
+                          "description": "Project objects only: delivery roles and their workspace default users.",
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "label": {
+                                "maxLength": 120,
+                                "minLength": 1,
+                                "pattern": "\\S",
+                                "type": "string"
+                              },
+                              "roleKey": {
+                                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                                "type": "string"
+                              },
+                              "userId": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "\\S",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "roleKey"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
                         "updatedAt": {
                           "anyOf": [
                             {
@@ -231167,7 +231643,7 @@
             "apiKeyAuth": []
           }
         ],
-        "summary": "Update record numbering",
+        "summary": "Update object settings",
         "tags": [
           "synatra-workspace-settings"
         ],
@@ -244267,6 +244743,39 @@
           "content": {
             "application/json": {
               "schema": {
+                "$defs": {
+                  "__schema0": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
                 "additionalProperties": false,
                 "properties": {
                   "clientOperationId": {
@@ -244316,6 +244825,20 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "customFields": {
+                    "additionalProperties": {
+                      "$ref": "#/$defs/__schema0"
+                    },
+                    "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                    "maxProperties": 100,
+                    "propertyNames": {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                      "type": "string"
+                    },
+                    "type": "object"
                   },
                   "dealId": {
                     "anyOf": [
@@ -244430,6 +244953,26 @@
                     "maxLength": 4096,
                     "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
                     "type": "string"
+                  },
+                  "roleAssignments": {
+                    "additionalProperties": {
+                      "allOf": [
+                        {
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                        },
+                        {
+                          "pattern": "\\S"
+                        }
+                      ],
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "propertyNames": {
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                      "type": "string"
+                    },
+                    "type": "object"
                   },
                   "startDate": {
                     "maxLength": 64,
@@ -246894,6 +247437,16 @@
                               "name": {
                                 "type": "string"
                               },
+                              "ownerRoleKey": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "sortOrder": {
                                 "type": "number"
                               }
@@ -246903,6 +247456,7 @@
                               "description",
                               "id",
                               "name",
+                              "ownerRoleKey",
                               "sortOrder"
                             ],
                             "type": "object"
@@ -246923,6 +247477,12 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "consultedRoleKeys": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               },
                               "description": {
                                 "anyOf": [
@@ -246947,6 +247507,12 @@
                               "id": {
                                 "type": "string"
                               },
+                              "informedRoleKeys": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
                               "parentTemplateTaskId": {
                                 "anyOf": [
                                   {
@@ -246958,6 +247524,26 @@
                                 ]
                               },
                               "priority": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "reviewerRoleKey": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "roleKey": {
                                 "anyOf": [
                                   {
                                     "type": "string"
@@ -246986,11 +247572,15 @@
                             },
                             "required": [
                               "category",
+                              "consultedRoleKeys",
                               "description",
                               "estimatedHours",
                               "id",
+                              "informedRoleKeys",
                               "parentTemplateTaskId",
                               "priority",
+                              "reviewerRoleKey",
+                              "roleKey",
                               "sortOrder",
                               "templatePhaseId",
                               "title"
@@ -247607,6 +248197,10 @@
                     "pattern": "\\S",
                     "type": "string"
                   },
+                  "ownerRoleKey": {
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                    "type": "string"
+                  },
                   "sortOrder": {
                     "maximum": 1000000000,
                     "minimum": -1000000000,
@@ -247662,6 +248256,16 @@
                         "name": {
                           "type": "string"
                         },
+                        "ownerRoleKey": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "sortOrder": {
                           "type": "number"
                         }
@@ -247671,6 +248275,7 @@
                         "description",
                         "id",
                         "name",
+                        "ownerRoleKey",
                         "sortOrder"
                       ],
                       "type": "object"
@@ -248154,6 +248759,17 @@
                     "pattern": "\\S",
                     "type": "string"
                   },
+                  "ownerRoleKey": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "sortOrder": {
                     "maximum": 1000000000,
                     "minimum": -1000000000,
@@ -248206,6 +248822,16 @@
                         "name": {
                           "type": "string"
                         },
+                        "ownerRoleKey": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "sortOrder": {
                           "type": "number"
                         }
@@ -248215,6 +248841,7 @@
                         "description",
                         "id",
                         "name",
+                        "ownerRoleKey",
                         "sortOrder"
                       ],
                       "type": "object"
@@ -248484,6 +249111,14 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "type": "string"
                   },
+                  "consultedRoleKeys": {
+                    "items": {
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
                   "description": {
                     "maxLength": 16384,
                     "type": "string"
@@ -248492,6 +249127,14 @@
                     "maximum": 100000,
                     "minimum": 0,
                     "type": "number"
+                  },
+                  "informedRoleKeys": {
+                    "items": {
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   },
                   "parentTemplateTaskId": {
                     "allOf": [
@@ -248510,6 +249153,14 @@
                   "priority": {
                     "maxLength": 64,
                     "minLength": 1,
+                    "type": "string"
+                  },
+                  "reviewerRoleKey": {
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                    "type": "string"
+                  },
+                  "roleKey": {
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
                     "type": "string"
                   },
                   "sortOrder": {
@@ -248570,6 +249221,12 @@
                             }
                           ]
                         },
+                        "consultedRoleKeys": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "description": {
                           "anyOf": [
                             {
@@ -248593,6 +249250,12 @@
                         "id": {
                           "type": "string"
                         },
+                        "informedRoleKeys": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "parentTemplateTaskId": {
                           "anyOf": [
                             {
@@ -248604,6 +249267,26 @@
                           ]
                         },
                         "priority": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reviewerRoleKey": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "roleKey": {
                           "anyOf": [
                             {
                               "type": "string"
@@ -248632,11 +249315,15 @@
                       },
                       "required": [
                         "category",
+                        "consultedRoleKeys",
                         "description",
                         "estimatedHours",
                         "id",
+                        "informedRoleKeys",
                         "parentTemplateTaskId",
                         "priority",
+                        "reviewerRoleKey",
+                        "roleKey",
                         "sortOrder",
                         "templatePhaseId",
                         "title"
@@ -249096,6 +249783,21 @@
                       }
                     ]
                   },
+                  "consultedRoleKeys": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "description": {
                     "anyOf": [
                       {
@@ -249113,6 +249815,21 @@
                         "maximum": 100000,
                         "minimum": 0,
                         "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "informedRoleKeys": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
                       },
                       {
                         "type": "null"
@@ -249145,6 +249862,28 @@
                       {
                         "maxLength": 64,
                         "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reviewerRoleKey": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "roleKey": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
                         "type": "string"
                       },
                       {
@@ -249213,6 +249952,12 @@
                             }
                           ]
                         },
+                        "consultedRoleKeys": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "description": {
                           "anyOf": [
                             {
@@ -249236,6 +249981,12 @@
                         "id": {
                           "type": "string"
                         },
+                        "informedRoleKeys": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "parentTemplateTaskId": {
                           "anyOf": [
                             {
@@ -249247,6 +249998,26 @@
                           ]
                         },
                         "priority": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reviewerRoleKey": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "roleKey": {
                           "anyOf": [
                             {
                               "type": "string"
@@ -249275,11 +250046,15 @@
                       },
                       "required": [
                         "category",
+                        "consultedRoleKeys",
                         "description",
                         "estimatedHours",
                         "id",
+                        "informedRoleKeys",
                         "parentTemplateTaskId",
                         "priority",
+                        "reviewerRoleKey",
+                        "roleKey",
                         "sortOrder",
                         "templatePhaseId",
                         "title"
@@ -250510,13 +251285,46 @@
         ]
       },
       "post": {
-        "description": "Create a new project.",
+        "description": "Create a new project. Optional customFields maps field keys to JSON values; values are read back in metadata.customFields.",
         "operationId": "projects.create",
         "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
+                "$defs": {
+                  "__schema0": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
                 "additionalProperties": false,
                 "properties": {
                   "clientOperationId": {
@@ -250566,6 +251374,20 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "customFields": {
+                    "additionalProperties": {
+                      "$ref": "#/$defs/__schema0"
+                    },
+                    "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                    "maxProperties": 100,
+                    "propertyNames": {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                      "type": "string"
+                    },
+                    "type": "object"
                   },
                   "dealId": {
                     "anyOf": [
@@ -252487,7 +253309,7 @@
         ]
       },
       "patch": {
-        "description": "Update a project.",
+        "description": "Update a project. Omit customFields to preserve values; a supplied customFields map replaces all custom-field values, and {} clears them. Unrelated metadata is preserved.",
         "operationId": "projects.update",
         "parameters": [
           {
@@ -252514,6 +253336,39 @@
           "content": {
             "application/json": {
               "schema": {
+                "$defs": {
+                  "__schema0": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
                 "anyOf": [
                   {
                     "additionalProperties": false,
@@ -252579,6 +253434,20 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "dealId": {
                         "anyOf": [
@@ -252819,6 +253688,20 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "dealId": {
                         "anyOf": [
@@ -253063,6 +253946,20 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "customFields": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "description": "Complete custom-field value map keyed by fieldKey, stored in metadata.customFields. Omit to preserve existing values; supply {} to clear. Up to 100 fields and 64 KiB of JSON.",
+                        "maxProperties": 100,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                          "type": "string"
+                        },
+                        "type": "object"
                       },
                       "dealId": {
                         "anyOf": [
@@ -295519,7 +296416,7 @@
       "name": "synatra-context"
     },
     {
-      "description": "State-aware Synatra CRM deal discovery and approval-gated management through the canonical CLI capability layer.",
+      "description": "State-aware Synatra CRM deal discovery, custom-field values and approval-gated management through the canonical CLI capability layer.",
       "name": "synatra-deals"
     },
     {
@@ -295571,7 +296468,7 @@
       "name": "synatra-products"
     },
     {
-      "description": "Synatra project operations shared across Codex, Claude, and OpenClaw.",
+      "description": "Synatra projects, custom-field values and templates with delivery-role defaults and overrides, shared across Codex, Claude, and OpenClaw.",
       "name": "synatra-projects"
     },
     {
@@ -295599,7 +296496,7 @@
       "name": "synatra-time"
     },
     {
-      "description": "Synatra workspace configuration (custom fields, object settings, record layouts, create templates, list views, workspace teams, team experiences, regional settings, brand kits, finance settings, inbox SLA, email signatures) through the canonical CLI capability layer.",
+      "description": "Synatra workspace configuration (custom fields, project delivery role rosters, object settings, record layouts, create templates, list views, workspace teams, team experiences, regional settings, brand kits, finance settings, inbox SLA, email signatures) through the canonical CLI capability layer.",
       "name": "synatra-workspace-settings"
     }
   ],
@@ -295749,5 +296646,5 @@
   "x-synatra-http-endpoint-count": 516,
   "x-synatra-logical-operation-count": 584,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-ceb4084a497f242f"
+  "x-synatra-registry-version": "synatra-capabilities-v1-38991fca0df14113"
 }
