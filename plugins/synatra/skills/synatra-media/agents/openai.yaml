@@ -1,0 +1,8 @@
+interface:
+  display_name: "Media Library"
+  short_description: "Upload files and get public links."
+  brand_color: "#1EBBBE"
+  default_prompt: "Use $synatra-media to upload an image or file to the Synatra media library and return its public link for email HTML or web pages."
+
+policy:
+  allow_implicit_invocation: true
