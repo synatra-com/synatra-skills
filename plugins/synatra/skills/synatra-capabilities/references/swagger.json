@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+30718eb73f51"
+    "version": "1.0.0+deba31368d9a"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -48567,6 +48567,12 @@
                     "maxLength": 5000,
                     "type": "string"
                   },
+                  "emailDocumentId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
                   "fromAddress": {
                     "format": "email",
                     "maxLength": 320,
@@ -48643,6 +48649,12 @@
                     "format": "email",
                     "maxLength": 320,
                     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "type": "string"
+                  },
+                  "siteId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                     "type": "string"
                   },
                   "subject": {
@@ -48804,6 +48816,16 @@
                           ]
                         },
                         "domainConnectionId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "emailDocumentId": {
                           "anyOf": [
                             {
                               "type": "string"
@@ -49040,6 +49062,17 @@
                         "readiness": {
                           "additionalProperties": false,
                           "properties": {
+                            "contentFingerprint": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^[a-f0-9]{64}$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "isReady": {
                               "type": "boolean"
                             },
@@ -49070,11 +49103,69 @@
                               },
                               "maxItems": 20,
                               "type": "array"
+                            },
+                            "renderError": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "message": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "code",
+                                    "message"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "renderWarnings": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  },
+                                  "nodeId": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "message"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "unresolvedAssetIds": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
                             }
                           },
                           "required": [
+                            "contentFingerprint",
                             "isReady",
-                            "items"
+                            "items",
+                            "renderError",
+                            "renderWarnings",
+                            "unresolvedAssetIds"
                           ],
                           "type": "object"
                         },
@@ -49183,6 +49274,16 @@
                           "maximum": 9007199254740991,
                           "minimum": 0,
                           "type": "integer"
+                        },
+                        "siteId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "stage": {
                           "enum": [
@@ -49299,6 +49400,7 @@
                         "createdAt",
                         "description",
                         "domainConnectionId",
+                        "emailDocumentId",
                         "failedCount",
                         "fromAddress",
                         "fromName",
@@ -49320,6 +49422,7 @@
                         "scheduledAt",
                         "sendSource",
                         "sentCount",
+                        "siteId",
                         "stage",
                         "startedAt",
                         "status",
@@ -49846,6 +49949,16 @@
                             }
                           ]
                         },
+                        "emailDocumentId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "failedCount": {
                           "maximum": 9007199254740991,
                           "minimum": 0,
@@ -50073,6 +50186,17 @@
                         "readiness": {
                           "additionalProperties": false,
                           "properties": {
+                            "contentFingerprint": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^[a-f0-9]{64}$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "isReady": {
                               "type": "boolean"
                             },
@@ -50103,11 +50227,69 @@
                               },
                               "maxItems": 20,
                               "type": "array"
+                            },
+                            "renderError": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "message": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "code",
+                                    "message"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "renderWarnings": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  },
+                                  "nodeId": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "message"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "unresolvedAssetIds": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
                             }
                           },
                           "required": [
+                            "contentFingerprint",
                             "isReady",
-                            "items"
+                            "items",
+                            "renderError",
+                            "renderWarnings",
+                            "unresolvedAssetIds"
                           ],
                           "type": "object"
                         },
@@ -50216,6 +50398,16 @@
                           "maximum": 9007199254740991,
                           "minimum": 0,
                           "type": "integer"
+                        },
+                        "siteId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "stage": {
                           "enum": [
@@ -50332,6 +50524,7 @@
                         "createdAt",
                         "description",
                         "domainConnectionId",
+                        "emailDocumentId",
                         "failedCount",
                         "fromAddress",
                         "fromName",
@@ -50353,6 +50546,7 @@
                         "scheduledAt",
                         "sendSource",
                         "sentCount",
+                        "siteId",
                         "stage",
                         "startedAt",
                         "status",
@@ -50616,6 +50810,19 @@
                     "maxLength": 5000,
                     "type": "string"
                   },
+                  "emailDocumentId": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "fromAddress": {
                     "format": "email",
                     "maxLength": 320,
@@ -50696,6 +50903,19 @@
                     "maxLength": 320,
                     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
                     "type": "string"
+                  },
+                  "siteId": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "subject": {
                     "maxLength": 2000,
@@ -50852,6 +51072,16 @@
                           ]
                         },
                         "domainConnectionId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "emailDocumentId": {
                           "anyOf": [
                             {
                               "type": "string"
@@ -51088,6 +51318,17 @@
                         "readiness": {
                           "additionalProperties": false,
                           "properties": {
+                            "contentFingerprint": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^[a-f0-9]{64}$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "isReady": {
                               "type": "boolean"
                             },
@@ -51118,11 +51359,69 @@
                               },
                               "maxItems": 20,
                               "type": "array"
+                            },
+                            "renderError": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "message": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "code",
+                                    "message"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "renderWarnings": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  },
+                                  "nodeId": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "message"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "unresolvedAssetIds": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
                             }
                           },
                           "required": [
+                            "contentFingerprint",
                             "isReady",
-                            "items"
+                            "items",
+                            "renderError",
+                            "renderWarnings",
+                            "unresolvedAssetIds"
                           ],
                           "type": "object"
                         },
@@ -51231,6 +51530,16 @@
                           "maximum": 9007199254740991,
                           "minimum": 0,
                           "type": "integer"
+                        },
+                        "siteId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "stage": {
                           "enum": [
@@ -51347,6 +51656,7 @@
                         "createdAt",
                         "description",
                         "domainConnectionId",
+                        "emailDocumentId",
                         "failedCount",
                         "fromAddress",
                         "fromName",
@@ -51368,6 +51678,7 @@
                         "scheduledAt",
                         "sendSource",
                         "sentCount",
+                        "siteId",
                         "stage",
                         "startedAt",
                         "status",
@@ -51885,6 +52196,16 @@
                             }
                           ]
                         },
+                        "emailDocumentId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "failedCount": {
                           "maximum": 9007199254740991,
                           "minimum": 0,
@@ -52112,6 +52433,17 @@
                         "readiness": {
                           "additionalProperties": false,
                           "properties": {
+                            "contentFingerprint": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^[a-f0-9]{64}$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "isReady": {
                               "type": "boolean"
                             },
@@ -52142,11 +52474,69 @@
                               },
                               "maxItems": 20,
                               "type": "array"
+                            },
+                            "renderError": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "message": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "code",
+                                    "message"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "renderWarnings": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  },
+                                  "nodeId": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "message"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "unresolvedAssetIds": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
                             }
                           },
                           "required": [
+                            "contentFingerprint",
                             "isReady",
-                            "items"
+                            "items",
+                            "renderError",
+                            "renderWarnings",
+                            "unresolvedAssetIds"
                           ],
                           "type": "object"
                         },
@@ -52255,6 +52645,16 @@
                           "maximum": 9007199254740991,
                           "minimum": 0,
                           "type": "integer"
+                        },
+                        "siteId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "stage": {
                           "enum": [
@@ -52371,6 +52771,7 @@
                         "createdAt",
                         "description",
                         "domainConnectionId",
+                        "emailDocumentId",
                         "failedCount",
                         "fromAddress",
                         "fromName",
@@ -52392,6 +52793,7 @@
                         "scheduledAt",
                         "sendSource",
                         "sentCount",
+                        "siteId",
                         "stage",
                         "startedAt",
                         "status",
@@ -52651,6 +53053,11 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "expectedContentFingerprint": {
+                        "description": "Required for CMS document campaigns without an execution snapshot: readiness.contentFingerprint from the reviewed campaigns.get. Changed content returns 409 CAMPAIGN_CONTENT_CHANGED; unresolved assets return CAMPAIGN_CONTENT_UNRESOLVED_ASSET.",
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      },
                       "expectedUpdatedAt": {
                         "maximum": 9007199254740991,
                         "minimum": 0,
@@ -52670,6 +53077,11 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "expectedContentFingerprint": {
+                        "description": "Required for CMS document campaigns without an execution snapshot: readiness.contentFingerprint from the reviewed campaigns.get. Changed content returns 409 CAMPAIGN_CONTENT_CHANGED; unresolved assets return CAMPAIGN_CONTENT_UNRESOLVED_ASSET.",
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      },
                       "expectedUpdatedAt": {
                         "maximum": 9007199254740991,
                         "minimum": 0,
@@ -52990,6 +53402,11 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "expectedContentFingerprint": {
+                    "description": "Required for CMS document campaigns without an execution snapshot: readiness.contentFingerprint from the reviewed campaigns.get. Changed content returns 409 CAMPAIGN_CONTENT_CHANGED; unresolved assets return CAMPAIGN_CONTENT_UNRESOLVED_ASSET.",
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
                   "expectedUpdatedAt": {
                     "maximum": 9007199254740991,
                     "minimum": 0,
@@ -306385,5 +306802,5 @@
   "x-synatra-http-endpoint-count": 539,
   "x-synatra-logical-operation-count": 607,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-30718eb73f510b83"
+  "x-synatra-registry-version": "synatra-capabilities-v1-deba31368d9a38cf"
 }
