@@ -68,9 +68,11 @@ Add `--operation <key>` to check current permission availability; this does not
 prove item eligibility. `--offline` checks local routing and credentials only.
 The result names the binary, launcher, provider, completed checks and exact
 failure. Linux credential storage is read-only: `auth login` cannot repair it.
-With no credential, `"$SYNATRA_CLI" auth connect --env <alias> --route production --json`
-(run in the background) prints an approval link and code for the person; show
-them the link and never approve or accept terms for them.
+With no credential, stop and ask the person to configure their own personal key
+(Synatra → Personal API access) in the documented source. Do not start
+`auth connect` to work around a missing, unreadable or wrong-host key: it is the
+sign-up path for a person who has no Synatra account or key yet, used only when
+they ask to sign up.
 Correct the configured source's binding only after verifying the intended host.
 A long-running service with an explicit process key retains that override until
 its environment is updated; a new CLI invocation reads a configured file afresh.

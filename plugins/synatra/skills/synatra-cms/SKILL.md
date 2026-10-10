@@ -250,6 +250,80 @@ Theme packages own custom block renderers, defaults, labels, and generic inspect
 4. Confirm with `cms.assets.confirmUpload`.
 5. Reference the asset ID from CMS block data where a block supports `sourceType: "asset"`.
 
+## Website builder V2 documents
+
+A site's `builder` field (on `cms.sites.get` / `cms.sites.list`) decides which
+operations apply. Missing or `"classic"` means the classic block builder: use
+the page, block, section and manifest operations above. `"v2"` means the V2
+website builder, whose content is typed **documents** (page, component, layout,
+design, email) edited through `cms.documents.*`. A `"frozen"` site is being
+migrated and accepts neither. Classic operations stay for classic sites; V2
+document operations refuse a site that is not `"v2"` (403
+`CMS_SITE_BUILDER_NOT_V2`).
+
+1. **Discover.** `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-cms --json`
+   shows which `cms.documents.*` operations this credential can call. Building
+   pages needs cms:write; seeding components and design changes also need
+   cms:themes:write.
+2. **Check the site.** Read it with `cms.sites.get` and confirm `builder` is `"v2"`.
+3. **Seed standard components** once per site with
+   `cms.documents.seedStandardComponents` (`{"siteId": "…", "operationId": "seed-<site>"}`).
+   A repeat is a no-op; it reports `created` and `existing` keys.
+4. **Create a page** with `cms.pages.createV2` (`title`, optional `slug`,
+   `routeAreaId`, `parentPageId`, `layoutId`). It returns `pageId`, the page's
+   `documentId` and `editRevision: 1`. Change title, slug, route area or SEO
+   later with `cms.pages.update`, but never its `status`: publishing V2 sites
+   is not available yet and the API refuses it (403 `CMS_SITE_BUILDER_V2`).
+   Delete with `cms.pages.deleteV2`.
+5. **Read the component definitions** from `cms.documents.list` with
+   `kind: "component"`. Each item carries `definition.props` (`key`, `type`,
+   `contentEditable`, `required`); only `contentEditable` props can be set by
+   content operations. A very large definition comes back as
+   `definitionTruncated: true`; read it with `cms.documents.get`.
+6. **Apply content operations** with `cms.documents.applyContentOperations`.
+   Read the document first (`cms.documents.get`) and send its
+   `draftEditRevision` as `expectedEditRevision`; a stale one is a 409
+   `CMS_REVISION_CONFLICT`, so re-read and rebuild the batch. Use a fresh
+   `operationId` per change; retrying the same id with the same batch replays
+   instead of applying twice. A batch is all or nothing (at most 100
+   operations). A new page holds only its `root` node. `setText` targets a
+   `Text` node already in the page tree; component instance props change with
+   `setProp`:
+
+   ```json
+   {
+     "siteId": "SITE-ID",
+     "documentId": "PAGE-DOCUMENT-ID",
+     "expectedEditRevision": 1,
+     "operationId": "about-hero-1",
+     "operations": [
+       {
+         "op": "insertInstance",
+         "nodeId": "about-hero",
+         "componentId": "HERO-COMPONENT-DOCUMENT-ID",
+         "parentId": "root",
+         "props": { "heading": "About us", "actionLabel": "Contact" }
+       },
+       { "op": "setProp", "nodeId": "about-hero", "propPath": ["heading"], "value": "About Cook Solutions" }
+     ]
+   }
+   ```
+
+   The other operations are `setRichText`, `setImage`, `setAlt`, `setLink`,
+   `setForm`, `setProp`, `moveInstance`, `removeInstance` and the
+   `arrayItemInsert` / `arrayItemMove` / `arrayItemRemove` family for list props.
+7. **Checkpoint** a good state with `cms.documents.createCheckpoint`
+   (`operationId`, optional `name`). List checkpoints with
+   `cms.documents.listRevisions` and read one with `cms.documents.getRevision`.
+
+Structure, classes, styles, layouts and component bodies are design, changed by
+replacing a whole body with `cms.documents.saveDesign` (cms:themes:write). Do
+not use it for copy edits.
+
+Preview and publish for V2 sites are not available yet, and a checkpoint is
+not a release. Do not call `cms.sites.publish` for a V2 site; tell the user
+the content is saved as a draft (and checkpoint) and not yet live.
+
 ## Publish Flow
 
 Preview and production publish are queued separately:

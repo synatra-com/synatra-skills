@@ -1,6 +1,6 @@
 ---
 name: synatra-orders
-description: "List and read Synatra sales orders and invoices, create DRAFT ones, and edit or reorder the line items of drafts through synatra-cli. Use when a user wants to find or inspect an order or invoice, raise a new draft, or add, change, remove, or re-sequence a line on one that is still a draft. This skill never sends, voids, records a payment against, or syncs an order or invoice."
+description: "List and read Synatra sales orders and invoices, create DRAFT ones, edit a draft's header (customer, dates, reference, VAT profile), and edit or reorder the line items of drafts through synatra-cli. Use when a user wants to find or inspect an order or invoice, raise a new draft, change a draft's details or VAT, or add, change, remove, or re-sequence a line on one that is still a draft. This skill never sends, voids, records a payment against, or syncs an order or invoice."
 ---
 
 # Synatra Orders and Invoices
@@ -21,7 +21,8 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 
 - List orders with `orders.list` or invoices with `invoices.list`, filtered by status, company, and the relationships each record has (`contactId`/`dealId` for orders, `orderId` and `overdueOnly` for invoices), or by a free-text `search`.
 - Read one order with `orders.get` or one invoice with `invoices.get`, each by canonical Synatra ID. Both responses carry the record's line items.
-- Create a **draft** order with `orders.create` (optionally with its line items in the same call) or a **draft** invoice header with `invoices.create`.
+- Create a **draft** order with `orders.create` (optionally with its line items in the same call) or a **draft** invoice header with `invoices.create`. Either can carry its own VAT profile (`taxProfileId`).
+- Change a draft's header with `orders.update` or `invoices.update`: customer, dates, reference, VAT profile, and owner (plus contact, deal and comments on an order).
 - Add, change, remove, or re-sequence a line on a **draft** order or invoice.
 - This skill does **not** change status, send, void, record a payment, or push anything to Xero, Unleashed, or any other provider. If the user asks for one of those, say so plainly instead of approximating it with a line edit. Orders and invoices are also still minted by deal or quote conversion and by ERP sync; creating one here does not replace those flows, and it never reaches a provider.
 - A created record is always a **draft**. There is no way to set a status on create and no status transition on this surface.
@@ -48,6 +49,14 @@ Two further server rules you should surface rather than discover:
 - Only **quantity** is editable on an existing line. Unit price, discount, and tax stay as they were snapshotted. To change money on a line, remove it and add a replacement — and say that is what you are doing.
 - A reorder must list **every active line item id exactly once**. A partial or duplicated list is refused rather than partially applied. Read the record first and build the list from its live lines. Reordering moves no money: subtotal, tax, and total are unchanged, and a budget-derived invoice line is untouched.
 
+## Header edits and the VAT profile
+
+`orders.update` and `invoices.update` change only the fields you send; `null` clears a field. Customer, contact, deal, dates and the VAT profile change only while the record is a draft; the owner (and an order's reference and comments) change at any status. An invoice that is being sent at that moment refuses the edit with a 409; wait and read it again.
+
+The VAT profile (`taxProfileId`) is the document's own VAT. Lines that follow the defaults take it, so setting or clearing it can change every such line's tax and the totals; lines with a tax profile of their own keep it. `null` returns the record to the customer's VAT. Take the profile ID from the user or the workspace's tax profiles; never invent one. On an invoice already pushed to Xero, the workspace's sync carries a header edit to its Xero draft; say so before the approval.
+
+An invoice number can be set with `invoices.update` only where the workspace numbers invoices by hand; elsewhere it is refused.
+
 ## Invoice lines can move a budget
 
 An invoice line generated from a budget carries `budgetId` in the read response. Changing its quantity or removing it moves that budget's invoiced total by the same amount, net of tax, in the same transaction. Before an approval on a line with a `budgetId`, name the budget link and say the budget's invoiced total will move; do not present it as a local edit to one invoice.
@@ -70,6 +79,7 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation orders.list --env "$SYNATRA_WORKSPACE" --input '{"status":"draft","limit":25}' --json
 "$SYNATRA_CLI" request --operation orders.create --env "$SYNATRA_WORKSPACE" --input '{"currency":"GBP","companyId":"COMPANY-ID","lineItems":[{"description":"Installation","quantity":2,"unitPrice":150}]}' --confirm yes --json
 "$SYNATRA_CLI" request --operation orders.get --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID"}' --json
+"$SYNATRA_CLI" request --operation orders.update --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID","taxProfileId":"TAX-PROFILE-ID","comments":"Deliver Monday"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation orders.line_items.create --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID","description":"Installation","quantity":2,"unitPrice":150}' --confirm yes --json
 "$SYNATRA_CLI" request --operation orders.line_items.update --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID","lineItemId":"LINE-ID","quantity":3}' --confirm yes --json
 "$SYNATRA_CLI" request --operation orders.line_items.delete --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID","lineItemId":"LINE-ID"}' --confirm yes --json
@@ -77,6 +87,7 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation invoices.list --env "$SYNATRA_WORKSPACE" --input '{"overdueOnly":true,"limit":25}' --json
 "$SYNATRA_CLI" request --operation invoices.create --env "$SYNATRA_WORKSPACE" --input '{"currency":"GBP","companyId":"COMPANY-ID","total":0}' --confirm yes --json
 "$SYNATRA_CLI" request --operation invoices.get --env "$SYNATRA_WORKSPACE" --input '{"invoiceId":"INVOICE-ID"}' --json
+"$SYNATRA_CLI" request --operation invoices.update --env "$SYNATRA_WORKSPACE" --input '{"invoiceId":"INVOICE-ID","referenceNumber":"PO-7","taxProfileId":null}' --confirm yes --json
 "$SYNATRA_CLI" request --operation invoices.line_items.create --env "$SYNATRA_WORKSPACE" --input '{"invoiceId":"INVOICE-ID","description":"Support hours","quantity":4,"unitPrice":95}' --confirm yes --json
 "$SYNATRA_CLI" request --operation invoices.line_items.update --env "$SYNATRA_WORKSPACE" --input '{"invoiceId":"INVOICE-ID","lineItemId":"LINE-ID","quantity":6}' --confirm yes --json
 "$SYNATRA_CLI" request --operation invoices.line_items.delete --env "$SYNATRA_WORKSPACE" --input '{"invoiceId":"INVOICE-ID","lineItemId":"LINE-ID"}' --confirm yes --json

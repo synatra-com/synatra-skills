@@ -20,7 +20,8 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 ## Scope
 
 - Read a quote with `quotes.get` when the user supplies or resolves a canonical quote ID.
-- Create only a draft quote tied to an existing canonical deal with `quotes.create`.
+- Create only a draft quote tied to an existing canonical deal with `quotes.create`, optionally on its own VAT profile (`taxProfileId`).
+- Change a draft quote's expiry, terms, customer message, internal notes, reference, contact or VAT profile with `quotes.update`.
 - Edit the lines of a quote that is still a `draft` with `quotes.line_items.create`, `quotes.line_items.update`, and `quotes.line_items.delete`. The backend refuses any line edit on a quote that has left `draft`.
 - Never publish, send, accept, decline, convert, or sync a quote, and never trigger an external accounting or commerce integration. Those actions are outside this skill even when the user asks to create a quote.
 
@@ -71,4 +72,12 @@ Removes one line and renumbers the remaining lines contiguously. This is destruc
 
 ```bash
 "$SYNATRA_CLI" request --operation quotes.line_items.delete --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","lineItemId":"LINE-ID"}' --confirm yes --json
+```
+
+## Editing a draft quote's details — `quotes.update`
+
+Changes only the fields you send; `null` clears a field. The backend refuses it once the quote has left `draft`. The VAT profile (`taxProfileId`) is the quote's own VAT: lines that follow the defaults take it, so changing it can change their tax and the totals, while a line with a tax profile of its own keeps it. `null` returns the quote to the customer's VAT. Never invent a profile ID. It needs the same explicit approval as a line edit and returns the whole recalculated quote.
+
+```bash
+"$SYNATRA_CLI" request --operation quotes.update --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","taxProfileId":"TAX-PROFILE-ID","termsText":"Net 30"}' --confirm yes --json
 ```

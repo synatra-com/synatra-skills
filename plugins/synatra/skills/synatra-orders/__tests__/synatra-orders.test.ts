@@ -22,6 +22,8 @@ describe("synatra-orders scope contract", () => {
       "invoices.line_items.update",
       "invoices.line_items.delete",
       "invoices.line_items.reorder",
+      "orders.update",
+      "invoices.update",
     ]) expect(skill).toContain(operation);
   });
 
