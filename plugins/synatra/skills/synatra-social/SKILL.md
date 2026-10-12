@@ -48,6 +48,15 @@ routing alias. Do not inspect local configuration to infer remote access.
 
 Inspect the generated capability reference at runtime and use only operations whose CLI status is `live`. Never rely on remembered preview/unavailable claims or substitute direct internal-function calls.
 
+## Observation history
+
+When reporting post performance, select an exact account and published target.
+History values are post-lifetime snapshots on UTC observation days, not daily
+activity. Use the latest observation and show its age; do not sum snapshots,
+invent missing days, or turn missing/unsupported metrics into zero. Connection
+changes start a separate series. Report availability and truncation alongside
+values, and do not infer incremental lift or causation from these observations.
+
 ## Helper Script
 
 ```bash

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Synatra Video Reviews"
+  short_description: "Read and answer video review comments"
+  default_prompt: "Use $synatra-video-reviews to list the open comments on the latest version of a video review, reply to them, and export them as markers for my edit."
+
+policy:
+  allow_implicit_invocation: true

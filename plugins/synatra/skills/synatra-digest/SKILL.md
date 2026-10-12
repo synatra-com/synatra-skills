@@ -189,6 +189,12 @@ Options:
 | `daysAhead` | number | Days to include in upcoming horizon (default: 5, max: 14) |
 | `channels` | string | Comma-separated channel types or "all" (default: "all") |
 | `includeDetails` | boolean | Include full item lists vs counts only (default: false) |
+| `includeMarketing` | boolean | Include the actor-authorized weekly publishing summary (requires content-read; default false). Preserve partial/unavailable status and an unknown gap. |
+
+The marketing section counts original assets, not variants. Its source is the
+same weekly planner read used by the app. Purpose is explicit (`deposit`/`cta`),
+never inferred from link presence. Use canonical CLI requests from capability
+discovery for optional fields not supported by the convenience script.
 
 ### Get Due Items
 

@@ -48,7 +48,7 @@ When asked to fill in a day or a week, gather everything first, draft the WHOLE 
 - **A timer stop is never refused.** If `time_entries.timer.stop` answers `exceedsDayCeiling: true`, the day now totals `dayTotalHours` (over 24): tell the user straight away and ask which entry to correct.
 - **No blind confirm.** `time_entries.confirm_day` books desktop-tracked blocks only when every one is named with the `reviewedTrackedMinutes` the user actually saw. A block not named, or whose minutes changed since review, stays tracked and comes back in `skipped`. Show the user each tracked block (from `time_entries.list`, `status: "tracked"`, `source: "desktop"`) before confirming.
 - **No silent timer replace.** `time_entries.timer.start` requires `expectedRunningEntryId` — the running timer's id from `time_entries.timer.get`, or `null` when none is running. Starting stops and books the running timer, so tell the user first. `time_entries.timer.stop` requires `expectedEntryId`. A **409** means the timer changed since you looked: read it again and ask.
-- Only **manually logged, confirmed** entries accept hours, date, or attribution changes. A stopped timer accepts only a budget line and billability. An entry with `lockedReason` set (invoiced, or finance holds its billable time) accepts only a description edit and cannot be deleted — say so rather than retrying.
+- Only **confirmed manual, calendar and stopped timer** entries accept hours, date, or attribution changes. A running timer must be stopped first; desktop-tracked time is confirmed through `confirm_day`. An entry with `lockedReason` set (invoiced, or finance holds its billable time) accepts only a description edit and cannot be deleted — say so rather than retrying.
 
 ## Canonical execution
 
