@@ -296,7 +296,16 @@ Starting lines (`starting-lines get|set`, workspace admins) are the Straight awa
 
 Changing lines is a write: moving a feeder (`emails.lines.feeder.move`), putting a new sender on a line (`emails.lines.feeder.add`), setting where a line ends up (`emails.lines.endsUp.set`), moving a feeder's recent mail (`emails.lines.feeder.applyRecent`, Archive or Trash lines only) and undoing a change (`emails.lines.undo`). Use the canonical CLI with explicit authorization. A move is never retroactive; offer the recent-mail move separately. Describe changes in line terms ("mail.axiom.co now rides the Alerts line"), not as categories or policies.
 
-## Provider deletion
+## Historical mailbox cleanup
+
+Use the provider operations to inspect old years and clean up explicit messages
+without hydration/import. Read [references/historical-cleanup.md](references/historical-cleanup.md)
+before browsing beyond the sync window or managing live provider folders/labels.
+These operations use provider IDs with an exact discovered `mailboxId`.
+Folder deletion has its own provider content-effect acknowledgement and preview;
+its semantics differ from message placement into Trash.
+
+## Message deletion
 
 Treat `delete` and `delete-thread` as normal, recoverable provider deletion. After approval, Synatra moves the message to Outlook Deleted Items or Gmail Trash first, then records the local tombstone so it disappears from Synatra's active mailbox views. Return an error instead of hiding the message locally when the provider move fails.
 
@@ -310,7 +319,7 @@ When the user asks to “draft a reply,” use `draft reply`, not `reply`; draft
 
 > **Use the `id` field from search/list/get responses for every endpoint that takes `<emailId>`. Do not pass `providerMessageId`, `gmailId`, or `internetMessageId` as URL ids.**
 
-If a provider-visible search result lacks `id`, hydrate it before any follow-up. Read [references/email-identifiers.md](references/email-identifiers.md) when choosing or recovering an identifier.
+If a provider-visible search result lacks `id`, hydrate it before a canonical-message follow-up. The explicit provider operations accept its provider identity without hydration. Read [references/email-identifiers.md](references/email-identifiers.md) when choosing or recovering an identifier.
 
 
 ## Assistant approval gate

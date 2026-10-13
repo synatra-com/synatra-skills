@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+32283cf4b087"
+    "version": "1.0.0+93bb04f3754d"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -171474,6 +171474,4400 @@
         ]
       }
     },
+    "/api/v1/synatra/emails/provider/folders/create": {
+      "post": {
+        "description": "Create a custom Exchange folder or Gmail USER label under an explicit optional parent. Stable idempotencyKey prevents duplicate effects.",
+        "operationId": "emails.provider.folders.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "idempotencyKey": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 225,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "parentFolderId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "idempotencyKey",
+                  "mailboxId",
+                  "name"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "maxLength": 128,
+                                "type": "string"
+                              },
+                              "folderId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "itemKey": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "providerMessageId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "confirmed",
+                                  "failed",
+                                  "pending",
+                                  "uncertain"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "itemKey",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 101,
+                          "type": "array"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "operationId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "projectionStatus": {
+                          "enum": [
+                            "complete",
+                            "not_needed",
+                            "pending"
+                          ],
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        },
+                        "retryUntil": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "enum": [
+                            "completed",
+                            "partially_failed",
+                            "pending",
+                            "uncertain"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "operationId",
+                        "projectionStatus",
+                        "provider",
+                        "retryUntil",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Create provider folder",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          },
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.folders.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.folders.create",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/folders/create",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.folders.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.folders.create",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.folders.create"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/folders/delete": {
+      "post": {
+        "description": "Delete a selected custom folder/label with a fresh previewReference and contentEffect acknowledgement under the existing delete grant. Exchange affects contents; Gmail preserves messages. No universal undo.",
+        "operationId": "emails.provider.folders.delete",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "contentEffect": {
+                    "enum": [
+                      "delete_folder_and_contents",
+                      "remove_label_preserve_messages"
+                    ],
+                    "type": "string"
+                  },
+                  "folderId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "idempotencyKey": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "previewReference": {
+                    "maxLength": 16384,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "contentEffect",
+                  "folderId",
+                  "idempotencyKey",
+                  "mailboxId",
+                  "previewReference"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "maxLength": 128,
+                                "type": "string"
+                              },
+                              "folderId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "itemKey": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "providerMessageId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "confirmed",
+                                  "failed",
+                                  "pending",
+                                  "uncertain"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "itemKey",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 101,
+                          "type": "array"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "operationId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "projectionStatus": {
+                          "enum": [
+                            "complete",
+                            "not_needed",
+                            "pending"
+                          ],
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        },
+                        "retryUntil": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "enum": [
+                            "completed",
+                            "partially_failed",
+                            "pending",
+                            "uncertain"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "operationId",
+                        "projectionStatus",
+                        "provider",
+                        "retryUntil",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Delete provider folder",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "delete",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          },
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.folders.delete"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "delete",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.folders.delete",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/folders/delete",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.folders.delete"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.folders.delete",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.delete",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.folders.delete"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/folders/delete-preview": {
+      "post": {
+        "description": "Inspect the exact affected folder structure and actual content/recovery semantics. Counts are observed, not locked. Returns a short-lived request-bound preview.",
+        "operationId": "emails.provider.folders.deletePreview",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "folderId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "folderId",
+                  "mailboxId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "countsAreSnapshot": {
+                          "const": false,
+                          "type": "boolean"
+                        },
+                        "expiresAt": {
+                          "type": "number"
+                        },
+                        "folder": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "childCount": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "deleteSemantics": {
+                              "enum": [
+                                "delete_folder_and_contents",
+                                "remove_label_preserve_messages"
+                              ],
+                              "type": "string"
+                            },
+                            "id": {
+                              "maxLength": 1024,
+                              "minLength": 1,
+                              "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            "managed": {
+                              "type": "boolean"
+                            },
+                            "messageCount": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "moveSemantics": {
+                              "enum": [
+                                "label_path_rename",
+                                "native_subtree"
+                              ],
+                              "type": "string"
+                            },
+                            "name": {
+                              "maxLength": 1024,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "parentId": {
+                              "maxLength": 1024,
+                              "minLength": 1,
+                              "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            "recovery": {
+                              "enum": [
+                                "label_not_recoverable_messages_preserved",
+                                "provider_retention_policy"
+                              ],
+                              "type": "string"
+                            },
+                            "system": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "childCount",
+                            "deleteSemantics",
+                            "id",
+                            "managed",
+                            "moveSemantics",
+                            "name",
+                            "recovery",
+                            "system"
+                          ],
+                          "type": "object"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "previewReference": {
+                          "maxLength": 16384,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        },
+                        "subtree": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "childCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "deleteSemantics": {
+                                "enum": [
+                                  "delete_folder_and_contents",
+                                  "remove_label_preserve_messages"
+                                ],
+                                "type": "string"
+                              },
+                              "id": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "managed": {
+                                "type": "boolean"
+                              },
+                              "messageCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "moveSemantics": {
+                                "enum": [
+                                  "label_path_rename",
+                                  "native_subtree"
+                                ],
+                                "type": "string"
+                              },
+                              "name": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "parentId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "recovery": {
+                                "enum": [
+                                  "label_not_recoverable_messages_preserved",
+                                  "provider_retention_policy"
+                                ],
+                                "type": "string"
+                              },
+                              "system": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "childCount",
+                              "deleteSemantics",
+                              "id",
+                              "managed",
+                              "moveSemantics",
+                              "name",
+                              "recovery",
+                              "system"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 500,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "countsAreSnapshot",
+                        "expiresAt",
+                        "folder",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "previewReference",
+                        "provider",
+                        "subtree"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Preview provider folder deletion",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "body_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.deletePreview",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.folders.deletePreview"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "body_read",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.folders.deletePreview",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/folders/delete-preview",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.folders.deletePreview"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.folders.deletePreview",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.deletePreview",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.folders.deletePreview"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/folders/list": {
+      "post": {
+        "description": "List a bounded page of live folders/labels under a parent; continue with the opaque cursor. Includes protected/managed flags and provider effect semantics.",
+        "operationId": "emails.provider.folders.list",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "cursor": {
+                    "maxLength": 16384,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "limit": {
+                    "maximum": 50,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "parentFolderId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mailboxId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "folders": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "childCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "deleteSemantics": {
+                                "enum": [
+                                  "delete_folder_and_contents",
+                                  "remove_label_preserve_messages"
+                                ],
+                                "type": "string"
+                              },
+                              "id": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "managed": {
+                                "type": "boolean"
+                              },
+                              "messageCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "moveSemantics": {
+                                "enum": [
+                                  "label_path_rename",
+                                  "native_subtree"
+                                ],
+                                "type": "string"
+                              },
+                              "name": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "parentId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "recovery": {
+                                "enum": [
+                                  "label_not_recoverable_messages_preserved",
+                                  "provider_retention_policy"
+                                ],
+                                "type": "string"
+                              },
+                              "system": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "childCount",
+                              "deleteSemantics",
+                              "id",
+                              "managed",
+                              "moveSemantics",
+                              "name",
+                              "recovery",
+                              "system"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 50,
+                          "type": "array"
+                        },
+                        "hasMore": {
+                          "type": "boolean"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "nextCursor": {
+                          "maxLength": 16384,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "folders",
+                        "hasMore",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "provider"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List live provider folders",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "body_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.folders.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "body_read",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.folders.list",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/folders/list",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.folders.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.folders.list",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.folders.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/folders/move": {
+      "post": {
+        "description": "Move an Exchange subtree; for Gmail rename the label path and only explicitly enumerated descendantFolderIds (at most 50). Message membership is preserved.",
+        "operationId": "emails.provider.folders.move",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "descendantFolderIds": {
+                    "items": {
+                      "maxLength": 1024,
+                      "minLength": 1,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "destinationParentId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "expectedName": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "folderId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "idempotencyKey": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "expectedName",
+                  "folderId",
+                  "idempotencyKey",
+                  "mailboxId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "maxLength": 128,
+                                "type": "string"
+                              },
+                              "folderId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "itemKey": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "providerMessageId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "confirmed",
+                                  "failed",
+                                  "pending",
+                                  "uncertain"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "itemKey",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 101,
+                          "type": "array"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "operationId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "projectionStatus": {
+                          "enum": [
+                            "complete",
+                            "not_needed",
+                            "pending"
+                          ],
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        },
+                        "retryUntil": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "enum": [
+                            "completed",
+                            "partially_failed",
+                            "pending",
+                            "uncertain"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "operationId",
+                        "projectionStatus",
+                        "provider",
+                        "retryUntil",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Move provider folder",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          },
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.move",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.folders.move"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.folders.move",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/folders/move",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.folders.move"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.folders.move",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.move",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.folders.move"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/folders/rename": {
+      "post": {
+        "description": "Rename an explicit custom folder/label after checking expectedName. System, managed and rule-referenced containers are refused.",
+        "operationId": "emails.provider.folders.rename",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expectedName": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "folderId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "idempotencyKey": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 225,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "expectedName",
+                  "folderId",
+                  "idempotencyKey",
+                  "mailboxId",
+                  "name"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "maxLength": 128,
+                                "type": "string"
+                              },
+                              "folderId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "itemKey": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "providerMessageId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "confirmed",
+                                  "failed",
+                                  "pending",
+                                  "uncertain"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "itemKey",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 101,
+                          "type": "array"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "operationId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "projectionStatus": {
+                          "enum": [
+                            "complete",
+                            "not_needed",
+                            "pending"
+                          ],
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        },
+                        "retryUntil": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "enum": [
+                            "completed",
+                            "partially_failed",
+                            "pending",
+                            "uncertain"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "operationId",
+                        "projectionStatus",
+                        "provider",
+                        "retryUntil",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Rename provider folder",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          },
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.rename",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.folders.rename"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.folders.rename",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/folders/rename",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.folders.rename"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.folders.rename",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.folders.rename",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.folders.rename"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/get": {
+      "post": {
+        "description": "Read one provider message transiently under the connection's current content depth. No import, attachment fetch or read-state change.",
+        "operationId": "emails.provider.get",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "providerMessageId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mailboxId",
+                  "providerMessageId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "message": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "body": {
+                              "maxLength": 262144,
+                              "type": "string"
+                            },
+                            "bodyType": {
+                              "enum": [
+                                "html",
+                                "text"
+                              ],
+                              "type": "string"
+                            },
+                            "contentAccess": {
+                              "enum": [
+                                "full",
+                                "metadata_only"
+                              ],
+                              "type": "string"
+                            },
+                            "contentTruncated": {
+                              "type": "boolean"
+                            },
+                            "folderIds": {
+                              "items": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "maxItems": 1000,
+                              "type": "array"
+                            },
+                            "from": {
+                              "maxLength": 16384,
+                              "type": "string"
+                            },
+                            "hasAttachments": {
+                              "type": "boolean"
+                            },
+                            "isRead": {
+                              "type": "boolean"
+                            },
+                            "metadataTruncated": {
+                              "type": "boolean"
+                            },
+                            "providerMessageId": {
+                              "maxLength": 1024,
+                              "minLength": 1,
+                              "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            "receivedAt": {
+                              "maxLength": 64,
+                              "type": "string"
+                            },
+                            "subject": {
+                              "maxLength": 16384,
+                              "type": "string"
+                            },
+                            "to": {
+                              "items": {
+                                "maxLength": 16384,
+                                "type": "string"
+                              },
+                              "maxItems": 1000,
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "contentAccess",
+                            "folderIds",
+                            "from",
+                            "hasAttachments",
+                            "isRead",
+                            "providerMessageId",
+                            "receivedAt",
+                            "subject",
+                            "to"
+                          ],
+                          "type": "object"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "mailboxAddress",
+                        "mailboxId",
+                        "message",
+                        "provider"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Inspect provider email",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "body_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "body_read",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.get",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/get",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.get",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/list": {
+      "post": {
+        "description": "Enumerate one connected mailbox by UTC date range using opaque native pagination. Metadata only; no import or read-state change. Enumerate a complete slice before mutating it.",
+        "operationId": "emails.provider.list",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "after": {
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                    "type": "string"
+                  },
+                  "before": {
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                    "type": "string"
+                  },
+                  "cursor": {
+                    "maxLength": 16384,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "folderId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "from": {
+                    "format": "email",
+                    "maxLength": 320,
+                    "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "type": "string"
+                  },
+                  "hasAttachments": {
+                    "type": "boolean"
+                  },
+                  "includeSpamTrash": {
+                    "type": "boolean"
+                  },
+                  "limit": {
+                    "maximum": 50,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "after",
+                  "before",
+                  "mailboxId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "hasMore": {
+                          "type": "boolean"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "messages": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "body": {
+                                "maxLength": 262144,
+                                "type": "string"
+                              },
+                              "bodyType": {
+                                "enum": [
+                                  "html",
+                                  "text"
+                                ],
+                                "type": "string"
+                              },
+                              "contentAccess": {
+                                "enum": [
+                                  "full",
+                                  "metadata_only"
+                                ],
+                                "type": "string"
+                              },
+                              "contentTruncated": {
+                                "type": "boolean"
+                              },
+                              "folderIds": {
+                                "items": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                  "type": "string"
+                                },
+                                "maxItems": 1000,
+                                "type": "array"
+                              },
+                              "from": {
+                                "maxLength": 16384,
+                                "type": "string"
+                              },
+                              "hasAttachments": {
+                                "type": "boolean"
+                              },
+                              "isRead": {
+                                "type": "boolean"
+                              },
+                              "metadataTruncated": {
+                                "type": "boolean"
+                              },
+                              "providerMessageId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "receivedAt": {
+                                "maxLength": 64,
+                                "type": "string"
+                              },
+                              "subject": {
+                                "maxLength": 16384,
+                                "type": "string"
+                              },
+                              "to": {
+                                "items": {
+                                  "maxLength": 16384,
+                                  "type": "string"
+                                },
+                                "maxItems": 1000,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "contentAccess",
+                              "folderIds",
+                              "from",
+                              "hasAttachments",
+                              "isRead",
+                              "providerMessageId",
+                              "receivedAt",
+                              "subject",
+                              "to"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 50,
+                          "type": "array"
+                        },
+                        "nextCursor": {
+                          "maxLength": 16384,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        },
+                        "snapshotConsistent": {
+                          "const": false,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "hasMore",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "messages",
+                        "provider",
+                        "snapshotConsistent"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Browse historical provider mail",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "body_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "body_read",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.list",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/list",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.list",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/move": {
+      "post": {
+        "description": "Move up to 100 explicit provider message IDs into a custom folder/label. Gmail requires sourceFolderId and preserves unrelated labels. No historical import.",
+        "operationId": "emails.provider.move",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "destinationFolderId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "idempotencyKey": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "providerMessageIds": {
+                    "items": {
+                      "maxLength": 1024,
+                      "minLength": 1,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "sourceFolderId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "destinationFolderId",
+                  "idempotencyKey",
+                  "mailboxId",
+                  "providerMessageIds"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "maxLength": 128,
+                                "type": "string"
+                              },
+                              "folderId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "itemKey": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "providerMessageId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "confirmed",
+                                  "failed",
+                                  "pending",
+                                  "uncertain"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "itemKey",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 101,
+                          "type": "array"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "operationId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "projectionStatus": {
+                          "enum": [
+                            "complete",
+                            "not_needed",
+                            "pending"
+                          ],
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        },
+                        "retryUntil": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "enum": [
+                            "completed",
+                            "partially_failed",
+                            "pending",
+                            "uncertain"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "operationId",
+                        "projectionStatus",
+                        "provider",
+                        "retryUntil",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Move provider messages",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          },
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.move",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.move"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.move",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/move",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.move"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.move",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.move",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.move"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/operations/{operationId}": {
+      "get": {
+        "description": "Read a receipt under the initiating actor's live mailbox authority. Reports confirmed, failed, pending and uncertain outcomes plus projection completeness.",
+        "operationId": "emails.provider.operations.get",
+        "parameters": [
+          {
+            "description": "Canonical Synatra operationId identifier.",
+            "in": "path",
+            "name": "operationId",
+            "required": true,
+            "schema": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "maxLength": 128,
+                                "type": "string"
+                              },
+                              "folderId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "itemKey": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "providerMessageId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "confirmed",
+                                  "failed",
+                                  "pending",
+                                  "uncertain"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "itemKey",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 101,
+                          "type": "array"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "operationId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "projectionStatus": {
+                          "enum": [
+                            "complete",
+                            "not_needed",
+                            "pending"
+                          ],
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        },
+                        "retryUntil": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "enum": [
+                            "completed",
+                            "partially_failed",
+                            "pending",
+                            "uncertain"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "operationId",
+                        "projectionStatus",
+                        "provider",
+                        "retryUntil",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Read provider operation status",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.operations.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.operations.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.operations.get",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {
+              "operationId": "operationId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/operations/:operationId",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.operations.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.operations.get",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.operations.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.operations.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/emails/provider/place": {
+      "post": {
+        "description": "Archive or trash up to 100 explicit provider message IDs without importing them. Reuse idempotencyKey for status/recovery; uncertain writes are verified, never blindly repeated.",
+        "operationId": "emails.provider.place",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "idempotencyKey": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "mailboxId": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "placement": {
+                    "enum": [
+                      "archive",
+                      "trash"
+                    ],
+                    "type": "string"
+                  },
+                  "providerMessageIds": {
+                    "items": {
+                      "maxLength": 1024,
+                      "minLength": 1,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "idempotencyKey",
+                  "mailboxId",
+                  "placement",
+                  "providerMessageIds"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "maxLength": 128,
+                                "type": "string"
+                              },
+                              "folderId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "itemKey": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "providerMessageId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "confirmed",
+                                  "failed",
+                                  "pending",
+                                  "uncertain"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "itemKey",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 101,
+                          "type": "array"
+                        },
+                        "mailboxAddress": {
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "type": "string"
+                        },
+                        "mailboxId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "operationId": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "projectionStatus": {
+                          "enum": [
+                            "complete",
+                            "not_needed",
+                            "pending"
+                          ],
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "exchange",
+                            "gmail"
+                          ],
+                          "type": "string"
+                        },
+                        "retryUntil": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "enum": [
+                            "completed",
+                            "partially_failed",
+                            "pending",
+                            "uncertain"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "mailboxAddress",
+                        "mailboxId",
+                        "operationId",
+                        "projectionStatus",
+                        "provider",
+                        "retryUntil",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Archive or trash provider messages",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          },
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.provider.place",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.provider.place"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "emails.provider.place",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/emails/provider/place",
+            "statusFidelity": "exact",
+            "wireContract": "emails.provider.place"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.provider.place",
+            "requirement": {
+              "allOf": [
+                "synatra:email:read",
+                "synatra:email:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.provider.place",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.provider.place"
+        ]
+      }
+    },
     "/api/v1/synatra/emails/routing-inspection": {
       "post": {
         "description": "Explain how email routing classified and placed one or more messages, including the matched policy and evidence.",
@@ -315094,24 +319488,24 @@
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 52,
     "canonicalQueryContracts": 151,
-    "canonicalRequestTuples": 625,
+    "canonicalRequestTuples": 636,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 41,
-    "exactRequestBodyContracts": 625,
-    "exactRequiredRequestBodyContracts": 301,
-    "exactSuccessStatusContracts": 626,
-    "fieldLevelRequestDtos": 342,
-    "fieldLevelResponseDtos": 573,
-    "liveHttpOperations": 625,
-    "logicalOperations": 627,
-    "noRequestBodyContracts": 272,
+    "exactRequestBodyContracts": 636,
+    "exactRequiredRequestBodyContracts": 311,
+    "exactSuccessStatusContracts": 637,
+    "fieldLevelRequestDtos": 352,
+    "fieldLevelResponseDtos": 584,
+    "liveHttpOperations": 636,
+    "logicalOperations": 638,
+    "noRequestBodyContracts": 273,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 625,
-    "runtimeBoundPhysicalRoutes": 412,
+    "runtimeBoundOperations": 636,
+    "runtimeBoundPhysicalRoutes": 423,
     "schemaFidelity": "mixed",
-    "structuralContracts": 627,
+    "structuralContracts": 638,
     "unknownRequestBodyRequirednessContracts": 13
   },
   "x-synatra-contract-profile-definitions": {
@@ -315232,9 +319626,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 625,
-  "x-synatra-http-endpoint-count": 559,
-  "x-synatra-logical-operation-count": 627,
+  "x-synatra-documented-live-http-operation-count": 636,
+  "x-synatra-http-endpoint-count": 570,
+  "x-synatra-logical-operation-count": 638,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-32283cf4b087b5da"
+  "x-synatra-registry-version": "synatra-capabilities-v1-93bb04f3754d343e"
 }

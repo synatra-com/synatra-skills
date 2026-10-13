@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-32283cf4b087b5da`
-- Logical operations: 627
-- HTTP paths: 410
-- HTTP method/path endpoints: 559
+- Registry version: `synatra-capabilities-v1-93bb04f3754d343e`
+- Logical operations: 638
+- HTTP paths: 421
+- HTTP method/path endpoints: 570
 - Permission definitions: 220
-- Owned operations: 627
+- Owned operations: 638
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 625
-- Live CLI operations: 624
+- Live HTTP operations: 636
+- Live CLI operations: 635
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 627/627
-- Runtime-bound operations: 625/625 live HTTP operations
-- Runtime-bound physical routes: 412
-- Canonical request tuples: 625/625 live HTTP operations
+- Structural request/response/status contracts: 638/638
+- Runtime-bound operations: 636/636 live HTTP operations
+- Runtime-bound physical routes: 423
+- Canonical request tuples: 636/636 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 342/627
-- Field-level response DTOs: 573/627
+- Field-level request DTOs: 352/638
+- Field-level response DTOs: 584/638
 - Canonical no-content response variants: 52
-- Canonical query contracts: 151/627
-- Canonical header contracts: 6/627
-- run_id auto-supply contracts: 6/627
-- Exact request-body mode contracts: 625/627
-- Conservative request-body mode contracts: 2/627
-- No request body: 272/627
-- Exact required request body: 301/627
-- Exact optional request body: 41/627
-- Unknown body requiredness: 13/627
-- Exact success-status contracts: 626/627
-- Conservative multi-status contracts: 1/627
+- Canonical query contracts: 151/638
+- Canonical header contracts: 6/638
+- run_id auto-supply contracts: 6/638
+- Exact request-body mode contracts: 636/638
+- Conservative request-body mode contracts: 2/638
+- No request body: 273/638
+- Exact required request body: 311/638
+- Exact optional request body: 41/638
+- Unknown body requiredness: 13/638
+- Exact success-status contracts: 637/638
+- Conservative multi-status contracts: 1/638
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -59,7 +59,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-deals | 9 | 9 |
 | synatra-digest | 4 | 4 |
 | synatra-directory | 1 | 1 |
-| synatra-email | 74 | 74 |
+| synatra-email | 85 | 85 |
 | synatra-entity-comments | 4 | 4 |
 | synatra-forms | 9 | 9 |
 | synatra-laforge | 8 | 8 |
@@ -437,6 +437,17 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `emails.markRead` | write | POST | `/api/v1/synatra/emails/:emailId/read` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.place` | write | POST | `/api/v1/synatra/emails/:emailId/:placement` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.promoteContact` | write | POST | `/api/v1/synatra/emails/:emailId/promote-contact` | `synatra:contacts:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.folders.create` | write | POST | `/api/v1/synatra/emails/provider/folders/create` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.folders.delete` | delete | POST | `/api/v1/synatra/emails/provider/folders/delete` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.folders.deletePreview` | read | POST | `/api/v1/synatra/emails/provider/folders/delete-preview` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.folders.list` | read | POST | `/api/v1/synatra/emails/provider/folders/list` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.folders.move` | write | POST | `/api/v1/synatra/emails/provider/folders/move` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.folders.rename` | write | POST | `/api/v1/synatra/emails/provider/folders/rename` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.get` | read | POST | `/api/v1/synatra/emails/provider/get` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.list` | read | POST | `/api/v1/synatra/emails/provider/list` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.move` | write | POST | `/api/v1/synatra/emails/provider/move` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.operations.get` | read | GET | `/api/v1/synatra/emails/provider/operations/:operationId` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.provider.place` | write | POST | `/api/v1/synatra/emails/provider/place` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.reply` | write | POST | `/api/v1/synatra/emails/:emailId/reply` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.routingInspection.get` | read | POST | `/api/v1/synatra/emails/routing-inspection` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.routingPolicies.create` | write | POST | `/api/v1/synatra/email-routing/policies` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
