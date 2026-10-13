@@ -266,9 +266,17 @@ document operations refuse a site that is not `"v2"` (403
    pages needs cms:write; seeding components and design changes also need
    cms:themes:write.
 2. **Check the site.** Read it with `cms.sites.get` and confirm `builder` is `"v2"`.
-3. **Seed standard components** once per site with
-   `cms.documents.seedStandardComponents` (`{"siteId": "…", "operationId": "seed-<site>"}`).
-   A repeat is a no-op; it reports `created` and `existing` keys.
+3. **Start from the starter kit.** A site made with `cms.v2.sites.create`
+   already has the standard components, a design document (breakpoints and
+   utility classes such as `container`, `section`, `grid-3`, `button`,
+   `card`), a layout (header navigation and footer) and draft Home, About,
+   Contact and Privacy pages built from the components. List them with
+   `cms.documents.list` and `cms.pages.list` and edit them rather than
+   creating duplicates. Colours and fonts come from the attached brand kit
+   (or neutral defaults); change them by attaching a kit, not by editing
+   components. For an older V2 site without components, seed them with
+   `cms.documents.seedStandardComponents` (`{"siteId": "…", "operationId": "seed-<site>"}`);
+   a repeat is a no-op and reports `created` and `existing` keys.
 4. **Create a page** with `cms.pages.createV2` (`title`, optional `slug`,
    `routeAreaId`, `parentPageId`, `layoutId`). It returns `pageId`, the page's
    `documentId` and `editRevision: 1`. Change title, slug, route area or SEO
@@ -318,7 +326,17 @@ document operations refuse a site that is not `"v2"` (403
 
 Structure, classes, styles, layouts and component bodies are design, changed by
 replacing a whole body with `cms.documents.saveDesign` (cms:themes:write). Do
-not use it for copy edits.
+not use it for copy edits. Maps and videos go in an `Embed` node
+(`provider` `googleMaps`, `youtube` or `vimeo`, a `url` of that provider, and a
+`title`); raw HTML embeds are not supported.
+
+Analytics and site code for V2 sites: set `brandSettings.googleAnalyticsId` /
+`googleTagManagerId` with `cms.sites.update` and the snippets are generated;
+do not paste Google snippets as custom code. Other code goes in
+`customHeadCode` / `customBodyEndCode` on `cms.sites.update` (needs
+cms:themes:write; `""` clears). A `<script src>` must be an absolute
+`https://` URL and every element, tag and comment must be closed, or the update is refused
+with `CMS_CUSTOM_CODE_INVALID`.
 
 Preview and publish for V2 sites are not available yet, and a checkpoint is
 not a release. Do not call `cms.sites.publish` for a V2 site; tell the user

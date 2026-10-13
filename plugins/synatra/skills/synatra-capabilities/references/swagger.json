@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+30fc5afa657a"
+    "version": "1.0.0+32283cf4b087"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -59166,6 +59166,14 @@
                       }
                     },
                     "type": "object"
+                  },
+                  "customBodyEndCode": {
+                    "maxLength": 65536,
+                    "type": "string"
+                  },
+                  "customHeadCode": {
+                    "maxLength": 65536,
+                    "type": "string"
                   },
                   "defaultTemplateKey": {
                     "maxLength": 16384,
@@ -315228,5 +315236,5 @@
   "x-synatra-http-endpoint-count": 559,
   "x-synatra-logical-operation-count": 627,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-30fc5afa657ad83f"
+  "x-synatra-registry-version": "synatra-capabilities-v1-32283cf4b087b5da"
 }
