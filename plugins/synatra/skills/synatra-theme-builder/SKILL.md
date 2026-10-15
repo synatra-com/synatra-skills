@@ -26,6 +26,7 @@ Build a brand-faithful Synatra marketing site by mirroring an existing live site
 ## When NOT to use
 
 - For one-off content edits to an existing live site — use the `synatra-cms` skill or the workspace UI directly.
+- For a **V2 site** (`builder: "v2"` on `cms.sites.get`). This skill builds classic sites: theme package, blocks, sections, seed manifest and `cms.sites.publish`. A V2 site has none of those; it is built from documents and published as a release through `cms.v2.releases.request`. Follow "Website builder V2 documents" in the `synatra-cms` skill instead.
 - For deep platform changes to the CMS API, renderer runtime, or publisher service — those are repo-level engineering changes, not theme builds.
 - For production publishes. **This skill never deploys to production.** Preview channel only. Production rollout is a separate operator action that the user explicitly authorises.
 

@@ -102,11 +102,15 @@ skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm y
 
 ## Endpoint Order
 
-Typical site creation flow: create or choose a theme; create the site; create
-route areas and pages; add blocks or apply a template; upload media assets;
-publish preview; validate it; then separately approve production publish. For
-full bootstrap content, prefer `cms.sites.applyContent` with a manifest over
-many individual writes.
+Typical **classic** site creation flow: create or choose a theme; create the
+site; create route areas and pages; add blocks or apply a template; upload
+media assets; publish preview; validate it; then separately approve production
+publish. For full bootstrap content, prefer `cms.sites.applyContent` with a
+manifest over many individual writes.
+
+A **V2** site (`builder: "v2"`) has no theme, blocks, sections or manifest and
+does not use `cms.sites.publish`. Its flow is documents and a release: see
+"Website builder V2 documents" below.
 
 For a full edit round trip, prefer `site-pull` over ad hoc reads. It writes:
 
@@ -280,9 +284,10 @@ document operations refuse a site that is not `"v2"` (403
 4. **Create a page** with `cms.pages.createV2` (`title`, optional `slug`,
    `routeAreaId`, `parentPageId`, `layoutId`). It returns `pageId`, the page's
    `documentId` and `editRevision: 1`. Change title, slug, route area or SEO
-   later with `cms.pages.update`, but never its `status`: publishing V2 sites
-   is not available yet and the API refuses it (403 `CMS_SITE_BUILDER_V2`).
-   Delete with `cms.pages.deleteV2`.
+   later with `cms.pages.update`, but not its `status`: a V2 page has no
+   per-page publish state, so a status change is refused (403
+   `CMS_SITE_BUILDER_V2`). Every page of the site goes out together in a
+   release (step 8). Delete with `cms.pages.deleteV2`.
 5. **Read the component definitions** from `cms.documents.list` with
    `kind: "component"`. Each item carries `definition.props` (`key`, `type`,
    `contentEditable`, `required`); only `contentEditable` props can be set by
@@ -323,6 +328,32 @@ document operations refuse a site that is not `"v2"` (403
 7. **Checkpoint** a good state with `cms.documents.createCheckpoint`
    (`operationId`, optional `name`). List checkpoints with
    `cms.documents.listRevisions` and read one with `cms.documents.getRevision`.
+8. **Render, then release.** A V2 site does not use `cms.sites.publish` or a
+   page `status`; it publishes a **release** that pins every document at one
+   revision.
+   - Check a page first with `cms.v2.pages.render` (`siteId`, `pageId`,
+     optional `revision`: `draft`, the default, or a checkpoint number). It
+     returns the page `html`, the site `css`, render `warnings` and the asset
+     and form ids the page uses, without publishing anything.
+   - Request the release with `cms.v2.releases.request`
+     (`{"siteId": "…", "channel": "preview", "operationId": "release-<site>-<n>"}`,
+     cms:publish). It checkpoints every website document, pins them in a
+     manifest, queues the build and returns `releaseId`, the pointer
+     `generation`, the manifest hash and the document count. A retry with
+     the same `operationId` replays (`replayed: true`); the same id on the
+     other channel is refused, so use a fresh id per release.
+   - Poll `cms.v2.releases.get` (`siteId`, `releaseId`) every few seconds.
+     `status` moves `queued` → `building` → `uploaded` → `published`, or
+     `failed` with `error` and `errorCode`. A published release carries
+     `completedAt` and the `targetUrl` it serves on. A release not yet
+     `published` after 20 minutes is failed by the reaper; request a new one.
+   - `cms.v2.releases.list` shows the newest 20 releases per channel, and
+     `cms.v2.pointer.get` shows which release each channel serves
+     (`confirmedReleaseId`) against the newest requested one
+     (`desiredReleaseId`). They differ only while a build is in flight.
+   - Use `channel: "preview"` unless the user explicitly asks for
+     `production`. The rendered HTML links its runtime script and `site.css`
+     with `?r=<releaseId>`, so a visitor's cache never mixes two releases.
 
 Structure, classes, styles, layouts and component bodies are design, changed by
 replacing a whole body with `cms.documents.saveDesign` (cms:themes:write). Do

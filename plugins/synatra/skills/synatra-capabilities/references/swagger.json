@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+311dda723303"
+    "version": "1.0.0+769242039a93"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -342,6 +342,11 @@
                                   },
                                   "readOnly": {
                                     "type": "boolean"
+                                  },
+                                  "reportChannelId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
                                   },
                                   "reviewedAt": {
                                     "type": "number"
@@ -550,6 +555,9 @@
                               },
                               "pauseSettling": {
                                 "type": "boolean"
+                              },
+                              "reportChannelName": {
+                                "type": "string"
                               },
                               "runId": {
                                 "type": "string"
@@ -908,6 +916,11 @@
                       "readOnly": {
                         "type": "boolean"
                       },
+                      "reportChannelId": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      },
                       "scope": {
                         "additionalProperties": false,
                         "properties": {
@@ -1154,6 +1167,11 @@
                             "readOnly": {
                               "type": "boolean"
                             },
+                            "reportChannelId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "reviewedAt": {
                               "type": "number"
                             },
@@ -1361,6 +1379,9 @@
                         },
                         "pauseSettling": {
                           "type": "boolean"
+                        },
+                        "reportChannelName": {
+                          "type": "string"
                         },
                         "runId": {
                           "type": "string"
@@ -1686,6 +1707,11 @@
                             "readOnly": {
                               "type": "boolean"
                             },
+                            "reportChannelId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "reviewedAt": {
                               "type": "number"
                             },
@@ -1893,6 +1919,9 @@
                         },
                         "pauseSettling": {
                           "type": "boolean"
+                        },
+                        "reportChannelName": {
+                          "type": "string"
                         },
                         "runId": {
                           "type": "string"
@@ -2205,6 +2234,11 @@
                       "readOnly": {
                         "type": "boolean"
                       },
+                      "reportChannelId": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      },
                       "scope": {
                         "additionalProperties": false,
                         "properties": {
@@ -2451,6 +2485,11 @@
                             "readOnly": {
                               "type": "boolean"
                             },
+                            "reportChannelId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "reviewedAt": {
                               "type": "number"
                             },
@@ -2658,6 +2697,9 @@
                         },
                         "pauseSettling": {
                           "type": "boolean"
+                        },
+                        "reportChannelName": {
+                          "type": "string"
                         },
                         "runId": {
                           "type": "string"
@@ -4098,6 +4140,11 @@
                             "readOnly": {
                               "type": "boolean"
                             },
+                            "reportChannelId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "reviewedAt": {
                               "type": "number"
                             },
@@ -4305,6 +4352,9 @@
                         },
                         "pauseSettling": {
                           "type": "boolean"
+                        },
+                        "reportChannelName": {
+                          "type": "string"
                         },
                         "runId": {
                           "type": "string"
@@ -4959,6 +5009,11 @@
                             "readOnly": {
                               "type": "boolean"
                             },
+                            "reportChannelId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "reviewedAt": {
                               "type": "number"
                             },
@@ -5166,6 +5221,9 @@
                         },
                         "pauseSettling": {
                           "type": "boolean"
+                        },
+                        "reportChannelName": {
+                          "type": "string"
                         },
                         "runId": {
                           "type": "string"
@@ -5517,6 +5575,11 @@
                             "readOnly": {
                               "type": "boolean"
                             },
+                            "reportChannelId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "reviewedAt": {
                               "type": "number"
                             },
@@ -5724,6 +5787,9 @@
                         },
                         "pauseSettling": {
                           "type": "boolean"
+                        },
+                        "reportChannelName": {
+                          "type": "string"
                         },
                         "runId": {
                           "type": "string"
@@ -7499,6 +7565,11 @@
                             "readOnly": {
                               "type": "boolean"
                             },
+                            "reportChannelId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "reviewedAt": {
                               "type": "number"
                             },
@@ -7706,6 +7777,9 @@
                         },
                         "pauseSettling": {
                           "type": "boolean"
+                        },
+                        "reportChannelName": {
+                          "type": "string"
                         },
                         "runId": {
                           "type": "string"
@@ -8020,6 +8094,11 @@
                       "readOnly": {
                         "type": "boolean"
                       },
+                      "reportChannelId": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      },
                       "scope": {
                         "additionalProperties": false,
                         "properties": {
@@ -8266,6 +8345,11 @@
                             "readOnly": {
                               "type": "boolean"
                             },
+                            "reportChannelId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "reviewedAt": {
                               "type": "number"
                             },
@@ -8473,6 +8557,9 @@
                         },
                         "pauseSettling": {
                           "type": "boolean"
+                        },
+                        "reportChannelName": {
+                          "type": "string"
                         },
                         "runId": {
                           "type": "string"
@@ -328115,5 +328202,5 @@
   "x-synatra-http-endpoint-count": 587,
   "x-synatra-logical-operation-count": 655,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-311dda72330355e9"
+  "x-synatra-registry-version": "synatra-capabilities-v1-769242039a93be30"
 }
