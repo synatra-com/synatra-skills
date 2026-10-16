@@ -330,7 +330,17 @@ document operations refuse a site that is not `"v2"` (403
    `cms.documents.listRevisions` and read one with `cms.documents.getRevision`.
 8. **Render, then release.** A V2 site does not use `cms.sites.publish` or a
    page `status`; it publishes a **release** that pins every document at one
-   revision.
+   revision. The CLI wraps the request and the wait in one command:
+
+   ```bash
+   "$SYNATRA_CLI" workflow cms-release --env "$SYNATRA_WORKSPACE" --site-id <siteId> --channel preview --confirm yes --json
+   ```
+
+   It returns the `releaseId`, the final `status` and the release record, or
+   `complete: false` with the last status when `--timeout-seconds` (default
+   1200) passes first. Pass `--operation-id` to replay a request whose
+   response was lost, and `--no-wait` to return after the request alone. The
+   calls it makes are:
    - Check a page first with `cms.v2.pages.render` (`siteId`, `pageId`,
      optional `revision`: `draft`, the default, or a checkpoint number). It
      returns the page `html`, the site `css`, render `warnings` and the asset

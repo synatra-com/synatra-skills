@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+769242039a93"
+    "version": "1.0.0+41cf8727b7c0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -299992,7 +299992,7 @@
         ]
       },
       "get": {
-        "description": "Read one task by id or task number (#43); tasks_list supplies ids. Returns its fields and attachments. Set include to subtasks, dependencies or both (comma-separated) to add the first 25 subtasks (oldest first) and up to 25 visible dependency links each way (blockedBy, blocking). Without workspace-wide task access, subtasks come back unavailable. With view or fields, also name subtasks and dependencyDetail in fields. For more, use tasks_subtasks_list or tasks_dependencies_list.",
+        "description": "Read one task by id or task number (#43); tasks_list supplies ids. Returns its fields and attachments; description is only a plain-text summary of the task details. Set include to any of subtasks, dependencies and body (comma-separated). subtasks and dependencies add the first 25 subtasks (oldest first) and up to 25 visible dependency links each way (blockedBy, blocking); without workspace-wide task access, subtasks come back unavailable. body adds the full task details as markdown, with screenshots and other uploaded images as ![alt](asset://<assetId>) and listed in body.images; get an image with tasks_body_images_download_url_get. With view or fields, also name subtasks, dependencyDetail or body in fields. For more, use tasks_subtasks_list or tasks_dependencies_list.",
         "operationId": "tasks.get",
         "parameters": [
           {
@@ -300040,7 +300040,7 @@
             "schema": {
               "maxLength": 64,
               "minLength": 1,
-              "pattern": "^\\s*(?:subtasks|dependencies)\\s*(?:,\\s*(?:subtasks|dependencies)\\s*)?$",
+              "pattern": "^\\s*(?:subtasks|dependencies|body)\\s*(?:,\\s*(?:subtasks|dependencies|body)\\s*){0,2}$",
               "type": "string"
             },
             "style": "form",
@@ -300181,6 +300181,85 @@
                           },
                           "maxItems": 8192,
                           "type": "array"
+                        },
+                        "body": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "images": {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "alt": {
+                                        "anyOf": [
+                                          {
+                                            "maxLength": 4096,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "assetId": {
+                                        "maxLength": 512,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "alt",
+                                      "assetId"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "maxItems": 50,
+                                  "type": "array"
+                                },
+                                "isEmpty": {
+                                  "type": "boolean"
+                                },
+                                "markdown": {
+                                  "description": "The task body as markdown. Uploaded images appear as ![alt](asset://<assetId>); fetch one with tasks_body_images_download_url_get.",
+                                  "maxLength": 100000,
+                                  "type": "string"
+                                },
+                                "sourceVersion": {
+                                  "description": "Body version read; 0 when the task has no rich body yet.",
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "truncated": {
+                                  "description": "True when markdown or images were cut to the response caps.",
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "images",
+                                "isEmpty",
+                                "markdown",
+                                "sourceVersion",
+                                "truncated"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "unavailable": {
+                                  "maxLength": 1024,
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "unavailable"
+                              ],
+                              "type": "object"
+                            }
+                          ]
                         },
                         "category": {
                           "type": "string"
@@ -301505,7 +301584,7 @@
                 "include": {
                   "maxLength": 64,
                   "minLength": 1,
-                  "pattern": "^\\s*(?:subtasks|dependencies)\\s*(?:,\\s*(?:subtasks|dependencies)\\s*)?$",
+                  "pattern": "^\\s*(?:subtasks|dependencies|body)\\s*(?:,\\s*(?:subtasks|dependencies|body)\\s*){0,2}$",
                   "type": "string"
                 },
                 "view": {
@@ -301554,7 +301633,7 @@
         ]
       },
       "patch": {
-        "description": "Update an existing task.",
+        "description": "Update an existing task. Setting description replaces the whole task details with that markdown. To edit details that hold screenshots or formatting, read tasks_get with include=body, edit body.markdown and send it back as description, keeping every ![alt](asset://<assetId>) image line. An update that would drop an image, or replace details holding @mentions, checklists, embedded files or comment threads (which markdown cannot keep), is refused with 409 and failureCode TASK_BODY_REWRITE_WOULD_LOSE_CONTENT; those details are edited in Synatra.",
         "operationId": "tasks.update",
         "parameters": [
           {
@@ -302205,6 +302284,310 @@
         },
         "x-synatra-wire-contracts": [
           "tasks.update"
+        ]
+      }
+    },
+    "/api/v1/synatra/tasks/{taskId}/body/images/{assetId}/download-url": {
+      "get": {
+        "description": "Get a short-lived download URL for an image in a task's details, such as a pasted screenshot. assetId comes from tasks_get with include=body (body.images, or asset://<assetId> in body.markdown); taskId is that task's id or number. Anyone who can read the task can read its images. Not for the separate task attachments; use attachments_task_download_url_get for those.",
+        "operationId": "tasks.body.images.download_url.get",
+        "parameters": [
+          {
+            "description": "Canonical Synatra taskId identifier.",
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                },
+                {
+                  "pattern": "^[^/]+$"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra assetId identifier.",
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                },
+                {
+                  "pattern": "^[^/]+$"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "assetId": {
+                          "type": "string"
+                        },
+                        "downloadUrl": {
+                          "format": "uri",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "assetId",
+                        "downloadUrl",
+                        "expiresAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Get task body image download URL",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.body.images.download_url.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.body.images.download_url.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "tasks.body.images.download_url.get",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "assetId": "assetId",
+              "taskId": "taskId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/tasks/:taskId/body/images/:assetId/download-url",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.body.images.download_url.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.body.images.download_url.get",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.body.images.download_url.get",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {},
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.body.images.download_url.get"
         ]
       }
     },
@@ -328059,25 +328442,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 52,
-    "canonicalQueryContracts": 156,
-    "canonicalRequestTuples": 653,
+    "canonicalQueryContracts": 157,
+    "canonicalRequestTuples": 654,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 41,
-    "exactRequestBodyContracts": 653,
+    "exactRequestBodyContracts": 654,
     "exactRequiredRequestBodyContracts": 321,
-    "exactSuccessStatusContracts": 654,
+    "exactSuccessStatusContracts": 655,
     "fieldLevelRequestDtos": 362,
-    "fieldLevelResponseDtos": 601,
-    "liveHttpOperations": 653,
-    "logicalOperations": 655,
-    "noRequestBodyContracts": 280,
+    "fieldLevelResponseDtos": 602,
+    "liveHttpOperations": 654,
+    "logicalOperations": 656,
+    "noRequestBodyContracts": 281,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 653,
+    "runtimeBoundOperations": 654,
     "runtimeBoundPhysicalRoutes": 428,
     "schemaFidelity": "mixed",
-    "structuralContracts": 655,
+    "structuralContracts": 656,
     "unknownRequestBodyRequirednessContracts": 13
   },
   "x-synatra-contract-profile-definitions": {
@@ -328198,9 +328581,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 653,
-  "x-synatra-http-endpoint-count": 587,
-  "x-synatra-logical-operation-count": 655,
+  "x-synatra-documented-live-http-operation-count": 654,
+  "x-synatra-http-endpoint-count": 588,
+  "x-synatra-logical-operation-count": 656,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-769242039a93be30"
+  "x-synatra-registry-version": "synatra-capabilities-v1-41cf8727b7c0a694"
 }

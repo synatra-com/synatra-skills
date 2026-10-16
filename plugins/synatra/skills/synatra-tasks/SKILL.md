@@ -47,6 +47,10 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 
 Use `taskType: "milestone"` only when the user intends a milestone. Let `synatra-projects` own project phases and a phase's closing-milestone relationship. Do not treat a phase, task lifecycle stage, and sprint as interchangeable.
 
+Task details are a rich body. `description` is only its plain-text summary: screenshots, links and formatting are not in it, and an image-only body reads as `null`. To read or report what a task says, call `tasks.get` with `include: "body"` and use `body.markdown`. Uploaded images appear there as `![alt](asset://<assetId>)` and in `body.images`. Get one with `tasks.body.images.download_url.get` (`taskId` plus `assetId`), then download and view it before you describe it. Never report that a task has no screenshot or attachment from `description` or `attachments` alone. `attachments` lists only the separate Attachments panel.
+
+Setting `description` in `tasks.update` replaces the whole body. To edit details, read `body.markdown`, change it, and send the full markdown back as `description`, keeping every `![alt](asset://<assetId>)` line that should stay. Never write back a `description` you read from the plain-text field. The server refuses any update that would drop an image, or that would replace details holding @mentions, checklists, embedded files or comment threads, with `409` and `failureCode: TASK_BODY_REWRITE_WOULD_LOSE_CONTENT`. When that happens, do not retry with less content. Tell the user which parts would be lost and that those details must be edited in Synatra.
+
 For task comments, hand the canonical task UUID to `synatra-entity-comments` in the same workspace. For projects or phases, use `synatra-projects`. For attachments, create or resolve the task first and then use `synatra-attachments`.
 
 When composing a task with project structure:
