@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+41cf8727b7c0"
+    "version": "1.0.0+aea7c5ada982"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -360,6 +360,9 @@
                                   "scope": {
                                     "additionalProperties": false,
                                     "properties": {
+                                      "allProjects": {
+                                        "type": "boolean"
+                                      },
                                       "mailboxIds": {
                                         "items": {
                                           "maxLength": 200,
@@ -924,6 +927,9 @@
                       "scope": {
                         "additionalProperties": false,
                         "properties": {
+                          "allProjects": {
+                            "type": "boolean"
+                          },
                           "mailboxIds": {
                             "items": {
                               "maxLength": 200,
@@ -1184,6 +1190,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allProjects": {
+                                  "type": "boolean"
+                                },
                                 "mailboxIds": {
                                   "items": {
                                     "maxLength": 200,
@@ -1724,6 +1733,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allProjects": {
+                                  "type": "boolean"
+                                },
                                 "mailboxIds": {
                                   "items": {
                                     "maxLength": 200,
@@ -2242,6 +2254,9 @@
                       "scope": {
                         "additionalProperties": false,
                         "properties": {
+                          "allProjects": {
+                            "type": "boolean"
+                          },
                           "mailboxIds": {
                             "items": {
                               "maxLength": 200,
@@ -2502,6 +2517,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allProjects": {
+                                  "type": "boolean"
+                                },
                                 "mailboxIds": {
                                   "items": {
                                     "maxLength": 200,
@@ -4157,6 +4175,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allProjects": {
+                                  "type": "boolean"
+                                },
                                 "mailboxIds": {
                                   "items": {
                                     "maxLength": 200,
@@ -5026,6 +5047,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allProjects": {
+                                  "type": "boolean"
+                                },
                                 "mailboxIds": {
                                   "items": {
                                     "maxLength": 200,
@@ -5592,6 +5616,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allProjects": {
+                                  "type": "boolean"
+                                },
                                 "mailboxIds": {
                                   "items": {
                                     "maxLength": 200,
@@ -7582,6 +7609,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allProjects": {
+                                  "type": "boolean"
+                                },
                                 "mailboxIds": {
                                   "items": {
                                     "maxLength": 200,
@@ -8102,6 +8132,9 @@
                       "scope": {
                         "additionalProperties": false,
                         "properties": {
+                          "allProjects": {
+                            "type": "boolean"
+                          },
                           "mailboxIds": {
                             "items": {
                               "maxLength": 200,
@@ -8362,6 +8395,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allProjects": {
+                                  "type": "boolean"
+                                },
                                 "mailboxIds": {
                                   "items": {
                                     "maxLength": 200,
@@ -319833,9 +319869,30 @@
                               "role": {
                                 "enum": [
                                   "supporting",
+                                  "synced",
                                   "video"
                                 ],
                                 "type": "string"
+                              },
+                              "sync": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "sourceId": {
+                                    "type": "string"
+                                  },
+                                  "sourceMs": {
+                                    "type": "number"
+                                  },
+                                  "trackMs": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "sourceId",
+                                  "sourceMs",
+                                  "trackMs"
+                                ],
+                                "type": "object"
                               }
                             },
                             "required": [
@@ -328585,5 +328642,5 @@
   "x-synatra-http-endpoint-count": 588,
   "x-synatra-logical-operation-count": 656,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-41cf8727b7c0a694"
+  "x-synatra-registry-version": "synatra-capabilities-v1-aea7c5ada982c6c8"
 }
