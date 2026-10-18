@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+aea7c5ada982"
+    "version": "1.0.0+765a795203a7"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -360,6 +360,9 @@
                                   "scope": {
                                     "additionalProperties": false,
                                     "properties": {
+                                      "allMailboxes": {
+                                        "type": "boolean"
+                                      },
                                       "allProjects": {
                                         "type": "boolean"
                                       },
@@ -383,8 +386,7 @@
                                       }
                                     },
                                     "required": [
-                                      "mailboxIds",
-                                      "projectIds"
+                                      "mailboxIds"
                                     ],
                                     "type": "object"
                                   },
@@ -564,6 +566,9 @@
                               },
                               "runId": {
                                 "type": "string"
+                              },
+                              "scopeReviewRequired": {
+                                "type": "boolean"
                               },
                               "tenantId": {
                                 "type": "string"
@@ -927,6 +932,9 @@
                       "scope": {
                         "additionalProperties": false,
                         "properties": {
+                          "allMailboxes": {
+                            "type": "boolean"
+                          },
                           "allProjects": {
                             "type": "boolean"
                           },
@@ -945,13 +953,12 @@
                               "minLength": 1,
                               "type": "string"
                             },
-                            "maxItems": 20,
+                            "maxItems": 0,
                             "type": "array"
                           }
                         },
                         "required": [
-                          "mailboxIds",
-                          "projectIds"
+                          "mailboxIds"
                         ],
                         "type": "object"
                       },
@@ -1190,6 +1197,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allMailboxes": {
+                                  "type": "boolean"
+                                },
                                 "allProjects": {
                                   "type": "boolean"
                                 },
@@ -1213,8 +1223,7 @@
                                 }
                               },
                               "required": [
-                                "mailboxIds",
-                                "projectIds"
+                                "mailboxIds"
                               ],
                               "type": "object"
                             },
@@ -1394,6 +1403,9 @@
                         },
                         "runId": {
                           "type": "string"
+                        },
+                        "scopeReviewRequired": {
+                          "type": "boolean"
                         },
                         "tenantId": {
                           "type": "string"
@@ -1733,6 +1745,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allMailboxes": {
+                                  "type": "boolean"
+                                },
                                 "allProjects": {
                                   "type": "boolean"
                                 },
@@ -1756,8 +1771,7 @@
                                 }
                               },
                               "required": [
-                                "mailboxIds",
-                                "projectIds"
+                                "mailboxIds"
                               ],
                               "type": "object"
                             },
@@ -1937,6 +1951,9 @@
                         },
                         "runId": {
                           "type": "string"
+                        },
+                        "scopeReviewRequired": {
+                          "type": "boolean"
                         },
                         "tenantId": {
                           "type": "string"
@@ -2254,6 +2271,9 @@
                       "scope": {
                         "additionalProperties": false,
                         "properties": {
+                          "allMailboxes": {
+                            "type": "boolean"
+                          },
                           "allProjects": {
                             "type": "boolean"
                           },
@@ -2272,13 +2292,12 @@
                               "minLength": 1,
                               "type": "string"
                             },
-                            "maxItems": 20,
+                            "maxItems": 0,
                             "type": "array"
                           }
                         },
                         "required": [
-                          "mailboxIds",
-                          "projectIds"
+                          "mailboxIds"
                         ],
                         "type": "object"
                       },
@@ -2517,6 +2536,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allMailboxes": {
+                                  "type": "boolean"
+                                },
                                 "allProjects": {
                                   "type": "boolean"
                                 },
@@ -2540,8 +2562,7 @@
                                 }
                               },
                               "required": [
-                                "mailboxIds",
-                                "projectIds"
+                                "mailboxIds"
                               ],
                               "type": "object"
                             },
@@ -2721,6 +2742,9 @@
                         },
                         "runId": {
                           "type": "string"
+                        },
+                        "scopeReviewRequired": {
+                          "type": "boolean"
                         },
                         "tenantId": {
                           "type": "string"
@@ -4175,6 +4199,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allMailboxes": {
+                                  "type": "boolean"
+                                },
                                 "allProjects": {
                                   "type": "boolean"
                                 },
@@ -4198,8 +4225,7 @@
                                 }
                               },
                               "required": [
-                                "mailboxIds",
-                                "projectIds"
+                                "mailboxIds"
                               ],
                               "type": "object"
                             },
@@ -4379,6 +4405,9 @@
                         },
                         "runId": {
                           "type": "string"
+                        },
+                        "scopeReviewRequired": {
+                          "type": "boolean"
                         },
                         "tenantId": {
                           "type": "string"
@@ -5047,6 +5076,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allMailboxes": {
+                                  "type": "boolean"
+                                },
                                 "allProjects": {
                                   "type": "boolean"
                                 },
@@ -5070,8 +5102,7 @@
                                 }
                               },
                               "required": [
-                                "mailboxIds",
-                                "projectIds"
+                                "mailboxIds"
                               ],
                               "type": "object"
                             },
@@ -5251,6 +5282,9 @@
                         },
                         "runId": {
                           "type": "string"
+                        },
+                        "scopeReviewRequired": {
+                          "type": "boolean"
                         },
                         "tenantId": {
                           "type": "string"
@@ -5616,6 +5650,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allMailboxes": {
+                                  "type": "boolean"
+                                },
                                 "allProjects": {
                                   "type": "boolean"
                                 },
@@ -5639,8 +5676,7 @@
                                 }
                               },
                               "required": [
-                                "mailboxIds",
-                                "projectIds"
+                                "mailboxIds"
                               ],
                               "type": "object"
                             },
@@ -5820,6 +5856,9 @@
                         },
                         "runId": {
                           "type": "string"
+                        },
+                        "scopeReviewRequired": {
+                          "type": "boolean"
                         },
                         "tenantId": {
                           "type": "string"
@@ -7609,6 +7648,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allMailboxes": {
+                                  "type": "boolean"
+                                },
                                 "allProjects": {
                                   "type": "boolean"
                                 },
@@ -7632,8 +7674,7 @@
                                 }
                               },
                               "required": [
-                                "mailboxIds",
-                                "projectIds"
+                                "mailboxIds"
                               ],
                               "type": "object"
                             },
@@ -7813,6 +7854,9 @@
                         },
                         "runId": {
                           "type": "string"
+                        },
+                        "scopeReviewRequired": {
+                          "type": "boolean"
                         },
                         "tenantId": {
                           "type": "string"
@@ -8132,6 +8176,9 @@
                       "scope": {
                         "additionalProperties": false,
                         "properties": {
+                          "allMailboxes": {
+                            "type": "boolean"
+                          },
                           "allProjects": {
                             "type": "boolean"
                           },
@@ -8150,13 +8197,12 @@
                               "minLength": 1,
                               "type": "string"
                             },
-                            "maxItems": 20,
+                            "maxItems": 0,
                             "type": "array"
                           }
                         },
                         "required": [
-                          "mailboxIds",
-                          "projectIds"
+                          "mailboxIds"
                         ],
                         "type": "object"
                       },
@@ -8395,6 +8441,9 @@
                             "scope": {
                               "additionalProperties": false,
                               "properties": {
+                                "allMailboxes": {
+                                  "type": "boolean"
+                                },
                                 "allProjects": {
                                   "type": "boolean"
                                 },
@@ -8418,8 +8467,7 @@
                                 }
                               },
                               "required": [
-                                "mailboxIds",
-                                "projectIds"
+                                "mailboxIds"
                               ],
                               "type": "object"
                             },
@@ -8599,6 +8647,9 @@
                         },
                         "runId": {
                           "type": "string"
+                        },
+                        "scopeReviewRequired": {
+                          "type": "boolean"
                         },
                         "tenantId": {
                           "type": "string"
@@ -328642,5 +328693,5 @@
   "x-synatra-http-endpoint-count": 588,
   "x-synatra-logical-operation-count": 656,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-aea7c5ada982c6c8"
+  "x-synatra-registry-version": "synatra-capabilities-v1-765a795203a7d21f"
 }
