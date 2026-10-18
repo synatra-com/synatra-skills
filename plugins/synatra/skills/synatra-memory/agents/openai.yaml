@@ -1,8 +1,8 @@
 interface:
   display_name: "Memory"
-  short_description: "Shared, repo-scoped agent memory."
+  short_description: "Personal agent briefs and shared repo memory."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-memory to read or save a durable lesson in shared agent memory, or to initialise the store."
+  default_prompt: "Use $synatra-memory to set up my notebook-backed personal agent brief, load startup context, or read and maintain shared repository lessons."
 
 policy:
   allow_implicit_invocation: true

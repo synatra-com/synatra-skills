@@ -1,24 +1,56 @@
 ---
 name: synatra-memory
-description: "Read, save, and set up shared agent memory in Synatra: durable, repo-scoped lessons (corrections, traps, decisions, preferences) every coding agent sees at session start. Use when the session-start context offers to initialise Synatra memory, when the user says 'remember this for next time' or 'save that lesson', when a memory in the index needs reading, fixing, or retiring, or when a new repo needs its own memory page. Use synatra-capture for assistant context captures and synatra-notebook for user-facing documents."
+description: "Set up or read notebook-backed SOUL, USER and current-programme briefs for personal agents, and read or maintain shared repo-scoped agent memory. Use for personal agent onboarding, startup context, durable lessons, corrections or memory setup. Use synatra-notebook for page edits and synatra-capture for product-assistant context captures."
 ---
 
 # Synatra Memory
 
 Shared agent memory is one curated store of short, durable lessons that every coding
-agent on every device reads at session start. The Synatra plugin's `SessionStart` hook
-runs `synatra memory index --hook`, which injects the index of the memories scoped to
-the repo the session is working in, plus the fleet-wide ones. It works like a
-per-folder `CLAUDE.md` that lives in Synatra instead of in the repo. That hook is
-Claude Code only: Codex and other agents run `"$SYNATRA_CLI" memory index` themselves
-before substantive work.
+agent on every device reads at session start. The plugin's `SessionStart` hook runs
+`synatra memory bootstrap --hook`: it loads an explicitly configured private personal
+brief, then the existing repo-scoped memory index plus fleet-wide lessons. Without a
+personal binding it retains the existing memory behaviour. Clients that execute this
+hook receive the context automatically; other clients run `"$SYNATRA_CLI" memory bootstrap`
+before substantive work. Verify the actual session output rather than assuming hook
+support from the client name. Do not reload an already-injected brief unless resuming
+after a change or needing fresh programme state.
 
 ## Setup
+
+`memory bootstrap` is the canonical startup entry point; `context bootstrap`
+remains a compatibility alias. The standalone `memory index` command is unchanged.
+For Codex automatic injection, review and trust the installed Synatra SessionStart
+hook in the CLI's `/hooks` browser, then start a fresh session. Installation alone
+does not trust a new or changed hook. The Codex hook passes the bounded output in
+full; verify the brief is present before the model calls any tools.
 
 Run the shared preflight in `../shared/synatra-preflight.md` (repository layout) or
 `../.shared/synatra-preflight.md` (installed plugin layout); it resolves and exports
 `SYNATRA_CLI`. The session-start context may give an absolute CLI path instead; either
 works.
+
+## Personal agent brief: SOUL, USER and current programmes
+
+Use [references/personal-agent-brief.md](references/personal-agent-brief.md) for the
+onboarding exercise, page templates, setup and fresh-session acceptance check.
+The pages are user-facing notebook documents in the person's private workspace,
+separate from the shared repository-memory store. Never put them in a fleet-wide
+memory page or copy them into a repository.
+
+Configure exact page IDs using the resolved CLI (these local configuration commands
+are not MCP operation keys):
+
+```bash
+"$SYNATRA_CLI" context configure --env "$SYNATRA_WORKSPACE" \
+  --soul <private-page-id> --user <private-page-id> --programmes <private-page-id> --confirm yes
+"$SYNATRA_CLI" memory bootstrap
+"$SYNATRA_CLI" context clear --confirm yes  # local binding/cache only; keeps notebook pages
+```
+
+The notebook skill owns creating/editing pages and verifying readback. The person
+must authorise those changes and the local binding. Configure verifies the current
+workspace grant, canonical item reads, explicit private placement and page budgets.
+No scheduled work or extra action authority follows from a personal brief.
 
 ## First run: initialising the store
 

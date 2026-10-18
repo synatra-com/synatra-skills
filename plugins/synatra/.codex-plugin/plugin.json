@@ -1,6 +1,6 @@
 {
   "name": "synatra",
-  "version": "0.3.43",
+  "version": "0.3.44",
   "capabilityRegistryVersion": "synatra-capabilities-v1-aea7c5ada982c6c8",
   "apiProtocolVersion": 1,
   "description": "Synatra operational skills for CRM, workspace directory, tasks, calendar, email, contacts, projects, forms, context workflows, workspace onboarding and usage audits, and shared agent memory.",
@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "Synatra",
     "shortDescription": "CRM and operations skills for Synatra.",
-    "longDescription": "Use Synatra skills to find workspace users and manage contacts, leads, projects, tasks, forms, content, email, Teams, calendar events, attachments, attention items, durable context, daily briefings, workspace setup and usage audits, and shared agent memory (run synatra memory index at the start of work).",
+    "longDescription": "Use Synatra skills to find workspace users and manage contacts, leads, projects, tasks, forms, content, email, Teams, calendar events, attachments, attention items, durable context, daily briefings, workspace setup and usage audits, and notebook-backed personal briefs and shared agent memory (loaded by synatra memory bootstrap at session start).",
     "developerName": "CirceAura",
     "category": "Productivity",
     "capabilities": [
@@ -44,5 +44,22 @@
     "composerIcon": "./assets/synatra-logo-tile.png",
     "logo": "./assets/synatra-logo-navy.png",
     "logoDark": "./assets/synatra-logo-light.png"
+  },
+  "hooks": {
+    "hooks": {
+      "SessionStart": [
+        {
+          "matcher": "*",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "[ ! -x \"${CLAUDE_PLUGIN_ROOT}/bin/synatra\" ] || \"${CLAUDE_PLUGIN_ROOT}/bin/synatra\" memory bootstrap --hook",
+              "timeout": 45,
+              "additionalContextLimit": 0
+            }
+          ]
+        }
+      ]
+    }
   }
 }
