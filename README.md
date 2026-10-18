@@ -96,6 +96,33 @@ The active skill discovers the granted workspace, verifies live capabilities,
 and then executes the canonical CLI operation. Writes still require explicit
 approval of the workspace and payload.
 
+## Personal agent brief and shared memory
+
+Ask your agent:
+
+> Use Synatra to set up my private SOUL, USER and current-programme pages so you
+> understand what I am pursuing and how I want help across conversations.
+
+The memory skill reuses existing notes, prepares a short brief for your review,
+verifies private placement and binds the three pages on this device. Shared
+repository lessons remain separate. Goals provide context, not extra authority.
+
+The plugin's SessionStart hook runs `synatra memory bootstrap --hook`, loading
+those configured pages followed by the repository-scoped memory index. Without a
+personal binding, shared memory keeps its existing behaviour. `context bootstrap`
+remains a compatibility alias; `memory index` remains available independently.
+
+**Codex:** open the CLI's `/hooks` browser and review/trust Synatra's SessionStart
+hook after installation or a hook definition change. Enabling a plugin alone does
+not trust its hooks. Then start a fresh conversation. The Codex hook passes its
+bounded output in full rather than a file preview. Claude uses its native startup
+hook; clients without hook execution follow the skill's bootstrap instruction.
+
+Ask a fresh agent what you are pursuing, how it should support you and where it
+would resume a programme. Verify page source versions and a current checkpoint.
+Check that context arrived before any model tool call when testing automatic
+injection. Each device needs its own binding; the notebook remains canonical.
+
 ## Update Or Remove
 
 Codex update:
