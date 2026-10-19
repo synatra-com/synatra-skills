@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+765a795203a7"
+    "version": "1.0.0+b88fbf35eade"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4701,6 +4701,15 @@
                       "denied"
                     ],
                     "type": "string"
+                  },
+                  "selectedOptions": {
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "type": "array"
                   }
                 },
                 "required": [
@@ -7211,6 +7220,37 @@
                               "body": {
                                 "type": "string"
                               },
+                              "choices": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "multiSelect": {
+                                    "type": "boolean"
+                                  },
+                                  "options": {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "description": {
+                                          "type": "string"
+                                        },
+                                        "label": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "label"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  }
+                                },
+                                "required": [
+                                  "multiSelect",
+                                  "options"
+                                ],
+                                "type": "object"
+                              },
                               "createdAt": {
                                 "type": "number"
                               },
@@ -7222,6 +7262,12 @@
                               },
                               "runId": {
                                 "type": "string"
+                              },
+                              "selectedOptions": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               },
                               "status": {
                                 "enum": [
@@ -328693,5 +328739,5 @@
   "x-synatra-http-endpoint-count": 588,
   "x-synatra-logical-operation-count": 656,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-765a795203a7d21f"
+  "x-synatra-registry-version": "synatra-capabilities-v1-b88fbf35eade968a"
 }
