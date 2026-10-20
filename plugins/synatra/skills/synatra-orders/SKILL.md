@@ -1,9 +1,9 @@
 ---
 name: synatra-orders
-description: "List and read Synatra sales orders and invoices, create DRAFT ones, edit a draft's header (customer, dates, reference, VAT profile), and edit or reorder the line items of drafts through synatra-cli. Use when a user wants to find or inspect an order or invoice, raise a new draft, change a draft's details or VAT, or add, change, remove, or re-sequence a line on one that is still a draft. This skill never sends, voids, records a payment against, or syncs an order or invoice."
+description: "Look up suppliers; list, read and create draft purchase orders, sales orders and invoices; edit draft headers, VAT and lines through synatra-cli. Use for procurement and supplier purchase orders as well as customer orders and invoices. Never sends, voids, records payments or syncs documents."
 ---
 
-# Synatra Orders and Invoices
+# Synatra Purchase Orders, Sales Orders and Invoices
 
 ## Canonical capabilities
 
@@ -19,6 +19,8 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 
 ## Scope
 
+- Purchase orders use `purchase_orders.*`, never `orders.create` (which creates a sales order). Resolve suppliers with `purchase_orders.suppliers.list`, then list/read POs with `purchase_orders.list` and `purchase_orders.get`.
+
 - List orders with `orders.list` or invoices with `invoices.list`, filtered by status, company, and the relationships each record has (`contactId`/`dealId` for orders, `orderId` and `overdueOnly` for invoices), or by a free-text `search`.
 - Read one order with `orders.get` or one invoice with `invoices.get`, each by canonical Synatra ID. Both responses carry the record's line items.
 - Create a **draft** order with `orders.create` (optionally with its line items in the same call) or a **draft** invoice header with `invoices.create`. Either can carry its own VAT profile (`taxProfileId`).
@@ -28,6 +30,18 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 - A created record is always a **draft**. There is no way to set a status on create and no status transition on this surface.
 
 ## Numbering is the workspace's, not yours
+
+Purchase orders allocate through the workspace's existing asynchronous PO sequence on creation. Omit `poNumber` when numbering is automatic. When `numberPending` is true, re-read with `purchase_orders.get` until the stored `poNumber` is assigned, or report that allocation is still pending. Never invent a number, send the PO, or push it to an accounting provider to obtain one. Manual-number workspaces require the user's exact number.
+
+## Purchase-order drafts and VAT
+
+Use `purchase_orders.create` with a required stable `clientOperationId`, supplier ID, currency and optional custom `lineItems` (`description`, `quantity`, `unitCost`). `purchase_orders.update` edits the draft header; `purchase_orders.line_items.create`, `.update`, `.delete` and `.reorder` edit its lines. Line creation also requires a stable `clientOperationId`; reuse it only for the identical request when retrying. All these edits require a draft (`status: draft`); use returned canonical line IDs.
+
+Set `priceMode` explicitly to `exclusive` or `inclusive` according to the user's prices. The server stores unit costs as entered, rounds each discounted line and its tax to currency pennies, and rolls up net subtotal, tax and gross total. Changing price mode reinterprets existing entered costs and changes totals; explain this before changing it.
+
+Purchase VAT profiles are separate from sales/customer VAT. Discover them with `tax_profiles.list` and query `scope=purchase` through the workspace-settings skill. The document uses its selected purchase `taxProfileId` or the workspace's purchase default at creation; null means no document profile. Each line can choose its own purchase profile or an explicit `taxRate`, never both. A null line profile returns to document VAT; a null rate makes the line untaxed. Keep zero-rated, exempt and outside-scope treatments distinct; never infer one merely from 0%. A sales profile is refused. Xero's imported purchase rate catalogue can be mapped in integration settings; this does not send or sync the PO.
+
+For the five-line Amazon/SpiderGroup example, the supplied exclusive prices total 242.30. If the confirmed purchase treatment is standard 20%, existing line rounding gives 48.46 VAT and 290.76 gross. Verify the actual returned totals and then read back the actual PO number. This example does not authorize creating production records.
 
 Most workspaces allocate the order/invoice number themselves, and some workspaces let Xero allocate the invoice number instead. Where either is true, supplying `orderNumber` / `invoiceNumber` on create is **refused with a 400**, not quietly ignored. Do not retry with a number; create without one.
 
@@ -46,7 +60,7 @@ Every line write refuses unless the record is still in `draft` — `orderStatus`
 Two further server rules you should surface rather than discover:
 
 - A record can hold at most **200 line items**. An add beyond that is refused.
-- Only **quantity** is editable on an existing line. Unit price, discount, and tax stay as they were snapshotted. To change money on a line, remove it and add a replacement — and say that is what you are doing.
+- Only **quantity** is editable on an existing line of a sales order or invoice. Unit price, discount, and tax stay as they were snapshotted when the sales line was added. To change other sales-line money, remove it and add a replacement — and say that is what you are doing. Purchase-order lines additionally allow description, unit cost and purchase tax changes.
 - A reorder must list **every active line item id exactly once**. A partial or duplicated list is refused rather than partially applied. Read the record first and build the list from its live lines. Reordering moves no money: subtotal, tax, and total are unchanged, and a budget-derived invoice line is untouched.
 
 ## Header edits and the VAT profile

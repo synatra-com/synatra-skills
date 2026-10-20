@@ -6,6 +6,13 @@ do not use the email helper's canonical Synatra message IDs. Mailbox ownership
 or whole-mailbox sharing is required. A thread hand-off grants no historical
 mailbox browsing. Content depth is rechecked before and after every provider call.
 
+Call `emails.mailboxes.list` in the selected workspace and use the chosen entry's
+`mailboxId` unchanged for `emails.provider.*` requests that require it. It identifies the
+authorized Synatra mailbox resource, not its address, OAuth credential or a
+provider-native ID. Canonical email operations still use the entry's `address`
+as `mailboxAddress`. Preserve the source `workspaceId` when discovery spans
+accessible workspaces and target that workspace for subsequent requests.
+
 For a year, enumerate an explicit UTC range with inclusive `after` and exclusive
 `before`, at most 50 metadata results per page. Follow `nextCursor` with exactly
 the same filters, limit and mailbox. Cursors expire after 30 minutes and fail

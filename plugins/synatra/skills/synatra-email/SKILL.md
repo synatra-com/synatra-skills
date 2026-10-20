@@ -145,7 +145,7 @@ Select the workspace explicitly for every command and set `SYNATRA_WORKSPACE` to
 # ── DISCOVERY ──────────────────────────────────────────────────────────────
 # Always run this first if you don't already know the mailbox address. The
 # `address` value returned here is what you pass as --mailbox / mailboxAddress
-# everywhere else.
+# for canonical email operations. Use `mailboxId` when emails.provider.* requires it.
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes
 # Use accessible scope for Personal Inbox / all-inbox discovery.
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" mailboxes --scope accessible

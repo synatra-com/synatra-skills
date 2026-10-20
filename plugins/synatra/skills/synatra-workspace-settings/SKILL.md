@@ -7,6 +7,8 @@ description: "Read and change Synatra workspace configuration through synatra-cl
 
 ## Canonical capabilities
 
+Tax profiles have separate `sales` and `purchase` scopes and independent workspace defaults. `tax_profiles.list` defaults to sales; use query `scope=purchase` for purchase-order treatments. Set `scope: "purchase"` when creating a purchase profile with `tax_profiles.upsert`. Its scope cannot be changed afterwards. Keep zero-rated, exempt and outside-scope profiles distinct; these purchase treatments have a zero rate. Provider rate catalogues/mappings remain in the integration UI.
+
 <!-- synatra-capability-source -->
 At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
 
