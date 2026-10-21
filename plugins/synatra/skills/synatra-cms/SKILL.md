@@ -42,6 +42,38 @@ The CLI launcher resolves the explicitly selected workspace and credential. Use
 the generated reference for the exact permission attached to each operation;
 never construct authorization headers or call a legacy CMS surface directly.
 
+## Moving a website's domain group
+
+Use the generated canonical operations via `"$SYNATRA_CLI" request --operation`; there
+is no separate transfer CLI. Start with `cms.domains.transfer.prepare`. It is
+read-only: inspect both sites, every primary/alias/apex hostname, destination
+preview, blockers, and the returned site/domain revisions. Only classic → V2
+in the same workspace, or return to its retained classic site, is supported.
+
+Before `cms.domains.transfer.execute`, obtain authorization for the exact whole
+group and for publishing both sites' current saved production content. The
+destination generated production URL can change during preparation. Advise
+against editing classic until capture finishes; it uses the existing paged
+export, not a click-time atomic snapshot. Pass the exact prepared `domainIds`,
+`expectedHostingRevisions: {source, destination}`, and
+`expectedAssignmentRevisions: [{domainId, revision}]`. Keep one `operationId`
+for the same confirmed intent across a lost response. A changed intent needs a
+new ID and fresh confirmation. Transfer preserves DNS, TLS and domain IDs;
+never substitute remove/add/provision operations.
+
+Use `cms.domains.transfer.get` with the returned source site/job binding to
+track durable status and current ownership, including after job-history
+cleanup. `cms.domains.transfer.resume` requires CMS write and publish, just as
+execute does. It resumes the existing receipt; it cannot unlock running or
+uncertain external I/O. Surface `needs_attention` and its evidence honestly.
+Never blindly retry an unknown TLS/routing write or infer global propagation
+from provider readback. Completion includes fallback repair and a fifteen-minute
+grant/reconciliation grace; it does not promise zero downtime.
+
+To reverse, prepare a new operation from the V2 source to the retained classic
+destination with `reverseOf` set to the completed forward **operation ID**.
+Use fresh revisions and a new operation ID; do not replay the forward request.
+
 ## CLI Helper
 
 Prefer the bundled helper for routine CMS work:
@@ -379,9 +411,11 @@ cms:themes:write; `""` clears). A `<script src>` must be an absolute
 `https://` URL and every element, tag and comment must be closed, or the update is refused
 with `CMS_CUSTOM_CODE_INVALID`.
 
-Preview and publish for V2 sites are not available yet, and a checkpoint is
-not a release. Do not call `cms.sites.publish` for a V2 site; tell the user
-the content is saved as a draft (and checkpoint) and not yet live.
+A checkpoint is not a release. Do not call `cms.sites.publish` for a V2 site:
+publish it with a release (step 8). Until a release is `published`, tell the
+user the content is saved as a draft and not yet live. In the web app, a V2
+site opens in the V2 editor (website › site › Pages), which edits content and
+pages and publishes the same releases.
 
 ## Publish Flow
 

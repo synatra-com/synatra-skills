@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-51328699492bcf8c`
-- Logical operations: 665
-- HTTP paths: 442
-- HTTP method/path endpoints: 597
-- Permission definitions: 220
-- Owned operations: 665
+- Registry version: `synatra-capabilities-v1-84704c9a3c6d0ce5`
+- Logical operations: 671
+- HTTP paths: 448
+- HTTP method/path endpoints: 603
+- Permission definitions: 221
+- Owned operations: 671
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 663
-- Live CLI operations: 662
+- Live HTTP operations: 669
+- Live CLI operations: 668
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 665/665
-- Runtime-bound operations: 663/663 live HTTP operations
-- Runtime-bound physical routes: 435
-- Canonical request tuples: 663/663 live HTTP operations
+- Structural request/response/status contracts: 671/671
+- Runtime-bound operations: 669/669 live HTTP operations
+- Runtime-bound physical routes: 437
+- Canonical request tuples: 669/669 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 367/665
-- Field-level response DTOs: 611/665
+- Field-level request DTOs: 370/671
+- Field-level response DTOs: 617/671
 - Canonical no-content response variants: 52
-- Canonical query contracts: 160/665
-- Canonical header contracts: 6/665
-- run_id auto-supply contracts: 6/665
-- Exact request-body mode contracts: 663/665
-- Conservative request-body mode contracts: 2/665
-- No request body: 285/665
-- Exact required request body: 326/665
-- Exact optional request body: 41/665
-- Unknown body requiredness: 13/665
-- Exact success-status contracts: 664/665
-- Conservative multi-status contracts: 1/665
+- Canonical query contracts: 161/671
+- Canonical header contracts: 6/671
+- run_id auto-supply contracts: 6/671
+- Exact request-body mode contracts: 669/671
+- Conservative request-body mode contracts: 2/671
+- No request body: 287/671
+- Exact required request body: 329/671
+- Exact optional request body: 41/671
+- Unknown body requiredness: 14/671
+- Exact success-status contracts: 670/671
+- Conservative multi-status contracts: 1/671
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -51,9 +51,9 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-calendar | 7 | 7 |
 | synatra-calls | 5 | 5 |
 | synatra-campaigns | 13 | 13 |
-| synatra-capabilities | 30 | 28 |
+| synatra-capabilities | 31 | 29 |
 | synatra-capture | 4 | 4 |
-| synatra-cms | 68 | 68 |
+| synatra-cms | 72 | 72 |
 | synatra-companies | 13 | 13 |
 | synatra-contacts | 10 | 10 |
 | synatra-context | 14 | 14 |
@@ -62,6 +62,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-directory | 1 | 1 |
 | synatra-email | 85 | 85 |
 | synatra-entity-comments | 4 | 4 |
+| synatra-feedback | 1 | 1 |
 | synatra-forms | 9 | 9 |
 | synatra-laforge | 8 | 8 |
 | synatra-leads | 5 | 5 |
@@ -193,6 +194,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `attention.sprint.remove` | write | POST | `/api/v1/synatra/attention/sprint/remove` | `synatra:attention:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-attention |
 | `attention.summary.get` | read | GET | `/api/v1/synatra/attention/summary` | `synatra:attention:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-attention |
 | `attention.unpin` | write | POST | `/api/v1/synatra/attention/unpin` | `synatra:attention:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-attention |
+| `auth.brief.update` | write | PUT | `/api/v1/synatra/auth/brief` | `synatra:api:access` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `auth.context.get` | read | GET | `/api/v1/synatra/auth/context` | `synatra:api:access` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `auth.permissions.get` | read | GET | `/api/v1/synatra/auth/permissions` | `synatra:api:access` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `brand_kits.archive` | write | POST | `/api/v1/synatra/brand-kits/:brandKitId/archive` | `synatra:brand:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
@@ -284,6 +286,10 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `cms.documents.listRevisions` | read | GET | `/api/v1/synatra/cms/sites/:siteId/documents/:documentId/revisions` | `synatra:cms:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.documents.saveDesign` | write | POST | `/api/v1/synatra/cms/sites/:siteId/documents/:documentId/design` | `synatra:cms:themes:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.documents.seedStandardComponents` | write | POST | `/api/v1/synatra/cms/sites/:siteId/standard-components` | `synatra:cms:themes:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
+| `cms.domains.transfer.execute` | write | POST | `/api/v1/synatra/cms/sites/:siteId/domain-transfers` | `synatra:cms:publish` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
+| `cms.domains.transfer.get` | read | GET | `/api/v1/synatra/cms/sites/:siteId/domain-transfers/:jobId` | `synatra:cms:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
+| `cms.domains.transfer.prepare` | read | GET | `/api/v1/synatra/cms/sites/:siteId/domain-transfer` | `synatra:cms:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
+| `cms.domains.transfer.resume` | write | POST | `/api/v1/synatra/cms/sites/:siteId/domain-transfers/:jobId/resume` | `synatra:cms:publish` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.pages.create` | write | POST | `/api/v1/synatra/cms/sites/:siteId/pages` | `synatra:cms:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.pages.createV2` | write | POST | `/api/v1/synatra/cms/sites/:siteId/document-pages` | `synatra:cms:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.pages.delete` | delete | DELETE | `/api/v1/synatra/cms/sites/:siteId/pages/:pageId` | `synatra:cms:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
@@ -396,7 +402,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `deals.update` | write | PATCH | `/api/v1/synatra/deals/:dealId` | `synatra:deals:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-deals |
 | `digest.briefing.get` | read | GET | `/api/v1/synatra/digest/briefing` | `synatra:attention:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-digest |
 | `digest.get` | read | GET | `/api/v1/synatra/digest` | `synatra:attention:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-digest |
-| `directory.users.list` | read | GET | `/api/v1/synatra/directory/users` | `synatra:team-members:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-directory |
+| `directory.users.list` | read | GET | `/api/v1/synatra/directory/users` | `synatra:crm:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-directory |
 | `email_signatures.create` | write | POST | `/api/v1/synatra/email-signatures` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `email_signatures.delete` | delete | DELETE | `/api/v1/synatra/email-signatures/:signatureId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `email_signatures.list` | read | GET | `/api/v1/synatra/email-signatures` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
@@ -483,6 +489,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `emails.unread.get` | read | GET | `/api/v1/synatra/emails/unread` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `externalIdentities.list` | read | GET | `/api/v1/synatra/external-identities` | `synatra:external-identities:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-contacts |
 | `externalIdentities.resolve` | read | POST | `/api/v1/synatra/external-identities/resolve` | `synatra:external-identities:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-contacts |
+| `feedback.submit` | write | POST | `/api/v1/synatra/feedback` | `synatra:api:access` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-feedback |
 | `form_layouts.list` | read | GET | `/api/v1/synatra/form-layouts` | `synatra:config:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `form_layouts.placements.delete` | delete | DELETE | `/api/v1/synatra/form-layouts/:objectType/:placement` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `form_layouts.placements.upsert` | write | PUT | `/api/v1/synatra/form-layouts/:objectType/:placement` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
@@ -907,6 +914,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `synatra:orders:delete` | area | grantable | grantable | standard |
 | `synatra:orders:read` | area | grantable | grantable | standard |
 | `synatra:orders:write` | area | grantable | grantable | standard |
+| `synatra:people:read-all` | explicit-only | forbidden | forbidden | elevated |
 | `synatra:portal:approve` | area | grantable | grantable | standard |
 | `synatra:portal:comment` | area | grantable | grantable | standard |
 | `synatra:portal:download` | area | grantable | grantable | standard |

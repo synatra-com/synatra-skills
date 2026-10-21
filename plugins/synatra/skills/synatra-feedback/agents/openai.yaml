@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bug and Error Support"
+  short_description: "Report bugs, errors and problems with diagnostics"
+  default_prompt: "Use $synatra-feedback to get support for a bug, error or problem: prepare the report and selected diagnostic files, obtain exact approval and submit to support."

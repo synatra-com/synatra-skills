@@ -52,6 +52,36 @@ must authorise those changes and the local binding. Configure verifies the curre
 workspace grant, canonical item reads, explicit private placement and page budgets.
 No scheduled work or extra action authority follows from a personal brief.
 
+## MCP personal startup context
+
+MCP clients use `auth_context_get({workspaceId})` for identity, saved formatting and
+assistant preferences, plus the person's explicitly selected private notebook brief.
+For compact MCP, discover `auth_context_get` with `synatra_search`, then call it with
+`synatra_read`. Refresh when switching workspace or resuming dated work. Keep
+`personalContext.promptContext` private; it grants no action authority. Scoped
+assistant credentials receive `personalContext: null`.
+
+After the person approves the exact source selection, use:
+
+```javascript
+auth_brief_update({
+  workspaceId: "<current-granted-workspace>",
+  brief: { workspaceId: "<private-source-workspace>", soul: "<page-id>", user: "<page-id>", programmes: "<optional-page-id>" }
+})
+```
+
+Omit `programmes` if unused. The same personal connection must be granted both
+workspaces. Pages must be active, explicitly private notebook documents owned by
+the caller, within the 4k/4k/6k character budgets. Each read checks access and source
+versions afresh. If any source is unavailable, the whole brief is withheld.
+`auth_brief_update({workspaceId, brief: null})` clears the server selection without
+deleting pages. This server selection is separate from the device-local CLI binding;
+`context clear` clears only the latter. Existing `memory bootstrap` and shared memory
+remain unchanged.
+
+MCP server instructions ask clients to load this context. Injection before the first
+turn requires the client's own session-start support; verify actual client output.
+
 ## First run: initialising the store
 
 When the session-start context says Synatra memory is not set up, ask the user once, at a
