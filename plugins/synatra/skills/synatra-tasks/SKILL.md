@@ -47,11 +47,21 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 
 Use `taskType: "milestone"` only when the user intends a milestone. Let `synatra-projects` own project phases and a phase's closing-milestone relationship. Do not treat a phase, task lifecycle stage, and sprint as interchangeable.
 
+To attach or move an existing task under another task, use `tasks.update` with the parent's canonical UUID as `parentTaskId`. Set `parentTaskId: null` to make it top-level; omit the field to keep its parent. A child inherits its parent's project and phase, so do not supply `projectId` or `phaseId` with a non-null parent. Detaching keeps the current project and phase unless you explicitly change them. A move that changes project or phase is refused while the task has active children; moving within the same project and phase keeps its subtree intact. Milestones cannot be parents or subtasks.
+
 Task details are a rich body. `description` is only its plain-text summary: screenshots, links and formatting are not in it, and an image-only body reads as `null`. To read or report what a task says, call `tasks.get` with `include: "body"` and use `body.markdown`. Uploaded images appear there as `![alt](asset://<assetId>)` and in `body.images`. Get one with `tasks.body.images.download_url.get` (`taskId` plus `assetId`), then download and view it before you describe it. Never report that a task has no screenshot or attachment from `description` or `attachments` alone. `attachments` lists only the separate Attachments panel.
 
 Setting `description` in `tasks.update` replaces the whole body. To edit details, read `body.markdown`, change it, and send the full markdown back as `description`, keeping every `![alt](asset://<assetId>)` line that should stay. Never write back a `description` you read from the plain-text field. The server refuses any update that would drop an image, or that would replace details holding @mentions, checklists, embedded files or comment threads, with `409` and `failureCode: TASK_BODY_REWRITE_WOULD_LOSE_CONTENT`. When that happens, do not retry with less content. Tell the user which parts would be lost and that those details must be edited in Synatra.
 
 For task comments, hand the canonical task UUID to `synatra-entity-comments` in the same workspace. For projects or phases, use `synatra-projects`. For attachments, create or resolve the task first and then use `synatra-attachments`.
+
+Use `tasks.order.move` to place a task relative to `beforeTaskId` / `afterTaskId` UUID anchors. Send its current `projectId`, `phaseId` and `parentTaskId` (null for top-level); `placementMode: "rank"` stays within that scope. Use `placementMode: "visible"` with `targetPhaseId` or `targetParentTaskId` to move across phases or parents in the same project. Canonical closing milestones stay last. Re-read placement after a conflict; do not retry stale anchors blindly. Supply `clientOperationId` for idempotent retries.
+
+Set `externalAssigneeContactId` on create (single or bulk) or update to assign a task to a visible current contact of the project company. The project must allow contact assignees. On create, omit `ownerId` or pass null; on update, a contact assignment clears the member owner. Set the contact assignee to null to clear it, or supply a member `ownerId` to switch back. `contactId` is a separate CRM link, not an assignee. Reads return `externalAssigneeContactId` only when that contact is visible; null can also mean unavailable.
+
+Use `tasks.reopen` to clear completion through the same lifecycle rules as the app. It moves a completed task to an open stage in its current pipeline when one exists, preserves the pipeline, and succeeds for an already-open task. Re-read `isClosed`, `completedAt` and `lifecycleStageId` after the write.
+
+Verify a contact assignment with `tasks.get` and request `externalAssigneeContactId` when selecting fields. List and subtask pages may leave this field null to keep contact reads bounded; null is not proof that a task is unassigned. For ordering, request `projectOrder`, `parentTaskId` and `phaseId` and compare the affected tasks after the move. `beforeTaskId` is the previous neighbour, and `afterTaskId` is the next neighbour.
 
 When composing a task with project structure:
 

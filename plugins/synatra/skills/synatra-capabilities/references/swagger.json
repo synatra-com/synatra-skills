@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+84704c9a3c6d"
+    "version": "1.0.0+d022efb4169b"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -57759,7 +57759,7 @@
         ]
       },
       "post": {
-        "description": "Create a draft email campaign, optionally copying content from a campaign template. The send source is required.",
+        "description": "Save an email campaign draft before sender setup is complete, optionally snapshotting a template. The send source is required; delivery readiness is enforced at test/launch.",
         "operationId": "campaigns.create",
         "parameters": [],
         "requestBody": {
@@ -57817,7 +57817,6 @@
                           }
                         },
                         "required": [
-                          "domainConnectionId",
                           "sendSource"
                         ],
                         "type": "object"
@@ -58042,6 +58041,47 @@
                             }
                           ]
                         },
+                        "effectiveSender": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "fromAddress": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "fromName": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "replyToAddress": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "fromAddress",
+                            "fromName",
+                            "replyToAddress"
+                          ],
+                          "type": "object"
+                        },
                         "emailDocumentId": {
                           "anyOf": [
                             {
@@ -58168,6 +58208,59 @@
                           "anyOf": [
                             {
                               "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lastTest": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "deliveryConfirmed": {
+                                  "const": false,
+                                  "type": "boolean"
+                                },
+                                "detail": {
+                                  "type": "string"
+                                },
+                                "inboxReceiptConfirmed": {
+                                  "const": false,
+                                  "type": "boolean"
+                                },
+                                "mode": {
+                                  "enum": [
+                                    "member",
+                                    "synthetic_external"
+                                  ],
+                                  "type": "string"
+                                },
+                                "queuedAt": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "action_completed",
+                                    "failed",
+                                    "queued",
+                                    "unknown"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "deliveryConfirmed",
+                                "detail",
+                                "inboxReceiptConfirmed",
+                                "mode",
+                                "queuedAt",
+                                "status"
+                              ],
+                              "type": "object"
                             },
                             {
                               "type": "null"
@@ -58486,6 +58579,139 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "senderSetup": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "domains": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "domainConnectionId": {
+                                    "type": "string"
+                                  },
+                                  "hostname": {
+                                    "type": "string"
+                                  },
+                                  "reason": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "verified": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "domainConnectionId",
+                                  "hostname",
+                                  "reason",
+                                  "verified"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "links": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "marketingPrivacy": {
+                                  "type": "string"
+                                },
+                                "senders": {
+                                  "type": "string"
+                                },
+                                "sendingDomains": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "marketingPrivacy",
+                                "senders",
+                                "sendingDomains"
+                              ],
+                              "type": "object"
+                            },
+                            "mailboxes": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "missingComplianceFields": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "repairPermission": {
+                              "const": "synatra:config:write",
+                              "type": "string"
+                            },
+                            "senders": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "domainConnectionId": {
+                                    "type": "string"
+                                  },
+                                  "fromAddress": {
+                                    "type": "string"
+                                  },
+                                  "fromName": {
+                                    "type": "string"
+                                  },
+                                  "replyToAddress": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "senderIdentityId": {
+                                    "type": "string"
+                                  },
+                                  "verified": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "domainConnectionId",
+                                  "fromAddress",
+                                  "fromName",
+                                  "replyToAddress",
+                                  "senderIdentityId",
+                                  "verified"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "truncated": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "domains",
+                            "links",
+                            "mailboxes",
+                            "missingComplianceFields",
+                            "repairPermission",
+                            "senders",
+                            "truncated"
+                          ],
+                          "type": "object"
                         },
                         "sentCount": {
                           "maximum": 9007199254740991,
@@ -59014,7 +59240,7 @@
         ]
       },
       "get": {
-        "description": "Read one email campaign with its content, sender, audience, launch readiness, a bounded recipient preview and the latest execution counts.",
+        "description": "Read one email campaign with effective sender, permitted sender/domain setup choices and links, readiness, audience estimates, latest test queue evidence and execution counts.",
         "operationId": "campaigns.get",
         "parameters": [
           {
@@ -59166,6 +59392,47 @@
                             }
                           ]
                         },
+                        "effectiveSender": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "fromAddress": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "fromName": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "replyToAddress": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "fromAddress",
+                            "fromName",
+                            "replyToAddress"
+                          ],
+                          "type": "object"
+                        },
                         "emailDocumentId": {
                           "anyOf": [
                             {
@@ -59292,6 +59559,59 @@
                           "anyOf": [
                             {
                               "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lastTest": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "deliveryConfirmed": {
+                                  "const": false,
+                                  "type": "boolean"
+                                },
+                                "detail": {
+                                  "type": "string"
+                                },
+                                "inboxReceiptConfirmed": {
+                                  "const": false,
+                                  "type": "boolean"
+                                },
+                                "mode": {
+                                  "enum": [
+                                    "member",
+                                    "synthetic_external"
+                                  ],
+                                  "type": "string"
+                                },
+                                "queuedAt": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "action_completed",
+                                    "failed",
+                                    "queued",
+                                    "unknown"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "deliveryConfirmed",
+                                "detail",
+                                "inboxReceiptConfirmed",
+                                "mode",
+                                "queuedAt",
+                                "status"
+                              ],
+                              "type": "object"
                             },
                             {
                               "type": "null"
@@ -59610,6 +59930,139 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "senderSetup": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "domains": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "domainConnectionId": {
+                                    "type": "string"
+                                  },
+                                  "hostname": {
+                                    "type": "string"
+                                  },
+                                  "reason": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "verified": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "domainConnectionId",
+                                  "hostname",
+                                  "reason",
+                                  "verified"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "links": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "marketingPrivacy": {
+                                  "type": "string"
+                                },
+                                "senders": {
+                                  "type": "string"
+                                },
+                                "sendingDomains": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "marketingPrivacy",
+                                "senders",
+                                "sendingDomains"
+                              ],
+                              "type": "object"
+                            },
+                            "mailboxes": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "missingComplianceFields": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "repairPermission": {
+                              "const": "synatra:config:write",
+                              "type": "string"
+                            },
+                            "senders": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "domainConnectionId": {
+                                    "type": "string"
+                                  },
+                                  "fromAddress": {
+                                    "type": "string"
+                                  },
+                                  "fromName": {
+                                    "type": "string"
+                                  },
+                                  "replyToAddress": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "senderIdentityId": {
+                                    "type": "string"
+                                  },
+                                  "verified": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "domainConnectionId",
+                                  "fromAddress",
+                                  "fromName",
+                                  "replyToAddress",
+                                  "senderIdentityId",
+                                  "verified"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "truncated": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "domains",
+                            "links",
+                            "mailboxes",
+                            "missingComplianceFields",
+                            "repairPermission",
+                            "senders",
+                            "truncated"
+                          ],
+                          "type": "object"
                         },
                         "sentCount": {
                           "maximum": 9007199254740991,
@@ -60067,7 +60520,6 @@
                           }
                         },
                         "required": [
-                          "domainConnectionId",
                           "sendSource"
                         ],
                         "type": "object"
@@ -60298,6 +60750,47 @@
                             }
                           ]
                         },
+                        "effectiveSender": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "fromAddress": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "fromName": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "replyToAddress": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "fromAddress",
+                            "fromName",
+                            "replyToAddress"
+                          ],
+                          "type": "object"
+                        },
                         "emailDocumentId": {
                           "anyOf": [
                             {
@@ -60424,6 +60917,59 @@
                           "anyOf": [
                             {
                               "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lastTest": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "deliveryConfirmed": {
+                                  "const": false,
+                                  "type": "boolean"
+                                },
+                                "detail": {
+                                  "type": "string"
+                                },
+                                "inboxReceiptConfirmed": {
+                                  "const": false,
+                                  "type": "boolean"
+                                },
+                                "mode": {
+                                  "enum": [
+                                    "member",
+                                    "synthetic_external"
+                                  ],
+                                  "type": "string"
+                                },
+                                "queuedAt": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "action_completed",
+                                    "failed",
+                                    "queued",
+                                    "unknown"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "deliveryConfirmed",
+                                "detail",
+                                "inboxReceiptConfirmed",
+                                "mode",
+                                "queuedAt",
+                                "status"
+                              ],
+                              "type": "object"
                             },
                             {
                               "type": "null"
@@ -60742,6 +61288,139 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "senderSetup": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "domains": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "domainConnectionId": {
+                                    "type": "string"
+                                  },
+                                  "hostname": {
+                                    "type": "string"
+                                  },
+                                  "reason": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "verified": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "domainConnectionId",
+                                  "hostname",
+                                  "reason",
+                                  "verified"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "links": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "marketingPrivacy": {
+                                  "type": "string"
+                                },
+                                "senders": {
+                                  "type": "string"
+                                },
+                                "sendingDomains": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "marketingPrivacy",
+                                "senders",
+                                "sendingDomains"
+                              ],
+                              "type": "object"
+                            },
+                            "mailboxes": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "missingComplianceFields": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "repairPermission": {
+                              "const": "synatra:config:write",
+                              "type": "string"
+                            },
+                            "senders": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "domainConnectionId": {
+                                    "type": "string"
+                                  },
+                                  "fromAddress": {
+                                    "type": "string"
+                                  },
+                                  "fromName": {
+                                    "type": "string"
+                                  },
+                                  "replyToAddress": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "senderIdentityId": {
+                                    "type": "string"
+                                  },
+                                  "verified": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "domainConnectionId",
+                                  "fromAddress",
+                                  "fromName",
+                                  "replyToAddress",
+                                  "senderIdentityId",
+                                  "verified"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "truncated": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "domains",
+                            "links",
+                            "mailboxes",
+                            "missingComplianceFields",
+                            "repairPermission",
+                            "senders",
+                            "truncated"
+                          ],
+                          "type": "object"
                         },
                         "sentCount": {
                           "maximum": 9007199254740991,
@@ -61413,6 +62092,47 @@
                             }
                           ]
                         },
+                        "effectiveSender": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "fromAddress": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "fromName": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "replyToAddress": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "fromAddress",
+                            "fromName",
+                            "replyToAddress"
+                          ],
+                          "type": "object"
+                        },
                         "emailDocumentId": {
                           "anyOf": [
                             {
@@ -61539,6 +62259,59 @@
                           "anyOf": [
                             {
                               "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lastTest": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "deliveryConfirmed": {
+                                  "const": false,
+                                  "type": "boolean"
+                                },
+                                "detail": {
+                                  "type": "string"
+                                },
+                                "inboxReceiptConfirmed": {
+                                  "const": false,
+                                  "type": "boolean"
+                                },
+                                "mode": {
+                                  "enum": [
+                                    "member",
+                                    "synthetic_external"
+                                  ],
+                                  "type": "string"
+                                },
+                                "queuedAt": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "action_completed",
+                                    "failed",
+                                    "queued",
+                                    "unknown"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "deliveryConfirmed",
+                                "detail",
+                                "inboxReceiptConfirmed",
+                                "mode",
+                                "queuedAt",
+                                "status"
+                              ],
+                              "type": "object"
                             },
                             {
                               "type": "null"
@@ -61857,6 +62630,139 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "senderSetup": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "domains": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "domainConnectionId": {
+                                    "type": "string"
+                                  },
+                                  "hostname": {
+                                    "type": "string"
+                                  },
+                                  "reason": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "verified": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "domainConnectionId",
+                                  "hostname",
+                                  "reason",
+                                  "verified"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "links": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "marketingPrivacy": {
+                                  "type": "string"
+                                },
+                                "senders": {
+                                  "type": "string"
+                                },
+                                "sendingDomains": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "marketingPrivacy",
+                                "senders",
+                                "sendingDomains"
+                              ],
+                              "type": "object"
+                            },
+                            "mailboxes": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "missingComplianceFields": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "repairPermission": {
+                              "const": "synatra:config:write",
+                              "type": "string"
+                            },
+                            "senders": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "domainConnectionId": {
+                                    "type": "string"
+                                  },
+                                  "fromAddress": {
+                                    "type": "string"
+                                  },
+                                  "fromName": {
+                                    "type": "string"
+                                  },
+                                  "replyToAddress": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "senderIdentityId": {
+                                    "type": "string"
+                                  },
+                                  "verified": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "domainConnectionId",
+                                  "fromAddress",
+                                  "fromName",
+                                  "replyToAddress",
+                                  "senderIdentityId",
+                                  "verified"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "truncated": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "domains",
+                            "links",
+                            "mailboxes",
+                            "missingComplianceFields",
+                            "repairPermission",
+                            "senders",
+                            "truncated"
+                          ],
+                          "type": "object"
                         },
                         "sentCount": {
                           "maximum": 9007199254740991,
@@ -62597,7 +63503,7 @@
     },
     "/api/v1/synatra/campaigns/{campaignId}/test-send": {
       "post": {
-        "description": "Send a [Test] copy of an email campaign to up to 10 active members of the workspace, after the same sender, compliance and content checks as launch.",
+        "description": "Send a [Test] copy to up to 10 workspace members, or verify one external inbox then send a synthetic test using its code. Each step requires exact approval and the current revision. Sending the campaign test also requires full sender/content readiness.",
         "operationId": "campaigns.sendTest",
         "parameters": [
           {
@@ -62617,35 +63523,78 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "expectedContentFingerprint": {
-                    "description": "Required for CMS document campaigns without an execution snapshot: readiness.contentFingerprint from the reviewed campaigns.get. Changed content returns 409 CAMPAIGN_CONTENT_CHANGED; unresolved assets return CAMPAIGN_CONTENT_UNRESOLVED_ASSET.",
-                    "pattern": "^[a-f0-9]{64}$",
-                    "type": "string"
-                  },
-                  "expectedUpdatedAt": {
-                    "maximum": 9007199254740991,
-                    "minimum": 0,
-                    "type": "integer"
-                  },
-                  "recipientUserIds": {
-                    "items": {
-                      "maxLength": 512,
-                      "minLength": 1,
-                      "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
-                      "type": "string"
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expectedContentFingerprint": {
+                        "description": "Required for CMS document campaigns without an execution snapshot: readiness.contentFingerprint from the reviewed campaigns.get. Changed content returns 409 CAMPAIGN_CONTENT_CHANGED; unresolved assets return CAMPAIGN_CONTENT_UNRESOLVED_ASSET.",
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      },
+                      "expectedUpdatedAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "recipientUserIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 10,
+                        "minItems": 1,
+                        "type": "array"
+                      }
                     },
-                    "maxItems": 10,
-                    "minItems": 1,
-                    "type": "array"
+                    "required": [
+                      "expectedUpdatedAt",
+                      "recipientUserIds"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expectedContentFingerprint": {
+                        "description": "Required for CMS document campaigns without an execution snapshot: readiness.contentFingerprint from the reviewed campaigns.get. Changed content returns 409 CAMPAIGN_CONTENT_CHANGED; unresolved assets return CAMPAIGN_CONTENT_UNRESOLVED_ASSET.",
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      },
+                      "expectedUpdatedAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "externalTest": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "email": {
+                            "format": "email",
+                            "maxLength": 320,
+                            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                            "type": "string"
+                          },
+                          "verificationCode": {
+                            "pattern": "^[a-fA-F0-9]{32}$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "expectedUpdatedAt",
+                      "externalTest"
+                    ],
+                    "type": "object"
                   }
-                },
-                "required": [
-                  "expectedUpdatedAt",
-                  "recipientUserIds"
                 ],
-                "type": "object",
                 "x-synatra-max-encoded-body-bytes": 16384
               }
             }
@@ -62671,6 +63620,18 @@
                           "type": "string"
                         },
                         "queuedCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "status": {
+                          "enum": [
+                            "queued",
+                            "verification_required"
+                          ],
+                          "type": "string"
+                        },
+                        "verificationExpiresAt": {
                           "maximum": 9007199254740991,
                           "minimum": 0,
                           "type": "integer"
@@ -62956,6 +63917,10 @@
                                 "type": "object"
                               },
                               "connected": {
+                                "type": "boolean"
+                              },
+                              "countsTruncated": {
+                                "description": "True when email badge counts are lower bounds because the count walk stopped for a read budget or error. Counts retain the 99 display cap.",
                                 "type": "boolean"
                               },
                               "enabled": {
@@ -306082,6 +307047,17 @@
                                   }
                                 ]
                               },
+                              "externalAssigneeContactId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Visible external contact assignee, or null when unassigned or unavailable to this caller."
+                              },
                               "id": {
                                 "type": "string"
                               },
@@ -306318,6 +307294,7 @@
                               "dueDate",
                               "effortPoints",
                               "estimatedHours",
+                              "externalAssigneeContactId",
                               "id",
                               "isClosed",
                               "labels",
@@ -307027,6 +308004,20 @@
                         "minimum": 0,
                         "type": "number"
                       },
+                      "externalAssigneeContactId": {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "description": "Assign to a visible current contact of the project company. The project must allow contact assignees. Omit ownerId or pass null; a member owner and contact assignee are mutually exclusive.",
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
                       "labels": {
                         "items": {
                           "maxLength": 1024,
@@ -307093,7 +308084,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "Assignee user id. Omit to default to the acting user; pass null to create the task unassigned."
+                        "description": "Assignee user id. Omit to default to the acting user, except when externalAssigneeContactId is supplied; pass null to create without a member owner."
                       },
                       "parentTaskId": {
                         "format": "uuid",
@@ -307323,6 +308314,20 @@
                               "minimum": 0,
                               "type": "number"
                             },
+                            "externalAssigneeContactId": {
+                              "allOf": [
+                                {
+                                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                                },
+                                {
+                                  "pattern": "^[^/]+$"
+                                }
+                              ],
+                              "description": "Assign to a visible current contact of the project company. The project must allow contact assignees. Omit ownerId or pass null; a member owner and contact assignee are mutually exclusive.",
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "labels": {
                               "items": {
                                 "maxLength": 1024,
@@ -307389,7 +308394,7 @@
                                   "type": "null"
                                 }
                               ],
-                              "description": "Assignee user id. Omit to default to the acting user; pass null to create the task unassigned."
+                              "description": "Assignee user id. Omit to default to the acting user, except when externalAssigneeContactId is supplied; pass null to create without a member owner."
                             },
                             "parentTaskId": {
                               "format": "uuid",
@@ -308663,6 +309668,17 @@
                             }
                           ]
                         },
+                        "externalAssigneeContactId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Visible external contact assignee, or null when unassigned or unavailable to this caller."
+                        },
                         "id": {
                           "type": "string"
                         },
@@ -308977,6 +309993,17 @@
                                           }
                                         ]
                                       },
+                                      "externalAssigneeContactId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Visible external contact assignee, or null when unassigned or unavailable to this caller."
+                                      },
                                       "id": {
                                         "type": "string"
                                       },
@@ -309213,6 +310240,7 @@
                                       "dueDate",
                                       "effortPoints",
                                       "estimatedHours",
+                                      "externalAssigneeContactId",
                                       "id",
                                       "isClosed",
                                       "labels",
@@ -309350,6 +310378,7 @@
                         "dueDate",
                         "effortPoints",
                         "estimatedHours",
+                        "externalAssigneeContactId",
                         "id",
                         "isClosed",
                         "labels",
@@ -309647,7 +310676,7 @@
         ]
       },
       "patch": {
-        "description": "Update an existing task. Setting description replaces the whole task details with that markdown. To edit details that hold screenshots or formatting, read tasks_get with include=body, edit body.markdown and send it back as description, keeping every ![alt](asset://<assetId>) image line. An update that would drop an image, or replace details holding @mentions, checklists, embedded files or comment threads (which markdown cannot keep), is refused with 409 and failureCode TASK_BODY_REWRITE_WOULD_LOSE_CONTENT; those details are edited in Synatra.",
+        "description": "Update an existing task. Set parentTaskId to a parent task UUID to attach or move it, or null to make it top-level; omit to keep the current parent. Project and phase inherit from the parent. Scope changes are refused while the task has active children. Setting description replaces the whole task details with that markdown. To edit details that hold screenshots or formatting, read tasks_get with include=body, edit body.markdown and send it back as description, keeping every ![alt](asset://<assetId>) image line. An update that would drop an image, or replace details holding @mentions, checklists, embedded files or comment threads (which markdown cannot keep), is refused with 409 and failureCode TASK_BODY_REWRITE_WOULD_LOSE_CONTENT; those details are edited in Synatra.",
         "operationId": "tasks.update",
         "parameters": [
           {
@@ -309785,6 +310814,27 @@
                       }
                     ]
                   },
+                  "externalAssigneeContactId": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Assign to a visible current contact of the project company, clearing the member owner, or null to clear the contact assignee. Requires the same authority as reassigning ownership. Distinct from contactId, which links the task to a CRM record."
+                  },
                   "labels": {
                     "items": {
                       "maxLength": 1024,
@@ -309883,6 +310933,19 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "parentTaskId": {
+                    "anyOf": [
+                      {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Parent task UUID to attach or move this task, or null to make it top-level. Omit to keep the current parent. Project and phase inherit from a parent, so do not supply projectId or phaseId alongside a non-null parentTaskId. A move that changes project or phase is refused while the task has active children."
                   },
                   "phaseId": {
                     "anyOf": [
@@ -311922,6 +312985,707 @@
         ]
       }
     },
+    "/api/v1/synatra/tasks/{taskId}/order/move": {
+      "post": {
+        "description": "Place a task before or after task UUID anchors in its project. Supply the current projectId, phaseId and parentTaskId (null for top-level). rank mode (default) reorders within that scope; visible mode can also change phase or parent using targetPhaseId and targetParentTaskId. Anchors must be readable, mutable and in the destination scope. Canonical closing milestones stay last; subtree, cycle and project restrictions still apply. Supply clientOperationId for idempotent retries.",
+        "operationId": "tasks.order.move",
+        "parameters": [
+          {
+            "description": "Canonical Synatra taskId identifier.",
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                },
+                {
+                  "pattern": "^[^/]+$"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "afterTaskId": {
+                    "anyOf": [
+                      {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Next neighbour in the ordered list; the moved task precedes it."
+                  },
+                  "beforeTaskId": {
+                    "anyOf": [
+                      {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Previous neighbour in the ordered list; the moved task follows it. A canonical closing milestone supplied alone is treated as the pinned end boundary."
+                  },
+                  "clientOperationId": {
+                    "description": "Optional idempotency key. Reusing it with the identical body returns the original result; reusing it with a different body is rejected.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "parentTaskId": {
+                    "anyOf": [
+                      {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "phaseId": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "placementMode": {
+                    "enum": [
+                      "rank",
+                      "visible"
+                    ],
+                    "type": "string"
+                  },
+                  "projectId": {
+                    "allOf": [
+                      {
+                        "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                      },
+                      {
+                        "pattern": "^[^/]+$"
+                      }
+                    ],
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "targetParentTaskId": {
+                    "anyOf": [
+                      {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "targetPhaseId": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                          },
+                          {
+                            "pattern": "^[^/]+$"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "projectId"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "updated": {
+                          "const": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "updated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Move task in project order",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.order.move",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.order.move"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "tasks.order.move",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "taskId": "taskId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/tasks/:taskId/order/move",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.order.move"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.order.move",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.order.move",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.order.move"
+        ]
+      }
+    },
+    "/api/v1/synatra/tasks/{taskId}/reopen": {
+      "post": {
+        "description": "Reopen a completed task, clearing completedAt and moving to the first open stage of its current pipeline through the canonical lifecycle rules. Already-open tasks succeed. Phase and closing-milestone protections still apply.",
+        "operationId": "tasks.reopen",
+        "parameters": [
+          {
+            "description": "Canonical Synatra taskId identifier.",
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+                },
+                {
+                  "pattern": "^[^/]+$"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {},
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "completedAt": {
+                          "type": "null"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "reopened": {
+                          "const": true,
+                          "type": "boolean"
+                        },
+                        "taskId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "completedAt",
+                        "id",
+                        "reopened",
+                        "taskId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Reopen task",
+        "tags": [
+          "synatra-tasks"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:tasks:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "tasks.reopen",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "tasks.reopen"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "tasks.reopen",
+            "ownerSkill": "synatra-tasks",
+            "pathParameterAliases": {
+              "taskId": "taskId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:tasks:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/tasks/:taskId/reopen",
+            "statusFidelity": "exact",
+            "wireContract": "tasks.reopen"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-tasks"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "tasks.reopen",
+            "requirement": {
+              "allOf": [
+                "synatra:tasks:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "tasks.reopen",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "optional",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:tasks:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "tasks.reopen"
+        ]
+      }
+    },
     "/api/v1/synatra/tasks/{taskId}/subtasks": {
       "get": {
         "description": "Read subtasks for a task, oldest first. taskId comes from tasks_list or tasks_get; a task number such as #43 or WEB-12 also works. limit 1 to 100, default 50; follow nextCursor and keep the same limit when you do. Callers without workspace-wide task read access are refused with UNSUPPORTED_SUBTASK_LIST_PLAN.",
@@ -312166,6 +313930,17 @@
                                   }
                                 ]
                               },
+                              "externalAssigneeContactId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Visible external contact assignee, or null when unassigned or unavailable to this caller."
+                              },
                               "id": {
                                 "type": "string"
                               },
@@ -312408,6 +314183,7 @@
                               "dueDate",
                               "effortPoints",
                               "estimatedHours",
+                              "externalAssigneeContactId",
                               "id",
                               "isClosed",
                               "labels",
@@ -336533,24 +338309,24 @@
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 52,
     "canonicalQueryContracts": 161,
-    "canonicalRequestTuples": 669,
+    "canonicalRequestTuples": 671,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
-    "exactOptionalRequestBodyContracts": 41,
-    "exactRequestBodyContracts": 669,
-    "exactRequiredRequestBodyContracts": 329,
-    "exactSuccessStatusContracts": 670,
-    "fieldLevelRequestDtos": 370,
-    "fieldLevelResponseDtos": 617,
-    "liveHttpOperations": 669,
-    "logicalOperations": 671,
+    "exactOptionalRequestBodyContracts": 42,
+    "exactRequestBodyContracts": 671,
+    "exactRequiredRequestBodyContracts": 330,
+    "exactSuccessStatusContracts": 672,
+    "fieldLevelRequestDtos": 372,
+    "fieldLevelResponseDtos": 619,
+    "liveHttpOperations": 671,
+    "logicalOperations": 673,
     "noRequestBodyContracts": 287,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 669,
+    "runtimeBoundOperations": 671,
     "runtimeBoundPhysicalRoutes": 437,
     "schemaFidelity": "mixed",
-    "structuralContracts": 671,
+    "structuralContracts": 673,
     "unknownRequestBodyRequirednessContracts": 14
   },
   "x-synatra-contract-profile-definitions": {
@@ -336671,9 +338447,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 669,
-  "x-synatra-http-endpoint-count": 603,
-  "x-synatra-logical-operation-count": 671,
+  "x-synatra-documented-live-http-operation-count": 671,
+  "x-synatra-http-endpoint-count": 605,
+  "x-synatra-logical-operation-count": 673,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-84704c9a3c6d0ce5"
+  "x-synatra-registry-version": "synatra-capabilities-v1-d022efb4169bed83"
 }
