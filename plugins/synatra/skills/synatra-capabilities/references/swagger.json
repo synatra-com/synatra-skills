@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+d022efb4169b"
+    "version": "1.0.0+d88c95119ab0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -68077,6 +68077,65 @@
                             "maxLength": 16384,
                             "type": "string"
                           },
+                          "discovery": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "aiCrawlerAccess": {
+                                "enum": [
+                                  "allow-all",
+                                  "block-all",
+                                  "search-only"
+                                ],
+                                "type": "string"
+                              },
+                              "authors": {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "image": {
+                                      "maxLength": 4096,
+                                      "type": "string"
+                                    },
+                                    "linkedIn": {
+                                      "maxLength": 4096,
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "maxLength": 200,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "profileId": {
+                                      "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                                      "type": "string"
+                                    },
+                                    "role": {
+                                      "maxLength": 200,
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "maxLength": 4096,
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "profileId"
+                                  ],
+                                  "type": "object"
+                                },
+                                "maxItems": 50,
+                                "type": "array"
+                              },
+                              "llmsTxt": {
+                                "type": "string"
+                              },
+                              "robotsTxt": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
                           "fallbackDomain": {
                             "maxLength": 16384,
                             "type": "string"
@@ -68906,6 +68965,65 @@
                           "maxLength": 16384,
                           "type": "string"
                         },
+                        "discovery": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "aiCrawlerAccess": {
+                              "enum": [
+                                "allow-all",
+                                "block-all",
+                                "search-only"
+                              ],
+                              "type": "string"
+                            },
+                            "authors": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "image": {
+                                    "maxLength": 4096,
+                                    "type": "string"
+                                  },
+                                  "linkedIn": {
+                                    "maxLength": 4096,
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "profileId": {
+                                    "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                                    "type": "string"
+                                  },
+                                  "role": {
+                                    "maxLength": 200,
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "maxLength": 4096,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "profileId"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
+                            "llmsTxt": {
+                              "type": "string"
+                            },
+                            "robotsTxt": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "fallbackDomain": {
                           "maxLength": 16384,
                           "type": "string"
@@ -69361,6 +69479,65 @@
                     "maxLength": 16384,
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "discovery": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "aiCrawlerAccess": {
+                        "enum": [
+                          "allow-all",
+                          "block-all",
+                          "search-only"
+                        ],
+                        "type": "string"
+                      },
+                      "authors": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "image": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "linkedIn": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "name": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "profileId": {
+                              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                              "type": "string"
+                            },
+                            "role": {
+                              "maxLength": 200,
+                              "type": "string"
+                            },
+                            "url": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "profileId"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 50,
+                        "type": "array"
+                      },
+                      "llmsTxt": {
+                        "type": "string"
+                      },
+                      "robotsTxt": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
                   },
                   "name": {
                     "maxLength": 16384,
@@ -69974,6 +70151,72 @@
                       "seoDescription": {
                         "maxLength": 1000000,
                         "type": "string"
+                      },
+                      "seoMetadata": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "author": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "image": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "linkedIn": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "name": {
+                                "maxLength": 200,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "profileId": {
+                                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                                "type": "string"
+                              },
+                              "role": {
+                                "maxLength": 200,
+                                "type": "string"
+                              },
+                              "url": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name"
+                            ],
+                            "type": "object"
+                          },
+                          "imageAlt": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "jsonLd": {
+                            "maxLength": 32768,
+                            "type": "string"
+                          },
+                          "modifiedDate": {
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                            "type": "string"
+                          },
+                          "noindex": {
+                            "type": "boolean"
+                          },
+                          "publishedDate": {
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                            "type": "string"
+                          },
+                          "type": {
+                            "enum": [
+                              "article",
+                              "page"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
                       },
                       "seoTitle": {
                         "maxLength": 1000000,
@@ -78031,6 +78274,72 @@
                                 "maxLength": 1000000,
                                 "type": "string"
                               },
+                              "seoMetadata": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "author": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "image": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      },
+                                      "linkedIn": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "maxLength": 200,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "profileId": {
+                                        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                                        "type": "string"
+                                      },
+                                      "role": {
+                                        "maxLength": 200,
+                                        "type": "string"
+                                      },
+                                      "url": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "imageAlt": {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  "jsonLd": {
+                                    "maxLength": 32768,
+                                    "type": "string"
+                                  },
+                                  "modifiedDate": {
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                    "type": "string"
+                                  },
+                                  "noindex": {
+                                    "type": "boolean"
+                                  },
+                                  "publishedDate": {
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "article",
+                                      "page"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "object"
+                              },
                               "seoTitle": {
                                 "maxLength": 1000000,
                                 "type": "string"
@@ -78210,6 +78519,65 @@
                             "defaultTemplateKey": {
                               "maxLength": 16384,
                               "type": "string"
+                            },
+                            "discovery": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "aiCrawlerAccess": {
+                                  "enum": [
+                                    "allow-all",
+                                    "block-all",
+                                    "search-only"
+                                  ],
+                                  "type": "string"
+                                },
+                                "authors": {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "image": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      },
+                                      "linkedIn": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "maxLength": 200,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "profileId": {
+                                        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                                        "type": "string"
+                                      },
+                                      "role": {
+                                        "maxLength": 200,
+                                        "type": "string"
+                                      },
+                                      "url": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "profileId"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "maxItems": 50,
+                                  "type": "array"
+                                },
+                                "llmsTxt": {
+                                  "type": "string"
+                                },
+                                "robotsTxt": {
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
                             },
                             "fallbackDomain": {
                               "maxLength": 16384,
@@ -78967,6 +79335,72 @@
                             "maxLength": 1000000,
                             "type": "string"
                           },
+                          "seoMetadata": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "author": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "image": {
+                                    "maxLength": 4096,
+                                    "type": "string"
+                                  },
+                                  "linkedIn": {
+                                    "maxLength": 4096,
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "profileId": {
+                                    "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                                    "type": "string"
+                                  },
+                                  "role": {
+                                    "maxLength": 200,
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "maxLength": 4096,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name"
+                                ],
+                                "type": "object"
+                              },
+                              "imageAlt": {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              "jsonLd": {
+                                "maxLength": 32768,
+                                "type": "string"
+                              },
+                              "modifiedDate": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "type": "string"
+                              },
+                              "noindex": {
+                                "type": "boolean"
+                              },
+                              "publishedDate": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "type": "string"
+                              },
+                              "type": {
+                                "enum": [
+                                  "article",
+                                  "page"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
                           "seoTitle": {
                             "maxLength": 1000000,
                             "type": "string"
@@ -79296,6 +79730,72 @@
                   "seoImage": {
                     "maxLength": 1000000,
                     "type": "string"
+                  },
+                  "seoMetadata": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "author": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "image": {
+                            "maxLength": 4096,
+                            "type": "string"
+                          },
+                          "linkedIn": {
+                            "maxLength": 4096,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "profileId": {
+                            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                            "type": "string"
+                          },
+                          "role": {
+                            "maxLength": 200,
+                            "type": "string"
+                          },
+                          "url": {
+                            "maxLength": 4096,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "imageAlt": {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "jsonLd": {
+                        "maxLength": 32768,
+                        "type": "string"
+                      },
+                      "modifiedDate": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "type": "string"
+                      },
+                      "noindex": {
+                        "type": "boolean"
+                      },
+                      "publishedDate": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "article",
+                          "page"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
                   },
                   "seoTitle": {
                     "maxLength": 1000000,
@@ -79844,6 +80344,72 @@
                           "maxLength": 1000000,
                           "type": "string"
                         },
+                        "seoMetadata": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "author": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "image": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                },
+                                "linkedIn": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "maxLength": 200,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "profileId": {
+                                  "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                                  "type": "string"
+                                },
+                                "role": {
+                                  "maxLength": 200,
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "maxLength": 4096,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "type": "object"
+                            },
+                            "imageAlt": {
+                              "maxLength": 1000,
+                              "type": "string"
+                            },
+                            "jsonLd": {
+                              "maxLength": 32768,
+                              "type": "string"
+                            },
+                            "modifiedDate": {
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                              "type": "string"
+                            },
+                            "noindex": {
+                              "type": "boolean"
+                            },
+                            "publishedDate": {
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                              "type": "string"
+                            },
+                            "type": {
+                              "enum": [
+                                "article",
+                                "page"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "seoTitle": {
                           "maxLength": 1000000,
                           "type": "string"
@@ -80190,6 +80756,72 @@
                   "seoImage": {
                     "maxLength": 1000000,
                     "type": "string"
+                  },
+                  "seoMetadata": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "author": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "image": {
+                            "maxLength": 4096,
+                            "type": "string"
+                          },
+                          "linkedIn": {
+                            "maxLength": 4096,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "profileId": {
+                            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                            "type": "string"
+                          },
+                          "role": {
+                            "maxLength": 200,
+                            "type": "string"
+                          },
+                          "url": {
+                            "maxLength": 4096,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "imageAlt": {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "jsonLd": {
+                        "maxLength": 32768,
+                        "type": "string"
+                      },
+                      "modifiedDate": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "type": "string"
+                      },
+                      "noindex": {
+                        "type": "boolean"
+                      },
+                      "publishedDate": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "article",
+                          "page"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
                   },
                   "seoTitle": {
                     "maxLength": 1000000,
@@ -336062,6 +336694,65 @@
                               "maxLength": 16384,
                               "type": "string"
                             },
+                            "discovery": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "aiCrawlerAccess": {
+                                  "enum": [
+                                    "allow-all",
+                                    "block-all",
+                                    "search-only"
+                                  ],
+                                  "type": "string"
+                                },
+                                "authors": {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "image": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      },
+                                      "linkedIn": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "maxLength": 200,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "profileId": {
+                                        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                                        "type": "string"
+                                      },
+                                      "role": {
+                                        "maxLength": 200,
+                                        "type": "string"
+                                      },
+                                      "url": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "profileId"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "maxItems": 50,
+                                  "type": "array"
+                                },
+                                "llmsTxt": {
+                                  "type": "string"
+                                },
+                                "robotsTxt": {
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
+                            },
                             "fallbackDomain": {
                               "maxLength": 16384,
                               "type": "string"
@@ -338451,5 +339142,5 @@
   "x-synatra-http-endpoint-count": 605,
   "x-synatra-logical-operation-count": 673,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-d022efb4169bed83"
+  "x-synatra-registry-version": "synatra-capabilities-v1-d88c95119ab07564"
 }
