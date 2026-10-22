@@ -18,8 +18,9 @@ personality traits or weaknesses from the conversation.
    back and verify privacy through `notebook.get`. Root pages avoid ambiguous inherited
    privacy; the bootstrap deliberately requires `privacyMode: private` on each page.
 5. Discover/select the workspace through the shared preflight. Bind its alias and the
-   three exact page IDs with `context configure`. Keep the shared memory store where
-   it already belongs. No memory-store initialisation is needed for the personal pages.
+   three exact page IDs with `context configure` (or select them with MCP
+   `auth_brief_update`). Project memory is separate; the personal pages need no
+   project setup.
 6. Start a new conversation and run the acceptance check below. Then use the brief
    to help with the chosen outcome immediately.
 
@@ -94,7 +95,7 @@ Resolve `SYNATRA_CLI` through the owning skill's shared preflight, then:
 
 Put this short instruction in the client's existing startup instructions:
 
-> Load my Synatra personal agent brief and scoped shared memory before substantive
+> Load my Synatra personal agent brief and project memory before substantive
 > work, unless already injected in this session. On resuming a programme, retrieve
 > its governing plan and latest checkpoint. My goals provide context; my request
 > and your remit determine authorised work.
@@ -120,8 +121,8 @@ do not load a personal brief into shared or unattended agents without the person
 explicit agreement about that destination.
 
 `context clear --confirm yes` deletes only this device's binding and cached brief.
-It does not delete notebook pages or change the shared memory store. Each device
-needs its own binding; notebook content remains canonical across devices.
+It does not delete notebook pages, change project memory or clear a server selection
+(`auth_brief_update` with `brief: null` does that). Each device needs its own binding; notebook content remains canonical across devices.
 
 ## Fresh-session acceptance check
 

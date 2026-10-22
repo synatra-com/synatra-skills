@@ -1,8 +1,8 @@
 interface:
   display_name: "Memory"
-  short_description: "Personal agent briefs and shared repo memory."
+  short_description: "Personal agent briefs and per-project memory."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-memory to set up my notebook-backed personal agent brief, load startup context, or read and maintain shared repository lessons."
+  default_prompt: "Use $synatra-memory to set up my notebook-backed personal agent brief, load startup context, or set up, read and maintain project memory for this repository or folder."
 
 policy:
   allow_implicit_invocation: true

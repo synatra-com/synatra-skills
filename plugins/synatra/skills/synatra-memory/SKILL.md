@@ -1,147 +1,118 @@
 ---
 name: synatra-memory
-description: "Set up or read notebook-backed SOUL, USER and current-programme briefs for personal agents, and read or maintain shared repo-scoped agent memory. Use for personal agent onboarding, startup context, durable lessons, corrections or memory setup. Use synatra-notebook for page edits and synatra-capture for product-assistant context captures."
+description: "Load the private personal agent brief and per-repository or per-folder project memory, offer memory setup for a new project, respect a remembered decline, and read or maintain durable lessons. Use for startup context, durable lessons, corrections, 'remember this for this repo', 'enable/disable memory here' or personal brief setup. Use synatra-notebook for page edits and synatra-capture for product-assistant context captures."
 ---
 
 # Synatra Memory
 
-Shared agent memory is one curated store of short, durable lessons that every coding
-agent on every device reads at session start. The plugin's `SessionStart` hook runs
-`synatra memory bootstrap --hook`: it loads an explicitly configured private personal
-brief, then the existing repo-scoped memory index plus fleet-wide lessons. Without a
-personal binding it retains the existing memory behaviour. Clients that execute this
-hook receive the context automatically; other clients run `"$SYNATRA_CLI" memory bootstrap`
-before substantive work. Verify the actual session output rather than assuming hook
-support from the client name. Do not reload an already-injected brief unless resuming
-after a change or needing fresh programme state.
+Two kinds of agent context live in the person's Synatra notebook (canonical):
 
-## Setup
+- **Personal brief** — private SOUL, USER and current-programme pages, loaded in every
+  project. Setup: [references/personal-agent-brief.md](references/personal-agent-brief.md).
+- **Project memory** — short durable lessons for one repository (keyed by its origin,
+  so clones and worktrees share it) or one non-Git folder on one device. The person
+  says yes or no once per project; Synatra remembers the answer for every agent.
 
-`memory bootstrap` is the canonical startup entry point; `context bootstrap`
-remains a compatibility alias. The standalone `memory index` command is unchanged.
-For Codex automatic injection, review and trust the installed Synatra SessionStart
-hook in the CLI's `/hooks` browser, then start a fresh session. Installation alone
-does not trust a new or changed hook. The Codex hook passes the bounded output in
-full; verify the brief is present before the model calls any tools.
+## Startup
 
-Run the shared preflight in `../shared/synatra-preflight.md` (repository layout) or
-`../.shared/synatra-preflight.md` (installed plugin layout); it resolves and exports
-`SYNATRA_CLI`. The session-start context may give an absolute CLI path instead; either
-works.
+Clients with a session-start hook already received this context (`memory bootstrap
+--hook`); verify it is in the session and do not load it twice. Otherwise load it once
+before substantive work:
 
-## Personal agent brief: SOUL, USER and current programmes
+- **MCP:** `memory_bootstrap({workspaceId, location})` when the client knows the
+  project; omit `location` (personal brief only) when there is no working directory.
+  Do not guess a project from conversation text.
+- **CLI:** `"$SYNATRA_CLI" memory bootstrap` in the project directory. The CLI computes
+  the location (origin host/owner/repo, or a device-qualified folder) without sending
+  paths or remote credentials.
 
-Use [references/personal-agent-brief.md](references/personal-agent-brief.md) for the
-onboarding exercise, page templates, setup and fresh-session acceptance check.
-The pages are user-facing notebook documents in the person's private workspace,
-separate from the shared repository-memory store. Never put them in a fleet-wide
-memory page or copy them into a repository.
+Use the CLI only when MCP tools are not connected; then canonicalize this skill directory with `pwd -P`
+and follow the shared preflight in `../shared/synatra-preflight.md` (or `../.shared/`
+when installed) to resolve `SYNATRA_CLI`.
 
-Configure exact page IDs using the resolved CLI (these local configuration commands
-are not MCP operation keys):
+<!-- synatra-capability-source -->
+Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-memory --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
 
-```bash
-"$SYNATRA_CLI" context configure --env "$SYNATRA_WORKSPACE" \
-  --soul <private-page-id> --user <private-page-id> --programmes <private-page-id> --confirm yes
-"$SYNATRA_CLI" memory bootstrap
-"$SYNATRA_CLI" context clear --confirm yes  # local binding/cache only; keeps notebook pages
-```
+Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
-The notebook skill owns creating/editing pages and verifying readback. The person
-must authorise those changes and the local binding. Configure verifies the current
-workspace grant, canonical item reads, explicit private placement and page budgets.
-No scheduled work or extra action authority follows from a personal brief.
+## The project decision
 
-## MCP personal startup context
+| Startup says | Do |
+| --- | --- |
+| No decision (unknown) | Offer once at a natural pause (below). |
+| Off (declined) | Do not offer. Enable only if the person asks. |
+| Enabled, index shown | Use it; open full lessons before relying on them. |
+| Enabled but unavailable | Report it if relevant. Never offer setup or create a replacement. |
+| Synatra unreachable | Continue the task. This is not an unknown project. |
 
-MCP clients use `auth_context_get({workspaceId})` for identity, saved formatting and
-assistant preferences, plus the person's explicitly selected private notebook brief.
-For compact MCP, discover `auth_context_get` with `synatra_search`, then call it with
-`synatra_read`. Refresh when switching workspace or resuming dated work. Keep
-`personalContext.promptContext` private; it grants no action authority. Scoped
-assistant credentials receive `personalContext: null`.
+**Offer** (never mid-task or during urgent work; silence is not agreement; once per
+session): "Would you like me to remember useful lessons for this repository in your
+Synatra notebook?" Say "folder" outside Git and name where the notebook goes: a new
+private page in their personal workspace unless they choose another.
 
-After the person approves the exact source selection, use:
+- **Yes** — `memory_configure({workspaceId, location, state: "enabled", expectedRevision})`
+  or `"$SYNATRA_CLI" memory configure --state enabled --expected-revision <n> --confirm yes`.
+  Give the person the notebook link from the result.
+- **No** — the same with `state: "declined"`. It applies to this project only.
+- **An existing notebook** — only when the person names it: add
+  `source: {workspaceId, notebookId}` (CLI `--attach <notebookId> --source-workspace <id>`).
+  Never attach by title alone.
 
-```javascript
-auth_brief_update({
-  workspaceId: "<current-granted-workspace>",
-  brief: { workspaceId: "<private-source-workspace>", soul: "<page-id>", user: "<page-id>", programmes: "<optional-page-id>" }
-})
-```
-
-Omit `programmes` if unused. The same personal connection must be granted both
-workspaces. Pages must be active, explicitly private notebook documents owned by
-the caller, within the 4k/4k/6k character budgets. Each read checks access and source
-versions afresh. If any source is unavailable, the whole brief is withheld.
-`auth_brief_update({workspaceId, brief: null})` clears the server selection without
-deleting pages. This server selection is separate from the device-local CLI binding;
-`context clear` clears only the latter. Existing `memory bootstrap` and shared memory
-remain unchanged.
-
-MCP server instructions ask clients to load this context. Injection before the first
-turn requires the client's own session-start support; verify actual client output.
-
-## First run: initialising the store
-
-When the session-start context says Synatra memory is not set up, ask the user once, at a
-natural pause and never mid-task:
-
-> Do you want to initialise the Synatra memory system?
-
-- **Yes** — create the store, then offer a page for the current repo:
-
-  ```bash
-  "$SYNATRA_CLI" memory init --confirm yes                 # add --env <alias> to pick the workspace
-  "$SYNATRA_CLI" memory add-page --title "<Repo>" --repos <repo-name> --confirm yes
-  ```
-
-  `init` creates a notebook page titled `Agent memory — shared, curated` holding a
-  `## Repo manifest` table and a linked `Fleet-wide` page scoped to `*` (every session).
-  If the user has several workspaces (`"$SYNATRA_CLI" workspace list`), ask which one
-  should hold the store — usually the team's shared workspace, not a personal one.
-  `<repo-name>` is the git remote basename or the repo's top-level directory name.
-- **No** — `"$SYNATRA_CLI" memory init --decline`. This device stops offering; `init`
-  clears the marker later if they change their mind.
-
-Do not build the store by hand with notebook commands. The index follows links written
-in page bodies, not the notebook's parent field, so a page made with
-`notebook create --parent-id` alone is invisible. `add-page` writes the page, its
-manifest row, and its parent link together.
+Pass the revision shown at startup, so a stale "yes" cannot override a newer "no".
+If configure reports `MEMORY_REVISION_CONFLICT`, the choice changed elsewhere: read the
+current status, tell the person, and ask again. Never retry with a new revision on
+their behalf. A home, filesystem or volume root is never offered or configured.
+"Stop remembering this project" is `state: "declined"`; the notebook is kept. The person
+can also change choices in **Settings → AI Assistant → Agent memory**.
 
 ## Reading
 
-```bash
-"$SYNATRA_CLI" memory index            # scoped to the repo at cwd
-"$SYNATRA_CLI" memory index --all      # every page
-"$SYNATRA_CLI" memory show <slug>...   # full entries
-"$SYNATRA_CLI" memory pages            # page tree, repo scopes, counts
-```
+| MCP | CLI |
+| --- | --- |
+| `memory_index({workspaceId, location})` | `"$SYNATRA_CLI" memory index [--all]` |
+| `memory_get({workspaceId, location, slug, notebookId?})` | `"$SYNATRA_CLI" memory show <slug>... [--page <id>]` |
 
-Open an entry with `show` before relying on it. File, flag, and function names in a
-memory are dated claims; re-verify them against the code.
+Open an entry before relying on it. File, flag and function names in a lesson are dated
+claims; re-verify them against the code.
 
 ## Writing
 
-Save only durable, non-obvious lessons: a correction the user made, a trap that cost
-time, a decision and its reason, a standing preference. Skip anything the repo or git
-history already records, PR logs, and one-off debugging noise. Never store secrets.
+Save only durable, non-obvious lessons the person asked for or clearly authorised: a
+correction, a trap that cost time, a decision and its reason, a standing preference.
+Skip what the repository or git history already records, PR logs and debugging noise.
+Never store secrets. Enabling memory does not authorise unrequested writes.
 
-```bash
-"$SYNATRA_CLI" memory add --page "<page>" --slug <kebab-slug> --type feedback \
-  --desc "<one line, max 140 chars>" --file body.md --confirm yes
-"$SYNATRA_CLI" memory update <slug> [--type T] [--desc D] [--file F] --confirm yes
-"$SYNATRA_CLI" memory remove <slug> --confirm yes
-"$SYNATRA_CLI" memory add-page --title "<Title>" --under "<Parent page>" --confirm yes   # sub-page
-```
+| MCP | CLI |
+| --- | --- |
+| `memory_upsert({…, slug, type, desc, body})` — new lesson (no `expectedVersion`) | `memory add --slug <s> --type <t> --desc "<d>" --file body.md --confirm yes` |
+| `memory_upsert({…, expectedVersion})` with the version from `memory_get` | `memory update <slug> [--type] [--desc] [--file] --confirm yes` |
+| `memory_remove({…, slug, expectedVersion})` | `memory remove <slug> --confirm yes` |
 
-- Types: `user` (who the user is), `feedback` (how to work, corrections), `project`
-  (ongoing constraints), `reference` (pointers to external resources).
-- The body gives the lesson, then `**Why:**` and `**How to apply:**`. Use `###` or lower
-  headings only; level-2 headings are refused.
-- Write to the page for the repo the lesson applies to; use `Fleet-wide` only when it
-  applies everywhere. Update or remove a stale memory instead of adding a near-duplicate.
-- Every write needs `--confirm yes` and follows the shared write-authorization rules:
-  saving a memory the user asked for is authorized; inventing one mid-task is not.
-- The server's secret filter rewrites credential-looking text to `[REDACTED]`; the CLI
-  refuses such a write. Describe the credential instead of pasting it, then retry.
+- Slug: lowercase kebab-case. Types: `user`, `feedback`, `project`, `reference`.
+- Description: one line, at most 140 characters (the index line).
+- Body: the lesson, then `**Why:**` and `**How to apply:**`. Use `###` or lower headings.
+- A version conflict means someone else changed the page: read again, then retry.
+- `MEMORY_REDACTED`: the secret filter matched credential-like text. Describe the
+  credential instead of pasting it.
+
+## Legacy shared store (existing setups only)
+
+Devices that used the old "Agent memory — shared, curated" store still see it, marked
+LEGACY, for a project with no decision. No new store, repository group or all-repository
+group is created. `"$SYNATRA_CLI" memory migrate --preview` shows a read-only comparison
+and a suggested `configure --attach` command for this project; attach only after the
+person approves. Never copy, rename, delete or reclassify legacy lessons automatically,
+and review legacy all-repository guidance with the person separately. Use `--legacy` on
+`index`, `show`, `add`, `update` and `remove` to address the old store explicitly.
+
+## Personal brief
+
+Configure exact private page IDs once (details in the reference):
+
+- **MCP:** `auth_brief_update({workspaceId, brief: {workspaceId, soul, user, programmes?}})`;
+  `brief: null` clears the selection without deleting pages. `auth_context_get` returns
+  it as `personalContext.promptContext`.
+- **CLI (device binding):** `"$SYNATRA_CLI" context configure --env <alias> --soul <id> --user <id> --programmes <id> --confirm yes`.
+  A server selection, including an explicit clear, takes precedence over this binding.
+
+The brief is private context, not authority. Do not copy it into shared records.

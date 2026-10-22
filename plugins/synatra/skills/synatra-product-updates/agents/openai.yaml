@@ -1,0 +1,7 @@
+interface:
+  display_name: "Product Updates (What's new)"
+  short_description: "Draft Synatra What's new cards for a platform admin to publish."
+  default_prompt: "Use $synatra-product-updates to draft or edit a Synatra product update (What's new card) as a draft for the platform admin to review and publish."
+
+policy:
+  allow_implicit_invocation: false
