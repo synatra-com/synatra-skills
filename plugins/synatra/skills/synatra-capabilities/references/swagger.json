@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+72869cc7b48b"
+    "version": "1.0.0+ab83f0e50f34"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -48366,7 +48366,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
-              "maxLength": 4096,
+              "maxLength": 32799,
               "minLength": 1,
               "pattern": "^[!-~]+$",
               "type": "string"
@@ -48800,7 +48800,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
-                          "maxLength": 4096,
+                          "maxLength": 32799,
                           "minLength": 1,
                           "pattern": "^[!-~]+$",
                           "type": "string"
@@ -49020,7 +49020,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -49060,7 +49060,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -49108,7 +49108,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -49161,7 +49161,7 @@
                       "type": "string"
                     },
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -49209,7 +49209,7 @@
                       "type": "string"
                     },
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -49252,7 +49252,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -49300,7 +49300,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -49348,7 +49348,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -49396,7 +49396,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -49444,7 +49444,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "pattern": "^[!-~]+$",
                       "type": "string"
@@ -57196,7 +57196,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
-              "maxLength": 4096,
+              "maxLength": 32799,
               "minLength": 1,
               "pattern": "^[!-~]+$",
               "type": "string"
@@ -57463,7 +57463,7 @@
                         "nextCursor": {
                           "anyOf": [
                             {
-                              "maxLength": 4096,
+                              "maxLength": 32799,
                               "minLength": 1,
                               "pattern": "^[!-~]+$",
                               "type": "string"
@@ -57687,7 +57687,7 @@
               "additionalProperties": false,
               "properties": {
                 "cursor": {
-                  "maxLength": 4096,
+                  "maxLength": 32799,
                   "minLength": 1,
                   "pattern": "^[!-~]+$",
                   "type": "string"
@@ -72076,7 +72076,7 @@
     },
     "/api/v1/synatra/cms/sites/{siteId}/document-pages": {
       "post": {
-        "description": "Create a page on a V2 site: the page row (title, slug, route area, parent) and its empty page document, optionally on a layout. Returns pageId and documentId; fill it with cms_documents_applyContentOperations. Change page settings with cms_pages_update.",
+        "description": "Create a page on a V2 site: the page row and its document, optionally on a layout. Pass sourcePageId to copy an existing page from the same site as a reusable template; the new page is independent. Without it the page starts empty. Returns pageId and documentId; edit content with cms_documents_applyContentOperations. Change page settings with cms_pages_update.",
         "operationId": "cms.pages.createV2",
         "parameters": [
           {
@@ -72124,6 +72124,12 @@
                   "slug": {
                     "maxLength": 16384,
                     "minLength": 1,
+                    "type": "string"
+                  },
+                  "sourcePageId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                     "type": "string"
                   },
                   "title": {
@@ -93379,6 +93385,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
+              "maxLength": 32799,
               "type": "string"
             },
             "style": "form",
@@ -93754,6 +93761,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
+                          "maxLength": 32799,
                           "type": "string"
                         },
                         "totalCount": {
@@ -93975,6 +93983,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
+                      "maxLength": 32799,
                       "type": "string"
                     },
                     "lifecyclePipelineId": {
@@ -94040,6 +94049,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
+                      "maxLength": 32799,
                       "type": "string"
                     },
                     "lifecyclePipelineId": {
@@ -94096,6 +94106,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
+                      "maxLength": 32799,
                       "type": "string"
                     },
                     "lifecyclePipelineId": {
@@ -94161,6 +94172,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
+                      "maxLength": 32799,
                       "type": "string"
                     },
                     "lifecyclePipelineId": {
@@ -94217,6 +94229,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
+                      "maxLength": 32799,
                       "type": "string"
                     },
                     "lifecyclePipelineId": {
@@ -94281,6 +94294,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "cursor": {
+                      "maxLength": 32799,
                       "type": "string"
                     },
                     "lifecyclePipelineId": {
@@ -100071,6 +100085,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
+              "maxLength": 32799,
               "type": "string"
             },
             "style": "form",
@@ -100477,6 +100492,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
+                          "maxLength": 32799,
                           "type": "string"
                         },
                         "totalCount": {
@@ -100701,6 +100717,7 @@
                       "type": "string"
                     },
                     "cursor": {
+                      "maxLength": 32799,
                       "type": "string"
                     },
                     "email": {
@@ -100779,6 +100796,7 @@
                       "type": "string"
                     },
                     "cursor": {
+                      "maxLength": 32799,
                       "type": "string"
                     },
                     "email": {
@@ -121789,7 +121807,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
-              "maxLength": 4096,
+              "maxLength": 32799,
               "type": "string"
             },
             "style": "form",
@@ -122254,6 +122272,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
+                          "maxLength": 32799,
                           "type": "string"
                         },
                         "totalCount": {
@@ -122473,7 +122492,7 @@
               "additionalProperties": false,
               "properties": {
                 "cursor": {
-                  "maxLength": 4096,
+                  "maxLength": 32799,
                   "type": "string"
                 },
                 "lifecyclePipelineId": {
@@ -213482,7 +213501,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
-              "maxLength": 4096,
+              "maxLength": 32799,
               "type": "string"
             },
             "style": "form",
@@ -213736,6 +213755,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
+                          "maxLength": 32799,
                           "type": "string"
                         },
                         "totalCount": {
@@ -213958,7 +213978,7 @@
                   "type": "string"
                 },
                 "cursor": {
-                  "maxLength": 4096,
+                  "maxLength": 32799,
                   "type": "string"
                 },
                 "limit": {
@@ -223346,7 +223366,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
-              "maxLength": 4096,
+              "maxLength": 32799,
               "minLength": 1,
               "type": "string"
             },
@@ -224033,7 +224053,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
-                          "maxLength": 4096,
+                          "maxLength": 32799,
                           "minLength": 1,
                           "type": "string"
                         },
@@ -224259,7 +224279,7 @@
                       "type": "string"
                     },
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "type": "string"
                     },
@@ -224353,7 +224373,7 @@
                       "type": "string"
                     },
                     "cursor": {
-                      "maxLength": 4096,
+                      "maxLength": 32799,
                       "minLength": 1,
                       "type": "string"
                     },
@@ -263913,7 +263933,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
-              "maxLength": 4096,
+              "maxLength": 32799,
               "type": "string"
             },
             "style": "form",
@@ -264176,6 +264196,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
+                          "maxLength": 32799,
                           "type": "string"
                         },
                         "totalCount": {
@@ -264401,7 +264422,7 @@
                   "type": "string"
                 },
                 "cursor": {
-                  "maxLength": 4096,
+                  "maxLength": 32799,
                   "type": "string"
                 },
                 "dealId": {
@@ -271516,7 +271537,8 @@
             "name": "cursor",
             "required": false,
             "schema": {
-              "pattern": "^\\s*offset:0*(?:\\d{1,4}|10000)\\s*$",
+              "maxLength": 32799,
+              "minLength": 1,
               "type": "string"
             },
             "style": "form",
@@ -271896,6 +271918,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
+                          "maxLength": 32799,
                           "type": "string"
                         },
                         "totalCount": {
@@ -272121,7 +272144,8 @@
                   "type": "string"
                 },
                 "cursor": {
-                  "pattern": "^\\s*offset:0*(?:\\d{1,4}|10000)\\s*$",
+                  "maxLength": 32799,
+                  "minLength": 1,
                   "type": "string"
                 },
                 "isRecurring": {
@@ -283923,7 +283947,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
-              "maxLength": 32768,
+              "maxLength": 32799,
               "type": "string"
             },
             "style": "form",
@@ -284383,6 +284407,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
+                          "maxLength": 32799,
                           "type": "string"
                         },
                         "totalCount": {
@@ -284628,7 +284653,7 @@
                   "type": "string"
                 },
                 "cursor": {
-                  "maxLength": 32768,
+                  "maxLength": 32799,
                   "type": "string"
                 },
                 "dealId": {
@@ -288293,7 +288318,7 @@
             "name": "cursor",
             "required": false,
             "schema": {
-              "maxLength": 4096,
+              "maxLength": 32799,
               "minLength": 1,
               "type": "string"
             },
@@ -288556,6 +288581,7 @@
                           "type": "array"
                         },
                         "nextCursor": {
+                          "maxLength": 32799,
                           "type": "string"
                         },
                         "totalCount": {
@@ -288775,7 +288801,7 @@
               "additionalProperties": false,
               "properties": {
                 "cursor": {
-                  "maxLength": 4096,
+                  "maxLength": 32799,
                   "minLength": 1,
                   "type": "string"
                 },
@@ -333938,6 +333964,7 @@
             "schema": {
               "enum": [
                 "draft",
+                "internal_review",
                 "ready"
               ],
               "type": "string"
@@ -333986,6 +334013,7 @@
                               "status": {
                                 "enum": [
                                   "draft",
+                                  "internal_review",
                                   "ready"
                                 ],
                                 "type": "string"
@@ -334254,6 +334282,7 @@
                 "status": {
                   "enum": [
                     "draft",
+                    "internal_review",
                     "ready"
                   ],
                   "type": "string"
@@ -334404,6 +334433,7 @@
                             "status": {
                               "enum": [
                                 "draft",
+                                "internal_review",
                                 "ready"
                               ],
                               "type": "string"
@@ -343299,5 +343329,5 @@
   "x-synatra-http-endpoint-count": 615,
   "x-synatra-logical-operation-count": 683,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-72869cc7b48b0f4a"
+  "x-synatra-registry-version": "synatra-capabilities-v1-ab83f0e50f34b138"
 }

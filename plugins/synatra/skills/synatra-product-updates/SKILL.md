@@ -43,7 +43,7 @@ Never ask for, suggest, or work around a publish step. If James wants the card l
 - **label**: a short tag shown on the card, usually the feature or module name, for example `Inbox`.
 - **bodyMarkdown**: optional Markdown for the What's new page. Short paragraphs, a bullet list of what changed, and how to find it. No internal jargon, ticket numbers, or branch names.
 - **cta** (optional button): `label` plus `href`. `href` is an in-app path starting with a single slash, which opens in the person's current workspace (for example `/inbox` or `/settings/ai-assistant`), or a full `https://` link, which opens in a new tab. Nothing else is accepted.
-- **media** (optional): `kind: image` with an `https://` image or GIF URL, or `kind: video` with a YouTube or Loom `https://` link. Do not upload files through this skill; use an image that is already hosted.
+- **media** (optional): `kind: image` with an `https://` image or GIF URL, or `kind: video` with a YouTube or Loom `https://` link. Do not upload files through this skill; use an image that is already hosted, or leave media out and tell James to upload the image in the editor.
 - Write in the product's voice: second person, present tense, British English, no exclamation marks, no marketing superlatives.
 - One feature per card. Several small changes can share one `minor` card with a bullet list.
 

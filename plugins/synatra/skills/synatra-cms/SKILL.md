@@ -314,7 +314,10 @@ document operations refuse a site that is not `"v2"` (403
    `cms.documents.seedStandardComponents` (`{"siteId": "…", "operationId": "seed-<site>"}`);
    a repeat is a no-op and reports `created` and `existing` keys.
 4. **Create a page** with `cms.pages.createV2` (`title`, optional `slug`,
-   `routeAreaId`, `parentPageId`, `layoutId`). It returns `pageId`, the page's
+   `routeAreaId`, `parentPageId`, `layoutId`, `sourcePageId`). Use a same-site
+   `sourcePageId` as a reusable template: the new page gets an independent
+   body and shares its existing components, styles and layout. Supplying
+   `layoutId` explicitly overrides the copied layout. It returns `pageId`, the page's
    `documentId` and `editRevision: 1`. Change title, slug, route area or SEO
    later with `cms.pages.update`, but not its `status`: a V2 page has no
    per-page publish state, so a status change is refused (403
@@ -325,6 +328,12 @@ document operations refuse a site that is not `"v2"` (403
    `contentEditable`, `required`); only `contentEditable` props can be set by
    content operations. A very large definition comes back as
    `definitionTruncated: true`; read it with `cms.documents.get`.
+   The visual editor opens definitions from the component selector or a
+   navigator double-click. Definitions own their classes, props and bindings;
+   page instances own their content. Breaking prop changes are refused while
+   the component is in use; changing `apiVersion` does not bypass that check.
+   Semantic container tags, easing tokens, and responsive interaction styles
+   use the same typed document model as the visual inspector.
 6. **Apply content operations** with `cms.documents.applyContentOperations`.
    Read the document first (`cms.documents.get`) and send its
    `draftEditRevision` as `expectedEditRevision`; a stale one is a 409
@@ -357,6 +366,16 @@ document operations refuse a site that is not `"v2"` (403
    The other operations are `setRichText`, `setImage`, `setAlt`, `setLink`,
    `setForm`, `setProp`, `moveInstance`, `removeInstance` and the
    `arrayItemInsert` / `arrayItemMove` / `arrayItemRemove` family for list props.
+   Blog article/list instances carry a `contentSource`, so content operations
+   cannot override their resolved fields. Edit canonical articles through the
+   blog operations. Publishing an article to a V2 site creates its page and
+   index documents on first use; subsequent publications preserve the design.
+   Use `blogArticle`/`blogList` component definitions for presentation. Place
+   the sourced list directly on the canonical blog index page; pagination
+   exports `/page/N` routes under that page. A release pins the article body
+   version, metadata and list size (up to 200 articles, 1–50 per page). Preview
+   articles remain excluded from live releases. Unsupported article nodes
+   fail explicitly; tables and embedded widgets are not supported yet.
 7. **Checkpoint** a good state with `cms.documents.createCheckpoint`
    (`operationId`, optional `name`). List checkpoints with
    `cms.documents.listRevisions` and read one with `cms.documents.getRevision`.
