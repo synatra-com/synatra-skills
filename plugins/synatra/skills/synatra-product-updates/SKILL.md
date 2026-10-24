@@ -5,6 +5,12 @@ description: "Draft and edit Synatra product updates (What's new cards: pop-up H
 
 # Synatra Product Updates (What's new)
 
+> **Superseded.** Use the `circeaura-product-updates` skill and the CirceAura
+> platform-admin MCP (`circeaura-admin`) instead; it can also publish and archive
+> with a platform admin's approval. This CLI skill stays only until Release B
+> removes the Synatra `product_updates.*` operations
+> (docs/platform/plans/platform-admin-mcp-plan.md).
+
 ## Canonical capabilities
 
 <!-- synatra-capability-source -->
