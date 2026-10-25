@@ -30,6 +30,9 @@ echo "[sync-vendor] source repo: $REPO"
 # 1. Standard-blocks shared package (small — copied verbatim).
 rm -rf "$VENDOR/_shared"
 cp -R "$REPO/repo-themes/_shared" "$VENDOR/_shared"
+# Repo tests import fixtures by repo-relative path; they are not part of the
+# runtime snapshot and would break this tool's own `bun test`.
+find "$VENDOR/_shared" -type d -name __tests__ -prune -exec rm -rf {} +
 echo "[sync-vendor] _shared → vendor/_shared ($(find "$VENDOR/_shared" -type f | wc -l | tr -d ' ') files)"
 
 # 2. Bundle the compile package into one importable mjs. @shared/types (+ its
@@ -46,7 +49,8 @@ echo "[sync-vendor] cms-theme-compile → vendor/cms-theme-compile.mjs ($(wc -c 
 {
   echo "{"
   echo "  \"vendoredAt\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\","
-  echo "  \"sourceRepo\": \"$REPO\","
+  # A fixed name, not $REPO: the vendor is published and must not carry a local path.
+  echo "  \"sourceRepo\": \"circeaura\","
   echo "  \"compilePackageVersion\": \"$(node -e "console.log(require('$REPO/packages/cms-theme-compile/package.json').version)")\""
   echo "}"
 } > "$VENDOR/PROVENANCE.json"

@@ -288,6 +288,41 @@ Theme packages own custom block renderers, defaults, labels, and generic inspect
 
 ## Website builder V2 documents
 
+### Blog articles and shared presentation
+
+Enable the blog with `cms.blog.settings.update`, then create articles with
+`cms.blog.import`. Keep one stable `blog.importId` per source article. Setting
+`publishToCms: true` prepares the article page and the canonical blog index;
+enabling the blog alone does not create those pages. A website release is still
+required to publish the output.
+
+Use `cms.blog.articles.get` to read canonical content, including the latest saved
+collaborative body and `bodyVersion`. Use `cms.blog.articles.update` to edit an
+article by `contentItemId`, including UI-created articles. Supply that version as
+`expectedBodyVersion` when replacing `bodyMarkdown`; on 409, re-read and reconcile
+before retrying. Optional `publishToCms: true` refreshes the page/projection through
+the normal publishing path. It requires publish permission and defaults to preview.
+
+`cms.blog.articles.delete` soft-deletes the canonical article and archives all of
+its website publications, including other sites; disclose that scope before an
+authorised deletion. It retains document/design history and requires write and
+publish. Existing static releases change only after each affected site is released
+again. Do not use this operation for a site-only unpublish.
+
+The reusable article template is the `blogArticle` component definition, not a
+separate template page. Edit that definition for shared article presentation and
+`blogList` for the canonical index's cards/pagination. Preserve `contentSource`
+and content bindings. A page's surrounding content is local to that page; edit a
+shared component or layout when future articles should inherit the design. Never
+copy a sourced page as a way to create a new article. Use the document design
+operations for presentation and the blog operations for canonical text/metadata.
+
+The repository's complete walkthrough is
+`docs/products/synatra/features/cms/v2-blog-authoring.md`; consult the generated
+operation reference for exact inputs and permissions.
+
+### General V2 document workflow
+
 A site's `builder` field (on `cms.sites.get` / `cms.sites.list`) decides which
 operations apply. Missing or `"classic"` means the classic block builder: use
 the page, block, section and manifest operations above. `"v2"` means the V2
@@ -373,7 +408,8 @@ document operations refuse a site that is not `"v2"` (403
    Use `blogArticle`/`blogList` component definitions for presentation. Place
    the sourced list directly on the canonical blog index page; pagination
    exports `/page/N` routes under that page. A release pins the article body
-   version, metadata and list size (up to 200 articles, 1–50 per page). Preview
+   version, metadata and list size (1–50 per page, within the site's 1,000-page
+   release limit including ordinary pages and generated listing pages). Preview
    articles remain excluded from live releases. Unsupported article nodes
    fail explicitly; tables and embedded widgets are not supported yet.
 7. **Checkpoint** a good state with `cms.documents.createCheckpoint`

@@ -28,6 +28,10 @@
 :where(.cms-block) {
   --cms-color-primary: var(--brand-primary, #1ebbbe);
   --cms-color-secondary: var(--brand-secondary, #4b29da);
+  /* Accent falls back to secondary, so sites that never set an accent look
+   * exactly as before; sites that do now get a third brand colour blocks can
+   * use. Emitted by BaseLayout.astro and buildCanvasBrandVars in lockstep. */
+  --cms-color-accent: var(--brand-accent, var(--brand-secondary, #4b29da));
   --cms-color-ink: var(--ink, #0b1a3f);
   --cms-color-muted: var(--muted, #61708f);
   --cms-color-canvas: var(--bg-canvas, #ffffff);
@@ -136,6 +140,13 @@
   background: transparent;
   color: var(--cms-color-ink);
   border-color: color-mix(in srgb, var(--cms-color-ink) 25%, transparent);
+}
+.cms-btn--link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--cms-color-primary);
+  padding-inline: 0;
+  text-decoration: underline;
 }
 
 /* -- CTA ----------------------------------------------------------------- */
@@ -502,7 +513,10 @@
 }
 .cms-block--divider--accent .cms-block__divider {
   height: 3px;
-  background: linear-gradient(90deg, var(--cms-color-primary), var(--cms-color-secondary));
+  /* The accent divider now actually shows the accent colour. `--cms-color-accent`
+   * falls back to secondary, so a site that never sets an accent looks exactly
+   * as before; one that does gets its third brand colour here. */
+  background: linear-gradient(90deg, var(--cms-color-primary), var(--cms-color-accent));
   border-radius: var(--cms-radius-pill);
 }
 
@@ -512,6 +526,40 @@
 .cms-block--spacer--md { height: 2rem; }
 .cms-block--spacer--lg { height: 4rem; }
 .cms-block--spacer--xl { height: 6rem; }
+
+/* -- Visual section ------------------------------------------------------ */
+.cms-visual-node {
+  box-sizing: border-box;
+}
+.cms-visual-node--section {
+  width: 100%;
+}
+.cms-visual-node--text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.cms-visual-node--button {
+  text-decoration: none;
+  width: fit-content;
+}
+.cms-visual-node--image {
+  margin: 0;
+}
+.cms-visual-node--image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+.cms-visual-placeholder {
+  min-height: 12rem;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--cms-color-border, #d0d5dd);
+  border-radius: var(--cms-radius-md, 0.75rem);
+  color: var(--cms-color-muted, #667085);
+  background: var(--cms-color-soft, #f8fafc);
+}
 
 /* -- Blog index ---------------------------------------------------------- */
 .cms-block--blogIndex .cms-block__blogIndex-grid {
@@ -631,3 +679,31 @@
   font-size: 0.85rem;
 }
 .cms-block--blogPost--empty { color: var(--cms-color-muted); }
+
+/* -- Native imported components ---------------------------------------- */
+.sn-native-node {
+  box-sizing: border-box;
+}
+.sn-native-node *,
+.sn-native-node *::before,
+.sn-native-node *::after {
+  box-sizing: inherit;
+}
+.sn-native-node--Image img,
+.sn-native-node--Video video {
+  display: block;
+  max-width: 100%;
+}
+.sn-native-node--Button,
+.sn-native-node--Link {
+  color: inherit;
+  text-decoration: none;
+}
+.sn-native-placeholder {
+  display: grid;
+  min-height: 8rem;
+  place-items: center;
+  border: 1px dashed var(--cms-color-border, #d0d5dd);
+  color: var(--cms-color-muted, #667085);
+  background: color-mix(in srgb, var(--cms-color-muted, #667085) 8%, transparent);
+}

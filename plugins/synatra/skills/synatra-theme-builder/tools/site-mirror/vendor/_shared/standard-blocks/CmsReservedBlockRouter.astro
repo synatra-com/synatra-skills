@@ -1,0 +1,55 @@
+---
+/**
+ * Reserved-type router — the platform's structural guarantee that `hero` and
+ * `cta` render through the platform standard-block implementation, whatever the
+ * theme does (CMS block data contract §5).
+ *
+ * WHY THIS EXISTS. The wrapper's dispatch point is the THEME-OWNED
+ * `MarketingBlockRenderer.astro`. A theme can therefore intercept `hero`/`cta`
+ * before any delegation to `StandardBlocks`, so overlaying a platform
+ * `StandardBlocks` is not sufficient to enforce anything. This component routes
+ * reserved types to the platform renderer FIRST and only delegates the rest,
+ * which makes the compiled capability (`dataVersion: 2` for the reserved types)
+ * a structural fact rather than a claim.
+ *
+ * WHY IT LIVES HERE rather than being generated as a string. The compiler emits
+ * a thin per-theme binding that supplies `themeRenderer`; the routing decision
+ * itself is this one committed file, so it can be rendered and adversarially
+ * tested directly. The compiler copies this file — and the rest of
+ * `standard-blocks/` — into a compiler-owned `_platform/` directory AFTER
+ * package extraction, so a package that bundles its own `_shared/` cannot
+ * substitute either the router or the renderer it routes to.
+ *
+ * Hero/CTA overrides are intentionally ignored: reserved platform block types
+ * always use the platform renderer. Capability-1 compatibility is handled by
+ * the explicit legacy projection and publish policy (CMS block data contract
+ * §§4.2 and 5), never by delegating these types to a theme override.
+ */
+import StandardBlocks from "./StandardBlocks.astro";
+import { isCmsReservedPlatformBlockType } from "./reservedTypes";
+
+interface Props {
+  type: string;
+  data: Record<string, any>;
+  /**
+   * The theme's own `MarketingBlockRenderer`. Non-reserved types delegate to
+   * it exactly as before; reserved types never reach it.
+   */
+  themeRenderer: any;
+}
+
+const { type, data, themeRenderer } = Astro.props;
+
+const isReserved = isCmsReservedPlatformBlockType(type);
+const ThemeRenderer = themeRenderer;
+---
+
+{
+  isReserved ? (
+    <StandardBlocks type={type} data={data} />
+  ) : ThemeRenderer ? (
+    <ThemeRenderer type={type} data={data} />
+  ) : (
+    <StandardBlocks type={type} data={data} />
+  )
+}

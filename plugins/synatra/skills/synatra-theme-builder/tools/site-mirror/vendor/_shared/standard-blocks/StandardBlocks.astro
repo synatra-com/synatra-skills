@@ -1,5 +1,28 @@
 ---
+// Platform-owned inline-edit primitive. `../CmsText.astro` resolves correctly in
+// BOTH layouts: in the source tree it is `repo-themes/_shared/CmsText.astro`, and
+// in a compiled theme it is `_platform/CmsText.astro` — the compiler copies it
+// next to `_platform/standard-blocks/` for exactly this reason (see compile.ts).
+import CmsText from "../CmsText.astro";
+import { readBlockCtas } from "./lib/blockCtas";
+// SINGLE SOURCE for what the canvas renders for annotated copy. The web
+// inspector imports this exact file to decide whether to hide its bespoke
+// control, so the renderer and the panel cannot disagree about (for example)
+// whether `body: ""` falls back to legacy `description`.
+import { resolveCmsCanvasFieldContent } from "./lib/canvasFields";
 import { renderRichTextSnapshot } from "./lib/richText";
+import {
+  parseVisualTree,
+  visualTreeHtml,
+  visualTreeMediaCss,
+} from "./lib/visualSection";
+import {
+  nativeStyleGraphCss,
+  nativeTreeHtml,
+  nativeTreeMediaCss,
+  parseNativeStyleGraph,
+  parseNativeTree,
+} from "./lib/nativeWebsite";
 import "./styles/blocks.css";
 
 interface Props {
@@ -38,6 +61,7 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
   if (!fields || fields.length === 0) return true;
   return fields.includes(key);
 }
+
 ---
 
 {!isOverridden && (
@@ -47,7 +71,13 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
   const alignment = data.alignment === "left" || data.alignment === "right" ? data.alignment : "center";
   const padding = data.padding === "compact" ? "compact" : "comfortable";
   const bgMode = typeof data.backgroundMode === "string" ? data.backgroundMode : "gradient";
-  const secondaryHidden = data.secondaryCtaHidden === true;
+  // Shape-based: canonical `ctas[]` wins when present (even empty), otherwise
+  // the legacy flat fields are derived. No version reaches this bundle.
+  const ctas = readBlockCtas("hero", data);
+  // Canvas copy resolved by the SHARED helper the inspector also uses.
+  const eyebrow = resolveCmsCanvasFieldContent("hero", "eyebrow", data);
+  const headline = resolveCmsCanvasFieldContent("hero", "headline", data);
+  const subheadline = resolveCmsCanvasFieldContent("hero", "subheadline", data);
   const wrapperClass = [
     "cms-block",
     "cms-block--hero",
@@ -60,17 +90,28 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
   return (
     <section class={wrapperClass} data-cms-block="hero">
       <div class="cms-block__wrap">
-        {data.eyebrow ? <div class="cms-block__eyebrow">{data.eyebrow}</div> : null}
-        {data.headline ? <h1 class="cms-block__headline">{data.headline}</h1> : null}
-        {data.subheadline ? <p class="cms-block__subheadline">{data.subheadline}</p> : null}
-        {(data.ctaLabel || (!secondaryHidden && data.secondaryCtaLabel)) ? (
+        {/*
+          Inline-editable copy (CMS block data contract §8.1). The styled element stays here
+          and <CmsText> goes INSIDE it, so the block's scoped CSS still matches.
+          The outer conditionals are deliberately kept: an absent field renders
+          nothing on the live site exactly as before, and is added via the
+          inspector rather than a click-to-add slot.
+          CTA labels/links are NOT annotated — they are inspector-only.
+        */}
+        {eyebrow.renders ? (
+          <div class="cms-block__eyebrow"><CmsText field="eyebrow" value={eyebrow.value} /></div>
+        ) : null}
+        {headline.renders ? (
+          <h1 class="cms-block__headline"><CmsText field="headline" value={headline.value} /></h1>
+        ) : null}
+        {subheadline.renders ? (
+          <p class="cms-block__subheadline"><CmsText field="subheadline" value={subheadline.value} multiline /></p>
+        ) : null}
+        {ctas.length > 0 ? (
           <div class="cms-block__cta-cluster">
-            {data.ctaLabel ? (
-              <a class="cms-btn cms-btn--primary" href={data.ctaHref || "#"}>{data.ctaLabel}</a>
-            ) : null}
-            {!secondaryHidden && data.secondaryCtaLabel ? (
-              <a class="cms-btn cms-btn--secondary" href={data.secondaryCtaHref || "#"}>{data.secondaryCtaLabel}</a>
-            ) : null}
+            {ctas.map((cta) => (
+              <a class={`cms-btn cms-btn--${cta.variant}`} href={cta.href}>{cta.label}</a>
+            ))}
           </div>
         ) : null}
       </div>
@@ -79,35 +120,38 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
 })()}
 
 {type === "cta" && (() => {
-  const headline = typeof data.headline === "string" ? data.headline : "";
-  const body =
-    typeof data.body === "string"
-      ? data.body
-      : typeof data.description === "string"
-        ? data.description
-        : "";
-  const buttonLabel =
-    typeof data.buttonLabel === "string" && data.buttonLabel.length > 0
-      ? data.buttonLabel
-      : typeof data.ctaLabel === "string"
-        ? data.ctaLabel
-        : "";
-  const buttonHref =
-    typeof data.buttonHref === "string" && data.buttonHref.length > 0
-      ? data.buttonHref
-      : typeof data.ctaHref === "string"
-        ? data.ctaHref
-        : "#";
+  // Canvas copy resolved by the SHARED helper. `body` is property/type-based,
+  // NOT truthiness: an explicit `body: ""` must not fall back to `description`.
+  const headline = resolveCmsCanvasFieldContent("cta", "headline", data);
+  const body = resolveCmsCanvasFieldContent("cta", "body", data);
+  // Shape-based, same contract as hero: canonical `ctas[]` wins when present
+  // (even empty); otherwise the legacy button pair and its aliases are derived.
+  const ctas = readBlockCtas("cta", data);
   const emphasis =
     data.emphasis === "light" || data.emphasis === "brand" ? data.emphasis : "dark";
   return (
     <section class={`cms-block cms-block--cta cms-block--cta--${emphasis}`} data-cms-block="cta">
       <div class="cms-block__wrap">
         <div class="cms-block__card">
-          {headline ? <h2 class="cms-block__headline">{headline}</h2> : null}
-          {body ? <p class="cms-block__subheadline">{body}</p> : null}
-          {buttonLabel ? (
-            <a class="cms-btn cms-btn--primary" href={buttonHref}>{buttonLabel}</a>
+          {/*
+            Inline-editable copy (CMS block data contract §8.1); same pattern as hero.
+            `body` is annotated even when the displayed text came from the legacy
+            `description` alias: an inline edit writes the CANONICAL `body` key,
+            which then wins the fallback above. CTA labels/links stay
+            inspector-only and are not annotated.
+          */}
+          {headline.renders ? (
+            <h2 class="cms-block__headline"><CmsText field="headline" value={headline.value} /></h2>
+          ) : null}
+          {body.renders ? (
+            <p class="cms-block__subheadline"><CmsText field="body" value={body.value} multiline /></p>
+          ) : null}
+          {ctas.length > 0 ? (
+            <div class="cms-block__cta-cluster">
+              {ctas.map((cta) => (
+                <a class={`cms-btn cms-btn--${cta.variant}`} href={cta.href}>{cta.label}</a>
+              ))}
+            </div>
           ) : null}
         </div>
       </div>
@@ -124,9 +168,20 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
   // it inline so form-handler.js renders the real fields WITHOUT any network
   // fetch (and never falls back to one in preview). Published pages omit the
   // key entirely, so form-handler.js fetches the published schema at runtime.
+  // Match the package-less publisher invariant: no literal "<" may reach an
+  // HTML script body, even when the payload is valid JSON.
   const hasInlineSchema = data != null && Object.prototype.hasOwnProperty.call(data, "formSchema");
   const inlineSchemaJson = hasInlineSchema
-    ? JSON.stringify(data.formSchema ?? null).replace(/<\//g, "<\\/")
+    ? JSON.stringify(data.formSchema ?? null).replace(/</g, "\\u003c")
+    : null;
+  const siteBrandVars =
+    data?.__cmsSiteEmbeddedFormVars &&
+    typeof data.__cmsSiteEmbeddedFormVars === "object" &&
+    !Array.isArray(data.__cmsSiteEmbeddedFormVars)
+      ? data.__cmsSiteEmbeddedFormVars
+      : null;
+  const siteBrandVarsJson = siteBrandVars
+    ? JSON.stringify(siteBrandVars).replace(/</g, "\\u003c")
     : null;
   return (
     <section class="cms-block cms-block--form" data-cms-block="form">
@@ -137,6 +192,9 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
           <div class="cms-block__form-shell" data-cms-form-id={formId} data-cms-form-embed="public">
             {hasInlineSchema ? (
               <script is:inline type="application/json" class="cf-inline-schema" set:html={inlineSchemaJson} />
+            ) : null}
+            {siteBrandVarsJson ? (
+              <script is:inline type="application/json" class="cf-site-brand-vars" set:html={siteBrandVarsJson} />
             ) : null}
             <noscript>
               <p style="color:var(--cms-color-muted);">Please enable JavaScript to view this form.</p>
@@ -235,6 +293,54 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
         <div class="cms-block__rich" set:html={html} />
       </div>
     </section>
+  );
+})()}
+
+{type === "visualSection" && (() => {
+  const tree = parseVisualTree(data);
+  const mediaCss = visualTreeMediaCss(
+    tree,
+    typeof data.__cmsBlockId === "string" ? data.__cmsBlockId : undefined,
+  );
+  const html = visualTreeHtml(tree);
+  return (
+    <>
+      {mediaCss ? <style is:inline set:html={mediaCss} /> : null}
+      {tree ? (
+        <Fragment set:html={html} />
+      ) : (
+        <section class="cms-block cms-block--visualSection">
+          <div class="cms-block__wrap">
+            <div class="cms-block__placeholder">No visual section content set.</div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+})()}
+
+{type === "nativeSection" && (() => {
+  const tree = parseNativeTree(data);
+  const styleGraph = parseNativeStyleGraph(data);
+  const blockId = typeof data.__cmsBlockId === "string" ? data.__cmsBlockId : undefined;
+  const css = [
+    nativeStyleGraphCss(styleGraph, blockId),
+    nativeTreeMediaCss(tree, blockId, styleGraph),
+  ].filter(Boolean).join("");
+  const html = nativeTreeHtml(tree);
+  return (
+    <>
+      {css ? <style is:inline set:html={css} /> : null}
+      {tree ? (
+        <Fragment set:html={html} />
+      ) : (
+        <section class="cms-block cms-block--nativeSection">
+          <div class="cms-block__wrap">
+            <div class="cms-block__placeholder">No native section content set.</div>
+          </div>
+        </section>
+      )}
+    </>
   );
 })()}
 
@@ -400,6 +506,13 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
   const cardFields = Array.isArray(data.cardFields) ? data.cardFields : undefined;
   const locale = typeof data.locale === "string" ? data.locale : undefined;
   const timezone = typeof data.timezone === "string" ? data.timezone : undefined;
+  const pagination: any =
+    data.pagination && typeof data.pagination === "object"
+      ? data.pagination
+      : null;
+  const pagePaths = Array.isArray(pagination?.pagePaths)
+    ? pagination.pagePaths
+    : [];
   return (
     <section class="cms-block cms-block--blogIndex" data-cms-block="blogIndex">
       <div class="cms-block__wrap">
@@ -450,6 +563,26 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
             })}
           </ul>
         )}
+        {pagination && pagePaths.length > 1 ? (
+          <nav class="cms-block__blogIndex-pagination" aria-label="Blog pages">
+            {typeof pagination.previousPath === "string" ? (
+              <a href={pagination.previousPath} rel="prev" aria-label="Previous page">←</a>
+            ) : null}
+            {pagePaths.map((entry: any) => {
+              const page = typeof entry?.page === "number" ? entry.page : null;
+              const path = typeof entry?.path === "string" ? entry.path : null;
+              if (page === null || path === null) return null;
+              return page === pagination.currentPage ? (
+                <span aria-current="page">{page}</span>
+              ) : (
+                <a href={path}>{page}</a>
+              );
+            })}
+            {typeof pagination.nextPath === "string" ? (
+              <a href={pagination.nextPath} rel="next" aria-label="Next page">→</a>
+            ) : null}
+          </nav>
+        ) : null}
       </div>
     </section>
   );
@@ -461,7 +594,7 @@ function visibleCardField(fields: string[] | undefined, key: string): boolean {
     return (
       <section class="cms-block cms-block--blogPost cms-block--blogPost--empty" data-cms-block="blogPost">
         <div class="cms-block__wrap">
-          <p>This blog post has no resolved content. Re-publish the article.</p>
+          <p>This blog post is not linked to an article yet.</p>
         </div>
       </section>
     );
