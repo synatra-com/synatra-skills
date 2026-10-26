@@ -238,10 +238,262 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+5cda7510235c"
+    "version": "1.0.0+5fc094731aa8"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/synatra/assistant/assignment-setup-defaults": {
+      "get": {
+        "description": "Read the model, credits per run and time zone that a new coworker for the authenticated owner must use. create, update and adoptLegacy refuse any other modelId or creditsPerRun. Runtime tokens cannot administer coworkers.",
+        "operationId": "assistant.assignments.setupDefaults",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "creditsPerRun": {
+                          "type": "number"
+                        },
+                        "modelId": {
+                          "type": "string"
+                        },
+                        "timeZone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "creditsPerRun",
+                        "modelId",
+                        "timeZone"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Read coworker setup defaults",
+        "tags": [
+          "synatra-agents"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "assistant.assignments.setupDefaults",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "assistant.assignments.setupDefaults"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "assistant.assignments.setupDefaults",
+            "ownerSkill": "synatra-agents",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/assistant/assignment-setup-defaults",
+            "statusFidelity": "exact",
+            "wireContract": "assistant.assignments.setupDefaults"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-agents"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "assistant.assignments.setupDefaults",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "assistant.assignments.setupDefaults",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "assistant.assignments.setupDefaults"
+        ]
+      }
+    },
     "/api/v1/synatra/assistant/assignments": {
       "get": {
         "description": "Read a cursor page of the authenticated owner's active or paused coworkers. Owner identity comes from the credential, never request input. Runtime tokens cannot administer coworkers.",
@@ -875,7 +1127,7 @@
         ]
       },
       "post": {
-        "description": "Create a private persistent responsibility with exact owner review; retry operationId only with the same definition. Owner identity comes from the credential, never request input. Runtime tokens cannot administer coworkers.",
+        "description": "Create a private persistent responsibility with exact owner review; read assistant.assignments.setupDefaults first and copy its modelId and creditsPerRun exactly, then agree monthlyCreditLimit with the owner. Retry operationId only with the same definition. Owner identity comes from the credential, never request input. Runtime tokens cannot administer coworkers.",
         "operationId": "assistant.assignments.create",
         "parameters": [],
         "requestBody": {
@@ -347230,24 +347482,24 @@
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 52,
     "canonicalQueryContracts": 162,
-    "canonicalRequestTuples": 692,
+    "canonicalRequestTuples": 693,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 42,
-    "exactRequestBodyContracts": 692,
+    "exactRequestBodyContracts": 693,
     "exactRequiredRequestBodyContracts": 344,
-    "exactSuccessStatusContracts": 693,
+    "exactSuccessStatusContracts": 694,
     "fieldLevelRequestDtos": 386,
-    "fieldLevelResponseDtos": 640,
-    "liveHttpOperations": 692,
-    "logicalOperations": 694,
-    "noRequestBodyContracts": 293,
+    "fieldLevelResponseDtos": 641,
+    "liveHttpOperations": 693,
+    "logicalOperations": 695,
+    "noRequestBodyContracts": 294,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 692,
-    "runtimeBoundPhysicalRoutes": 447,
+    "runtimeBoundOperations": 693,
+    "runtimeBoundPhysicalRoutes": 448,
     "schemaFidelity": "mixed",
-    "structuralContracts": 694,
+    "structuralContracts": 695,
     "unknownRequestBodyRequirednessContracts": 15
   },
   "x-synatra-contract-profile-definitions": {
@@ -347368,9 +347620,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 692,
-  "x-synatra-http-endpoint-count": 626,
-  "x-synatra-logical-operation-count": 694,
+  "x-synatra-documented-live-http-operation-count": 693,
+  "x-synatra-http-endpoint-count": 627,
+  "x-synatra-logical-operation-count": 695,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-5cda7510235c19d2"
+  "x-synatra-registry-version": "synatra-capabilities-v1-5fc094731aa8943f"
 }
