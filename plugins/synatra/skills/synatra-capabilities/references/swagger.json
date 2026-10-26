@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+5fc094731aa8"
+    "version": "1.0.0+e0d986d1d78e"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -257965,9 +257965,6 @@
                                 "type": "boolean"
                               },
                               "id": {
-                                "maxLength": 512,
-                                "minLength": 1,
-                                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                                 "type": "string"
                               },
                               "inheritsPrivacy": {
@@ -258112,9 +258109,6 @@
                               "parentContentItemId": {
                                 "anyOf": [
                                   {
-                                    "maxLength": 512,
-                                    "minLength": 1,
-                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                                     "type": "string"
                                   },
                                   {
@@ -259342,9 +259336,6 @@
                             "additionalProperties": false,
                             "properties": {
                               "id": {
-                                "maxLength": 512,
-                                "minLength": 1,
-                                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                                 "type": "string"
                               },
                               "title": {
@@ -259400,17 +259391,11 @@
                                 ]
                               },
                               "id": {
-                                "maxLength": 512,
-                                "minLength": 1,
-                                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                                 "type": "string"
                               },
                               "parentContentItemId": {
                                 "anyOf": [
                                   {
-                                    "maxLength": 512,
-                                    "minLength": 1,
-                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                                     "type": "string"
                                   },
                                   {
@@ -259585,9 +259570,6 @@
                               "type": "boolean"
                             },
                             "id": {
-                              "maxLength": 512,
-                              "minLength": 1,
-                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                               "type": "string"
                             },
                             "inheritsPrivacy": {
@@ -259732,9 +259714,6 @@
                             "parentContentItemId": {
                               "anyOf": [
                                 {
-                                  "maxLength": 512,
-                                  "minLength": 1,
-                                  "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                                   "type": "string"
                                 },
                                 {
@@ -347624,5 +347603,5 @@
   "x-synatra-http-endpoint-count": 627,
   "x-synatra-logical-operation-count": 695,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-5fc094731aa8943f"
+  "x-synatra-registry-version": "synatra-capabilities-v1-e0d986d1d78e9080"
 }
