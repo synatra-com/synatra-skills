@@ -36,11 +36,11 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 
 ## What the media library is
 
-The media library holds the files a workspace publishes: email images, website images, PDFs and short videos. People see it in Synatra under **Studio → Media**.
+The media library holds the files a workspace publishes: email images, website images, PDFs and videos. People see it in Synatra under **Studio → Media**.
 
 **Every file in the library is public by link.** Anyone who has a file's `publicUrl` can open it, and the link never expires. Upload only files that the user means to publish. Never upload private documents, customer data or anything with credentials in it; for files that belong on a record, use `synatra-attachments` instead.
 
-Allowed files: PNG, JPEG, GIF, WebP, PDF, MP4 and WebM, up to 25 MB each. SVG and HTML are refused because the files are served from Synatra's own domain.
+Allowed files: PNG, JPEG, GIF, WebP and PDF up to 25 MB each, and MP4 and WebM video up to 200 MB each. For a website video, export H.264 MP4 at 720p or 1080p. SVG and HTML are refused because the files are served from Synatra's own domain.
 
 ## Required workflow
 
@@ -87,4 +87,4 @@ skills/synatra-media/scripts/synatra-media.sh --env "$SYNATRA_WORKSPACE" --confi
 skills/synatra-media/scripts/synatra-media.sh --env "$SYNATRA_WORKSPACE" --confirm yes delete MEDIA-ID
 ```
 
-Common actionable server errors include `VALIDATION_ERROR` (unsupported type, size over 25 MB, missing fields), `NOT_FOUND`, `ALREADY_UPLOADED`, `UPLOAD_NOT_VERIFIED` and `APPROVAL_REQUIRED`.
+Common actionable server errors include `VALIDATION_ERROR` (unsupported type, size over the limit for the file's type, missing fields), `NOT_FOUND`, `ALREADY_UPLOADED`, `UPLOAD_NOT_VERIFIED` and `APPROVAL_REQUIRED`.

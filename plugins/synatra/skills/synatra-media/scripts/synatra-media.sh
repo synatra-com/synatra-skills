@@ -62,7 +62,7 @@ Commands:
   delete <assetId>                Delete a file (its public link stops working)
 
 upload Options:
-  --file <path>                   Local file (PNG, JPEG, GIF, WebP, PDF, MP4, WebM; 25 MB max)
+  --file <path>                   Local file (PNG, JPEG, GIF, WebP, PDF: 25 MB max; MP4, WebM: 200 MB max)
   --content-type <mime>           Override the detected MIME type
   --title <text>                  Display title (default: file name)
   --alt <text>                    Alt text for emails and web pages

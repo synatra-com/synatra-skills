@@ -3,7 +3,7 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-e0d986d1d78e9080`
+- Registry version: `synatra-capabilities-v1-f3045e48844d1df7`
 - Logical operations: 695
 - HTTP paths: 465
 - HTTP method/path endpoints: 627
@@ -304,7 +304,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `cms.pages.update` | write | PATCH | `/api/v1/synatra/cms/sites/:siteId/pages/:pageId` | `synatra:cms:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.redirects.commitImport` | write | POST | `/api/v1/synatra/cms/sites/:siteId/redirects/import` | `synatra:cms:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.redirects.create` | write | POST | `/api/v1/synatra/cms/sites/:siteId/redirects` | `synatra:cms:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
-| `cms.redirects.delete` | write | DELETE | `/api/v1/synatra/cms/sites/:siteId/redirects/:redirectId` | `synatra:cms:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
+| `cms.redirects.delete` | delete | DELETE | `/api/v1/synatra/cms/sites/:siteId/redirects/:redirectId` | `synatra:cms:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.redirects.get` | read | GET | `/api/v1/synatra/cms/sites/:siteId/redirects/:redirectId` | `synatra:cms:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.redirects.list` | read | GET | `/api/v1/synatra/cms/sites/:siteId/redirects` | `synatra:cms:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.redirects.previewImport` | read | POST | `/api/v1/synatra/cms/sites/:siteId/redirects/import/validate` | `synatra:cms:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |

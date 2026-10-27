@@ -398,8 +398,8 @@ document operations refuse a site that is not `"v2"` (403
    }
    ```
 
-   The other operations are `setRichText`, `setImage`, `setAlt`, `setLink`,
-   `setForm`, `setProp`, `moveInstance`, `removeInstance` and the
+   The other operations are `setRichText`, `setImage`, `setVideo`,
+   `setPoster`, `setAlt`, `setLink`, `setForm`, `setProp`, `moveInstance`, `removeInstance` and the
    `arrayItemInsert` / `arrayItemMove` / `arrayItemRemove` family for list props.
    Blog article/list instances carry a `contentSource`, so content operations
    cannot override their resolved fields. Edit canonical articles through the
@@ -454,9 +454,49 @@ document operations refuse a site that is not `"v2"` (403
 
 Structure, classes, styles, layouts and component bodies are design, changed by
 replacing a whole body with `cms.documents.saveDesign` (cms:themes:write). Do
-not use it for copy edits. Maps and videos go in an `Embed` node
-(`provider` `googleMaps`, `youtube` or `vimeo`, a `url` of that provider, and a
-`title`); raw HTML embeds are not supported.
+not use it for copy edits.
+
+Video the client owns goes in the media library, not on a third-party host:
+upload the MP4 or WebM with the `synatra-media` skill, then use a `Video` node
+(`video` and `poster` asset references, `title`, `controls`; autoplay must be
+muted). Always set a poster: without one, phones show a black frame. For a
+lightbox or "watch the video" tile, put the `Video` inside a `Modal` and set
+the Modal's `image` (with `setImage`) to the thumbnail its button shows; the
+Modal `label` stays the button's accessible name. If the
+source site plays the video from Vimeo or YouTube, ask for the original file
+(Vimeo and YouTube both let the owner download it) instead of embedding the
+player. Use an `Embed` node (`provider` `googleMaps`, `youtube` or `vimeo`, a
+`url` of that provider, and a `title`) only for maps and for video a third
+party controls. For a "book a call" pop-up, put an `Embed` with provider
+`synatraBooking` and the workspace's public meetings link
+(`https://meetings.synatra.app/<handle>/<slug>`) in a `Modal`. Raw HTML embeds
+are not supported.
+
+Motion and design hooks need no custom code. Set them in the design body: effects
+go on a node's `effects`, and every effect is off when the visitor asks for
+reduced motion.
+
+- `reveal`: `fade`, `slide-up` or `blur` (a hero that fades in from a blur).
+  It plays once, when the element first scrolls into view.
+- `splitText` on a `Text` node: `words` or `letters`. The heading builds piece
+  by piece when it scrolls into view; screen readers still read one string.
+- `scroll`: `parallax` drifts an element as the page scrolls (put the image in
+  a frame with overflow hidden; it is scaled 112%). `progress` grows an element
+  from the top as it passes through the viewport (a timeline line). Both are
+  CSS only and stay static in browsers without scroll-driven animations.
+- `scrollSpy: true` on a container of in-page links (`url` values `#<id>`,
+  pointing at sections with that `attrs.id`): the link for the section in view
+  gets `aria-current`, and the container gets `--sn-progress` (0 to 1), for
+  example a line with `height: calc(var(--sn-progress) * 100%)`.
+- The class state `current` (`states.current`) styles the current item: the
+  scroll-spy link, the selected tab or a link to the current page. The style
+  panel has no control for it; set it in the design body.
+- Generated parts are styled by design classes named after them:
+  `sn-carousel-track`, `sn-carousel-slide`, `sn-carousel-previous`,
+  `sn-carousel-next`, `sn-marquee-track`, `sn-marquee-toggle`, `sn-tab` and
+  `sn-modal-open`. A carousel shows one slide per view; give
+  `sn-carousel-slide` a `flex` basis (per breakpoint), for example
+  `0 0 calc(33.333% - 1rem)`, to show several cards in view.
 
 Analytics and site code for V2 sites: set `brandSettings.googleAnalyticsId` /
 `googleTagManagerId` with `cms.sites.update` and the snippets are generated;

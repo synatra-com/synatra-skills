@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+e0d986d1d78e"
+    "version": "1.0.0+f3045e48844d"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -88471,7 +88471,7 @@
         "tags": [
           "synatra-cms"
         ],
-        "x-synatra-action-type": "write",
+        "x-synatra-action-type": "delete",
         "x-synatra-approval-policy": "require_grant",
         "x-synatra-contract-profiles": [
           "mutation"
@@ -88499,7 +88499,7 @@
         ],
         "x-synatra-operation-variants": [
           {
-            "actionType": "write",
+            "actionType": "delete",
             "approvalPolicy": "require_grant",
             "cliStatus": "live",
             "contractProfile": "mutation",
@@ -249110,9 +249110,9 @@
                     "type": "string"
                   },
                   "size": {
-                    "description": "The exact file size in bytes (25 MB maximum).",
+                    "description": "The exact file size in bytes (images and PDFs up to 25 MB, MP4 and WebM up to 200 MB).",
                     "exclusiveMinimum": 0,
-                    "maximum": 26214400,
+                    "maximum": 209715200,
                     "type": "integer"
                   },
                   "tags": {
@@ -347603,5 +347603,5 @@
   "x-synatra-http-endpoint-count": 627,
   "x-synatra-logical-operation-count": 695,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-e0d986d1d78e9080"
+  "x-synatra-registry-version": "synatra-capabilities-v1-f3045e48844d1df7"
 }

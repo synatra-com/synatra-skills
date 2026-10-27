@@ -136,6 +136,8 @@ Defaults to `cdn.prod.website-files.com` only. Pass `--hosts host1,host2,…` to
 
 The script is idempotent — re-runs skip URLs already in the asset map. If credential exchange 401s, re-authenticate the workspace's `credentialProfile` with `synatra-cli` and re-run.
 
+Video played from Vimeo or YouTube is not a file URL, so the script cannot migrate it. If the client owns the video, ask for the original file (the owner can download it from Vimeo or YouTube), upload it to the media library with the `synatra-media` skill, and use a Synatra video block (in a pop-up where the source site opens one) with a poster image. Keep a Vimeo or YouTube embed only for video a third party controls.
+
 ## 4. Apply seed + sync theme
 
 Push content first, then theme. The publish step rebuilds Astro against whatever is currently in Convex, so content must be fresh before the build.
