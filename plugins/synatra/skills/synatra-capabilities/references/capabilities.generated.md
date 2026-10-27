@@ -3,7 +3,7 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-17b086fc3e7af117`
+- Registry version: `synatra-capabilities-v1-5fdc96085b1f672d`
 - Logical operations: 695
 - HTTP paths: 465
 - HTTP method/path endpoints: 627
@@ -25,7 +25,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 - Field-level request DTOs: 386/695
 - Field-level response DTOs: 641/695
 - Canonical no-content response variants: 52
-- Canonical query contracts: 162/695
+- Canonical query contracts: 171/695
 - Canonical header contracts: 6/695
 - run_id auto-supply contracts: 6/695
 - Exact request-body mode contracts: 693/695
