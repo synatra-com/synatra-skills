@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+f3045e48844d"
+    "version": "1.0.0+17b086fc3e7a"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -772,6 +772,30 @@
                                       "messages"
                                     ],
                                     "type": "object"
+                                  },
+                                  "writeScopes": {
+                                    "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "operation": {
+                                          "const": "notebook.create",
+                                          "type": "string"
+                                        },
+                                        "parentContentItemId": {
+                                          "maxLength": 200,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "operation",
+                                        "parentContentItemId"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 10,
+                                    "type": "array"
                                   }
                                 },
                                 "required": [
@@ -1332,6 +1356,30 @@
                           "messages"
                         ],
                         "type": "object"
+                      },
+                      "writeScopes": {
+                        "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "operation": {
+                              "const": "notebook.create",
+                              "type": "string"
+                            },
+                            "parentContentItemId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "operation",
+                            "parentContentItemId"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 10,
+                        "type": "array"
                       }
                     },
                     "required": [
@@ -1609,6 +1657,30 @@
                                 "messages"
                               ],
                               "type": "object"
+                            },
+                            "writeScopes": {
+                              "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "operation": {
+                                    "const": "notebook.create",
+                                    "type": "string"
+                                  },
+                                  "parentContentItemId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "parentContentItemId"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 10,
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -2157,6 +2229,30 @@
                                 "messages"
                               ],
                               "type": "object"
+                            },
+                            "writeScopes": {
+                              "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "operation": {
+                                    "const": "notebook.create",
+                                    "type": "string"
+                                  },
+                                  "parentContentItemId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "parentContentItemId"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 10,
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -2671,6 +2767,30 @@
                           "messages"
                         ],
                         "type": "object"
+                      },
+                      "writeScopes": {
+                        "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "operation": {
+                              "const": "notebook.create",
+                              "type": "string"
+                            },
+                            "parentContentItemId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "operation",
+                            "parentContentItemId"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 10,
+                        "type": "array"
                       }
                     },
                     "required": [
@@ -2948,6 +3068,30 @@
                                 "messages"
                               ],
                               "type": "object"
+                            },
+                            "writeScopes": {
+                              "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "operation": {
+                                    "const": "notebook.create",
+                                    "type": "string"
+                                  },
+                                  "parentContentItemId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "parentContentItemId"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 10,
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -4611,6 +4755,30 @@
                                 "messages"
                               ],
                               "type": "object"
+                            },
+                            "writeScopes": {
+                              "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "operation": {
+                                    "const": "notebook.create",
+                                    "type": "string"
+                                  },
+                                  "parentContentItemId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "parentContentItemId"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 10,
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -5497,6 +5665,30 @@
                                 "messages"
                               ],
                               "type": "object"
+                            },
+                            "writeScopes": {
+                              "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "operation": {
+                                    "const": "notebook.create",
+                                    "type": "string"
+                                  },
+                                  "parentContentItemId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "parentContentItemId"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 10,
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -6071,6 +6263,30 @@
                                 "messages"
                               ],
                               "type": "object"
+                            },
+                            "writeScopes": {
+                              "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "operation": {
+                                    "const": "notebook.create",
+                                    "type": "string"
+                                  },
+                                  "parentContentItemId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "parentContentItemId"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 10,
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -8106,6 +8322,30 @@
                                 "messages"
                               ],
                               "type": "object"
+                            },
+                            "writeScopes": {
+                              "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "operation": {
+                                    "const": "notebook.create",
+                                    "type": "string"
+                                  },
+                                  "parentContentItemId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "parentContentItemId"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 10,
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -8622,6 +8862,30 @@
                           "messages"
                         ],
                         "type": "object"
+                      },
+                      "writeScopes": {
+                        "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "operation": {
+                              "const": "notebook.create",
+                              "type": "string"
+                            },
+                            "parentContentItemId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "operation",
+                            "parentContentItemId"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 10,
+                        "type": "array"
                       }
                     },
                     "required": [
@@ -8899,6 +9163,30 @@
                                 "messages"
                               ],
                               "type": "object"
+                            },
+                            "writeScopes": {
+                              "description": "Advance permission, reviewed at setup, to create document children under these exact notebook pages after external reads. Requires notebook.create in operations and readOnly=false. Other effects retain normal approval.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "operation": {
+                                    "const": "notebook.create",
+                                    "type": "string"
+                                  },
+                                  "parentContentItemId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "parentContentItemId"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 10,
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -347603,5 +347891,5 @@
   "x-synatra-http-endpoint-count": 627,
   "x-synatra-logical-operation-count": 695,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-f3045e48844d1df7"
+  "x-synatra-registry-version": "synatra-capabilities-v1-17b086fc3e7af117"
 }
