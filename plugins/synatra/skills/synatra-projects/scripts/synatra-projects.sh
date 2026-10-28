@@ -383,6 +383,9 @@ build_list_url() {
       --sort-order) add_query_param "sortOrder" "$2"; shift 2 ;;
       --limit) add_query_param "limit" "$2"; shift 2 ;;
       --offset) add_query_param "offset" "$2"; shift 2 ;;
+      --cursor) add_query_param "cursor" "$2"; shift 2 ;;
+      # Repeatable: one JSON condition per flag, e.g. '{"fieldKey":"approver","operator":"equals","value":"USER-ID"}'.
+      --custom-filter) add_query_param "customFieldFilters" "$2"; shift 2 ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
   done

@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+5fdc96085b1f"
+    "version": "1.0.0+d697daa6c3db"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -48399,7 +48399,7 @@
     },
     "/api/v1/synatra/calendar/events": {
       "get": {
-        "description": "List calendar events (meetings) between startDateTime and endDateTime, sorted by start. Returns 25 events per page by default; pass limit (up to 200) and follow nextCursor for the rest. The full invite body is left out unless includeBody=true; bodyPreview is always included.",
+        "description": "List calendar events (meetings) between startDateTime and endDateTime, sorted by start. Returns 25 events per page by default; pass limit (up to 200) and follow nextCursor for the rest. The standard view leaves out bodies, attendees and long links; includeBody=true adds the full invite body (bodyContent) in any view, and view=expanded returns every field, bodyPreview included.",
         "operationId": "calendar.events.list",
         "parameters": [
           {
@@ -50854,6 +50854,18 @@
                                     },
                                     "name": {
                                       "type": "string"
+                                    },
+                                    "owner": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "address": {
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "type": "object"
                                     }
                                   },
                                   "required": [
@@ -100520,7 +100532,7 @@
     },
     "/api/v1/synatra/companies": {
       "get": {
-        "description": "List companies for the workspace, most recently updated first. Returns id, name, domain, industry, ownerId, lifecycle stage and webUrl. search and searchTerm are the same free-text match on name, domain, website, industry and description; send only one. sortBy is name or updatedAt, sortOrder defaults to desc. Use one filter at a time, except pipeline with stage; search can add owner, team, territory or lifecycle filters, but not a sort. limit 1 to 100, default 50; follow nextCursor.",
+        "description": "List companies for the workspace, most recently updated first. Returns id, name, domain, industry, ownerId, lifecycle stage and webUrl. search and searchTerm are the same free-text match on name, domain, website, industry and description; send only one. sortBy is name or updatedAt, sortOrder defaults to desc. Use one filter at a time, except pipeline with stage; search can add owner, team, territory or lifecycle filters, but not a sort. limit 1 to 100, default 50; follow nextCursor. customFieldFilters narrows by custom-field value (one JSON condition per value, e.g. {\"fieldKey\":\"approver\",\"operator\":\"equals\",\"value\":\"<userId>\"}; keys and types from custom_fields_list); the count is then unknown (totalCount -1) and paging uses nextCursor.",
         "operationId": "companies.list",
         "parameters": [
           {
@@ -100535,6 +100547,26 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra customFieldFilters query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "customFieldFilters",
+            "required": false,
+            "schema": {
+              "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+              "items": {
+                "maxLength": 2048,
+                "minLength": 2,
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "repeat"
           },
           {
             "description": "Canonical Synatra fields query parameter.",
@@ -101164,6 +101196,17 @@
                       "maxLength": 32799,
                       "type": "string"
                     },
+                    "customFieldFilters": {
+                      "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 2,
+                        "type": "string"
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "fields": {
                       "items": {
                         "maxLength": 4096,
@@ -101245,6 +101288,17 @@
                       "maxLength": 32799,
                       "type": "string"
                     },
+                    "customFieldFilters": {
+                      "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 2,
+                        "type": "string"
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "fields": {
                       "items": {
                         "maxLength": 4096,
@@ -101316,6 +101370,17 @@
                     "cursor": {
                       "maxLength": 32799,
                       "type": "string"
+                    },
+                    "customFieldFilters": {
+                      "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 2,
+                        "type": "string"
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
                     },
                     "fields": {
                       "items": {
@@ -101398,6 +101463,17 @@
                       "maxLength": 32799,
                       "type": "string"
                     },
+                    "customFieldFilters": {
+                      "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 2,
+                        "type": "string"
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "fields": {
                       "items": {
                         "maxLength": 4096,
@@ -101469,6 +101545,17 @@
                     "cursor": {
                       "maxLength": 32799,
                       "type": "string"
+                    },
+                    "customFieldFilters": {
+                      "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 2,
+                        "type": "string"
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
                     },
                     "fields": {
                       "items": {
@@ -101550,6 +101637,17 @@
                       "maxLength": 32799,
                       "type": "string"
                     },
+                    "customFieldFilters": {
+                      "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 2,
+                        "type": "string"
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "fields": {
                       "items": {
                         "maxLength": 4096,
@@ -101619,6 +101717,11 @@
                 "cursor": {
                   "explode": true,
                   "multiplicity": "first",
+                  "style": "form"
+                },
+                "customFieldFilters": {
+                  "explode": true,
+                  "multiplicity": "repeat",
                   "style": "form"
                 },
                 "fields": {
@@ -129282,7 +129385,7 @@
     },
     "/api/v1/synatra/deals": {
       "get": {
-        "description": "Returns a page of deals with amount, currency and stage. Filters: status (open, won, lost), lifecyclePipelineId/lifecycleStageId (from lifecycle_pipelines_list), tagIds with tagMatch, or search alone (relevance order). sortBy updatedAt, createdAt or title; sortOrder asc/desc; default updatedAt desc. There is no amount sort (deals can be in different currencies): for the largest open deal, list status=open with limit 100 and compare amounts. limit 1–100, default 50. A page can be short or empty while hasMore is true; keep passing nextCursor with the same filters, sort and limit.",
+        "description": "Returns a page of deals with amount, currency and stage. Filters: status (open, won, lost), lifecyclePipelineId/lifecycleStageId (from lifecycle_pipelines_list), tagIds with tagMatch, or search alone (relevance order). sortBy updatedAt, createdAt or title; sortOrder asc/desc; default updatedAt desc. There is no amount sort (deals can be in different currencies): for the largest open deal, list status=open with limit 100 and compare amounts. limit 1–100, default 50. A page can be short or empty while hasMore is true; keep passing nextCursor with the same filters, sort and limit. customFieldFilters narrows by custom-field value (one JSON condition per value, e.g. {\"fieldKey\":\"approver\",\"operator\":\"equals\",\"value\":\"<userId>\"}; keys and types from custom_fields_list); the count is then unknown (totalCount -1) and paging uses nextCursor.",
         "operationId": "deals.list",
         "parameters": [
           {
@@ -129297,6 +129400,26 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra customFieldFilters query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "customFieldFilters",
+            "required": false,
+            "schema": {
+              "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+              "items": {
+                "maxLength": 2048,
+                "minLength": 2,
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "repeat"
           },
           {
             "description": "Canonical Synatra fields query parameter.",
@@ -130013,6 +130136,17 @@
                   "maxLength": 32799,
                   "type": "string"
                 },
+                "customFieldFilters": {
+                  "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                  "items": {
+                    "maxLength": 2048,
+                    "minLength": 2,
+                    "type": "string"
+                  },
+                  "maxItems": 32,
+                  "minItems": 1,
+                  "type": "array"
+                },
                 "fields": {
                   "items": {
                     "maxLength": 4096,
@@ -130085,6 +130219,11 @@
                 "cursor": {
                   "explode": true,
                   "multiplicity": "reject",
+                  "style": "form"
+                },
+                "customFieldFilters": {
+                  "explode": true,
+                  "multiplicity": "repeat",
                   "style": "form"
                 },
                 "fields": {
@@ -231079,7 +231218,7 @@
     },
     "/api/v1/synatra/leads": {
       "get": {
-        "description": "List leads for the workspace. Returns id, name, email, company, source, score, formId, ownerId and lifecycle stage. search and searchTerm are the same free-text match on name, email, company, job title, phone and VAT number (search wins if both are set). email is an exact match. Other filters work one at a time, except pipeline with stage; search can add any of them except email and scoreMin/scoreMax. The default order is not by date: pass sortBy=createdAt or updatedAt (desc by default). limit 1 to 100, default 50; follow nextCursor.",
+        "description": "List leads for the workspace. Returns id, name, email, company, source, score, formId, ownerId and lifecycle stage. search and searchTerm are the same free-text match on name, email, company, job title, phone and VAT number (search wins if both are set). email is an exact match. Other filters work one at a time, except pipeline with stage; search can add any of them except email and scoreMin/scoreMax. The default order is not by date: pass sortBy=createdAt or updatedAt (desc by default). limit 1 to 100, default 50; follow nextCursor. customFieldFilters narrows by custom-field value (one JSON condition per value, e.g. {\"fieldKey\":\"approver\",\"operator\":\"equals\",\"value\":\"<userId>\"}; keys and types from custom_fields_list); the count is then unknown (totalCount -1) and paging uses nextCursor.",
         "operationId": "leads.list",
         "parameters": [
           {
@@ -231107,6 +231246,26 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra customFieldFilters query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "customFieldFilters",
+            "required": false,
+            "schema": {
+              "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+              "items": {
+                "maxLength": 2048,
+                "minLength": 2,
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "repeat"
           },
           {
             "description": "Canonical Synatra email query parameter.",
@@ -232051,6 +232210,17 @@
                       "minLength": 1,
                       "type": "string"
                     },
+                    "customFieldFilters": {
+                      "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 2,
+                        "type": "string"
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "email": {
                       "type": "string"
                     },
@@ -232160,6 +232330,17 @@
                       "minLength": 1,
                       "type": "string"
                     },
+                    "customFieldFilters": {
+                      "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 2,
+                        "type": "string"
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "email": {
                       "type": "string"
                     },
@@ -232254,6 +232435,11 @@
                 "cursor": {
                   "explode": true,
                   "multiplicity": "first",
+                  "style": "form"
+                },
+                "customFieldFilters": {
+                  "explode": true,
+                  "multiplicity": "repeat",
                   "style": "form"
                 },
                 "email": {
@@ -292168,7 +292354,7 @@
     },
     "/api/v1/synatra/projects": {
       "get": {
-        "description": "List projects for the workspace, most recently updated first. Filter by ownerId, companyId, contactId, dealId, parentProjectId or lifecycle stage. sortBy is updatedAt, createdAt, name, targetEndDate or startDate. search and searchTerm are the same full-text match: send only one, and not with sortBy or sortOrder, as results are ranked by relevance. limit 1 to 100, default 50; page with offset (0 to 500) while hasMore is true.",
+        "description": "List projects for the workspace, most recently updated first. Filter by ownerId, companyId, contactId, dealId, parentProjectId or lifecycle stage. sortBy is updatedAt, createdAt, name, targetEndDate or startDate. search and searchTerm are the same full-text match: send only one, and not with sortBy or sortOrder, as results are ranked by relevance. limit 1 to 100, default 50; page with offset (0 to 500) while hasMore is true. customFieldFilters narrows by custom-field value (one JSON condition per value, e.g. {\"fieldKey\":\"approver\",\"operator\":\"equals\",\"value\":\"<userId>\"}; keys and types from custom_fields_list); the count is then unknown (totalCount -1) and paging uses nextCursor.",
         "operationId": "projects.list",
         "parameters": [
           {
@@ -292239,6 +292425,26 @@
             },
             "style": "form",
             "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra customFieldFilters query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "customFieldFilters",
+            "required": false,
+            "schema": {
+              "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+              "items": {
+                "maxLength": 2048,
+                "minLength": 2,
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "repeat"
           },
           {
             "description": "Canonical Synatra dealId query parameter.",
@@ -292976,6 +293182,17 @@
                   "maxLength": 32799,
                   "type": "string"
                 },
+                "customFieldFilters": {
+                  "description": "Custom-field filters, ANDed. One item per condition; each item is a JSON-encoded string of an object {\"fieldKey\":\"<key>\",\"operator\":\"<op>\",\"value\":<value>} using the bare field key. Operators: user and select fields equals or is_any_of (one value), boolean equals, number equals, not_equals, greater_than, greater_than_or_equals, less_than, less_than_or_equals. At most 32 conditions on 5 distinct fields. The field must be active and filterable; totalCount is -1 (unknown) when this is set.",
+                  "items": {
+                    "maxLength": 2048,
+                    "minLength": 2,
+                    "type": "string"
+                  },
+                  "maxItems": 32,
+                  "minItems": 1,
+                  "type": "array"
+                },
                 "dealId": {
                   "maxLength": 512,
                   "minLength": 1,
@@ -293120,6 +293337,11 @@
                 "cursor": {
                   "explode": true,
                   "multiplicity": "reject",
+                  "style": "form"
+                },
+                "customFieldFilters": {
+                  "explode": true,
+                  "multiplicity": "repeat",
                   "style": "form"
                 },
                 "dealId": {
@@ -350827,6 +351049,40 @@
                         },
                         "replayed": {
                           "type": "boolean"
+                        },
+                        "warnings": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "contentItemId": {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "href": {
+                                "maxLength": 300,
+                                "type": "string"
+                              },
+                              "problem": {
+                                "type": "string"
+                              },
+                              "removed": {
+                                "type": "boolean"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "contentItemId",
+                              "href",
+                              "problem",
+                              "removed",
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -350834,7 +351090,8 @@
                         "generation",
                         "id",
                         "manifestHash",
-                        "replayed"
+                        "replayed",
+                        "warnings"
                       ],
                       "type": "object"
                     },
@@ -351734,5 +351991,5 @@
   "x-synatra-http-endpoint-count": 627,
   "x-synatra-logical-operation-count": 695,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-5fdc96085b1f672d"
+  "x-synatra-registry-version": "synatra-capabilities-v1-d697daa6c3db9168"
 }

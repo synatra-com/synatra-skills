@@ -1,6 +1,6 @@
 ---
 name: synatra-campaigns
-description: "Author Synatra campaign email templates and run email campaigns through synatra-cli: list, read, create and version templates; create, edit and target campaign drafts; send tests, launch or schedule, and cancel. Use when a user wants an agent to prepare or send marketing email. Plain HTML only; CMS block templates are edited in the app."
+description: "Author campaign email as editable CMS V2 email documents or HTML templates and run Synatra email campaigns through synatra-cli: target drafts, test, launch or schedule, cancel. Use when a user wants an agent to prepare or send marketing email."
 ---
 
 # Synatra Campaigns
@@ -15,6 +15,45 @@ For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved
 Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-campaigns --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint inventory in this skill.
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request.
+
+## Choosing the content source
+
+A campaign's content comes from exactly one of:
+
+- **A CMS V2 email document (preferred for new designed email).** People can
+  edit it in the app's visual designer, it uses the website's design, brand
+  and components, and every preview, test and send uses the same render.
+  Author it with the synatra-cms skill (Email documents), then attach it as
+  below.
+- **A plain-HTML template** (`templateId`), copied into the draft, or content
+  set directly on the campaign. Use this for a bespoke HTML design the user
+  asks for, or when no V2 website exists. Users can edit it only as HTML source.
+
+A campaign cannot have both a template and a document (`400 VALIDATION_ERROR`
+on `templateId`).
+
+## CMS email documents
+
+1. Attach with `campaigns.create` or `campaigns.update`:
+   `{"emailDocumentId": "EMAIL-DOCUMENT-ID", "siteId": "SITE-ID", "launchConfig": {"sendSource": "marketing_provider", "domainConnectionId": "DOMAIN-ID"}}`.
+   The marketing provider is required: it adds each recipient's unsubscribe
+   link and headers. Do not send `subject`, `preheader`, `body` or
+   `plainTextBody` with a document: they come from the document, and an
+   update that sets them is refused (`400 VALIDATION_ERROR`). The credential
+   needs cms:read as well as campaign write.
+2. Read with `campaigns.get`. `subject` and `body` are the document's current
+   render. `readiness.contentFingerprint` identifies what you reviewed;
+   `readiness.renderError` (for example `CMS_EMAIL_AUTHORED_UNSUBSCRIBE`,
+   `CMS_EMAIL_SEND_SOURCE_INVALID`) and `readiness.unresolvedAssetIds` block
+   sending; `readiness.renderWarnings` are advisory. Fix content in the
+   document, never on the campaign.
+3. `campaigns.sendTest` and `campaigns.launch` need `expectedContentFingerprint`
+   (the reviewed `readiness.contentFingerprint`) as well as `expectedUpdatedAt`.
+   `409 CAMPAIGN_CONTENT_CHANGED` means the document or its components changed
+   since: re-read, show the user, and retry with the new fingerprint. Launch
+   freezes the render; later document edits do not reach that send.
+4. Detach with `campaigns.update` `{"emailDocumentId": null, "siteId": null}`
+   before a launch; the campaign's own stored content (often empty) applies again.
 
 ## Email templates
 

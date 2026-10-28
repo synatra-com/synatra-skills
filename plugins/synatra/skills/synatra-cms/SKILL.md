@@ -51,10 +51,10 @@ preview, blockers, and the returned site/domain revisions. Only classic → V2
 in the same workspace, or return to its retained classic site, is supported.
 
 Before `cms.domains.transfer.execute`, obtain authorization for the exact whole
-group and for publishing both sites' current saved production content. The
-destination generated production URL can change during preparation. Advise
-against editing classic until capture finishes; it uses the existing paged
-export, not a click-time atomic snapshot. Pass the exact prepared `domainIds`,
+group and for publishing the destination's current saved production content.
+The destination generated production URL can change during preparation. A
+classic → V2 transfer is a plain move: it does not capture or republish the
+classic site, which keeps serving its last output on its generated host. Pass the exact prepared `domainIds`,
 `expectedHostingRevisions: {source, destination}`, and
 `expectedAssignmentRevisions: [{domainId, revision}]`. Keep one `operationId`
 for the same confirmed intent across a lost response. A changed intent needs a
@@ -67,12 +67,13 @@ cleanup. `cms.domains.transfer.resume` requires CMS write and publish, just as
 execute does. It resumes the existing receipt; it cannot unlock running or
 uncertain external I/O. Surface `needs_attention` and its evidence honestly.
 Never blindly retry an unknown TLS/routing write or infer global propagation
-from provider readback. Completion includes fallback repair and a fifteen-minute
-grant/reconciliation grace; it does not promise zero downtime.
+from provider readback. Completion includes a fifteen-minute grant/reconciliation
+grace; it does not promise zero downtime.
 
 To reverse, prepare a new operation from the V2 source to the retained classic
 destination with `reverseOf` set to the completed forward **operation ID**.
-Use fresh revisions and a new operation ID; do not replay the forward request.
+Use fresh revisions and a new operation ID; do not replay the forward request. A reverse
+publishes the classic site, so it needs the classic renderer.
 
 ## CLI Helper
 
@@ -411,7 +412,11 @@ document operations refuse a site that is not `"v2"` (403
    version, metadata and list size (1–50 per page, within the site's 1,000-page
    release limit including ordinary pages and generated listing pages). Preview
    articles remain excluded from live releases. Unsupported article nodes
-   fail explicitly; tables and embedded widgets are not supported yet.
+   fail explicitly; tables and embedded widgets are not supported yet. A
+   link never blocks a release: an unsafe one (`javascript:`, credentials,
+   control characters) is removed and its text kept; any other link, even a
+   relative or empty one, publishes as written. Both come back as release
+   `warnings`, so tell the user which article links to check.
 7. **Checkpoint** a good state with `cms.documents.createCheckpoint`
    (`operationId`, optional `name`). List checkpoints with
    `cms.documents.listRevisions` and read one with `cms.documents.getRevision`.
@@ -436,7 +441,10 @@ document operations refuse a site that is not `"v2"` (403
      (`{"siteId": "…", "channel": "preview", "operationId": "release-<site>-<n>"}`,
      cms:publish). It checkpoints every website document, pins them in a
      manifest, queues the build and returns `releaseId`, the pointer
-     `generation`, the manifest hash and the document count. A retry with
+     `generation`, the manifest hash, the document count and `warnings`
+     (article links that may not work, or were removed as unsafe: article
+     `title`, `href`, `problem`, `removed`). Report every warning to the
+     user; the release still goes ahead. A retry with
      the same `operationId` replays (`replayed: true`); the same id on the
      other channel is refused, so use a fresh id per release.
    - Poll `cms.v2.releases.get` (`siteId`, `releaseId`) every few seconds.
@@ -451,6 +459,39 @@ document operations refuse a site that is not `"v2"` (403
    - Use `channel: "preview"` unless the user explicitly asks for
      `production`. The rendered HTML links its runtime script and `site.css`
      with `?r=<releaseId>`, so a visitor's cache never mixes two releases.
+
+### Email documents (campaign content)
+
+Campaign emails are V2 `email` documents on a V2 site. They render with the
+site's design and components into table-based, inline-styled HTML and a
+plain-text twin; Campaigns sends that render. Author them here, then attach
+one to a campaign with the synatra-campaigns skill.
+
+1. **Create** with `cms.documents.create` (cms:write plus cms:themes:write):
+   `{"siteId": "…", "kind": "email", "name": "Spring offer", "operationId": "email-spring-1",
+   "body": {"kind": "email", "subject": "Spring offer for {{contact.firstName}}",
+   "preheader": "Ends Friday", "canvasWidth": 600,
+   "tree": {"rootId": "root", "nodes": {"root": {"id": "root", "kind": "Section", "classIds": [], "attrs": {}, "children": []}}},
+   "classes": []}}`.
+   `subject` is 1–200 characters; `preheader` is optional.
+2. **Build the content** with `cms.documents.applyContentOperations` exactly as
+   for a page (`insertInstance`, `setText`, `setRichText`, `setImage`,
+   `setLink`, …), or replace the body with `cms.documents.saveDesign`. Email
+   cannot use forms, embeds, navigation, tabs, accordions, video, carousels,
+   marquees or modals; validation refuses them.
+3. **Rules a send enforces.** Do not author an unsubscribe or preference link:
+   Campaigns adds each recipient's own link and refuses a document that has
+   one. Links to site pages resolve only for published pages. Images must be
+   confirmed media. Personalise with the campaign merge tokens listed in the
+   synatra-campaigns skill (`{{contact.firstName}}` and so on); they pass
+   through the render and resolve per recipient at send time.
+4. **Check the render** by attaching the document to a draft campaign and
+   reading `campaigns.get`: its `subject`, `body` and `readiness`
+   (`contentFingerprint`, `renderWarnings`, `renderError`,
+   `unresolvedAssetIds`) are the exact send render.
+5. People edit the same document in the app: website › site › Pages, under
+   **Emails** (or **Edit in designer** on the campaign). Subject and preview
+   text are in the email's settings.
 
 Structure, classes, styles, layouts and component bodies are design, changed by
 replacing a whole body with `cms.documents.saveDesign` (cms:themes:write). Do

@@ -262,6 +262,25 @@ for these values rather than inventing flags for the legacy shell helper.
 - `--sort-order <asc|desc>`
 - `--limit <n>`
 - `--offset <n>`
+- `--cursor <nextCursor>`
+- `--custom-filter '<json condition>'` (repeatable; see below)
+
+### Filter by custom field
+
+Get field keys and types from `custom_fields.list` (`{"objectType":"project"}`)
+or `custom-fields`. Only active fields with `isFilterable` work: `user` and
+`select` take `equals` (or `is_any_of` with one value), `boolean` takes
+`equals`, `number` takes `equals`, `not_equals`, `greater_than`,
+`greater_than_or_equals`, `less_than` or `less_than_or_equals`. Conditions are
+ANDed; at most 32 on 5 distinct fields. Use the bare key, not `cf:<key>`.
+
+```bash
+"$SYNATRA_CLI" request --operation projects.list --env "$SYNATRA_WORKSPACE" --input '{"customFieldFilters":[{"fieldKey":"approver","operator":"equals","value":"USER-ID"}]}' --json
+```
+
+The count is unknown (`totalCount: -1`); page with `nextCursor` while `hasMore`
+is true (offset is refused). An unknown or non-filterable field is a 400 naming
+the cause, never an empty list.
 
 ## Write Behavior
 

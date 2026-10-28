@@ -3,7 +3,7 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-5fdc96085b1f672d`
+- Registry version: `synatra-capabilities-v1-d697daa6c3db9168`
 - Logical operations: 695
 - HTTP paths: 465
 - HTTP method/path endpoints: 627

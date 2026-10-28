@@ -37,3 +37,20 @@ Never overwrite a strong identifier to force two plausible leads together. Provi
 ```
 
 Add `--confirm yes` only after approval. The bundled `scripts/synatra-leads.sh` is a compatibility launcher for the same CLI syntax; it has no separate lead contract.
+
+## Filter by custom field
+
+Get field keys and types from `custom_fields.list` (`{"objectType":"lead"}`).
+Only active fields with `isFilterable` work: `user` and `select` take `equals`
+(or `is_any_of` with one value), `boolean` takes `equals`, `number` takes
+`equals`, `not_equals`, `greater_than`, `greater_than_or_equals`, `less_than`
+or `less_than_or_equals`. Conditions are ANDed; at most 32 on 5 distinct
+fields. Use the bare key, not `cf:<key>`.
+
+```bash
+"$SYNATRA_CLI" request --operation leads.list --env "$SYNATRA_WORKSPACE" --input '{"customFieldFilters":[{"fieldKey":"budget","operator":"greater_than_or_equals","value":10000}]}' --json
+```
+
+The count is unknown (`totalCount: -1`); follow `nextCursor` while `hasMore` is
+true. An unknown or non-filterable field is a 400 naming the cause, never an
+empty list.
