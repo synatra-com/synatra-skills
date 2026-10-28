@@ -1,0 +1,135 @@
+# Synatra websites: a guide for agents
+
+This guide explains how to build, change and publish a Synatra website through
+the Synatra MCP server or the `synatra` CLI. It is public, so an agent without
+the `synatra-cms` skill can download it. The operation descriptions in the
+capability registry are the source of truth for each operation's input; this
+guide explains how the operations fit together.
+
+Operation names below are MCP tool names. The CLI uses the dotted key: for
+example `cms_v2_releases_request` is `cms.v2.releases.request`.
+
+## 1. Find out which builder the site uses
+
+Read the site with `cms_sites_get` or `cms_sites_list`. Its `builder` field
+decides which operations apply:
+
+| `builder` | Meaning | Use |
+| --- | --- | --- |
+| `v2` | The current website builder. Content is typed documents. | `cms_documents_*`, `cms_pages_createV2`, `cms_pages_deleteV2`, `cms_v2_*` |
+| `classic` or absent | The older block builder, which is being retired. | `cms_pages_create`, `cms_blocks_*`, `cms_sections_*`, `cms_sites_applyContent`, `cms_sites_publish` |
+| `frozen` | The site is moving between builders. | Neither; wait until the move finishes. |
+
+A classic operation on a V2 site returns 403 `CMS_SITE_BUILDER_V2`. A document
+operation on a classic site returns 403 `CMS_SITE_BUILDER_NOT_V2`. Create new
+sites with `cms_v2_sites_create`.
+
+## 2. The V2 workflow
+
+1. **Read.** List documents with `cms_documents_list` (one `kind` per call:
+   `page`, `component`, `layout`, `design` or `email`). Read one with
+   `cms_documents_get`. Note its `draftEditRevision`.
+2. **Change the draft.** Use `cms_documents_applyContentOperations` for content
+   (text, images, links, component props). Use `cms_documents_saveDesign` for
+   structure and styles (classes, the layout's header and footer, component
+   definitions). Both take `expectedEditRevision` and an `operationId`.
+   - A stale revision returns 409 `CMS_REVISION_CONFLICT`. Read again and
+     rebuild the change.
+   - A retry with the same `operationId` replays the first result.
+3. **Release to preview.** Call `cms_v2_releases_request` with
+   `channel: "preview"`, then poll `cms_v2_releases_get` until `status` is
+   `published` or `failed`. Open the preview URL and check the change, on a
+   phone-width screen as well as a desktop.
+4. **Release to production.** Call `cms_v2_releases_request` with
+   `channel: "production"` only when a person has approved the change. The
+   whole site goes live together; a V2 page has no per-page publish state.
+
+Drafts are never public. Only a release changes what visitors see.
+
+## 3. Change a design or layout safely
+
+`cms_documents_saveDesign` replaces the whole draft body. Do not build a body
+from nothing:
+
+1. Read the document with `cms_documents_get`.
+2. Take `envelope.body` from the response and change only what you need.
+3. Send the whole body back with the `draftEditRevision` that you read.
+
+### Design document (`kind: "design"`)
+
+```json
+{
+  "kind": "design",
+  "breakpoints": [
+    { "id": "base", "maxWidth": null },
+    { "id": "tablet", "maxWidth": 991 },
+    { "id": "mobile", "maxWidth": 767 }
+  ],
+  "variables": [{ "id": "color-primary", "name": "color-primary", "type": "color", "value": "#0b1a3f" }],
+  "classes": [
+    {
+      "id": "site-nav",
+      "name": "site-nav",
+      "declarations": {
+        "base": { "display": "flex", "gap": "30px" },
+        "mobile": { "gap": "0" }
+      },
+      "states": { "hover": { "color": "var(--color-text)" } }
+    }
+  ],
+  "fonts": [{ "family": "Inter", "source": "google", "weights": [400, 600] }]
+}
+```
+
+- `declarations` is keyed by breakpoint (`base`, `tablet`, `mobile`). A
+  breakpoint rule applies at and below its `maxWidth`.
+- `states` is keyed by `hover`, `focus`, `focus-visible`, `active` or
+  `current`. `breakpointStates` holds state rules for `tablet` and `mobile`.
+- A variable becomes the CSS custom property `--<name>`. Use it as
+  `var(--color-primary)`.
+- CSS properties are allowlisted. Layout, box, typography, colour, border,
+  background, transform, transition and filter properties are allowed. Values
+  cannot load a resource: `url()` is refused.
+- Class names start with a letter and use letters, digits, `-` and `_`.
+
+### Layout document (`kind: "layout"`)
+
+A layout has a `header` and a `footer`. Each is a tree:
+`{ "rootId": "header-root", "nodes": { "<id>": { … } } }`. Every node has
+`id`, `kind`, `classIds` (class `id`s from the design), `attrs` and, for
+containers, `children` (node ids in order). Content nodes carry `props`.
+
+A `Nav` node with `props.mobileBreakpoint: "mobile"` collapses behind a
+toggle at that breakpoint. The renderer adds two classes that you can style in
+the design: `sn-nav-toggle` (the toggle button) and `sn-nav-menu` (the menu).
+A common mobile header:
+
+- `site-header-inner` at `mobile`: `flex-wrap: nowrap` and `position: relative`,
+  so the logo and the toggle share one row.
+- `sn-nav-menu` at `mobile`: `position: absolute`, `top: 100%`, `left: 0`,
+  `right: 0`, a background and a `z-index`, so the open menu is a panel under
+  the header.
+- Links that appear only in the mobile menu: a class with `base`
+  `display: none` and `mobile` `display: block`.
+
+## 4. Other parts of a site
+
+- **Redirects.** `cms_redirects_create`, `_update` and `_delete` change saved
+  rules only. Call `cms_redirects_sync` for each channel to apply them.
+- **Blog articles.** Articles are Notebook content. Create or update them with
+  `cms_blog_import` or `cms_blog_articles_update` with `publishToCms: true`,
+  then release the site. Edit the article design through the `blogArticle` and
+  `blogList` component definitions.
+- **Render one page without releasing.** `cms_v2_pages_render` returns the HTML,
+  the site CSS and warnings for one page.
+- **Checkpoints.** `cms_documents_createCheckpoint` saves a named restore point.
+  A release checkpoints every document automatically.
+- **Domains.** To move a custom domain from a classic site to a V2 site, use
+  `cms_domains_transfer_prepare`, then `_execute`, and track it with `_get`.
+
+## 5. Safety
+
+- Ask a person before a production release, a domain transfer or a delete.
+- Never invent ids. Read them from list and get operations.
+- If a write returns an approval link, show it to the person and retry the same
+  call after they approve.

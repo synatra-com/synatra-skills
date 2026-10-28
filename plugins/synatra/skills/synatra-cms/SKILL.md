@@ -34,6 +34,8 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
+Read [references/website-guide.md](references/website-guide.md) for the V2 workflow and the design and layout body formats. It is published with the plugin, and the operation descriptions link to its public copy for agents without this skill.
+
 Use the canonical CLI operations to create and maintain CMS websites end to end.
 
 ## Authentication

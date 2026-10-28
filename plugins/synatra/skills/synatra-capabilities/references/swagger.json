@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+d697daa6c3db"
+    "version": "1.0.0+ef0c8d365845"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -71115,7 +71115,7 @@
     },
     "/api/v1/synatra/cms/sites": {
       "get": {
-        "description": "List CMS websites for the workspace, oldest first, with id, slug, name, status and domains. Deleted sites are left out. Takes no filters and returns every site as a plain array. Pass a site id to cms_pages_list, or to cms_sites_get for one site's details.",
+        "description": "List CMS websites for the workspace, oldest first, with id, slug, name, status and domains. Deleted sites are left out. Takes no filters and returns every site as a plain array. Pass a site id to cms_pages_list, or to cms_sites_get for one site's details. Each site's builder (v2 or classic) decides which operations apply; guide: https://git.circeaura.com/synatra/synatra-skills/raw/branch/main/plugins/synatra/skills/synatra-cms/references/website-guide.md",
         "operationId": "cms.sites.list",
         "parameters": [],
         "responses": {
@@ -71569,7 +71569,7 @@
         ]
       },
       "post": {
-        "description": "Create a CMS website container.",
+        "description": "Create a classic CMS website container. Create new sites with cms_v2_sites_create (the V2 builder).",
         "operationId": "cms.sites.create",
         "parameters": [],
         "requestBody": {
@@ -71991,7 +71991,7 @@
         ]
       },
       "get": {
-        "description": "Read a CMS website.",
+        "description": "Read a CMS website. Its builder field (v2 or classic) decides which operations apply; guide: https://git.circeaura.com/synatra/synatra-skills/raw/branch/main/plugins/synatra/skills/synatra-cms/references/website-guide.md",
         "operationId": "cms.sites.get",
         "parameters": [
           {
@@ -75394,7 +75394,7 @@
     },
     "/api/v1/synatra/cms/sites/{siteId}/content": {
       "put": {
-        "description": "Replace or apply a CMS site content manifest.",
+        "description": "Classic sites only: replace or apply a site content manifest. A V2 site edits documents with cms_documents_applyContentOperations.",
         "operationId": "cms.sites.applyContent",
         "parameters": [
           {
@@ -79031,7 +79031,7 @@
     },
     "/api/v1/synatra/cms/sites/{siteId}/documents/{documentId}/design": {
       "post": {
-        "description": "Replace a V2 document's whole draft body: structure, classes, styles and component definitions. Needs synatra:cms:themes:write, expectedEditRevision and operationId. A breaking prop change to a component in use is refused.",
+        "description": "Replace a V2 document's whole draft body: structure, classes, styles and component definitions. Needs synatra:cms:themes:write, expectedEditRevision and operationId. A breaking prop change to a component in use is refused. Read the document with cms_documents_get, change its envelope.body and send the whole body back; do not build one from nothing. Design and layout body format: https://git.circeaura.com/synatra/synatra-skills/raw/branch/main/plugins/synatra/skills/synatra-cms/references/website-guide.md",
         "operationId": "cms.documents.saveDesign",
         "parameters": [
           {
@@ -84035,7 +84035,7 @@
         ]
       },
       "post": {
-        "description": "Create a page in a CMS website.",
+        "description": "Classic sites only: create a page. On a V2 site use cms_pages_createV2.",
         "operationId": "cms.pages.create",
         "parameters": [
           {
@@ -84446,7 +84446,7 @@
     },
     "/api/v1/synatra/cms/sites/{siteId}/pages/{pageId}": {
       "delete": {
-        "description": "Soft-archive a CMS page.",
+        "description": "Classic sites only: soft-archive a page. On a V2 site use cms_pages_deleteV2.",
         "operationId": "cms.pages.delete",
         "parameters": [
           {
@@ -85820,7 +85820,7 @@
         ]
       },
       "post": {
-        "description": "Create a block on a CMS page.",
+        "description": "Classic sites only: create a block on a page. A V2 site inserts component instances with cms_documents_applyContentOperations.",
         "operationId": "cms.blocks.create",
         "parameters": [
           {
@@ -87651,7 +87651,7 @@
         ]
       },
       "post": {
-        "description": "Create a layout section on a CMS page.",
+        "description": "Classic sites only: create a layout section on a page. A V2 site changes structure with cms_documents_saveDesign.",
         "operationId": "cms.sections.create",
         "parameters": [
           {
@@ -89011,7 +89011,7 @@
     },
     "/api/v1/synatra/cms/sites/{siteId}/publish": {
       "post": {
-        "description": "Queue a CMS website preview or production publish.",
+        "description": "Classic sites only: queue a preview or production publish. A V2 site (builder v2) publishes with cms_v2_releases_request.",
         "operationId": "cms.sites.publish",
         "parameters": [
           {
@@ -105995,6 +105995,30 @@
                           "maximum": 50,
                           "minimum": 0,
                           "type": "integer"
+                        },
+                        "skipped": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "companyId": {
+                                "type": "string"
+                              },
+                              "contactId": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "const": "user_removed",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "companyId",
+                              "contactId",
+                              "reason"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
                         "updated": {
                           "maximum": 50,
@@ -349370,7 +349394,7 @@
     },
     "/api/v2/synatra/cms/sites": {
       "post": {
-        "description": "Create a V2 CMS website (builder v2) and seed its standard components (Hero and the other built-ins) in one call. Returns the site, as cms_sites_get does, and the seeded component document ids. operationId makes a retry replay; reusing it with a different body is refused. Add pages with cms_pages_createV2.",
+        "description": "Create a V2 CMS website (builder v2) and seed its standard components (Hero and the other built-ins) in one call. Returns the site, as cms_sites_get does, and the seeded component document ids. operationId makes a retry replay; reusing it with a different body is refused. Add pages with cms_pages_createV2. Workflow guide: https://git.circeaura.com/synatra/synatra-skills/raw/branch/main/plugins/synatra/skills/synatra-cms/references/website-guide.md",
         "operationId": "cms.v2.sites.create",
         "parameters": [],
         "requestBody": {
@@ -350969,7 +350993,7 @@
         ]
       },
       "post": {
-        "description": "Publish a V2 site to its preview or production channel: checkpoint every website document, pin them in a release manifest and queue the build. Returns the release id, its pointer generation, manifest hash and document count. operationId is required: a retry with the same operationId replays (replayed: true); reusing it for the other channel is refused. Follow progress with cms_v2_releases_get.",
+        "description": "Publish a V2 site to its preview or production channel: checkpoint every website document, pin them in a release manifest and queue the build. Returns the release id, its pointer generation, manifest hash and document count. operationId is required: a retry with the same operationId replays (replayed: true); reusing it for the other channel is refused. Follow progress with cms_v2_releases_get. Release preview first and check it; production goes live for every visitor at once. Workflow guide: https://git.circeaura.com/synatra/synatra-skills/raw/branch/main/plugins/synatra/skills/synatra-cms/references/website-guide.md",
         "operationId": "cms.v2.releases.request",
         "parameters": [
           {
@@ -351991,5 +352015,5 @@
   "x-synatra-http-endpoint-count": 627,
   "x-synatra-logical-operation-count": 695,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-d697daa6c3db9168"
+  "x-synatra-registry-version": "synatra-capabilities-v1-ef0c8d365845840c"
 }
