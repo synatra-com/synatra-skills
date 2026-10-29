@@ -1,6 +1,6 @@
 ---
 name: synatra-workspace-settings
-description: "Read and change Synatra workspace configuration through synatra-cli: custom fields and object settings (field options, labels, numbering, project delivery role rosters, lead conversion mappings), record layouts, create templates and list views, workspace teams and team experiences, regional settings, workspace name and brand kits, finance settings (tax profiles, invoice settings, territories, user rates, work calendars; quote settings read-only), and inbox SLA, business hours and email signatures. Use when an admin or the synatra-onboarding skill wants to configure how a workspace works. Inviting users, access-control roles and permissions, and mailbox connection or sharing stay in the app."
+description: "Read and change Synatra workspace configuration through synatra-cli: custom fields and object settings (field options, labels, numbering, project delivery role rosters, lead conversion mappings), record layouts, create templates and list views, workspace teams and team experiences, workspace bots and their API keys, regional settings, workspace name and brand kits, finance settings (tax profiles, invoice settings, territories, user rates, work calendars; quote settings read-only), and inbox SLA, business hours and email signatures. Use when an admin or the synatra-onboarding skill wants to configure how a workspace works. Inviting users, access-control roles and permissions, and mailbox connection or sharing stay in the app."
 ---
 
 # Synatra Workspace Settings
@@ -40,6 +40,7 @@ Read the reference for the area you are changing:
 - [Object model: custom fields, field options, labels, numbering](references/object-model.md)
 - [Record surfaces: field placement, create templates, list views](references/surfaces.md)
 - [Teams and team experiences](references/teams-and-experiences.md)
+- [Bots and bot API keys](references/bots.md)
 - [Workspace basics: regional settings, name, brand kits](references/workspace-basics.md)
 - [Finance and operations: tax, invoice and quote settings, territories, rates, work calendars](references/finance-and-operations.md)
 - [Inbox SLA, business hours and email signatures](references/inbox-and-email.md)

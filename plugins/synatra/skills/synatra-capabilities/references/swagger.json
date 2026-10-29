@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+66db379d448b"
+    "version": "1.0.0+6deca83de800"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -27620,6 +27620,1986 @@
         },
         "x-synatra-wire-contracts": [
           "auth.permissions.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/bots": {
+      "get": {
+        "description": "List the workspace's bots (service accounts for integrations and scripts) with their permissions and live API keys (prefix, expiry, last use; never the secret). Workspace bots first, then operator bots. Workspace admins and the workspace owner only; other credentials, and bots themselves, get 403. Every permission must be one the admin holds and the calling credential carries. Operator-managed bots are listed read-only and every write refuses them (404).",
+        "operationId": "bots.list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bots": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "active": {
+                                "type": "boolean"
+                              },
+                              "keys": {
+                                "description": "Live keys only: active and unexpired.",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "createdAt": {
+                                      "type": "number"
+                                    },
+                                    "expiresAt": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "keyPrefix": {
+                                      "description": "Visible prefix only; the secret is never returned after issue.",
+                                      "type": "string"
+                                    },
+                                    "lastUsedAt": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "permissions": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "status": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "createdAt",
+                                    "expiresAt",
+                                    "id",
+                                    "keyPrefix",
+                                    "lastUsedAt",
+                                    "name",
+                                    "permissions",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "managedBy": {
+                                "description": "operator bots are listed read-only; every write refuses them.",
+                                "enum": [
+                                  "operator",
+                                  "workspace"
+                                ],
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "permissions": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "userId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "active",
+                              "keys",
+                              "managedBy",
+                              "name",
+                              "permissions",
+                              "userId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "truncated": {
+                          "description": "True when the operator-bot scan hit its cap and the list may be short.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "bots",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List workspace bots",
+        "tags": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api_keys:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "bots.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "bots.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "bots.list",
+            "ownerSkill": "synatra-workspace-settings",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api_keys:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api_keys:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/bots",
+            "statusFidelity": "exact",
+            "wireContract": "bots.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "bots.list",
+            "requirement": {
+              "allOf": [
+                "synatra:api_keys:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "bots.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api_keys:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "bots.list"
+        ]
+      },
+      "post": {
+        "description": "Create a bot: a workspace-owned identity that cannot sign in, whose permissions are its whole authority. At most 25 bots per workspace. Returns the bot; issue its key with bots_issue_key. Workspace admins and the workspace owner only; other credentials, and bots themselves, get 403. Every permission must be one the admin holds and the calling credential carries. Operator-managed bots are listed read-only and every write refuses them (404).",
+        "operationId": "bots.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "clientOperationId": {
+                    "description": "Required idempotency key. Reusing it with the identical body returns the original bot; reusing it with a different body is refused with 409.",
+                    "pattern": "^[A-Za-z0-9:_-]{8,128}$",
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "permissions": {
+                    "description": "Synatra permission ids. Each must be one the acting admin holds and the calling credential carries; API access is added automatically.",
+                    "items": {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "clientOperationId",
+                  "name",
+                  "permissions"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "keys": {
+                          "description": "Live keys only: active and unexpired.",
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "expiresAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "keyPrefix": {
+                                "description": "Visible prefix only; the secret is never returned after issue.",
+                                "type": "string"
+                              },
+                              "lastUsedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "permissions": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "createdAt",
+                              "expiresAt",
+                              "id",
+                              "keyPrefix",
+                              "lastUsedAt",
+                              "name",
+                              "permissions",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "managedBy": {
+                          "description": "operator bots are listed read-only; every write refuses them.",
+                          "enum": [
+                            "operator",
+                            "workspace"
+                          ],
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "permissions": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "userId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "active",
+                        "keys",
+                        "managedBy",
+                        "name",
+                        "permissions",
+                        "userId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Create a workspace bot",
+        "tags": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api_keys:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "bots.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "bots.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "bots.create",
+            "ownerSkill": "synatra-workspace-settings",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api_keys:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/bots",
+            "statusFidelity": "exact",
+            "wireContract": "bots.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "bots.create",
+            "requirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "bots.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api_keys:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "bots.create"
+        ]
+      }
+    },
+    "/api/v1/synatra/bots/{botUserId}": {
+      "patch": {
+        "description": "Deactivate a workspace bot (active=false; its keys stop on the next call) or reactivate it (active=true; its permissions are checked again against the acting admin). Workspace admins and the workspace owner only; other credentials, and bots themselves, get 403. Every permission must be one the admin holds and the calling credential carries. Operator-managed bots are listed read-only and every write refuses them (404).",
+        "operationId": "bots.set_active",
+        "parameters": [
+          {
+            "description": "Canonical Synatra botUserId identifier.",
+            "in": "path",
+            "name": "botUserId",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[^/\\s]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "active": {
+                    "description": "false suspends the bot and stops its keys on the next call; true re-checks its grants.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "active"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "keys": {
+                          "description": "Live keys only: active and unexpired.",
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "expiresAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "keyPrefix": {
+                                "description": "Visible prefix only; the secret is never returned after issue.",
+                                "type": "string"
+                              },
+                              "lastUsedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "permissions": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "createdAt",
+                              "expiresAt",
+                              "id",
+                              "keyPrefix",
+                              "lastUsedAt",
+                              "name",
+                              "permissions",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "managedBy": {
+                          "description": "operator bots are listed read-only; every write refuses them.",
+                          "enum": [
+                            "operator",
+                            "workspace"
+                          ],
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "permissions": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "userId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "active",
+                        "keys",
+                        "managedBy",
+                        "name",
+                        "permissions",
+                        "userId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Deactivate or reactivate a bot",
+        "tags": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api_keys:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "bots.set_active",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "bots.set_active"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "bots.set_active",
+            "ownerSkill": "synatra-workspace-settings",
+            "pathParameterAliases": {
+              "botUserId": "botUserId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api_keys:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/bots/:botUserId",
+            "statusFidelity": "exact",
+            "wireContract": "bots.set_active"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "bots.set_active",
+            "requirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "bots.set_active",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api_keys:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "bots.set_active"
+        ]
+      }
+    },
+    "/api/v1/synatra/bots/{botUserId}/keys": {
+      "post": {
+        "description": "Issue a scoped API key for an active workspace bot. The scopes must fit the bot's permissions. Expiry is required, 1-365 days (default 365); at most 5 live keys per bot. The response carries the secret ONCE; it is never stored or shown again. CLI only: pass --secret-file so the secret goes to a new private file and never to the terminal. To rotate, issue a new key, then revoke the old one. Workspace admins and the workspace owner only; other credentials, and bots themselves, get 403. Every permission must be one the admin holds and the calling credential carries. Operator-managed bots are listed read-only and every write refuses them (404).",
+        "operationId": "bots.issue_key",
+        "parameters": [
+          {
+            "description": "Canonical Synatra botUserId identifier.",
+            "in": "path",
+            "name": "botUserId",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[^/\\s]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expiresInDays": {
+                    "description": "Days until the key expires, 1-365 (default 365).",
+                    "maximum": 365,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "name": {
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "permissions": {
+                    "description": "Key scopes: a subset of the bot's grants and of the acting admin's permissions.",
+                    "items": {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "name",
+                  "permissions"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "key": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "createdAt": {
+                              "type": "number"
+                            },
+                            "expiresAt": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "keyPrefix": {
+                              "description": "Visible prefix only; the secret is never returned after issue.",
+                              "type": "string"
+                            },
+                            "lastUsedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "permissions": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "createdAt",
+                            "expiresAt",
+                            "id",
+                            "keyPrefix",
+                            "lastUsedAt",
+                            "name",
+                            "permissions",
+                            "status"
+                          ],
+                          "type": "object"
+                        },
+                        "secret": {
+                          "description": "The key secret. Returned once, never stored and never shown again.",
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "secret"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Issue an API key for a bot",
+        "tags": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api_keys:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "bots.issue_key",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "bots.issue_key"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "bots.issue_key",
+            "ownerSkill": "synatra-workspace-settings",
+            "pathParameterAliases": {
+              "botUserId": "botUserId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api_keys:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/bots/:botUserId/keys",
+            "statusFidelity": "exact",
+            "wireContract": "bots.issue_key"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "bots.issue_key",
+            "requirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "bots.issue_key",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api_keys:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "bots.issue_key"
+        ]
+      }
+    },
+    "/api/v1/synatra/bots/{botUserId}/keys/{apiKeyId}": {
+      "delete": {
+        "description": "Revoke one API key of a workspace bot by its key id from bots_list. The key stops on the next call. Workspace admins and the workspace owner only; other credentials, and bots themselves, get 403. Every permission must be one the admin holds and the calling credential carries. Operator-managed bots are listed read-only and every write refuses them (404).",
+        "operationId": "bots.revoke_key",
+        "parameters": [
+          {
+            "description": "Canonical Synatra botUserId identifier.",
+            "in": "path",
+            "name": "botUserId",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[^/\\s]+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra apiKeyId identifier.",
+            "in": "path",
+            "name": "apiKeyId",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[^/\\s]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful response with no content."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Revoke a bot's API key",
+        "tags": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-action-type": "delete",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "delete_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api_keys:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "bots.revoke_key",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "bots.revoke_key"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "delete",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "delete_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "bots.revoke_key",
+            "ownerSkill": "synatra-workspace-settings",
+            "pathParameterAliases": {
+              "apiKeyId": "apiKeyId",
+              "botUserId": "botUserId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api_keys:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/bots/:botUserId/keys/:apiKeyId",
+            "statusFidelity": "exact",
+            "wireContract": "bots.revoke_key"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "bots.revoke_key",
+            "requirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "bots.revoke_key",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api_keys:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "bots.revoke_key"
+        ]
+      }
+    },
+    "/api/v1/synatra/bots/{botUserId}/permissions": {
+      "put": {
+        "description": "Replace a workspace bot's permissions with the complete list sent. Existing keys keep their stored scopes, but every call resolves through the bot's current permissions, so a removed permission stops working at once. Workspace admins and the workspace owner only; other credentials, and bots themselves, get 403. Every permission must be one the admin holds and the calling credential carries. Operator-managed bots are listed read-only and every write refuses them (404).",
+        "operationId": "bots.update_permissions",
+        "parameters": [
+          {
+            "description": "Canonical Synatra botUserId identifier.",
+            "in": "path",
+            "name": "botUserId",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[^/\\s]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "permissions": {
+                    "description": "Synatra permission ids. Each must be one the acting admin holds and the calling credential carries; API access is added automatically.",
+                    "items": {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "permissions"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "keys": {
+                          "description": "Live keys only: active and unexpired.",
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "expiresAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "keyPrefix": {
+                                "description": "Visible prefix only; the secret is never returned after issue.",
+                                "type": "string"
+                              },
+                              "lastUsedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "permissions": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "createdAt",
+                              "expiresAt",
+                              "id",
+                              "keyPrefix",
+                              "lastUsedAt",
+                              "name",
+                              "permissions",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "managedBy": {
+                          "description": "operator bots are listed read-only; every write refuses them.",
+                          "enum": [
+                            "operator",
+                            "workspace"
+                          ],
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "permissions": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "userId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "active",
+                        "keys",
+                        "managedBy",
+                        "name",
+                        "permissions",
+                        "userId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Replace a bot's permissions",
+        "tags": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api_keys:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "bots.update_permissions",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "bots.update_permissions"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "bots.update_permissions",
+            "ownerSkill": "synatra-workspace-settings",
+            "pathParameterAliases": {
+              "botUserId": "botUserId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api_keys:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/bots/:botUserId/permissions",
+            "statusFidelity": "exact",
+            "wireContract": "bots.update_permissions"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "bots.update_permissions",
+            "requirement": {
+              "allOf": [
+                "synatra:api_keys:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "bots.update_permissions",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api_keys:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "bots.update_permissions"
         ]
       }
     },
@@ -246879,6 +248859,9 @@
                                           "week"
                                         ],
                                         "type": "string"
+                                      },
+                                      "ungrouped": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "type": "object"
@@ -247578,6 +249561,9 @@
                           "week"
                         ],
                         "type": "string"
+                      },
+                      "ungrouped": {
+                        "type": "boolean"
                       }
                     },
                     "type": "object"
@@ -247905,6 +249891,9 @@
                                     "week"
                                   ],
                                   "type": "string"
+                                },
+                                "ungrouped": {
+                                  "type": "boolean"
                                 }
                               },
                               "type": "object"
@@ -248672,6 +250661,9 @@
                           "week"
                         ],
                         "type": "string"
+                      },
+                      "ungrouped": {
+                        "type": "boolean"
                       }
                     },
                     "type": "object"
@@ -248972,6 +250964,9 @@
                                     "week"
                                   ],
                                   "type": "string"
+                                },
+                                "ungrouped": {
+                                  "type": "boolean"
                                 }
                               },
                               "type": "object"
@@ -357987,32 +359982,32 @@
       "name": "synatra-video-reviews"
     },
     {
-      "description": "Synatra workspace configuration (custom fields, project delivery role rosters, object settings, record layouts, create templates, list views, workspace teams, team experiences, regional settings, brand kits, finance settings, inbox SLA, email signatures) through the canonical CLI capability layer.",
+      "description": "Synatra workspace configuration (custom fields, project delivery role rosters, object settings, record layouts, create templates, list views, workspace teams, team experiences, workspace bots and their API keys, regional settings, brand kits, finance settings, inbox SLA, email signatures) through the canonical CLI capability layer.",
       "name": "synatra-workspace-settings"
     }
   ],
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 6,
-    "canonicalNoContentResponses": 52,
+    "canonicalNoContentResponses": 53,
     "canonicalQueryContracts": 177,
-    "canonicalRequestTuples": 693,
+    "canonicalRequestTuples": 699,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 42,
-    "exactRequestBodyContracts": 693,
-    "exactRequiredRequestBodyContracts": 344,
-    "exactSuccessStatusContracts": 694,
-    "fieldLevelRequestDtos": 386,
-    "fieldLevelResponseDtos": 641,
-    "liveHttpOperations": 693,
-    "logicalOperations": 695,
-    "noRequestBodyContracts": 294,
+    "exactRequestBodyContracts": 699,
+    "exactRequiredRequestBodyContracts": 348,
+    "exactSuccessStatusContracts": 700,
+    "fieldLevelRequestDtos": 390,
+    "fieldLevelResponseDtos": 646,
+    "liveHttpOperations": 699,
+    "logicalOperations": 701,
+    "noRequestBodyContracts": 296,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 693,
-    "runtimeBoundPhysicalRoutes": 448,
+    "runtimeBoundOperations": 699,
+    "runtimeBoundPhysicalRoutes": 454,
     "schemaFidelity": "mixed",
-    "structuralContracts": 695,
+    "structuralContracts": 701,
     "unknownRequestBodyRequirednessContracts": 15
   },
   "x-synatra-contract-profile-definitions": {
@@ -358133,9 +360128,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 693,
-  "x-synatra-http-endpoint-count": 627,
-  "x-synatra-logical-operation-count": 695,
+  "x-synatra-documented-live-http-operation-count": 699,
+  "x-synatra-http-endpoint-count": 633,
+  "x-synatra-logical-operation-count": 701,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-66db379d448b0a25"
+  "x-synatra-registry-version": "synatra-capabilities-v1-6deca83de8005500"
 }

@@ -2,7 +2,7 @@ interface:
   display_name: "Workspace settings"
   short_description: "Configure how a Synatra workspace works."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-workspace-settings to read or change Synatra custom fields, object settings, record layouts, create templates, list views, workspace teams, team experiences, regional settings, brand kits, finance settings, and inbox SLA, email signatures."
+  default_prompt: "Use $synatra-workspace-settings to read or change Synatra custom fields, object settings, record layouts, create templates, list views, workspace teams, team experiences, workspace bots and their API keys, regional settings, brand kits, finance settings, and inbox SLA, email signatures."
 
 policy:
   allow_implicit_invocation: true
