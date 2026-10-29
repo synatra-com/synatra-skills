@@ -165,7 +165,10 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" list --
 # well-known folder and the API resolves its Synatra/provider identity internally:
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" list --mailbox james@company.com --well-known-folder inbox --limit 25
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" get <emailId>            # response includes attachments[] when present
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" content <emailId>
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" content <emailId>   # new message only, plain text, max 40,000 chars
+# If the result says truncated: true, read on with --offset <nextOffset>. If
+# hasQuotedThread is true, --part quoted reads the earlier messages it quotes.
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" content <emailId> --part quoted --offset 40000
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" attachments <emailId>   # list attachments (id, fileName, contentType, sizeBytes)
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" attachment-url <emailId> <attachmentId>           # signed download URL
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" attachment-download <emailId> <attachmentId> --out ./brief.docx

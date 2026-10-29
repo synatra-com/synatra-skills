@@ -34,7 +34,7 @@ There are two kinds of comment, and each can have replies:
 - **Footage markers** sit on the review's sources: `spans`, each with a `sourceId` from `videoReviews.get` and `startMs`/`endMs` in that source's own time.
 - A **reply** has `parentId` set to the comment it answers. Replies go one level deep: reply to the top-level comment, not to another reply.
 
-`videoReviews.annotations.list` returns one version's feedback when you pass `versionId`, and the footage markers when you omit it. Top-level comments and replies come back together in creation order; group replies under their `parentId`. `truncated: true` means the review holds more comments than one read returns; say so rather than reporting a complete list.
+`videoReviews.annotations.list` returns one version's feedback when you pass `versionId`, and the footage markers when you omit it. Top-level comments and replies come back together in creation order; group replies under their `parentId`. Pages hold up to 100 comments (default 50); while `hasMore` is true, pass `nextCursor` as `cursor` to read the rest before reporting a complete list.
 
 A comment with `drawingShapeCount` has a drawing on its frame. The drawing is visible in the app only; tell the user to open the review to see it.
 

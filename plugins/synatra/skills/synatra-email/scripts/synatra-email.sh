@@ -62,7 +62,11 @@ READ
                  # (archived mail included) — pass --well-known-folder inbox
                  # for "what is actually in my Inbox".
   get <emailId>                       (response includes attachments[] when present)
-  content <emailId>
+  content <emailId> [--part main|quoted|full] [--offset N] [--html]
+                                      Plain text, at most 40,000 characters; the
+                                      default part is the message without quoted
+                                      history. If truncated, pass --offset nextOffset.
+                                      --html adds the (untruncated) HTML copies.
   attachments <emailId>               List attachments on an email (metadata)
   attachment-url <emailId> <attId>    Get a signed download URL for an attachment
   attachment-download <emailId> <attId> --out <path>
@@ -1340,7 +1344,17 @@ case "$SUB" in
     ;;
   content)
     [[ -z "${1:-}" ]] && { echo "ERROR: content requires <emailId>" >&2; exit 1; }
-    api_call GET "/api/v1/synatra/emails/$1/content"
+    CONTENT_EMAIL_ID="$1"; shift
+    CONTENT_QUERY="view=standard"
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --part) CONTENT_QUERY+="&part=${2:-}"; shift 2 ;;
+        --offset) CONTENT_QUERY+="&offset=${2:-}"; shift 2 ;;
+        --html) CONTENT_QUERY="${CONTENT_QUERY/view=standard/view=expanded}"; shift ;;
+        *) echo "ERROR: Unknown content option: $1" >&2; exit 1 ;;
+      esac
+    done
+    api_call GET "/api/v1/synatra/emails/$CONTENT_EMAIL_ID/content?$CONTENT_QUERY"
     ;;
   attachments)
     [[ -z "${1:-}" ]] && { echo "ERROR: attachments requires <emailId>" >&2; exit 1; }

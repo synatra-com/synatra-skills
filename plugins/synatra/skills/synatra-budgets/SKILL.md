@@ -109,4 +109,4 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 
 ## Reporting
 
-Report money in tenant-aware formatting, never a hard-coded locale or symbol. Report IDs as IDs; this surface returns no links. When a read is refused for permission reasons, say the budget is not visible to this credential rather than that it does not exist. A consumption warning is advisory: `truncated: true` means the scan hit its cap and the list may be incomplete — say so.
+Report money in tenant-aware formatting, never a hard-coded locale or symbol. Report IDs as IDs; this surface returns no links. When a read is refused for permission reasons, say the budget is not visible to this credential rather than that it does not exist. A consumption warning is advisory. `budgets.consumption_warnings.list` returns open budgets newest first, not sorted by consumption: to answer "which are most used up", follow `nextCursor` until `hasMore` is false, then sort by `consumedPercent`. A page can be short or empty with `scanBudgetReached: true`; that is not the end of the list.
