@@ -111,6 +111,8 @@ skills/synatra-notebook/scripts/synatra-notebook.sh --env "$SYNATRA_WORKSPACE" -
 - `--sort-by <title|createdAt|updatedAt|status|contentType>`
 - `--sort-order <asc|desc>`
 
+To find a page by title, tag or topic when you have no id, use `"$SYNATRA_CLI" request --operation notebook.search --env "$SYNATRA_WORKSPACE" --input '{"query":"renewal"}' --json` (also `contentType`, `status` and `limit` up to 25). Each item's `contentItemId` is the id the other Notebook operations take. There is no cursor: when `complete` is false, narrow the search before saying nothing else matches.
+
 ## Markdown Formatting
 
 When creating or replacing markdown for document-backed notebook items, send display-ready markdown. The API preserves the markdown you provide; it does not reflow or split dense paragraphs for you.
@@ -144,6 +146,17 @@ Do not model Notebook as a folder tree. Keep child pages typed/tagged and indepe
 
 Notebook hierarchy supports depths `0-32` inclusive. A root page is depth `0`; creating or moving a page below depth `32` is rejected so breadcrumbs, inherited privacy, and move validation remain consistent.
 
+## Privacy history
+
+To answer "who made this page visible, when, and how", read the page's privacy history operation; do not infer it from `updatedAt`, versions or the page's last privacy fields, which later edits overwrite. Only the page owner or someone who may manage its sharing gets a result; anyone else gets 404.
+
+- Each event has `previous` and `next` policy. `policy_initialized` means the page was created visible beyond its owner; `reason` names the rule (for example `workspace_default`).
+- `origin.via` is `session` for a signed-in Synatra client and `server` for an API credential, Luna, a coworker or scheduled work. `origin.apiKeyId` and `origin.apiKeyName` name the API key when an API request made the change; `source` names the feature or assistant thread when known.
+- People see the same history in the app under "Show change history" in the page's Visibility & sharing dialog.
+- The actor is an account. It does not show whether a person or an agent used that account. Say so when you report it.
+- Events before 2 November 2026 hold only the new value, and pages created before then have no creation event.
+- If the page took its visibility from the workspace default, the workspace settings skill can read when that default changed.
+
 ## Write Behavior
 
 Write operations can trigger approval if the workspace uses assistant keys with approval gates enabled. The script sends `X-Run-Id` and records approval challenges so webhook correlation still works.
@@ -155,4 +168,5 @@ Write operations can trigger approval if the workspace uses assistant keys with 
 - Bodyless creates are currently limited to allowlisted notebook content types such as `content_idea`.
 - Markdown write conflict handling supports `overwrite` and `reject`.
 - Moving requires edit access to both the page and its destination parent. Inaccessible parents are reported as not found.
+- Moving a page under a parent makes it inherit that parent's access. Moving an inheriting page to the root keeps the access it had; it does not take the workspace default.
 - `create-children` requires an explicit stable request ID because write run IDs change between CLI invocations.

@@ -143,3 +143,18 @@ this envelope before using items and expose complete/continuation coverage.
 
 Capability lists omit full schemas and permission inventories by default. Use
 `capabilities list --full` only for a diagnostic that needs those details.
+
+## Read views: standard first, widen on purpose
+
+Reads that accept `view` return the compact `standard` view (identity and
+decision fields) unless the input names another. To widen, add
+`"fields": ["name"]` to the input for specific fields, or `"view": "expanded"`
+for every field the credential may see. Wider rows get smaller pages, so add
+only the fields the task needs. Each operation's standard and addable fields are
+listed under "Response views" in the owning skill's
+`references/operations.generated.md`; do not copy those lists into skill text.
+The CLI reports a narrowed read in `agentContext.notices`:
+`SYNATRA_VIEW_FIELDS_OMITTED` (how to widen and which fields can be added),
+`SYNATRA_VIEW_UNKNOWN_FIELDS` (requested names it could not return) and
+`SYNATRA_VIEW_PAGE_CLAMPED` (page reduced; continue with the cursor). None
+blocks the task.

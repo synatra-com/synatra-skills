@@ -46,6 +46,53 @@ sites with `cms_v2_sites_create`.
 
 Drafts are never public. Only a release changes what visitors see.
 
+### Page settings and structured data
+
+Page settings belong to the page row, not its content document. Use
+`cms_pages_update` for title, SEO title/description/image and `seoMetadata`.
+After `cms_pages_createV2`, explicitly set `seoMetadata.type`:
+
+- `"article"` for editorial content such as case studies, customer stories and
+  insights. The renderer generates `BlogPosting` JSON-LD and article metadata.
+- `"page"` for ordinary website pages such as home, about, contact and service
+  pages. This does not generate article markup.
+
+The canonical blog publishing flow already sets article type; use the blog
+operations for blog-owned metadata rather than changing its website projection.
+
+1. Read the page with `cms_pages_get`. Preserve its existing `seoMetadata`
+   properties: supplying `seoMetadata` replaces the whole object, not just the
+   properties you include. Change only the fields needed for the task.
+2. Call `cms_pages_update` with the merged metadata. For example, if the existing
+   metadata contains only an image description, changing the type would send:
+
+   ```json
+   {
+     "siteId": "SITE-ID",
+     "pageId": "PAGE-ID",
+     "seoMetadata": {
+       "type": "article",
+       "imageAlt": "Existing image description"
+     }
+   }
+   ```
+
+   Supply the genuine public `author`, `publishedDate` and `modifiedDate` where
+   known. Dates use `YYYY-MM-DD`; they describe original publication and a
+   meaningful content update. Do not invent them or use a project's launch
+   date, an import date or the platform's release timestamp as a substitute.
+   Keep the social image and description relevant to the page. Do not paste a
+   second article into `seoMetadata.jsonLd` when article type already generates
+   it; that field is for additional structured data.
+3. Read the page back to confirm the metadata was saved. Read the output from
+   `cms_v2_pages_render`, then check the released preview HTML: article pages
+   should contain the expected `BlogPosting`, publisher, headline and supplied
+   author/dates/image. Check breadcrumbs and page URLs too. A saved setting or
+   an analyser grade alone does not prove the generated markup is complete.
+
+Saving metadata does not release the website. Keep preview protected from
+indexing; a production release still needs the person's approval.
+
 ## 3. Change a design or layout safely
 
 `cms_documents_saveDesign` replaces the whole draft body. Do not build a body

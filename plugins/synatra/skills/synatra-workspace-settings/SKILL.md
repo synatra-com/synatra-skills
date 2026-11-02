@@ -41,6 +41,6 @@ Read the reference for the area you are changing:
 - [Record surfaces: field placement, create templates, list views](references/surfaces.md)
 - [Teams and team experiences](references/teams-and-experiences.md)
 - [Bots and bot API keys](references/bots.md)
-- [Workspace basics: regional settings, name, brand kits](references/workspace-basics.md)
+- [Workspace basics: regional settings, name, privacy default history, brand kits](references/workspace-basics.md)
 - [Finance and operations: tax, invoice and quote settings, territories, rates, work calendars](references/finance-and-operations.md)
 - [Inbox SLA, business hours and email signatures](references/inbox-and-email.md)

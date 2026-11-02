@@ -149,7 +149,7 @@ Examples:
 Notes:
   * Read commands require deployed external REST routes (see SKILL.md).
   * Write commands are registered in the assistant operation catalog and
-    will work as soon as the matching Azure Functions handlers ship.
+    will work as soon as the matching API handlers ship.
   * Until then, the recommended path is the Luna web chat in the Synatra app.
 USAGE
 }

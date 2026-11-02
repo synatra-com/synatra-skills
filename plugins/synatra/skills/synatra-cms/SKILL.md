@@ -1,6 +1,6 @@
 ---
 name: synatra-cms
-description: "Create and manage Synatra CMS websites through the assistant HTTP API: sites, pages, blocks, templates, themes, media assets, manifest seeding, and preview or production publish queueing. Use --env <workspace> when targeting a configured workspace."
+description: "Create and manage Synatra CMS websites through the assistant HTTP API: sites, pages, page types and SEO metadata, blocks, templates, themes, media assets, manifest seeding, and preview or production publish queueing. Use --env <workspace> when targeting a configured workspace."
 metadata:
   {
     "openclaw":
@@ -37,6 +37,24 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 Read [references/website-guide.md](references/website-guide.md) for the V2 workflow and the design and layout body formats. It is published with the plugin, and the operation descriptions link to its public copy for agents without this skill.
 
 Use the canonical CLI operations to create and maintain CMS websites end to end.
+
+## Page type and structured data
+
+Set the page type deliberately when creating or importing a website page. Use
+`seoMetadata.type: "article"` for editorial content, including case studies,
+customer stories and insights; use `"page"` for home, about, contact, service
+and other ordinary website pages. For a V2 page, set this through
+`cms.pages.update` after `cms.pages.createV2`; the canonical blog publishing
+flow already sets article type.
+
+Article type enables generated `BlogPosting` JSON-LD. Supply a genuine public
+author, original publication date and meaningful update date where known; never
+substitute a project's launch date or a platform publish timestamp. Read the
+page first and merge changes into its existing `seoMetadata`: the supplied
+object replaces that whole field. Verify the generated markup on preview
+before a separately authorised production release. See
+[the website guide](references/website-guide.md#page-settings-and-structured-data)
+for the request example and validation steps.
 
 ## Authentication
 

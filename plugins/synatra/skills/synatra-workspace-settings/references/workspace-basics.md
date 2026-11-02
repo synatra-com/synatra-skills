@@ -1,4 +1,4 @@
-# Workspace basics: regional settings, name, brand kits
+# Workspace basics: regional settings, name, privacy default history, brand kits
 
 Use the capability list for exact operations, fields and permissions. This page is
 workflow guidance only.
@@ -30,6 +30,20 @@ workflow guidance only.
 
 - The name appears across the app, in notifications and on customer-facing
   documents. Confirm the exact spelling and capitalisation before renaming.
+
+## Notebook privacy default history
+
+- The notebook privacy defaults decide who can see every new notebook page:
+  `defaultPrivacyBaseline` for bare pages, and `linkedPrivacyBaselines` for pages
+  created linked to a record type. Unset means restricted for bare pages and
+  workspace-visible for linked pages.
+- Read the privacy default history to say who changed a default, when, and from
+  what to what. Changes before 2 November 2026 were not recorded.
+- The actor is an account, not proof of a person; `origin.via` says whether a
+  signed-in client or a server path (API credential or assistant) made the change,
+  and `origin.apiKeyId` names the API key when there was one.
+- Admins see the same history under the defaults on Settings > Privacy.
+- Changing these defaults stays in the app's Privacy settings.
 
 ## Brand kits
 

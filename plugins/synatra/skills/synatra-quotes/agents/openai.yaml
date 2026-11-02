@@ -1,4 +1,4 @@
 interface:
   display_name: "Synatra Quotes"
-  short_description: "Read quotes and create safe drafts"
-  default_prompt: "Use $synatra-quotes to inspect a quote or prepare an approval-gated draft quote for an existing deal and verify the saved result."
+  short_description: "Read, prepare and publish quotes"
+  default_prompt: "Use $synatra-quotes to inspect a quote, retrieve its customer link, prepare a draft for an existing deal or publish an explicitly approved draft and verify the saved result."

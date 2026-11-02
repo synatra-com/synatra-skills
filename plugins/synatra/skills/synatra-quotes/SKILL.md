@@ -1,6 +1,6 @@
 ---
 name: synatra-quotes
-description: "Prepare a draft quote for an existing Synatra deal, inspect a sales quote, or edit draft quote line items. Use for commercial quotations, not quoted text. This skill does not send, publish, accept, or sync quotes."
+description: "Read Synatra quotes and their customer-facing links, prepare or edit drafts, or publish an explicitly approved draft quote. Use for commercial quotations, not quoted text. This skill does not send, accept, or sync quotes."
 ---
 
 # Synatra Quotes
@@ -11,7 +11,7 @@ description: "Prepare a draft quote for an existing Synatra deal, inspect a sale
 
 At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
 
-Before creating a quote, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+Before creating or publishing a quote, show the exact workspace and payload (for publishing, the quote number, revision and totals), obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
 
 Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-quotes --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint inventory in this skill.
 
@@ -19,11 +19,12 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 
 ## Scope
 
-- Read a quote with `quotes.get` when the user supplies or resolves a canonical quote ID.
+- Read a quote with `quotes.get` when the user supplies or resolves a canonical quote ID. Its `webUrl` is the internal workspace link; `publicUrl` is the customer-facing bearer link, or `null` when no usable publication exists. Copy the returned `publicUrl` exactly; never construct one from a quote ID or use `webUrl` as a customer link. Reading never publishes.
 - Create only a draft quote tied to an existing canonical deal with `quotes.create`, optionally on its own VAT profile (`taxProfileId`).
 - Change a draft quote's expiry, terms, customer message, internal notes, reference, contact or VAT profile with `quotes.update`.
 - Edit the lines of a quote that is still a `draft` with `quotes.line_items.create`, `quotes.line_items.update`, and `quotes.line_items.delete`. The backend refuses any line edit on a quote that has left `draft`.
-- Never publish, send, accept, decline, convert, or sync a quote, and never trigger an external accounting or commerce integration. Those actions are outside this skill even when the user asks to create a quote.
+- Publish an explicitly approved draft with `quotes.publish`. Publication freezes its customer snapshot and returns the quote and `publicUrl`; it does not send email.
+- Never send, accept, decline, convert, or sync a quote, and never trigger an external accounting or commerce integration. Creating a draft does not authorise publication; publication does not authorise sending.
 
 ## Required workflow
 
@@ -81,3 +82,17 @@ Changes only the fields you send; `null` clears a field. The backend refuses it 
 ```bash
 "$SYNATRA_CLI" request --operation quotes.update --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","taxProfileId":"TAX-PROFILE-ID","termsText":"Net 30"}' --confirm yes --json
 ```
+
+## Publishing and retrieving the customer link
+
+For an existing link, call `quotes.get` and read `publicUrl`. No write or publication approval is needed for that read. A draft, revoked/expired publication or quote without a usable publication returns `null`; report that no usable link is available. A published status alone does not prove a link exists. Do not publish to repair a missing link unless the user explicitly asks and approves publication.
+
+For publication, read the exact quote first, verify it is a draft, show its workspace, number, revision, lines and totals, and explain that publication freezes the offer for customer access. Obtain explicit approval immediately before executing:
+
+```bash
+"$SYNATRA_CLI" request --operation quotes.publish --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID"}' --confirm yes --json
+```
+
+The operation accepts only `quoteId`, with no HTTP body. It uses the editor's draft-only lifecycle: repeating publication fails without creating a revision or rotating the existing link. Use `quotes.get` to retrieve an already published link. Unpublishing and revision creation remain outside this skill; never use them to work around a refusal.
+
+Preserve any server approval challenge and wait for approval rather than retrying around it. Re-read with `quotes.get` after success and verify the published status, unchanged revision and returned customer URL. After an interrupted request, read first to establish whether publication succeeded; do not blindly repeat the write. A separate email draft/send workflow requires its own authorisation.
