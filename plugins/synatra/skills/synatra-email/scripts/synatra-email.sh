@@ -94,7 +94,9 @@ DRAFTS (synced to provider Drafts folder + Synatra deep-link)
                  [--contact ID] [--deal ID]
   draft reply    <emailId> --mailbox X [--body B] [--body-type html|text] [--reply-all]
   draft forward  <emailId> --mailbox X [--to addr] [--cc addr] [--body B] [--body-type html|text]
-  draft list     [--limit N]
+  draft list     [--limit N] [--scope selected|accessible]
+                                     # accessible lists the first page of
+                                     # drafts in every granted workspace.
   draft get      <draftId>
   draft update   <draftId> [--subject S] [--body B] [--body-type html|text]
                            [--to addr] [--cc addr] [--bcc addr]
@@ -1532,12 +1534,28 @@ case "$SUB" in
         post_draft_and_wait POST "/api/v1/synatra/emails/$EID/draft-forward" "$JSON_BODY"
         ;;
       list)
-        build_json_body query "$@"
-        QS=$(build_query_string "$JSON_BODY")
-        if [[ -n "$QS" ]]; then
-          api_call GET "/api/v1/synatra/emails/drafts?$QS"
+        # --scope accessible fans the first page out over every granted
+        # workspace. A nextCursor belongs to its source workspace, so page
+        # further with the canonical CLI and --workspace-id.
+        DRAFT_SCOPE="selected"
+        DRAFT_ARGS=()
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --scope) DRAFT_SCOPE="${2:-}"; shift 2 ;;
+            *) DRAFT_ARGS[${#DRAFT_ARGS[@]}]="$1"; shift ;;
+          esac
+        done
+        [[ "$DRAFT_SCOPE" == "selected" || "$DRAFT_SCOPE" == "accessible" ]] || { echo "ERROR: draft list --scope must be selected or accessible" >&2; exit 1; }
+        build_json_body query ${DRAFT_ARGS[@]+"${DRAFT_ARGS[@]}"}
+        if [[ "$DRAFT_SCOPE" == "accessible" ]]; then
+          accessible_read emails.draft.list "$(printf '%s' "$JSON_BODY" | jq -c 'with_entries(.value |= tostring)')"
         else
-          api_call GET "/api/v1/synatra/emails/drafts"
+          QS=$(build_query_string "$JSON_BODY")
+          if [[ -n "$QS" ]]; then
+            api_call GET "/api/v1/synatra/emails/drafts?$QS"
+          else
+            api_call GET "/api/v1/synatra/emails/drafts"
+          fi
         fi
         ;;
       get)

@@ -105,6 +105,19 @@ Personal workspace as an aggregate:
   --operation emails.mailOrganisation.domainRules.list --input '{}' --json
 "$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --workspace-id <workspaceId> \
   --operation emails.routingPolicies.list --input '{}' --json
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --workspace-id <workspaceId> \
+  --operation emails.draft.list --input '{}' --json
+```
+
+Drafts belong to the workspace that created them. “My drafts” from a Personal
+credential means accessible scope; each source keeps its `workspaceId`, and the
+draft `appLink` opens in that workspace. Get, update, send and delete a draft in
+its source workspace with `--workspace-id`. Accessible scope returns the first
+page from each workspace; follow a source's `nextCursor` with an exact read in
+that workspace.
+
+```bash
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" draft list --scope accessible
 ```
 
 Mailbox organisation reads expose the same scope explicitly:
