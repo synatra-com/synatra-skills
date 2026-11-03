@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-c0508bf7c5aa2b56`
-- Logical operations: 705
-- HTTP paths: 474
-- HTTP method/path endpoints: 637
+- Registry version: `synatra-capabilities-v1-d97b0a3d2afe1ff2`
+- Logical operations: 707
+- HTTP paths: 476
+- HTTP method/path endpoints: 639
 - Permission definitions: 221
-- Owned operations: 705
+- Owned operations: 707
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 703
-- Live CLI operations: 702
+- Live HTTP operations: 705
+- Live CLI operations: 704
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 705/705
-- Runtime-bound operations: 703/703 live HTTP operations
+- Structural request/response/status contracts: 707/707
+- Runtime-bound operations: 705/705 live HTTP operations
 - Runtime-bound physical routes: 456
-- Canonical request tuples: 703/703 live HTTP operations
+- Canonical request tuples: 705/705 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 390/705
-- Field-level response DTOs: 650/705
+- Field-level request DTOs: 391/707
+- Field-level response DTOs: 652/707
 - Canonical no-content response variants: 53
-- Canonical query contracts: 178/705
-- Canonical header contracts: 6/705
-- run_id auto-supply contracts: 6/705
-- Exact request-body mode contracts: 703/705
-- Conservative request-body mode contracts: 2/705
-- No request body: 299/705
-- Exact required request body: 348/705
-- Exact optional request body: 42/705
-- Unknown body requiredness: 16/705
-- Exact success-status contracts: 704/705
-- Conservative multi-status contracts: 1/705
+- Canonical query contracts: 178/707
+- Canonical header contracts: 6/707
+- run_id auto-supply contracts: 6/707
+- Exact request-body mode contracts: 705/707
+- Conservative request-body mode contracts: 2/707
+- No request body: 300/707
+- Exact required request body: 349/707
+- Exact optional request body: 42/707
+- Unknown body requiredness: 16/707
+- Exact success-status contracts: 706/707
+- Conservative multi-status contracts: 1/707
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -73,7 +73,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-orders | 30 | 30 |
 | synatra-pipelines | 9 | 9 |
 | synatra-product-updates | 4 | 4 |
-| synatra-products | 7 | 7 |
+| synatra-products | 9 | 9 |
 | synatra-projects | 28 | 28 |
 | synatra-quotes | 7 | 7 |
 | synatra-segments | 5 | 5 |
@@ -654,6 +654,8 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `products.get` | read | GET | `/api/v1/synatra/products/:productId` | `synatra:products:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-products |
 | `products.list` | read | GET | `/api/v1/synatra/products` | `synatra:products:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-products |
 | `products.lookup` | read | GET | `/api/v1/synatra/products/lookup` | `synatra:products:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-products |
+| `products.sales_accounts.list` | read | GET | `/api/v1/synatra/products/:productId/sales-accounts` | `synatra:products:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-products |
+| `products.sales_accounts.set` | write | PATCH | `/api/v1/synatra/products/:productId/sales-accounts/:integrationConfigId` | `synatra:products:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-products |
 | `products.update` | write | PATCH | `/api/v1/synatra/products/:productId` | `synatra:products:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-products |
 | `project_phases.create` | write | POST | `/api/v1/synatra/project-phases` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |
 | `project_phases.delete` | delete | DELETE | `/api/v1/synatra/project-phases/:phaseId` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-projects |

@@ -90,9 +90,6 @@ def validate(report):
             raise ValueError(f'{location}.labels must be a list of nonempty strings')
         if len(set(labels)) != len(labels):
             raise ValueError(f'{location}.labels must be unique')
-        areas = [label for label in labels if label.startswith('area:')]
-        if len(areas) > 1 or any(not re.fullmatch(r'area:[a-z0-9]+(?:-[a-z0-9]+)*', area) for area in areas):
-            raise ValueError(f'{location}.labels must contain at most one area:<lowercase-slug> label')
         scope = task.get('investigation')
         if scope is not None:
             if not isinstance(scope, dict):
@@ -109,13 +106,12 @@ def render(report):
     tasks = report['tasks']
     counts = collections.Counter(t['rating'] for t in tasks)
     projects = collections.Counter(t['project'] for t in tasks)
-    areas = collections.Counter(area_for(t) for t in tasks)
     metrics = f'<div class="metric"><strong>{len(tasks)}</strong><span>Open records reviewed</span><small>{sum(bool(t.get("parent")) for t in tasks)} subtasks included</small></div>'
     metrics += ''.join(f'<div class="metric"><strong>{count}</strong><span>{escape(project)}</span></div>' for project, count in projects.items())
     complete = report['coverage']['complete']
     notice = f'<p class="notice"><strong>{"Coverage complete for the stated scope." if complete else "Partial coverage — review is incomplete."}</strong> {escape(report["coverage"]["summary"])}</p>'
     summary = ''.join(f'<tr><th scope="row">{rating}</th><td>{counts[rating]}</td><td>{escape(meaning)}</td></tr>' for rating, meaning in RATINGS.items())
-    fallback = ''.join(f'<article><h3><a href="{escape(t["url"])}">{escape(t["id"])}</a> · {escape(t["title"])}</h3><p>{escape(t["project"])} · {escape(t["rating"])} · Area: {escape(area_name(area_for(t)))}</p><p>{escape(t["assessment"])}</p><p>{escape(t["next"])}</p>{fallback_scope(t.get("investigation"), escape)}</article>' for t in tasks)
+    fallback = ''.join(f'<article><h3><a href="{escape(t["url"])}">{escape(t["id"])}</a> · {escape(t["title"])}</h3><p>{escape(t["project"])} · {escape(t["rating"])}</p><p>{escape(t["assessment"])}</p><p>{escape(t["next"])}</p>{fallback_scope(t.get("investigation"), escape)}</article>' for t in tasks)
     # Escape script terminators even though this block contains JSON, not code.
     data = json.dumps(report, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
     values = {
@@ -127,7 +123,6 @@ def render(report):
         'COVERAGE': escape(report['coverage']['summary']),
         'USAGE': 'Select tasks and copy a briefing. When T3 launching is configured, connect a server and explicitly start separate threads. Selection alone starts nothing.',
         'PROJECT_OPTIONS': ''.join(f'<option value="{escape(p)}">{escape(p)} ({n})</option>' for p, n in projects.items()),
-        'AREA_OPTIONS': ''.join(f'<option value="{escape(area)}">{escape(area_name(area))} ({areas[area]})</option>' for area in sorted(areas)),
         'RATING_OPTIONS': ''.join(f'<option value="{r}">{r} ({counts[r]})</option>' for r in RATINGS),
         'DATA': data, 'FALLBACK': fallback,
         'LAUNCH_PANEL': (Path(__file__).resolve().parents[1] / 'assets/t3-launch.html').read_text(encoding='utf-8') if launch else '',
@@ -136,17 +131,6 @@ def render(report):
     template = (Path(__file__).resolve().parents[1] / 'assets/review.html').read_text(encoding='utf-8')
     # One substitution pass prevents user text resembling a token being expanded.
     return re.sub(r'%%([A-Z_]+)%%', lambda match: values[match[1]], template)
-
-
-def area_for(task):
-    """Read the primary functional area from canonical task labels."""
-    return next((label for label in task.get('labels', []) if label.startswith('area:')), '__unassigned')
-
-
-def area_name(area):
-    if area == '__unassigned':
-        return 'Unassigned'
-    return ' '.join(word.upper() if word in ('cms', 'crm', 'ui') else word.capitalize() for word in area[5:].split('-'))
 
 
 def fallback_scope(scope, escape):

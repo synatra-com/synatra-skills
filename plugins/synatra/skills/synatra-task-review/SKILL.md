@@ -47,26 +47,6 @@ exists, the feature is unbuilt, the repository is ready, or implementation is
 approved. Keep current-code findings in a separate investigation field. Record
 cross-task findings and suggest a small first batch with disjoint ownership.
 
-### Functional areas
-
-Use each task's canonical `labels` to show functional areas. Reuse an existing
-`area:<lowercase-slug>` label; keep one primary area per task so groups remain
-unambiguous. Classify by the affected function (for example email, calendar,
-Aria or printing), rather than priority, readiness or implementation technology.
-Review descriptions/comments and use the same vocabulary across projects.
-Use `area:needs-triage` for broad or unclear records; a child may have a different
-area from its parent. Reports without area labels show **Unassigned**.
-
-A review reads labels; it does not implicitly write classifications. When the
-user explicitly requests label backfill, use `synatra-tasks` to update only
-labels on the agreed records: re-read each task, preserve its existing labels,
-prepare the exact additive payload and private receipt, then verify readback.
-Keep an existing area label unless replacing it is within the user's instruction.
-Stop on an approval challenge or conflicting labels. Never replace unrelated
-labels, tags, categories, ownership or status to perform area classification.
-The HTML Area filter, Group by area toggle, task cards and copied briefs all
-read those same labels; do not maintain a separate report-only area field.
-
 ## 3. Investigate selected tasks when requested
 
 If authorized, inspect current code/PRs for the requested records without editing
@@ -94,7 +74,7 @@ python3 <skill-dir>/scripts/render-review.py /absolute/review.json /absolute/rev
 
 `<skill-dir>` is this skill's installed directory. Do not edit real app components
 or rebuild the page from scratch. The renderer uses `assets/review.html`: search,
-project/area/readiness filters, category counts, source links, optional investigation
+project/readiness filters, category counts, source links, optional investigation
 foldouts, persistent shortlist, Copy task IDs, Copy agent briefing, and manual
 clipboard fallback. The page is standalone. Ordinary reviews make no network requests; optional T3 launches use the selected server’s authenticated API only after explicit user interaction.
 

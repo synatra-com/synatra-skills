@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+c0508bf7c5aa"
+    "version": "1.0.0+d97b0a3d2afe"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -292800,6 +292800,673 @@
         ]
       }
     },
+    "/api/v1/synatra/products/{productId}/sales-accounts": {
+      "get": {
+        "description": "Read a product's sales account (GL code) on each connected accounting system: per connection, the provider (xero or quickbooks), the linked provider itemCode if any, the current accountCode and where it comes from (accountSource item = the provider item's account, read-only here; product = chosen in Synatra; null = none, so invoices use the connection's default), and the accounts you can choose. Call this before products_sales_accounts_set to get the integrationConfigId and a valid accountCode. Xero codes reach invoice lines for this product; QuickBooks uses the account when the product is pushed as an item. An empty accounts list means the connection has not synced its chart yet: refresh tax rates on the connection.",
+        "operationId": "products.sales_accounts.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra productId identifier.",
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "connections": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "accountCode": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "accountSource": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "item",
+                                      "product"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "accounts": {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "active": {
+                                      "type": "boolean"
+                                    },
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "active",
+                                    "code",
+                                    "name"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "connectionLabel": {
+                                "type": "string"
+                              },
+                              "integrationConfigId": {
+                                "type": "string"
+                              },
+                              "itemCode": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "provider": {
+                                "enum": [
+                                  "quickbooks",
+                                  "xero"
+                                ],
+                                "type": "string"
+                              },
+                              "providerLabel": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "accountCode",
+                              "accountSource",
+                              "accounts",
+                              "connectionLabel",
+                              "integrationConfigId",
+                              "itemCode",
+                              "provider",
+                              "providerLabel"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "productId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "connections",
+                        "productId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List product sales accounts",
+        "tags": [
+          "synatra-products"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:products:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "products.sales_accounts.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "products.sales_accounts.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "products.sales_accounts.list",
+            "ownerSkill": "synatra-products",
+            "pathParameterAliases": {
+              "productId": "productId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:products:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:products:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/products/:productId/sales-accounts",
+            "statusFidelity": "exact",
+            "wireContract": "products.sales_accounts.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-products"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "products.sales_accounts.list",
+            "requirement": {
+              "allOf": [
+                "synatra:products:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "products.sales_accounts.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:products:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "products.sales_accounts.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/products/{productId}/sales-accounts/{integrationConfigId}": {
+      "patch": {
+        "description": "Choose a product's sales account (GL code) on one accounting connection, or clear it with accountCode null so invoices fall back to the connection's default. integrationConfigId and accountCode come from products_sales_accounts_list; the code must be an active account of that connection. Refused when the product is linked to a provider item (accountSource item): change the account on the item in Xero or QuickBooks instead. A line's own GL code on a quote, order or invoice still overrides the product's.",
+        "operationId": "products.sales_accounts.set",
+        "parameters": [
+          {
+            "description": "Canonical Synatra productId identifier.",
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra integrationConfigId identifier.",
+            "in": "path",
+            "name": "integrationConfigId",
+            "required": true,
+            "schema": {
+              "maxLength": 256,
+              "minLength": 1,
+              "pattern": "^[^/]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "accountCode": {
+                    "anyOf": [
+                      {
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "accountCode"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "accountCode": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "integrationConfigId": {
+                          "type": "string"
+                        },
+                        "productId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "accountCode",
+                        "integrationConfigId",
+                        "productId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Set product sales account",
+        "tags": [
+          "synatra-products"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:products:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "products.sales_accounts.set",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "products.sales_accounts.set"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "products.sales_accounts.set",
+            "ownerSkill": "synatra-products",
+            "pathParameterAliases": {
+              "integrationConfigId": "integrationConfigId",
+              "productId": "productId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:products:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:products:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/products/:productId/sales-accounts/:integrationConfigId",
+            "statusFidelity": "exact",
+            "wireContract": "products.sales_accounts.set"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-products"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "products.sales_accounts.set",
+            "requirement": {
+              "allOf": [
+                "synatra:products:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "products.sales_accounts.set",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:products:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "products.sales_accounts.set"
+        ]
+      }
+    },
     "/api/v1/synatra/project-phases": {
       "get": {
         "description": "List the phases and closing milestones for a project.",
@@ -363200,24 +363867,24 @@
     "canonicalHeaderContracts": 6,
     "canonicalNoContentResponses": 53,
     "canonicalQueryContracts": 178,
-    "canonicalRequestTuples": 703,
+    "canonicalRequestTuples": 705,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 42,
-    "exactRequestBodyContracts": 703,
-    "exactRequiredRequestBodyContracts": 348,
-    "exactSuccessStatusContracts": 704,
-    "fieldLevelRequestDtos": 390,
-    "fieldLevelResponseDtos": 650,
-    "liveHttpOperations": 703,
-    "logicalOperations": 705,
-    "noRequestBodyContracts": 299,
+    "exactRequestBodyContracts": 705,
+    "exactRequiredRequestBodyContracts": 349,
+    "exactSuccessStatusContracts": 706,
+    "fieldLevelRequestDtos": 391,
+    "fieldLevelResponseDtos": 652,
+    "liveHttpOperations": 705,
+    "logicalOperations": 707,
+    "noRequestBodyContracts": 300,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 6,
-    "runtimeBoundOperations": 703,
+    "runtimeBoundOperations": 705,
     "runtimeBoundPhysicalRoutes": 456,
     "schemaFidelity": "mixed",
-    "structuralContracts": 705,
+    "structuralContracts": 707,
     "unknownRequestBodyRequirednessContracts": 16
   },
   "x-synatra-contract-profile-definitions": {
@@ -363338,9 +364005,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 703,
-  "x-synatra-http-endpoint-count": 637,
-  "x-synatra-logical-operation-count": 705,
+  "x-synatra-documented-live-http-operation-count": 705,
+  "x-synatra-http-endpoint-count": 639,
+  "x-synatra-logical-operation-count": 707,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-c0508bf7c5aa2b56"
+  "x-synatra-registry-version": "synatra-capabilities-v1-d97b0a3d2afe1ff2"
 }

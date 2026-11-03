@@ -49,8 +49,7 @@ class RendererTests(unittest.TestCase):
         self.assertIn('Partial coverage — review is incomplete.', output)
         self.assertIn('Ready (1)', output)
         self.assertIn('1 subtasks included', output)
-        self.assertIn('CMS (1)', output)
-        self.assertIn('Unassigned (1)', output)
+        self.assertNotIn('id="area"', output)
         data['tasks'] = []
         data['coverage']['complete'] = True
         output = renderer.render(data)
@@ -80,9 +79,6 @@ class RendererTests(unittest.TestCase):
             lambda d: d['coverage'].pop('complete'),
             lambda d: d['tasks'][0]['investigation'].pop('checkout'),
             lambda d: d['tasks'][0].update(assessment=''),
-            lambda d: d['tasks'][0].update(labels=['area:email', 'area:cms']),
-            lambda d: d['tasks'][0].update(labels=['area:']),
-            lambda d: d['tasks'][0].update(labels=['area:<img>']),
             lambda d: d['tasks'][0].update(labels=['feature', 'feature']),
             lambda d: d['tasks'][0].update(labels='area:email'),
         ]

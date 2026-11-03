@@ -23,13 +23,9 @@ evidence; `next` states the decision, investigation or bounded implementation
 that can move it forward.
 
 Optional `labels` is the canonical task label list (unique nonempty strings).
-At most one label may be `area:<lowercase-slug>`, such as `area:email` or
-`area:tasks-projects`. Preserve all existing unrelated labels. The renderer
-extracts the area from this label for filtering, grouping, cards and briefings;
-it shows **Unassigned** when absent, including older report inputs.
-`area:needs-triage` explicitly records uncertain classification. No separate
-`area` field is used. Label writes require a user instruction through the owning
-task skill; generating HTML never changes task records.
+The renderer shows them in search and copied briefings. Label writes require a
+user instruction through the owning task skill; generating HTML never changes
+task records.
 
 | Rating | Use when |
 | --- | --- |
@@ -72,7 +68,7 @@ Minimal fictional report (replace the example link with the real source):
     "project": "Example Development",
     "title": "Clarify the export button label",
     "rating": "Ready",
-    "labels": ["area:cms"],
+    "labels": ["export"],
     "assessment": "The requested label and all affected surfaces are specified.",
     "next": "Update the listed labels and verify each affected export surface."
   }]

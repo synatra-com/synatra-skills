@@ -34,14 +34,8 @@ function environment({blocked=false,saved='[]',clipboard=true,report=JSON.parse(
  await e('copy-brief').listeners.click();
  for(const text of ['Coverage: Comments unavailable','Assessment: Ready — Labels specified.','Scope: Update the shared label.','Files: example/Export.ts:12','Provenance: 1 October 2026 · example at abc123','No deployment, staging/production mutation'])assert(copied().includes(text),text);
  assert(copied().includes('\n\n'));assert(!copied().includes('%%DATE%%'));
- assert(copied().includes('Area: CMS\nLabels: feature, area:cms'));
- e('area').value='__unassigned';e('area').listeners.change();assert.equal(run('tasks.filter(matches).length'),0);
- e('reset-filters').listeners.click();e('area').value='area:cms';e('area').listeners.change();assert.equal(run('tasks.filter(matches).length'),1);
- e('reset-filters').listeners.click();e('area').value='__unassigned';e('area').listeners.change();assert.equal(run('tasks.filter(matches)[0].id'),'EXAMPLE-2');
- e('reset-filters').listeners.click();e('group-area').checked=true;e('group-area').listeners.change();
- assert.equal((e('tasks').innerHTML.match(/class="area-heading"/g)||[]).length,2);
- assert.equal((e('tasks').innerHTML.match(/<article /g)||[]).length,2);
- e('reset-filters').listeners.click();assert.equal(e('group-area').checked,false);assert.equal(e('area').value,'');
+ assert(copied().includes('\nLabels: feature, area:cms'));assert(!copied().includes('Area:'));
+ e('reset-filters').listeners.click();
  e('search').value='CMS';e('search').listeners.input();assert.equal(run('tasks.filter(matches)[0].id'),'EXAMPLE-1');
  e('reset-filters').listeners.click();e('search').value='abc123';e('search').listeners.input();
  assert.equal(run('tasks.filter(matches).length'),1);

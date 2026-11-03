@@ -88,6 +88,27 @@ already exists.
 "$SYNATRA_CLI" request --operation products.delete --env "$SYNATRA_WORKSPACE" --input '{"productId":"PRODUCT-ID"}' --confirm yes --json
 ```
 
+## Sales accounts (GL codes)
+
+A product's sales account is per accounting connection: a code only exists in
+the Xero or QuickBooks organisation it came from.
+
+- Run `products.sales_accounts.list` first. It gives each connection's
+  `integrationConfigId`, the current `accountCode` and the `accounts` you can
+  choose. Never type a code the list does not show.
+- `accountSource: "item"` means the account comes from the linked provider
+  item. `products.sales_accounts.set` refuses it; the user changes it in Xero or
+  QuickBooks.
+- An empty `accounts` list means the connection has not synced its chart of
+  accounts. Tell the user to refresh tax rates on the connection.
+- Xero invoice lines use this code unless the line has its own GL code. For
+  QuickBooks, the code applies when the product is pushed as an item.
+
+```bash
+"$SYNATRA_CLI" request --operation products.sales_accounts.list --env "$SYNATRA_WORKSPACE" --input '{"productId":"PRODUCT-ID"}' --json
+"$SYNATRA_CLI" request --operation products.sales_accounts.set --env "$SYNATRA_WORKSPACE" --input '{"productId":"PRODUCT-ID","integrationConfigId":"CONFIG-ID","accountCode":"200"}' --confirm yes --json
+```
+
 ## Interpreting Stock
 
 - Use `availableQty` for "how many can we sell?"
