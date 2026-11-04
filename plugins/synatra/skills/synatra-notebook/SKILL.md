@@ -1,6 +1,6 @@
 ---
 name: synatra-notebook
-description: "Save to my notebook, find my notes, read a Synatra notebook link, or update a saved page. Use for durable documents and nested pages; use synatra-capture for shared assistant learning."
+description: "Save to my notebook, find my notes, read a Synatra notebook link, or update a saved page. Use for durable documents, nested pages and company/project notebook homes; use synatra-capture for shared assistant learning."
 metadata:
   {
     "openclaw":
@@ -35,6 +35,19 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
 Use the Synatra Notebook API through the dedicated `synatra` CLI transport and shared assistant capability layer. Treat Notebook items as standalone business artifacts. Use parent-child hierarchy when a page belongs to or inherits context from another page; use ordinary entity links or inline references for looser relationships.
+
+## Company and project material
+
+Before finding, creating or reorganising client/project pages, read
+[references/record-homes.md](references/record-homes.md). Resolve the business
+record first and reuse its native notebook home. **Companies** and **Projects**
+can be system-managed section pages; an empty body does not make one redundant.
+An ordinary entity link does not make a page the record's home. Use topical hubs
+to link to native homes rather than moving them into a competing hierarchy.
+
+Native home identity is not currently exposed by the assistant notebook reads.
+Verify it through the record's **Notebook home** control when needed; do not
+invent a resolver, infer identity from a title, or create a replacement wrapper.
 
 ## Configuration
 
@@ -142,7 +155,10 @@ The pages JSON must be an array containing 1-30 objects:
 
 `--request-id` is required. Choose a stable ID for the batch and always reuse it when retrying an interrupted `create-children` call. Request IDs are scoped to the parent page, so the same descriptive ID may be used for a different parent. Completed children are replayed rather than duplicated, parent markdown is re-read, and its link update uses optimistic conflict rejection. A response with `NESTED_PAGE_PARTIAL_FAILURE` or `NESTED_PAGE_PARENT_UPDATE_PENDING` includes the completed children and is safe to retry with unchanged input. If an already-created child was moved elsewhere, the retry stops with a conflict instead of silently linking a non-child page.
 
-Do not model Notebook as a folder tree. Keep child pages typed/tagged and independently discoverable; parent-child is one structural relationship among CRM, project, task, meeting, and communication context.
+Do not model Notebook as a folder tree alone. Preserve native record-home placement;
+keep authored child pages typed/tagged and independently discoverable.
+Parent-child is one structural relationship among CRM, project, task, meeting,
+and communication context.
 
 Notebook hierarchy supports depths `0-32` inclusive. A root page is depth `0`; creating or moving a page below depth `32` is rejected so breadcrumbs, inherited privacy, and move validation remain consistent.
 
@@ -168,5 +184,5 @@ Write operations can trigger approval if the workspace uses assistant keys with 
 - Bodyless creates are currently limited to allowlisted notebook content types such as `content_idea`.
 - Markdown write conflict handling supports `overwrite` and `reject`.
 - Moving requires edit access to both the page and its destination parent. Inaccessible parents are reported as not found.
-- Moving a page under a parent makes it inherit that parent's access. Moving an inheriting page to the root keeps the access it had; it does not take the workspace default.
+- Moving an inheriting page under an ordinary parent makes it inherit that parent's access. Moving it to the root or beneath a structural section/home preserves its resolved access. A home keeps its record-derived privacy wherever it moves; see the record-home reference above.
 - `create-children` requires an explicit stable request ID because write run IDs change between CLI invocations.

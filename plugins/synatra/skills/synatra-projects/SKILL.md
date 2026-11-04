@@ -241,6 +241,20 @@ The example replaces every existing custom-field value; merge the current map
 first unless replacing it all is the authorised intent. Use canonical `request`
 for these values rather than inventing flags for the legacy shell helper.
 
+## Project and phase notebooks
+
+For project material, use `synatra-notebook` and its
+[record-home workflow](../synatra-notebook/references/record-homes.md). Resolve
+the project and phase IDs first. A project home normally sits under its live
+company's home, otherwise under the Projects section; a phase home sits under
+its project home. Homes are lazy, and manual placement can override the rule.
+Project → Settings → **Notebook home** identifies the actual project home;
+Library creates record-filed project/phase pages. Ordinary project links are
+not home identity. Preserve these homes when building topical hubs, and do not
+retire Projects because its body is empty. Changing a project's company can
+schedule movement of its automatic home and subtree; consider that consequence
+before an authorised record update.
+
 ## Notes
 
 - If the generated reference does not list a project-get operation, use the list workflow and match the canonical ID; do not infer a route.

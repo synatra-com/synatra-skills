@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+d97b0a3d2afe"
+    "version": "1.0.0+db6ad2c8809f"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -43203,10 +43203,18 @@
                     "type": "string"
                   },
                   "companyId": {
-                    "maxLength": 512,
-                    "minLength": 1,
-                    "pattern": "\\S",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The client company. Required for a client budget. Omit it (or send null) only when projectId names an internal project; an internal budget has no client."
                   },
                   "currency": {
                     "pattern": "^[A-Z]{3}$",
@@ -43230,6 +43238,15 @@
                     "items": {
                       "additionalProperties": false,
                       "properties": {
+                        "billing": {
+                          "description": "How the line bills: \"fixed\" (quantity x rate; the default on a client budget), \"used\" (time and materials; hour or day lines only) or \"none\" (non-billable). Every line on an internal budget is \"none\".",
+                          "enum": [
+                            "fixed",
+                            "none",
+                            "used"
+                          ],
+                          "type": "string"
+                        },
                         "hoursPerDay": {
                           "exclusiveMinimum": 0,
                           "maximum": 24,
@@ -43329,7 +43346,6 @@
                 },
                 "required": [
                   "clientOperationId",
-                  "companyId",
                   "currency",
                   "kind",
                   "name"
@@ -46260,6 +46276,15 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "billing": {
+                    "description": "How the line bills: \"fixed\" (quantity x rate; the default on a client budget), \"used\" (time and materials; hour or day lines only) or \"none\" (non-billable). Every line on an internal budget is \"none\".",
+                    "enum": [
+                      "fixed",
+                      "none",
+                      "used"
+                    ],
+                    "type": "string"
+                  },
                   "clientOperationId": {
                     "description": "Required idempotency key. Reusing it with the identical body returns the original result; reusing it with a different body is refused with 409.",
                     "pattern": "^[A-Za-z0-9:_-]{8,128}$",
@@ -47008,6 +47033,15 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "billing": {
+                    "description": "How the line bills: \"fixed\" (quantity x rate; the default on a client budget), \"used\" (time and materials; hour or day lines only) or \"none\" (non-billable). Every line on an internal budget is \"none\".",
+                    "enum": [
+                      "fixed",
+                      "none",
+                      "used"
+                    ],
+                    "type": "string"
+                  },
                   "hoursPerDay": {
                     "exclusiveMinimum": 0,
                     "maximum": 24,
@@ -364009,5 +364043,5 @@
   "x-synatra-http-endpoint-count": 639,
   "x-synatra-logical-operation-count": 707,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-d97b0a3d2afe1ff2"
+  "x-synatra-registry-version": "synatra-capabilities-v1-db6ad2c8809f0dc7"
 }

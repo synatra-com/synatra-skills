@@ -22,6 +22,7 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 - List budgets with `budgets.list`, by `status`, `companyId`, or `projectId`, and page with `cursor`. `projectId` returns every budget on that project (up to 200, `truncated` says when the cap bit) and cannot be combined with `companyId` or `cursor`.
 - Read one budget and all its service lines with `budgets.get`.
 - Create a budget with `budgets.create`, optionally with its service lines in the same call. Change one with `budgets.update`; close it with `budgets.close`.
+- A client budget needs `companyId`. A budget on an **internal** project (the project's `projectType` is `internal`) has no client: omit `companyId` and pass the project's `projectId`. Sending a company with an internal project, or omitting it on a client project, is refused. An internal budget cannot be `kind: "resale"`.
 - Add, change, or remove a service line with `budgets.lines.create`, `budgets.lines.update`, and `budgets.lines.delete`.
 - Generate a retainer's budget for a month with `budgets.next_period.create`.
 - List open budgets at or past a consumption threshold (default 75%) with `budgets.consumption_warnings.list`.
@@ -36,6 +37,16 @@ Every budget operation needs the workspace's finance area plus invoice read (for
 ## Money is decimal strings
 
 `quantity`, `unitRate`, `usedQuantity`, and the budget totals (`totalBudgeted`, `totalUsed`, `totalInvoiced`) are decimal **strings** exactly as stored — send `"12.5"`, not `12.5`, and never a thousands separator. The server re-prices the budget from its lines; you never set a total. Report every amount in the budget's `currency`, formatted for the tenant.
+
+## Line billing
+
+Each line has a `billing` mode. Set it on `budgets.create` inline lines, `budgets.lines.create` and `budgets.lines.update`:
+
+- `fixed`: the client pays quantity x rate. This is the default when `billing` is omitted on a client budget.
+- `used`: time and materials. The client pays for the time booked on the line. Only `hour` and `day` lines can be `used`; a `piece` line is refused.
+- `none`: non-billable. The line adds nothing to `totalBudgeted`.
+
+Every line on an internal budget is `none`: omit `billing` there, and `fixed` or `used` is refused. Changing `billing` re-prices the budget. Ask the user which mode they want when it is not clear from the request; do not assume `fixed`.
 
 ## Never file the same budget twice
 
@@ -94,6 +105,8 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation budgets.update --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"BUDGET-ID","status":"open"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation budgets.lines.create --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"BUDGET-ID","clientOperationId":"budget-line:BUDGET-ID:design","name":"Design","unit":"day","quantity":"3","unitRate":"650.00","hoursPerDay":7.5}' --confirm yes --json
 "$SYNATRA_CLI" request --operation budgets.lines.update --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"BUDGET-ID","budgetLineId":"LINE-ID","quantity":"50"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation budgets.lines.update --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"BUDGET-ID","budgetLineId":"LINE-ID","billing":"used"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation budgets.create --env "$SYNATRA_WORKSPACE" --input '{"clientOperationId":"budget:INTERNAL-PROJECT-ID:2026-11:finance-work","name":"Finance work","projectId":"INTERNAL-PROJECT-ID","currency":"GBP","kind":"fixed"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation budgets.lines.delete --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"BUDGET-ID","budgetLineId":"LINE-ID"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation budgets.next_period.create --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"RETAINER-ID","asOfDate":"2026-10-01"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation budgets.close --env "$SYNATRA_WORKSPACE" --input '{"budgetId":"BUDGET-ID"}' --confirm yes --json

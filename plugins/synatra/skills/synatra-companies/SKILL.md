@@ -30,6 +30,17 @@ Use companies only through `synatra-cli`. Do not construct raw HTTP requests or 
 
 Never merge similarly named organisations or replace a verified domain solely to resolve a duplicate without explicit direction. Provider-side identifiers are lookup context only unless the generated contract explicitly requests one.
 
+## Client and company notebooks
+
+For client documents, use `synatra-notebook` and its
+[record-home workflow](../synatra-notebook/references/record-homes.md). Resolve
+the company by canonical ID/domain first, then use its Docs tab's **Notebook
+home** link to verify the actual home. A company-named page under Companies,
+even with an ordinary company entity link, is not proof of native home identity.
+The home is created lazily and can contain project homes as well as authored
+pages. Preserve native placement and privacy; use topical hubs as links rather
+than creating a second company wrapper or moving the native home by guesswork.
+
 ## Canonical execution
 
 ```bash
