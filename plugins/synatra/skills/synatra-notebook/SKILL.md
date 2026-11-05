@@ -34,6 +34,8 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
 
+Read [references/procedure.md](references/procedure.md) before you create, change or review a notebook page. It holds the shared rules that Synatra coworkers also load: search before you create, change the page that already exists, give each page a class (Reference, Decision or Record), and review a notebook for duplicates, stale pages and contradictions without changing it.
+
 Use the Synatra Notebook API through the dedicated `synatra` CLI transport and shared assistant capability layer. Treat Notebook items as standalone business artifacts. Use parent-child hierarchy when a page belongs to or inherits context from another page; use ordinary entity links or inline references for looser relationships.
 
 ## Company and project material

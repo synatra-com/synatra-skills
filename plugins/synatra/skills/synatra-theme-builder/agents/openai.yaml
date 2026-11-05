@@ -1,8 +1,0 @@
-interface:
-  display_name: "Theme Builder"
-  short_description: "Spin up Synatra-hosted marketing sites."
-  brand_color: "#4B29DA"
-  default_prompt: "Use $synatra-theme-builder to scaffold a Synatra-hosted marketing site by mirroring a live reference URL — theme scaffold, brand mirroring, asset migration, content seeding, preview publish, and visual parity verification."
-
-policy:
-  allow_implicit_invocation: true

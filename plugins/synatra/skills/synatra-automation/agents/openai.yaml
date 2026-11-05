@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synatra Automation"
+  short_description: "Build, check, try and control automation workflows"
+  default_prompt: "Use $synatra-automation to build a Synatra workflow from the catalog, validate and simulate it, and only turn it on or run it when I ask."

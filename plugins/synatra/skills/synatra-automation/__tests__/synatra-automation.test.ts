@@ -1,0 +1,73 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const SKILL_PATH = path.resolve(__dirname, "../SKILL.md");
+const skill = fs.readFileSync(SKILL_PATH, "utf8");
+
+describe("synatra-automation scope contract", () => {
+  it("covers every automation.* operation", () => {
+    for (const operation of [
+      "automation.catalog.list",
+      "automation.catalog.get",
+      "automation.workflows.list",
+      "automation.workflows.validate",
+      "automation.workflows.preview_schedule",
+      "automation.workflows.simulate",
+      "automation.workflows.create",
+      "automation.workflows.activate",
+      "automation.workflows.run",
+      "automation.workflows.deactivate",
+      "automation.workflows.archive",
+      "automation.runs.list",
+      "automation.runs.get",
+      "automation.runs.cancel",
+    ]) expect(skill).toContain(operation);
+  });
+
+  it("describes the actions whose config schema is open", () => {
+    expect(skill).toContain("campaign.prepare_maintenance_draft");
+    expect(skill).toContain("second_sunday_after_patch_tuesday");
+    expect(skill).toMatch(/consentPolicy.*ask the person, never assume/i);
+    expect(skill).toContain("email.find_matches");
+  });
+});
+
+describe("synatra-automation effect discipline", () => {
+  it("keeps validate -> simulate -> activate in order and never calls checks a run", () => {
+    expect(skill).toMatch(/Validation is \*\*not a run\*\*/);
+    expect(skill).toMatch(/Simulation is \*\*not a run\*\* either/);
+    expect(skill).toMatch(/never describe a real run as a "test"/i);
+  });
+
+  it("never turns a workflow on or runs it without the person's explicit request", () => {
+    expect(skill).toMatch(/always created \*\*off\*\*/);
+    expect(skill).toMatch(/`automation.workflows.activate` — \*\*only when the person explicitly asks\*\*/);
+    expect(skill).toMatch(/`automation.workflows.run` — \*\*only when the person explicitly asks\*\*/);
+    expect(skill).toMatch(/does not enrol existing records/i);
+  });
+
+  it("recovers from 409s by re-reading, and keeps operationId deterministic", () => {
+    expect(skill).toMatch(/409 `WORKFLOW_VERSION_CONFLICT`.*read it again, reapply/i);
+    expect(skill).toMatch(/Build it \*\*deterministically\*\*/);
+    expect(skill).toMatch(/do not invent a new id to force the write through/i);
+  });
+});
+
+describe("synatra-automation execution discipline", () => {
+  it("keeps capability discovery and approval ahead of every write", () => {
+    expect(skill).toContain("<!-- synatra-capability-source -->");
+    expect(skill).toContain("--skill synatra-automation");
+    expect(skill).toMatch(/A credential grant or server approval policy never substitutes for that approval/i);
+    expect(skill).toMatch(/Preserve and surface any approval challenge instead of retrying around it/i);
+    expect(skill).toContain("references/operations.generated.md");
+  });
+
+  it("reports honestly", () => {
+    expect(skill).toMatch(/keep paging until it is false/i);
+    expect(skill).toMatch(/not visible, not that it does not exist/i);
+    expect(skill).toMatch(/queued, not delivered/i);
+    expect(skill).toMatch(/tenant-aware formatting/i);
+    expect(skill).not.toMatch(/synatra:[a-z_]+:[a-z_]+/);
+  });
+});

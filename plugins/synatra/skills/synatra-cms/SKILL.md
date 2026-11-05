@@ -1,6 +1,6 @@
 ---
 name: synatra-cms
-description: "Create and manage Synatra CMS websites through the assistant HTTP API: sites, pages, page types and SEO metadata, blocks, templates, themes, media assets, manifest seeding, and preview or production publish queueing. Use --env <workspace> when targeting a configured workspace."
+description: "Create and manage Synatra CMS V2 websites: sites, pages, documents, releases, SEO metadata, route areas, media, domains, redirects, blog and settings. Use --env <workspace> when targeting a configured workspace."
 metadata:
   {
     "openclaw":
@@ -38,6 +38,14 @@ Read [references/website-guide.md](references/website-guide.md) for the V2 workf
 
 Use the canonical CLI operations to create and maintain CMS websites end to end.
 
+## Builders
+
+Every new site is a V2 site (`builder: "v2"`): see "Website builder V2
+documents" below. The classic block builder (`builder` missing or
+`"classic"`) is retired. Do not create, edit, export or publish classic sites,
+pages, blocks, sections, templates or themes. If a task names a classic site,
+tell the user that it must be rebuilt as a V2 site.
+
 ## Page type and structured data
 
 Set the page type deliberately when creating or importing a website page. Use
@@ -62,38 +70,13 @@ The CLI launcher resolves the explicitly selected workspace and credential. Use
 the generated reference for the exact permission attached to each operation;
 never construct authorization headers or call a legacy CMS surface directly.
 
-## Moving a website's domain group
+## Domain transfers
 
-Use the generated canonical operations via `"$SYNATRA_CLI" request --operation`; there
-is no separate transfer CLI. Start with `cms.domains.transfer.prepare`. It is
-read-only: inspect both sites, every primary/alias/apex hostname, destination
-preview, blockers, and the returned site/domain revisions. Only classic → V2
-in the same workspace, or return to its retained classic site, is supported.
-
-Before `cms.domains.transfer.execute`, obtain authorization for the exact whole
-group and for publishing the destination's current saved production content.
-The destination generated production URL can change during preparation. A
-classic → V2 transfer is a plain move: it does not capture or republish the
-classic site, which keeps serving its last output on its generated host. Pass the exact prepared `domainIds`,
-`expectedHostingRevisions: {source, destination}`, and
-`expectedAssignmentRevisions: [{domainId, revision}]`. Keep one `operationId`
-for the same confirmed intent across a lost response. A changed intent needs a
-new ID and fresh confirmation. Transfer preserves DNS, TLS and domain IDs;
-never substitute remove/add/provision operations.
-
-Use `cms.domains.transfer.get` with the returned source site/job binding to
-track durable status and current ownership, including after job-history
-cleanup. `cms.domains.transfer.resume` requires CMS write and publish, just as
-execute does. It resumes the existing receipt; it cannot unlock running or
-uncertain external I/O. Surface `needs_attention` and its evidence honestly.
-Never blindly retry an unknown TLS/routing write or infer global propagation
-from provider readback. Completion includes a fifteen-minute grant/reconciliation
-grace; it does not promise zero downtime.
-
-To reverse, prepare a new operation from the V2 source to the retained classic
-destination with `reverseOf` set to the completed forward **operation ID**.
-Use fresh revisions and a new operation ID; do not replay the forward request. A reverse
-publishes the classic site, so it needs the classic renderer.
+Moving a domain group from a classic site is retired: do not start a new
+transfer with `cms.domains.transfer.prepare`, `execute` or `resume`. To read
+the status and current ownership of an existing transfer, use
+`cms.domains.transfer.get` with its source site and job binding. Report
+`needs_attention` and its evidence honestly, and ask a person what to do.
 
 ## CLI Helper
 
@@ -112,123 +95,27 @@ The helper uses the shared Synatra workspace resolver and prints JSON through `j
 # List sites.
 skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" sites-list
 
-# Pull a full editable site workspace: metadata, active theme metadata, content
-# manifest, raw export bundle, update scripts, and theme.zip when available.
-skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" site-pull SITE-ID \
-  --out ./cms-site
-
-# Push edited content back into the site. This uses the exported
-# content-manifest.json and can wipe/recreate all CMS pages/blocks/sections.
-skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes site-push-content SITE-ID \
-  --dir ./cms-site \
-  --wipe-existing
-
-# Push an edited theme package back to the same tenant-owned theme.
-skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes theme-package-upload THEME-ID \
-  --zip ./cms-site/theme.zip
-
-# Create a route area and assign a landing page to it.
+# Create a route area and move an existing landing page into it.
 route_area_id="$(skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes route-area-create SITE-ID \
   --name "Landing pages" \
   --slug landing-pages | jq -r .id)"
 
-skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes page-create SITE-ID \
-  --title "Iron Maiden" \
-  --slug iron-maiden \
+skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes page-update SITE-ID PAGE-ID \
   --route-area-id "$route_area_id" \
-  --template-key landing/default \
-  --is-landing-page true \
-  --status published
+  --is-landing-page true
 
 # Clear a page's route area.
 skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes page-update SITE-ID PAGE-ID --clear-route-area
 
 ```
 
-Run `skills/synatra-cms/scripts/synatra-cms.sh help` for the full command list. Production publish is guarded:
+Run `skills/synatra-cms/scripts/synatra-cms.sh help` for the full command list.
+Create V2 pages and publish releases with the canonical CLI as described in
+"Website builder V2 documents"; the helper has no page-create or publish
+command.
 
-```bash
-skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm yes site-publish SITE-ID \
-  --channel production \
-  --confirm production
-```
-
-## Endpoint Order
-
-Typical **classic** site creation flow: create or choose a theme; create the
-site; create route areas and pages; add blocks or apply a template; upload
-media assets; publish preview; validate it; then separately approve production
-publish. For full bootstrap content, prefer `cms.sites.applyContent` with a
-manifest over many individual writes.
-
-A **V2** site (`builder: "v2"`) has no theme, blocks, sections or manifest and
-does not use `cms.sites.publish`. Its flow is documents and a release: see
-"Website builder V2 documents" below.
-
-For a full edit round trip, prefer `site-pull` over ad hoc reads. It writes:
-
-- `site.json` — current site metadata.
-- `theme.json` — current active theme metadata (`system-default` if the site has no explicit theme).
-- `theme.zip` — current active theme package when the theme has an uploaded package.
-- `content-manifest.json` — editable content shape accepted by `site-apply-content` / `site-push-content`.
-- `raw-export-bundle.json` — renderer/export diagnostics, including flat pages, blocks, sections, route areas, navigation, assets, and theme package fields.
-- `push-content.sh` and `push-theme.sh` — local convenience scripts for pushing the pulled artifacts back.
-
-Use preview export by default. Pass `--environment production` only when you specifically want the published-page subset rather than the current draft+published editor view.
-
-For campaign landing pages, create the page with `isLandingPage: true`. Landing pages are excluded from homepage eligibility and site navigation trees:
-
-
-## Manifest Shape
-
-```json
-{
-  "wipeExisting": true,
-  "manifest": {
-    "siteName": "Example Site",
-    "seoTitle": "Example",
-    "seoDescription": "Example description",
-    "seoImage": "asset-id-or-url",
-    "themeSettings": {},
-    "brandSettings": {},
-    "pages": [
-      {
-        "title": "Home",
-        "slug": "home",
-        "isHomepage": true,
-        "isLandingPage": false,
-        "status": "published",
-        "blocks": [
-          {
-            "type": "hero",
-            "data": {
-              "headline": "Hello",
-              "subheadline": "Welcome"
-            }
-          }
-        ],
-        "sections": [
-          {
-            "layout": { "maxWidth": 1040, "background": { "color": "#0B1A3F" } },
-            "blocks": [
-              { "type": "richText", "data": { "documentId": "" } },
-              { "type": "cta", "data": { "label": "Get started", "href": "/signup" } }
-            ]
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-Standard block types are validated by platform schemas. Custom block types are accepted only when the selected active theme declares them in its `customBlocks` metadata.
-
-Manifest pages may set `isLandingPage: true` for campaign pages. Do not combine `isLandingPage: true` with `isHomepage: true`; if no page is explicitly marked as the homepage, the seeder chooses the first top-level non-landing page. A manifest containing only landing pages will not create a homepage automatically.
-
-Manifest pages may set `routeAreaSlug` to attach a top-level page to a route area exported in `manifest.routeAreas`. Only top-level pages can set `routeAreaSlug`; child pages inherit normal parent paths through `parentSlug`.
-
-> **Sections in the manifest.** A page's `blocks` are ungrouped (each renders as its own implicit band); a page's `sections` group blocks into A+ layout bands that own the background/layout. Both are optional. Ordering shares one axis: page-level `blocks` render first, then `sections` in array order, and blocks inside a section keep their array order within that band. `wipeExisting: true` also clears existing sections. To retarget sections after seeding, use the imperative section endpoints below.
+For campaign landing pages, set `isLandingPage: true` on the page. Landing
+pages are excluded from homepage eligibility and site navigation trees.
 
 ## Route Areas
 
@@ -240,64 +127,10 @@ Use the generated route-area operations for method, path, permission, and body s
 
 Assigning pages to route areas:
 
-- Use `cms.pages.create` or `cms.pages.update` with `routeAreaId`; use JSON `null` on update to clear it.
+- Use `cms.pages.createV2` or `cms.pages.update` with `routeAreaId`; use JSON `null` on update to clear it.
 - Only top-level pages may set `routeAreaId`. Child pages inherit their parent path, so create or update the route area on the top-level page.
 - The route area must belong to the same site as the page.
 - Page slug uniqueness is scoped by site, parent, and route area. Moving a page into a route area can fail if another active page already uses the same slug there.
-
-
-## Sections (A+ layout)
-
-A **section** is a full-bleed band that owns layout/background and groups an ordered run of blocks on a page. A block is assigned to a section via its `sectionId`; blocks with no (or a dangling) `sectionId` render as their own implicit single-block band, so content is never lost.
-
-Routes (all scoped to a page; the API key's tenant always wins over any `tenantId` in the body):
-
-Use the generated section operations for method, path, permission, and body support. Section layout updates are replacement operations, so read the current layout first and preserve every value that should remain.
-
-Assigning blocks to sections:
-
-- Create a block with an optional `sectionId`, or use `cms.blocks.moveToSection` after creation. Omitting `sectionId` detaches the block; omitting `displayOrder` appends it.
-
-A `sectionId` that names a section on a different page is rejected (HTTP 400).
-
-## Theme Package Upload
-
-1. Create the theme with `cms.themes.create`.
-2. Request an upload URL with `cms.themes.packageUploadUrl`.
-3. Upload the zip to the returned `sasUrl`.
-4. Confirm with `cms.themes.packageConfirm` and the returned blob path.
-5. Activate or update the theme with `cms.themes.update` when ready.
-
-Confirmation validates the uploaded zip before it becomes publishable. A theme
-is a **block-rendering component set** (not a static site), so the package must
-contain `package.json`, `astro.config.mjs`, `cms-theme.manifest.json`,
-`src/layouts/BaseLayout.astro`, and `src/components/MarketingBlockRenderer.astro`.
-(`SiteHeader`/`SiteFooter` are optional; `src/pages/[...slug].astro` is **not**
-required — it is the old static-site shape and the renderer never reads it.) It
-must not bundle `node_modules`, `dist`, `.astro`, `.build-data`, `.git`,
-traversal paths, symlinks, or package lifecycle scripts such as `postinstall`.
-Only the allowlisted build dependencies are accepted (`astro`, `@astrojs/check`,
-`typescript`, `vitest`), and `astro` must match the renderer's major
-(currently `^5.x`). If validation fails, fix the theme and request a fresh
-upload URL.
-
-**After confirm, the theme is compiled, not published immediately.** The
-renderer compiles the package into an importable runtime; track
-`packageCompiledStatus` (`pending` → `building` → `ready`, or `failed` with
-`packageCompiledError`). A theme only renders once `ready`.
-
-**Publish waits for the compile.** Publishing snapshots a *static* render using
-whatever compiled bundle exists at that moment, so `cms.sites.publish`
-refuses to snapshot a not-yet-compiled theme: it returns `409 COMPILE_NOT_READY`
-(retryable) — or `409 THEME_COMPILE_FAILED` — when the site's active theme isn't
-compiled-and-ready for its current package. Wait for
-`packageCompiledStatus === "ready"` and retry. See the
-[theme-authoring guide](../synatra-theme-builder/theme-authoring-guide.md)
-for the full contract, lifecycle, testing, and debugging — and the bundled
-starter at `skills/synatra-theme-builder/tools/site-mirror/templates/starter/`
-for a minimal conformant example.
-
-Theme packages own custom block renderers, defaults, labels, and generic inspector field metadata.
 
 ## Media Asset Upload
 
@@ -305,7 +138,7 @@ Theme packages own custom block renderers, defaults, labels, and generic inspect
 2. Request an upload URL with `cms.assets.uploadUrl`.
 3. Upload the binary to the returned `sasUrl`.
 4. Confirm with `cms.assets.confirmUpload`.
-5. Reference the asset ID from CMS block data where a block supports `sourceType: "asset"`.
+5. Reference the asset ID from a V2 document node (`setImage`, `setVideo` or `setPoster`).
 
 ## Website builder V2 documents
 
@@ -344,14 +177,11 @@ operation reference for exact inputs and permissions.
 
 ### General V2 document workflow
 
-A site's `builder` field (on `cms.sites.get` / `cms.sites.list`) decides which
-operations apply. Missing or `"classic"` means the classic block builder: use
-the page, block, section and manifest operations above. `"v2"` means the V2
-website builder, whose content is typed **documents** (page, component, layout,
-design, email) edited through `cms.documents.*`. A `"frozen"` site is being
-migrated and accepts neither. Classic operations stay for classic sites; V2
-document operations refuse a site that is not `"v2"` (403
-`CMS_SITE_BUILDER_NOT_V2`).
+A site's `builder` field (on `cms.sites.get` / `cms.sites.list`) must be
+`"v2"`. A V2 site's content is typed **documents** (page, component, layout,
+design, email) edited through `cms.documents.*`. Document operations refuse a
+site that is not `"v2"` (403 `CMS_SITE_BUILDER_NOT_V2`). A `"frozen"` site is
+being migrated; wait until the move finishes.
 
 1. **Discover.** `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-cms --json`
    shows which `cms.documents.*` operations this credential can call. Building
@@ -364,9 +194,9 @@ document operations refuse a site that is not `"v2"` (403
    `card`), a layout (header navigation and footer) and draft Home, About,
    Contact and Privacy pages built from the components. List them with
    `cms.documents.list` and `cms.pages.list` and edit them rather than
-   creating duplicates. Colours and fonts come from the attached brand kit
-   (or neutral defaults); change them by attaching a kit, not by editing
-   components. For an older V2 site without components, seed them with
+   creating duplicates. Colours and fonts come from the site's brand settings
+   (or neutral defaults); change them with `brandSettings` on
+   `cms.sites.update`, not by editing components. For an older V2 site without components, seed them with
    `cms.documents.seedStandardComponents` (`{"siteId": "…", "operationId": "seed-<site>"}`);
    a repeat is a no-op and reports `created` and `existing` keys.
 4. **Create a page** with `cms.pages.createV2` (`title`, optional `slug`,
@@ -572,12 +402,3 @@ publish it with a release (step 8). Until a release is `published`, tell the
 user the content is saved as a draft and not yet live. In the web app, a V2
 site opens in the V2 editor (website › site › Pages), which edits content and
 pages and publishes the same releases.
-
-## Publish Flow
-
-Preview and production publish are queued separately:
-
-
-Use preview first for all site and landing-page changes. Obtain separate user approval before invoking the generated production-publish operation.
-
-If you publish right after a theme upload, the endpoint may return `409 COMPILE_NOT_READY` — the active theme is still compiling. Wait for `packageCompiledStatus === "ready"` (see [Theme Package Upload](#theme-package-upload)) and retry.

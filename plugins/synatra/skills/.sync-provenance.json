@@ -1,12 +1,13 @@
 {
   "syncedFrom": "circeaura",
-  "syncedAtUtc": "2026-11-04T06:40:59.729Z",
+  "syncedAtUtc": "2026-11-05T11:04:06.370Z",
   "skills": [
     "synatra-activity-notes",
     "synatra-agents",
     "synatra-attachments",
     "synatra-attention",
     "synatra-audit",
+    "synatra-automation",
     "synatra-briefing",
     "synatra-budgets",
     "synatra-calendar",
@@ -43,7 +44,6 @@
     "synatra-task-review",
     "synatra-tasks",
     "synatra-teams",
-    "synatra-theme-builder",
     "synatra-time",
     "synatra-video-reviews",
     "synatra-workspace-settings",

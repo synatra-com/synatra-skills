@@ -52,8 +52,10 @@ Read commands:
   list                  List CRM meetings
   upcoming              Upcoming CRM meetings
   get <meetingId>       Get one bounded meeting record
-  transcript <meetingId>
-                        Get the normalized meeting transcript
+  transcript <meetingId> [--offset N]
+                        Get one window (at most 40,000 characters) of the
+                        normalized meeting transcript; pass the previous
+                        nextOffset as --offset to read on
   loops list <meetingId>
                         List open loops derived from this meeting (alias: loops <meetingId>)
 
@@ -328,7 +330,22 @@ get_meeting() {
 get_meeting_transcript() {
   local id="${1:-}"
   if [[ -z "$id" ]]; then echo "Error: meeting ID is required" >&2; exit 1; fi
-  synatra_curl "${CURL_BASE[@]}" "${BASE_URL}/api/v1/synatra/meetings/${id}/transcript" | jq .
+  shift
+  local offset=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --offset) offset="${2:-}"; shift 2 ;;
+      *) echo "Error: unknown transcript option '$1'" >&2; exit 1 ;;
+    esac
+  done
+  local url="${BASE_URL}/api/v1/synatra/meetings/${id}/transcript"
+  if [[ -n "$offset" ]]; then
+    if [[ ! "$offset" =~ ^(0|[1-9][0-9]{0,8})$ ]]; then
+      echo "Error: --offset must be a non-negative whole number" >&2; exit 1
+    fi
+    url="${url}?offset=${offset}"
+  fi
+  synatra_curl "${CURL_BASE[@]}" "$url" | jq .
 }
 
 list_loops_for_meeting() {

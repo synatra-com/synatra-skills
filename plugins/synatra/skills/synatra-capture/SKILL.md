@@ -127,9 +127,11 @@ Skip:
 
 Each capture should be self-contained enough to be useful months later without reopening the original chat.
 
+Before you add a capture, search recent captures on the same subject (`context.captures.list` with `search`). If one already says it, do not add another. A new capture does not retire an older one: nothing reads `metadata.supersedesCaptureId` yet. When a capture corrects an older one, say so in its text and name the older capture id.
+
 To feed a capture into a domain context pack, include metadata with:
 
-- `domainKey`: the target context-pack domain, for example `codebase.circeaura.synatra.context-platform`
+- `domainKey`: the target context-pack domain, for example `codebase.circeaura.synatra`
 - `productKey`: product key such as `synatra`, `pulse`, or `platform`
 - `subsystem`: focused area such as `context-platform`, `scheduler`, `crm`, or `context-graph`
 - `memoryKind`: optional `implementation_note`, `review_finding`, `rejected_approach`, `unresolved_question`, or `session_summary`
@@ -138,6 +140,8 @@ To feed a capture into a domain context pack, include metadata with:
 - `sourceFiles`: compact array of high-signal repo paths
 - `status`: `active` unless the capture is intentionally draft or superseded
 - `supersedesCaptureId`: optional capture id when replacing older shared learning
+
+The enrichment job cancels a capture whose `domainKey` has no active domain in that workspace, so the capture never reaches a context pack. Before you rely on a domain, read its pack (`context_pack.domain.get`). If the read returns `NOT_FOUND`, say that the capture is stored but will not be promoted.
 
 The enrichment cron promotes domain-keyed captures into promoted Synatra memory records, where they become visible through the domain context-pack endpoint.
 

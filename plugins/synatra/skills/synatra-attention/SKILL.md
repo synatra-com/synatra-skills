@@ -1,6 +1,6 @@
 ---
 name: synatra-attention
-description: "Read and manage the Synatra Attention Hub across channels. Use when a user asks what to focus on, what is most important now, why an item is prioritised, or wants to pin, unpin, snooze, add, or remove an item from the active sprint. Use synatra-email instead for mailbox triage and Inbox Intelligence actions."
+description: "Read and manage the Synatra Attention Hub across channels, and the daily plan on the Team page. Use when a user asks what to focus on, what is most important now, why an item is prioritised, or wants to pin, unpin, snooze, add, or remove an item from the active sprint; or wants to read, draft, submit or reopen their daily plan, or read a submitted plan of someone they manage. Use synatra-email instead for mailbox triage and Inbox Intelligence actions."
 metadata:
   {
     "openclaw":
@@ -41,6 +41,7 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 - For “why is this here?” or “why is this important?”, resolve the canonical `threadId` from focus and use `attention.explain.get`.
 - For pin, unpin, snooze, or sprint membership, use the matching live Attention operation after reading the current state and obtaining approval.
 - For mailbox-wide triage, Reply/Do, Defer, Delegate, Done, or Delete, use `synatra-email` Inbox Intelligence. Attention is the cross-channel priority queue and focus-state surface.
+- For the daily plan (Team page, Daily tab), use the `daily_plans.*` operations. See "Daily plans" below.
 
 ## Required workflow
 
@@ -84,7 +85,45 @@ Use the canonical CLI for explain and mutations:
 "$SYNATRA_CLI" request --operation attention.pin --env "$SYNATRA_WORKSPACE" --input '{"threadId":"THREAD-ID"}' --confirm yes --json
 ```
 
+## Daily plans
+
+A daily plan is one person's plan for one date: today's items (with linked task ids and ticks), tomorrow's items, a help request, a reflection rating, stated minutes and metrics. These operations need the person's own personal credential; a scoped assistant credential is refused.
+
+- Read one day with `daily_plans.get` (`date`, optional `userId`). Read a range of up to 14 days with `daily_plans.list` (`fromDate`, `toDate`, optional `userId`), for example to compare this morning's plan with the evening.
+- `access` says whose plan it is. `own` plans can be changed. `managed` plans belong to someone the caller line-manages or deputises for: they are read only, and their content shows only once submitted. A not-found answer can mean "no plan" or "not yours to read"; do not tell the user which.
+- Change the caller's own draft with `daily_plans.update`. Send only the fields that change; `null` clears a field. Give each tomorrow item a stable `id` and keep the ids of existing items, so ticks and carry-over follow them. Link a task with its `taskId`.
+- `daily_plans.submit` notifies the person's manager and delegate, and freezes today's items. Submit only when the user explicitly asks to. Draft updates do not need that extra step.
+- A submitted plan must be reopened with `daily_plans.reopen` before an update. A reviewed plan cannot be reopened.
+- Never write to another person's plan. Review comments and marking help as handled stay in the Synatra app.
+
+### Morning and evening checks
+
+Plans follow the person's working days: their roster, work calendar and working-day preference decide whether a plan is due (`isExpected`). Never treat a weekend, holiday or other non-working day as a missed plan, and never count calendar days.
+
+- Morning: list the last 14 days up to yesterday with `daily_plans.list`. The most recent day with `isExpected: true` is the previous working day (on a Monday this is usually Friday). If its status is `missing` or `draft`, tell the user before planning today, name the date, and offer to finish it. Do not submit it for them unless they ask: a submit notifies their manager and freezes the plan. A `submitted`, `reviewed` or `exempt` day needs nothing.
+- Then plan today with `daily_plans.get` for today. If `isExpected` is false, no plan is due today: say so, and do not create one unless the user asks.
+- Evening: read today with `daily_plans.get` only if `isExpected` is true. Compare today's items and ticks with what happened, update the draft, and ask before submitting.
+
+```bash
+"$SYNATRA_CLI" request --operation daily_plans.get --env "$SYNATRA_WORKSPACE" --input '{"date":"2026-11-04"}' --json
+"$SYNATRA_CLI" request --operation daily_plans.update --env "$SYNATRA_WORKSPACE" --input '{"date":"2026-11-04","tomorrowItems":[{"id":"call-acme","text":"Call Acme about renewal"}]}' --confirm yes --json
+```
+
 ## Mutation consequences
+
+For personal source-notification noise, inspect `notifications.preferences.get`
+for the exact canonical event kind, then use `notifications.email.set` only
+within the user's approved scope. Pass the returned revision as
+`expectedRevision`; after a conflict, read again. This changes that person's
+Email choice across **all workspaces**. Explain that scope before changing it.
+Bell/push/WhatsApp and master switches are preserved. Report `configuredEmail`
+separately from `effective.email`: a disabled Email master still blocks an opt-in.
+The effective push result includes current quiet hours and is not a delivery
+receipt. Mandatory and unsupported kinds are refused. A wholly muted event or
+uninitialised preferences require **Settings → Profile → Notifications → General**
+in the app. Do not claim operation availability until live capability discovery
+confirms it. Prefer per-event Email off with Bell retained; help, assignment and
+lead events need explicit exception decisions, never sender-wide suppression.
 
 - Pin/unpin changes persistent visibility preference for the item.
 - Snooze hides or defers the item until the supplied time; do not translate a relative time without confirming timezone when it is ambiguous.

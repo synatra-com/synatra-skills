@@ -58,3 +58,7 @@ skills/synatra-context/scripts/synatra-context.sh --env "$SYNATRA_WORKSPACE" bri
 
 - The `intention` graph route is intentionally not exposed until the backend route exists.
 - If a graph result points to a raw entity that must be inspected or changed, switch to the relevant domain skill.
+
+## Workspace glossary
+
+Search `glossary.terms.search` before proposing a term; aliases identify the same term. Use `glossary.terms.list` with status/kind filters and follow its cursor. Read details with `glossary.terms.get`. Propose candidates with a definition and up to 20 aliases; optionally name a readable company, contact or project. Updates replace editable fields. A personal-owner edit preserves approval and re-stamps the approver; a non-human edit returns an approved term to candidate and withdraws its graph edge and meeting vocabulary until reapproved. Unreadable or deleted CRM links return null in reads, including links outside the credential’s effective permissions. Product record links are deferred until the graph supports product nodes. A person using their own personal connection approves or retires terms; assistants cannot do either. Retire with a reason and, when applicable, an approved replacement. Retired names become available again. Approved vocabulary feeds meetings. Notebook reviews remain read-only.

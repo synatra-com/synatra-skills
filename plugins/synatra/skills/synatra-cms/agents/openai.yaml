@@ -2,7 +2,7 @@ interface:
   display_name: "CMS"
   short_description: "Manage Synatra CMS websites."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-cms to create and manage Synatra CMS sites, pages, blocks, templates, themes, media assets, manifest seeding, and preview or production publish queueing."
+  default_prompt: "Use $synatra-cms to create and manage Synatra CMS V2 sites, pages, documents, media assets, and preview or production releases."
 
 policy:
   allow_implicit_invocation: true

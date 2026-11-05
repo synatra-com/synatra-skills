@@ -58,7 +58,7 @@ on `templateId`).
 ## Email templates
 
 1. Select the workspace explicitly and list templates with `campaigns.templates.list` (filter by `category`, `isPersonal`, `surface`, or `search`). List rows omit bodies; read one with `campaigns.templates.get`.
-2. Templates are plain HTML plus an optional plain-text twin. A template whose `renderSource` is `cms_blocks`, or whose `source` is `legacy_email_template`, is read-only here — tell the user to edit it in the app.
+2. Templates are plain HTML plus an optional plain-text twin. A template whose `renderSource` is `cms_blocks`, or whose `source` is `legacy_email_template`, is read-only here. The block email designer is retired, so tell the user to rebuild a `cms_blocks` template as HTML or as a V2 email document (see the synatra-cms skill); edit a legacy template in the app.
 3. Personalise only with the supported merge tokens: `{{contact.name}}`, `{{contact.firstName}}`, `{{contact.email}}`, `{{sender.name}}`, `{{sender.email}}`, `{{date.today}}`. Do not invent other tokens; campaign preflight flags unsupported ones.
 4. `isPersonal: true` makes a template visible only to its author; shared templates are visible to the workspace. Default to shared unless the user asks otherwise.
 5. Show the workspace, name, subject, and body summary, obtain approval, then create or update with `--confirm yes`.
@@ -123,7 +123,7 @@ Before requesting launch approval, complete this checklist:
 
 ## Recurring maintenance drafts
 
-Use the native workflow action `campaign.prepare_maintenance_draft` with a weekly Monday schedule in the requested timezone. It prepares one dated draft for each month's maintenance window and queues a notification for the nominated reviewer. It never launches the customer campaign. Configure the template, audience, explicit consent basis, sender and reviewer in the app's Automation → Pipelines designer; workflow creation is not exposed through the assistant API. Follow the packaged [configuration guide](references/maintenance-drafts.md). Confirm the preparation hour when configuring a real workflow: “Monday” alone does not specify an hour. Do not replace this with a generic reminder or a scheduled customer send.
+Use the native workflow action `campaign.prepare_maintenance_draft` with a weekly Monday schedule in the requested timezone. It prepares one dated draft for each month's maintenance window and queues a notification for the nominated reviewer. It never launches the customer campaign. Configure the template, audience, explicit consent basis, sender and reviewer in the app's Automation → Pipelines designer, or build the workflow through the `synatra-automation` skill (`automation.workflows.create`, then validate and simulate; it is created off and only turned on at the person's explicit request). Follow the packaged [configuration guide](references/maintenance-drafts.md). Confirm the preparation hour when configuring a real workflow: “Monday” alone does not specify an hour. Do not replace this with a generic reminder or a scheduled customer send.
 
 ## Windows credential recovery
 

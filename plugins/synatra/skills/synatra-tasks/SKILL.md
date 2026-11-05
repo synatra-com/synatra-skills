@@ -23,11 +23,27 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 ## Workflow
 
-1. Identify the intended workspace, confirm it in the authoritative discovery response, then set `SYNATRA_WORKSPACE` to the selected local routing alias. Never rely on a default workspace or an unverified cached alias.
+1. Identify the intended workspace, confirm it in the authoritative discovery response, then set `SYNATRA_WORKSPACE` to the selected local routing alias. Never rely on a default workspace or an unverified cached alias, and never choose a workspace from a task number's project key: keys and bare numbers are per workspace, and the same one can exist in several. When the user names a task but not its workspace, find the workspace first (see "Finding a task's workspace").
 2. Resolve a display task number to the canonical task UUID before a write (see the task-number rules in the procedure). Use `synatra-directory` in the same workspace when an assignee, reporter, or reviewer is supplied as a name or email.
 3. Read the current task before changing it. Resolve linked project, phase, sprint, pipeline, stage, contact, company, deal, lead, parent task, and dependency IDs rather than guessing.
 4. Show the workspace and exact proposed payload. Obtain explicit user approval before adding `--confirm yes`, regardless of the server's risk classification.
 5. Execute through the canonical CLI, preserve any approval challenge, then re-read the task and verify the requested fields.
+
+## Finding a task's workspace
+
+A task read in the wrong workspace answers `404 NOT_FOUND`, exactly like a missing task, so a single read cannot tell you where a task lives.
+
+- **A Synatra link** (`https://app.synatra.com/workspace/<id>/tasks/<id>`) names its workspace. CLI: `"$SYNATRA_CLI" request --operation tasks.get --env "$SYNATRA_WORKSPACE" --target-url '<link>' --json`. MCP: use the link's workspace id as `workspaceId`.
+- **A number or id only** (`SD-274`, `#43`). CLI: `"$SYNATRA_CLI" workflow task-locate --env "$SYNATRA_WORKSPACE" --ref 'SD-274' --json`, which tries the reference in every workspace the credential reaches. MCP: call `synatra_workspaces_list`, then `tasks_get` with the same reference in each workspace, and classify the results the same way: a workspace is a miss only when it answered `404 NOT_FOUND`.
+
+Act on the outcome:
+
+| Outcome | Meaning | Do |
+|---|---|---|
+| `resolved` | one workspace has it; every other answered `NOT_FOUND` | Use that workspace. Report its name and the task's current number. |
+| `ambiguous` | several workspaces have it, or one has several matches | List the candidates and ask the user which they mean. |
+| `incomplete` | at least one workspace failed for another reason | Name the failed workspaces. Do not report a unique match or "not found"; retry, or ask for the workspace. |
+| `not_visible` | every workspace answered `NOT_FOUND` | Report that the task is not visible to this credential in the named workspaces. It may exist where this credential cannot see it. |
 
 For a workflow spanning Tasks and another owning skill, use the same verified workspace for every step. Present the complete ordered plan, payloads, relationships, and expected results before requesting approval. Execute each operation through its owning skill, stop on an approval challenge, validation failure, ambiguous identity, or partial result, and re-read every affected entity before reporting completion.
 

@@ -17,12 +17,11 @@ decides which operations apply:
 | `builder` | Meaning | Use |
 | --- | --- | --- |
 | `v2` | The current website builder. Content is typed documents. | `cms_documents_*`, `cms_pages_createV2`, `cms_pages_deleteV2`, `cms_v2_*` |
-| `classic` or absent | The older block builder, which is being retired. | `cms_pages_create`, `cms_blocks_*`, `cms_sections_*`, `cms_sites_applyContent`, `cms_sites_publish` |
+| `classic` or absent | The older block builder. It is retired. | None. Do not edit or publish it; tell the person that the site must be rebuilt as a V2 site. |
 | `frozen` | The site is moving between builders. | Neither; wait until the move finishes. |
 
-A classic operation on a V2 site returns 403 `CMS_SITE_BUILDER_V2`. A document
-operation on a classic site returns 403 `CMS_SITE_BUILDER_NOT_V2`. Create new
-sites with `cms_v2_sites_create`.
+A document operation on a classic site returns 403 `CMS_SITE_BUILDER_NOT_V2`.
+Create new sites with `cms_v2_sites_create`.
 
 ## 2. The V2 workflow
 
@@ -171,12 +170,13 @@ A common mobile header:
   the site CSS and warnings for one page.
 - **Checkpoints.** `cms_documents_createCheckpoint` saves a named restore point.
   A release checkpoints every document automatically.
-- **Domains.** To move a custom domain from a classic site to a V2 site, use
-  `cms_domains_transfer_prepare`, then `_execute`, and track it with `_get`.
+- **Domains.** Moving domains from a classic site is retired; do not start a
+  new transfer. To read the status of an existing transfer, use
+  `cms_domains_transfer_get`.
 
 ## 5. Safety
 
-- Ask a person before a production release, a domain transfer or a delete.
+- Ask a person before a production release or a delete.
 - Never invent ids. Read them from list and get operations.
 - If a write returns an approval link, show it to the person and retry the same
   call after they approve.

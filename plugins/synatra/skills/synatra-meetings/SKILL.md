@@ -113,6 +113,7 @@ skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" l
 skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" upcoming
 skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" get <meetingId>
 skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" transcript <meetingId>
+skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" transcript <meetingId> --offset 40000
 skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" loops list <meetingId>
 
 # Write CRM meetings (--confirm yes required)
@@ -136,4 +137,4 @@ skills/synatra-meetings/scripts/synatra-meetings.sh --env "$SYNATRA_WORKSPACE" l
 
 Use the `id` UUID returned in list/get responses for the path `<meetingId>`. The human-readable `meetingId` (e.g. `MTG-1715000000000`) is for display. Don't pass vendor-side IDs (Read.ai sessionId, Outlook event GUID) into the Synatra URL.
 
-Use `get` for the bounded meeting record and `transcript` for the complete normalized transcript. The transcript response contains ordered `{speaker, text}` blocks and a source label, but deliberately excludes raw recorder metadata and vendor action items. A successful response with `available: false` means the meeting exists and is visible but has no retrievable transcript.
+Use `get` for the bounded meeting record and `transcript` for the normalized transcript. The transcript response contains ordered `{speaker, text}` blocks and a source label, but deliberately excludes raw recorder metadata and vendor action items. Each response is one window of at most 40,000 characters: `totalChars` is the whole transcript's length, and when `truncated` is true, read on with `--offset` set to `nextOffset` until it is false. Read every window before you summarise the whole meeting. A successful response with `available: false` means the meeting exists and is visible but has no retrievable transcript.

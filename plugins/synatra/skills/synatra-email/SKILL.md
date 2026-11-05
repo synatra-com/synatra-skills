@@ -314,6 +314,8 @@ Changing lines is a write: moving a feeder (`emails.lines.feeder.move`), putting
 
 ## Historical mailbox cleanup
 
+Safety notes for Lines: `unresolved:N` checks the latest non-draft message after the stop, not any historical recovery. “No data”, “not resolved” and “unresolved” do not establish recovery. Axiom subject-only resolutions never establish healthy recovery; do not use this stop as verified Axiom incident state. Unanswered guesses whose line has a Junk or Trash destination expire without changing routing or learning; those destinations require an explicit answer.
+
 Use the provider operations to inspect old years and clean up explicit messages
 without hydration/import. Read [references/historical-cleanup.md](references/historical-cleanup.md)
 before browsing beyond the sync window or managing live provider folders/labels.
