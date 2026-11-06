@@ -388,3 +388,22 @@ This reads the exact intelligence panel independently of queue ranking. Offer
 only the returned eligible actions. Empty/disabled results cannot support a
 promise to defer. The result grants no authorization and does not invent missing
 decision-version tokens. Preserve existing queue tokens when they are available.
+
+### Bounded Lines settings inspection
+
+For a large map use the canonical `emails.lines.get` request with
+`{"view":"settings","limit":25}`. Follow `nextCursor` unchanged as `cursor`
+while `hasMore` is true, keeping the view and mailbox selection. Entries are
+line settings or separate feeders with `lineKey`; collect every page before
+claiming the returned map has been inspected. This view includes feeders beyond
+the legacy top eight, without marking questions shown or initialising stops.
+It omits recent-change history, volumes, policy ids, descriptions, repeated
+provenance and question timing; it reads no mail bodies.
+
+`coverage.returnedMapComplete` means the end of this composed map, not proof of
+all upstream source data. `sourceCompleteness: "not_verified"` must be disclosed;
+existing map source caps still apply. `briefingIncluded: false` cannot verify
+personal morning modes: use the person's own personal credential.
+`LINES_SETTINGS_CHANGED` requires restarting without the cursor; do not combine
+pages across that refusal. An oversized indivisible entry is refused explicitly,
+never truncated. Inspect the exact generated operation contract before use.
