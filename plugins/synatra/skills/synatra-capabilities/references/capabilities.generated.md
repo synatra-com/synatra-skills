@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-367063ceb102f80b`
-- Logical operations: 737
-- HTTP paths: 500
-- HTTP method/path endpoints: 669
+- Registry version: `synatra-capabilities-v1-ab400240c9cf60f7`
+- Logical operations: 742
+- HTTP paths: 505
+- HTTP method/path endpoints: 674
 - Permission definitions: 221
-- Owned operations: 737
+- Owned operations: 742
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 735
-- Live CLI operations: 734
+- Live HTTP operations: 740
+- Live CLI operations: 739
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 737/737
-- Runtime-bound operations: 735/735 live HTTP operations
-- Runtime-bound physical routes: 484
-- Canonical request tuples: 735/735 live HTTP operations
+- Structural request/response/status contracts: 742/742
+- Runtime-bound operations: 740/740 live HTTP operations
+- Runtime-bound physical routes: 489
+- Canonical request tuples: 740/740 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 409/737
-- Field-level response DTOs: 682/737
+- Field-level request DTOs: 410/742
+- Field-level response DTOs: 687/742
 - Canonical no-content response variants: 53
-- Canonical query contracts: 191/737
-- Canonical header contracts: 6/737
-- run_id auto-supply contracts: 6/737
-- Exact request-body mode contracts: 735/737
-- Conservative request-body mode contracts: 2/737
-- No request body: 312/737
-- Exact required request body: 365/737
-- Exact optional request body: 44/737
-- Unknown body requiredness: 16/737
-- Exact success-status contracts: 736/737
-- Conservative multi-status contracts: 1/737
+- Canonical query contracts: 192/742
+- Canonical header contracts: 7/742
+- run_id auto-supply contracts: 7/742
+- Exact request-body mode contracts: 740/742
+- Conservative request-body mode contracts: 2/742
+- No request body: 316/742
+- Exact required request body: 366/742
+- Exact optional request body: 44/742
+- Unknown body requiredness: 16/742
+- Exact success-status contracts: 741/742
+- Conservative multi-status contracts: 1/742
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -80,7 +80,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-segments | 5 | 5 |
 | synatra-social | 12 | 11 |
 | synatra-tasks | 19 | 19 |
-| synatra-teams | 4 | 4 |
+| synatra-teams | 9 | 9 |
 | synatra-time | 12 | 12 |
 | synatra-video-reviews | 7 | 7 |
 | synatra-workspace-settings | 84 | 84 |
@@ -791,10 +791,15 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `team_experiences.navigation.update` | write | PUT | `/api/v1/synatra/team-experiences/:teamId/navigation` | `synatra:team-members:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `team_experiences.sections.reset` | write | POST | `/api/v1/synatra/team-experiences/:teamId/sections/reset` | `synatra:team-members:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `team_experiences.update` | write | PATCH | `/api/v1/synatra/team-experiences/:teamId` | `synatra:team-members:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
+| `teams.accounts.readiness` | read | GET | `/api/v1/synatra/teams/accounts/:credentialId/readiness` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `teams.chats.get` | read | GET | `/api/v1/synatra/teams/chats/:chatId` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `teams.chats.list` | read | GET | `/api/v1/synatra/teams/chats` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
+| `teams.chats.start` | write | POST | `/api/v1/synatra/teams/chats/start` | `synatra:teams:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
+| `teams.deliveries.get` | read | GET | `/api/v1/synatra/teams/deliveries/:queueId` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `teams.messages.list` | read | GET | `/api/v1/synatra/teams/chats/:chatId/messages` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `teams.messages.reply` | write | POST | `/api/v1/synatra/teams/chats/:chatId/messages` | `synatra:teams:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
+| `teams.recipients.list` | read | GET | `/api/v1/synatra/teams/recipients` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
+| `teams.starts.inspect` | read | GET | `/api/v1/synatra/teams/starts/:clientOperationId` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `territories.create` | write | POST | `/api/v1/synatra/territories` | `synatra:team-members:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `territories.delete` | delete | DELETE | `/api/v1/synatra/territories/:territoryId` | `synatra:team-members:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `territories.list` | read | GET | `/api/v1/synatra/territories` | `synatra:team-members:write` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |

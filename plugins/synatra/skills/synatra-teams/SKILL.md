@@ -1,6 +1,6 @@
 ---
 name: synatra-teams
-description: "Read Microsoft Teams chats and messages and queue replies through Synatra. Use when a user wants to find a Teams conversation, inspect recent messages, reply in a 1:1 or group chat, or reply to an existing channel thread. This skill does not create new chats or new channel posts."
+description: "Read Teams conversations, resolve people, start or reuse 1:1/group chats with an initial message, and queue replies through Synatra. Use for Microsoft Teams messaging. New channel posts are not supported."
 metadata:
   {
     "openclaw":
@@ -38,15 +38,16 @@ This skill is user-scoped and exposes only conversations connected to the authen
 
 ## Required workflow
 
-1. Select the exact workspace, inspect live capabilities, and check Teams connection status when availability is uncertain.
-2. List chats and resolve the intended conversation by chat type, title, participants, team/channel context, and recent activity. Do not choose from a name match alone when multiple chats are plausible.
-3. Read the chat and recent messages before composing a reply. For a channel chat, resolve the exact parent message because channel replies require `replyToMessageId`.
-4. Show the user the exact audience or channel, conversation, reply target when applicable, message body, content type, importance, and workspace. Obtain explicit approval.
-5. Queue the reply with `teams.messages.reply`. Do not use this operation to imply that a new chat or new channel post can be created.
-6. Treat HTTP `202` and `queued: true` as accepted for delivery, not delivered. Report `queueId` and `messageId` when useful. If delivery confirmation matters, re-read messages and say whether the message is observable; otherwise state that it remains queued.
-7. Lead with the human result and audience. Keep raw IDs out of the answer unless needed for ambiguity, verification, or troubleshooting.
+1. Select the exact workspace, inspect live capabilities, and check Teams connection status when availability is uncertain. A listed operation does not prove that the connected account has its Microsoft consent. Use `teams.accounts.readiness` with the selected `credentialId` to distinguish connection, stored scope prerequisites and unverified live entitlement. Missing scopes describe stored metadata; do not request broader grants or reconnect without explicit authorization.
+2. For an existing conversation, list chats and resolve its audience, context and recent activity. Chat reads include the owning `credentialId`, provider `teamsChatId` and a cached `membersSummary` of up to 25 basic identities. The snapshot can be incomplete or stale; it is not proof of the current audience. Use provider `teamsChatId` (not local `chatId`) as start's `existingChatId`; start checks live membership. Read recent messages before replying. For channels, channel replies require `replyToMessageId`; resolve the exact parent.
+3. For a new audience, use `teams.recipients.list` to resolve each name to an Entra ID and email/UPN in the connected account's directory. It returns the selected `credentialId`; keep that account for the start. Ask the user to resolve ambiguous people or accounts. Truncated results are incomplete: narrow the search, preferably to an exact email/UPN. Never infer an Entra ID from a CRM contact or Synatra user ID. Do not include yourself in `recipientIds`.
+4. Establish authorization for the exact audience or channel, workspace, sending account, message, links and rendered content. Reuse explicit authorization already given for that action; ask only when a material detail remains unresolved. A notebook link does not grant access: never create a public share or change notebook permissions implicitly.
+5. Use `teams.chats.start` for create-or-reuse plus the initial queued message. It reuses an exact audience from fresh Graph, including chats absent from sync. If multiple groups match, present the returned candidates and obtain the intended `existingChatId`. An explicit chat is still checked for an exact audience. Topic names do not identify an audience and do not rename a reused group. This path supports at most nine other people, in the connected tenant.
+6. Generate one stable `clientOperationId` before calling start and preserve it with unchanged input across retries on every surface, including MCP. Header run IDs are correlation only; MCP can generate a fresh header on each call. A completed replay returns the original receipt. On `TEAMS_START_UNKNOWN` or `TEAMS_START_IN_PROGRESS_OR_UNKNOWN`, stop writes and use `teams.starts.inspect` with the original `clientOperationId` to inspect the permanent receipt, reservation and accessible delivery evidence, then request operator reconciliation; never try a new operation ID to bypass uncertainty. A definite rejection can be corrected with a new request ID. Inspection is read-only and cannot unlock or prove absence at Microsoft. A null reservation is unverified legacy evidence; a null delivery may be inaccessible or absent, never proof that no message was sent.
+7. Use `teams.messages.reply` for subsequent messages or an existing channel thread. Treat `202`/`queued:true` as accepted for delivery, not delivered. Read `teams.deliveries.get` using `queueId`: `sent` plus `providerMessageId` proves Teams accepted the message, not that recipients read it. Pending/processing/failed/unknown must be reported accurately; unknown must not be resent automatically. Re-reading synced messages can supply additional evidence but sync absence does not prove delivery failed.
+8. Lead with the human result and audience. Keep raw IDs out of the answer unless needed for ambiguity, verification or troubleshooting.
 
-Never infer recipients from the latest message alone. For HTML content, ensure the user approved the rendered meaning and do not silently change plain text into HTML. Preserve the user's requested importance; do not escalate to high or urgent without instruction.
+For HTML content, preserve the approved rendered meaning. Do not escalate importance without instruction. The start path uses normal importance. The convenience shell helper below covers existing reads/replies; use the canonical CLI request surface in [the generated reference](references/operations.generated.md) for readiness, lookup, start, inspection and delivery. Attachments and structured mentions are unsupported: the actual queue transport does not forward those fields. HTML alone does not establish file access or a mention notification.
 
 ## Helper examples
 

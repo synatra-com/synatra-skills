@@ -99,6 +99,8 @@ skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" -
 
 **IMPORTANT**: For "what's on my calendar today?" use `events --today` or `upcoming`, NOT `list --today`. The `list` command only shows CRM-created meetings, NOT synced Exchange/Google calendar events. The user's actual calendar is in `events`.
 
+**Whose calendar an event is on**: with no calendar named, `events` returns only the calendars that count toward the user's own day (their own mailboxes, plus any colleague's calendar they chose to count). An event with `calendarOwnerName` is on someone else's calendar: never present it as the user's own commitment, and name the owner ("Owner's 10:00 board prep"). Read a colleague's calendar only when the user asks about that person.
+
 **For full CRM meeting management** (transcripts, action items, open loops, promote-to-task) use the **`synatra-meetings` skill** — that surface owns the CRM meeting lifecycle. This skill is for the calendar diary and provider-backed appointments only.
 
 ## Operations
