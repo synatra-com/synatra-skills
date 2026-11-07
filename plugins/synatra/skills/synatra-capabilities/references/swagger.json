@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+ab400240c9cf"
+    "version": "1.0.0+bfa949384c01"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -210737,6 +210737,12 @@
                             "contentTruncated": {
                               "type": "boolean"
                             },
+                            "conversationId": {
+                              "maxLength": 1024,
+                              "minLength": 1,
+                              "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
                             "folderIds": {
                               "items": {
                                 "maxLength": 1024,
@@ -211150,6 +211156,12 @@
                               },
                               "contentTruncated": {
                                 "type": "boolean"
+                              },
+                              "conversationId": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
                               },
                               "folderIds": {
                                 "items": {
@@ -380915,5 +380927,5 @@
   "x-synatra-http-endpoint-count": 674,
   "x-synatra-logical-operation-count": 742,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-ab400240c9cf60f7"
+  "x-synatra-registry-version": "synatra-capabilities-v1-bfa949384c01cd77"
 }
