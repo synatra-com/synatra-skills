@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+bfa949384c01"
+    "version": "1.0.0+434ea311e369"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -359420,7 +359420,7 @@
     },
     "/api/v1/synatra/teams/chats/start": {
       "post": {
-        "description": "Create or reuse a 1:1/group chat and queue its initial message as the connected account owner. Supply resolved Entra recipient IDs, excluding yourself. Reuses an exact audience; multiple groups require existingChatId. Supply a stable clientOperationId and reuse it with unchanged input on retry across API, CLI and MCP. An unknown outcome must be reconciled, never blindly retried with a new ID.",
+        "description": "Create or reuse a 1:1/group chat and queue its initial message as the connected account owner. Supply resolved Entra recipient IDs, excluding yourself. Reuses an exact audience; multiple groups require existingChatId. Supply a stable clientOperationId and reuse it with unchanged input on retry across API, CLI and MCP. An unknown outcome must be reconciled, never blindly retried with a new ID. Body defaults to HTML: plain text becomes escaped paragraphs and line breaks; basic HTML lists and links are retained safely. Prefer short labelled links. Explicit text displays markup literally; both modes preserve line breaks using HTML at Microsoft.",
         "operationId": "teams.chats.start",
         "parameters": [
           {
@@ -359458,6 +359458,7 @@
                     "type": "string"
                   },
                   "bodyContentType": {
+                    "description": "HTML by default: plain text becomes escaped paragraphs/line breaks; basic HTML paragraphs, lists and links are retained safely. Use text to display all markup literally, with line breaks preserved. Both modes are delivered as HTML to Teams.",
                     "enum": [
                       "html",
                       "text"
@@ -361497,7 +361498,7 @@
         ]
       },
       "post": {
-        "description": "Reply inside an existing Microsoft Teams conversation.",
+        "description": "Reply inside an existing Microsoft Teams conversation. Body defaults to HTML: plain text becomes escaped paragraphs and line breaks; basic HTML paragraphs, lists and links are retained safely. Prefer short labelled links, such as <a href=\"https://example.com\">View options</a>. Explicit bodyContentType text displays markup literally; both modes preserve line breaks using HTML at Microsoft. A queued receipt is not proof of delivery.",
         "operationId": "teams.messages.reply",
         "parameters": [
           {
@@ -361525,6 +361526,7 @@
                     "type": "string"
                   },
                   "bodyContentType": {
+                    "description": "HTML by default: plain text becomes escaped paragraphs/line breaks; basic HTML paragraphs, lists and links are retained safely. Use text to display all markup literally, with line breaks preserved. Both modes are delivered as HTML to Teams.",
                     "enum": [
                       "html",
                       "text"
@@ -380927,5 +380929,5 @@
   "x-synatra-http-endpoint-count": 674,
   "x-synatra-logical-operation-count": 742,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-bfa949384c01cd77"
+  "x-synatra-registry-version": "synatra-capabilities-v1-434ea311e3694690"
 }

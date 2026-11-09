@@ -75,7 +75,7 @@ messages Options:
 reply Options:
   --body <text>                    Reply text (required)
   --reply-to <messageId>           Required for channel replies
-  --body-content-type <type>       text | html (default: text)
+  --body-content-type <type>       text (literal) | html (default; preserves lines)
   --importance <value>             normal | high | urgent
 
 Examples:

@@ -47,6 +47,24 @@ This skill is user-scoped and exposes only conversations connected to the authen
 7. Use `teams.messages.reply` for subsequent messages or an existing channel thread. Treat `202`/`queued:true` as accepted for delivery, not delivered. Read `teams.deliveries.get` using `queueId`: `sent` plus `providerMessageId` proves Teams accepted the message, not that recipients read it. Pending/processing/failed/unknown must be reported accurately; unknown must not be resent automatically. Re-reading synced messages can supply additional evidence but sync absence does not prove delivery failed.
 8. Lead with the human result and audience. Keep raw IDs out of the answer unless needed for ambiguity, verification or troubleshooting.
 
+## Message formatting
+
+Replies and initial chat messages default to HTML. Plain text is escaped safely:
+blank lines become `<p>` paragraphs and single newlines become `<br>` (LF and
+CRLF work alike). Basic HTML fragments retain paragraphs, lists, emphasis and
+safe links; unsupported tags/attributes are filtered or shown literally. Do not
+send a full email document, Outlook styles or Markdown expecting it to render.
+Use `<ol><li>…</li></ol>` for formatted numbered options and short labelled links
+such as `<a href="https://example.com/a">Hotel A</a>` where useful. Escape literal
+text inside authored HTML, including `&`, `<` and `>`.
+
+Omit `bodyContentType` for normal messages, or set it to `html` for authored
+fragments. Explicit `text` means **literal input**, including any tags/entities;
+it is escaped into HTML paragraphs/line breaks before Graph delivery too. It no
+longer requests Graph's plain-text rendering mode. Do not select text merely
+because your input uses newlines. Preserve the exact body and content type when
+retrying a start with its original `clientOperationId`.
+
 For HTML content, preserve the approved rendered meaning. Do not escalate importance without instruction. The start path uses normal importance. The convenience shell helper below covers existing reads/replies; use the canonical CLI request surface in [the generated reference](references/operations.generated.md) for readiness, lookup, start, inspection and delivery. Attachments and structured mentions are unsupported: the actual queue transport does not forward those fields. HTML alone does not establish file access or a mention notification.
 
 ## Helper examples
