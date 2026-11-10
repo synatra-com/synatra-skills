@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+434ea311e369"
+    "version": "1.0.0+2c404547252c"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -82333,6 +82333,78 @@
                         "maxLength": 16384,
                         "type": "string"
                       },
+                      "cookieConsent": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "language": {
+                            "enum": [
+                              "en",
+                              "es"
+                            ],
+                            "type": "string"
+                          },
+                          "policyRevision": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "policyUrl": {
+                            "maxLength": 2048,
+                            "type": "string"
+                          },
+                          "purposes": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "analytics": {
+                                "type": "boolean"
+                              },
+                              "functional": {
+                                "type": "boolean"
+                              },
+                              "marketing": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "analytics",
+                              "functional",
+                              "marketing"
+                            ],
+                            "type": "object"
+                          },
+                          "text": {
+                            "additionalProperties": {
+                              "maxLength": 2000,
+                              "type": "string"
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "accept",
+                                "analytics",
+                                "analyticsDescription",
+                                "close",
+                                "description",
+                                "functional",
+                                "functionalDescription",
+                                "marketing",
+                                "marketingDescription",
+                                "necessary",
+                                "necessaryDescription",
+                                "policy",
+                                "preferences",
+                                "reject",
+                                "save",
+                                "settings",
+                                "storageError",
+                                "title"
+                              ],
+                              "type": "string"
+                            },
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
+                      },
                       "faviconAssetId": {
                         "maxLength": 512,
                         "minLength": 1,
@@ -85306,6 +85378,78 @@
                           "bodyFont": {
                             "maxLength": 16384,
                             "type": "string"
+                          },
+                          "cookieConsent": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "language": {
+                                "enum": [
+                                  "en",
+                                  "es"
+                                ],
+                                "type": "string"
+                              },
+                              "policyRevision": {
+                                "maximum": 1000000,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "policyUrl": {
+                                "maxLength": 2048,
+                                "type": "string"
+                              },
+                              "purposes": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "analytics": {
+                                    "type": "boolean"
+                                  },
+                                  "functional": {
+                                    "type": "boolean"
+                                  },
+                                  "marketing": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "analytics",
+                                  "functional",
+                                  "marketing"
+                                ],
+                                "type": "object"
+                              },
+                              "text": {
+                                "additionalProperties": {
+                                  "maxLength": 2000,
+                                  "type": "string"
+                                },
+                                "propertyNames": {
+                                  "enum": [
+                                    "accept",
+                                    "analytics",
+                                    "analyticsDescription",
+                                    "close",
+                                    "description",
+                                    "functional",
+                                    "functionalDescription",
+                                    "marketing",
+                                    "marketingDescription",
+                                    "necessary",
+                                    "necessaryDescription",
+                                    "policy",
+                                    "preferences",
+                                    "reject",
+                                    "save",
+                                    "settings",
+                                    "storageError",
+                                    "title"
+                                  ],
+                                  "type": "string"
+                                },
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
                           },
                           "faviconAssetId": {
                             "maxLength": 512,
@@ -205485,6 +205629,14 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "acceptedCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "continuing": {
+                          "type": "boolean"
+                        },
                         "failureCount": {
                           "maximum": 9007199254740991,
                           "minimum": 0,
@@ -205530,6 +205682,10 @@
                                 ],
                                 "type": "object"
                               },
+                              "skipped": {
+                                "const": "kept_manual_placement",
+                                "type": "string"
+                              },
                               "success": {
                                 "type": "boolean"
                               }
@@ -205542,6 +205698,11 @@
                           },
                           "maxItems": 100,
                           "type": "array"
+                        },
+                        "skippedCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
                         },
                         "successCount": {
                           "maximum": 9007199254740991,
@@ -214070,6 +214231,14 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "acceptedCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "continuing": {
+                          "type": "boolean"
+                        },
                         "deletedCount": {
                           "maximum": 9007199254740991,
                           "minimum": 0,
@@ -214926,6 +215095,14 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "acceptedCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "continuing": {
+                          "type": "boolean"
+                        },
                         "failureCount": {
                           "maximum": 9007199254740991,
                           "minimum": 0,
@@ -214971,6 +215148,10 @@
                                 ],
                                 "type": "object"
                               },
+                              "skipped": {
+                                "const": "kept_manual_placement",
+                                "type": "string"
+                              },
                               "success": {
                                 "type": "boolean"
                               }
@@ -214983,6 +215164,11 @@
                           },
                           "maxItems": 100,
                           "type": "array"
+                        },
+                        "skippedCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
                         },
                         "successCount": {
                           "maximum": 9007199254740991,
@@ -220931,6 +221117,14 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "acceptedCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "continuing": {
+                          "type": "boolean"
+                        },
                         "failureCount": {
                           "maximum": 9007199254740991,
                           "minimum": 0,
@@ -220976,6 +221170,10 @@
                                 ],
                                 "type": "object"
                               },
+                              "skipped": {
+                                "const": "kept_manual_placement",
+                                "type": "string"
+                              },
                               "success": {
                                 "type": "boolean"
                               }
@@ -220988,6 +221186,11 @@
                           },
                           "maxItems": 100,
                           "type": "array"
+                        },
+                        "skippedCount": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
                         },
                         "successCount": {
                           "maximum": 9007199254740991,
@@ -266967,6 +267170,14 @@
                             {
                               "additionalProperties": false,
                               "properties": {
+                                "acceptedCount": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "continuing": {
+                                  "type": "boolean"
+                                },
                                 "failureCount": {
                                   "maximum": 9007199254740991,
                                   "minimum": 0,
@@ -267012,6 +267223,10 @@
                                         ],
                                         "type": "object"
                                       },
+                                      "skipped": {
+                                        "const": "kept_manual_placement",
+                                        "type": "string"
+                                      },
                                       "success": {
                                         "type": "boolean"
                                       }
@@ -267024,6 +267239,11 @@
                                   },
                                   "maxItems": 100,
                                   "type": "array"
+                                },
+                                "skippedCount": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
                                 },
                                 "successCount": {
                                   "maximum": 9007199254740991,
@@ -380929,5 +381149,5 @@
   "x-synatra-http-endpoint-count": 674,
   "x-synatra-logical-operation-count": 742,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-434ea311e3694690"
+  "x-synatra-registry-version": "synatra-capabilities-v1-2c404547252cd008"
 }
