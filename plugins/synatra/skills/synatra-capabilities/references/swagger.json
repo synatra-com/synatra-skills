@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+2c404547252c"
+    "version": "1.0.0+fadaffaa0504"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -23308,6 +23308,27 @@
                           "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                           "type": "string"
                         },
+                        "conversationKey": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "conversationId": {
+                              "maxLength": 16384,
+                              "minLength": 1,
+                              "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            "mailboxAddress": {
+                              "maxLength": 320,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "conversationId",
+                            "mailboxAddress"
+                          ],
+                          "type": "object"
+                        },
                         "dealId": {
                           "maxLength": 16384,
                           "minLength": 1,
@@ -24263,6 +24284,27 @@
                               },
                               "channel": {
                                 "type": "string"
+                              },
+                              "conversationKey": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "conversationId": {
+                                    "maxLength": 16384,
+                                    "minLength": 1,
+                                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                    "type": "string"
+                                  },
+                                  "mailboxAddress": {
+                                    "maxLength": 320,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "conversationId",
+                                  "mailboxAddress"
+                                ],
+                                "type": "object"
                               },
                               "decisionVersion": {
                                 "type": "string"
@@ -205145,6 +205187,10 @@
                                 "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                                 "type": "string"
                               },
+                              "providerMessageId": {
+                                "maxLength": 16384,
+                                "type": "string"
+                              },
                               "receivedAt": {
                                 "type": "number"
                               },
@@ -208108,6 +208154,12 @@
                         "contentAvailable": {
                           "type": "boolean"
                         },
+                        "conversationId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
                         "created": {
                           "type": "boolean"
                         },
@@ -208131,6 +208183,10 @@
                             "exchange",
                             "gmail"
                           ],
+                          "type": "string"
+                        },
+                        "providerMessageId": {
+                          "maxLength": 16384,
                           "type": "string"
                         },
                         "receivedAt": {
@@ -214732,6 +214788,10 @@
                             "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                             "type": "string"
                           },
+                          "providerMessageId": {
+                            "maxLength": 16384,
+                            "type": "string"
+                          },
                           "receivedAt": {
                             "type": "number"
                           },
@@ -216947,6 +217007,10 @@
                           "maxLength": 512,
                           "minLength": 1,
                           "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "providerMessageId": {
+                          "maxLength": 16384,
                           "type": "string"
                         },
                         "receivedAt": {
@@ -239350,6 +239414,27 @@
                               },
                               "channel": {
                                 "type": "string"
+                              },
+                              "conversationKey": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "conversationId": {
+                                    "maxLength": 16384,
+                                    "minLength": 1,
+                                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                                    "type": "string"
+                                  },
+                                  "mailboxAddress": {
+                                    "maxLength": 320,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "conversationId",
+                                  "mailboxAddress"
+                                ],
+                                "type": "object"
                               },
                               "decisionVersion": {
                                 "type": "string"
@@ -280799,7 +280884,7 @@
     },
     "/api/v1/synatra/memory/configure": {
       "put": {
-        "description": "Record the person's answer for one repository/folder. state:'declined' stores the refusal without creating anything. state:'enabled' attaches source {workspaceId, notebookId} when given, else creates a private notebook (in sourceWorkspaceId, or your personal workspace by default) and binds it. Pass expectedRevision from memory_bootstrap whenever a decision already exists. Only call after the person answers; never enable silently.",
+        "description": "Record the person's answer for one repository/folder. state:'declined' stores the refusal without creating anything. state:'enabled' attaches source {workspaceId, notebookId} when given, else creates a notebook (in sourceWorkspaceId, or your personal workspace by default) and binds it. The new notebook is private unless visibility is 'workspace', which lets everyone in that workspace read it; visibility does not change a notebook that already exists (use notebook_visibility_update). Pass expectedRevision from memory_bootstrap whenever a decision already exists. Only call after the person answers; never enable silently.",
         "operationId": "memory.configure",
         "parameters": [],
         "requestBody": {
@@ -280873,6 +280958,13 @@
                     "enum": [
                       "declined",
                       "enabled"
+                    ],
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "enum": [
+                      "private",
+                      "workspace"
                     ],
                     "type": "string"
                   }
@@ -283726,7 +283818,7 @@
         ]
       },
       "post": {
-        "description": "Create a notebook item.",
+        "description": "Create a notebook item. visibility 'private' (only you and people you share it with) or 'workspace' (everyone in the workspace) sets the new page's own visibility; without it a top-level page gets the workspace's notebook default and a child page follows its parent.",
         "operationId": "notebook.create",
         "parameters": [],
         "requestBody": {
@@ -283815,6 +283907,13 @@
                   "title": {
                     "maxLength": 10000,
                     "minLength": 1,
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "enum": [
+                      "private",
+                      "workspace"
+                    ],
                     "type": "string"
                   }
                 },
@@ -289210,6 +289309,1802 @@
         },
         "x-synatra-wire-contracts": [
           "notebook.privacy_history"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/shares": {
+      "post": {
+        "description": "Share a notebook page with one workspace member by user id, or change the role of their existing share. role 'viewer' can read, 'editor' can edit, 'manager' can also reshare. A new share emails the person a link. The user must be a member of this workspace (find ids with directory_users_list). Child pages that inherit are shared too. Only the page owner or someone who may manage workspace privacy can share; others get 403. Recorded in notebook_privacy_history. Returns the page's sharing after the change.",
+        "operationId": "notebook.share.upsert",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "editor",
+                      "manager",
+                      "viewer"
+                    ],
+                    "type": "string"
+                  },
+                  "userId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "role",
+                  "userId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 16384
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "allowedGroupIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "allowedUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "approverUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "canManageSharing": {
+                          "type": "boolean"
+                        },
+                        "contentId": {
+                          "type": "string"
+                        },
+                        "effectivePrivacyMode": {
+                          "enum": [
+                            "groups",
+                            "private",
+                            "shared",
+                            "workspace"
+                          ],
+                          "type": "string"
+                        },
+                        "inheritsPrivacy": {
+                          "type": "boolean"
+                        },
+                        "managedBy": {
+                          "enum": [
+                            "meeting",
+                            "page",
+                            "record"
+                          ],
+                          "type": "string"
+                        },
+                        "ownerUserId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacyMode": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "groups",
+                                "private",
+                                "shared",
+                                "workspace"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacySourceId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacySourceType": {
+                          "anyOf": [
+                            {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shares": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "expiresAt": {
+                                "anyOf": [
+                                  {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "principalId": {
+                                "type": "string"
+                              },
+                              "principalType": {
+                                "enum": [
+                                  "team",
+                                  "user"
+                                ],
+                                "type": "string"
+                              },
+                              "role": {
+                                "enum": [
+                                  "editor",
+                                  "manager",
+                                  "viewer"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "expiresAt",
+                              "principalId",
+                              "principalType",
+                              "role"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "writePolicy": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "editors_only",
+                                "moderated",
+                                "open"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "allowedGroupIds",
+                        "allowedUserIds",
+                        "approverUserIds",
+                        "canManageSharing",
+                        "contentId",
+                        "effectivePrivacyMode",
+                        "inheritsPrivacy",
+                        "managedBy",
+                        "ownerUserId",
+                        "privacyMode",
+                        "privacySourceId",
+                        "privacySourceType",
+                        "shares",
+                        "writePolicy"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Share notebook page with a person",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.share.upsert",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.share.upsert"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.share.upsert",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/shares",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.share.upsert"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.share.upsert",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.share.upsert",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.share.upsert"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/shares/remove": {
+      "post": {
+        "description": "Remove one person's share from a notebook page by user id. They keep access only if the page's visibility or another share still includes them. Removing a share that does not exist changes nothing. Only the page owner or someone who may manage workspace privacy can remove shares; others get 403. Recorded in notebook_privacy_history. Returns the page's sharing after the change.",
+        "operationId": "notebook.share.remove",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "userId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 16384
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "allowedGroupIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "allowedUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "approverUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "canManageSharing": {
+                          "type": "boolean"
+                        },
+                        "contentId": {
+                          "type": "string"
+                        },
+                        "effectivePrivacyMode": {
+                          "enum": [
+                            "groups",
+                            "private",
+                            "shared",
+                            "workspace"
+                          ],
+                          "type": "string"
+                        },
+                        "inheritsPrivacy": {
+                          "type": "boolean"
+                        },
+                        "managedBy": {
+                          "enum": [
+                            "meeting",
+                            "page",
+                            "record"
+                          ],
+                          "type": "string"
+                        },
+                        "ownerUserId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacyMode": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "groups",
+                                "private",
+                                "shared",
+                                "workspace"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacySourceId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacySourceType": {
+                          "anyOf": [
+                            {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shares": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "expiresAt": {
+                                "anyOf": [
+                                  {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "principalId": {
+                                "type": "string"
+                              },
+                              "principalType": {
+                                "enum": [
+                                  "team",
+                                  "user"
+                                ],
+                                "type": "string"
+                              },
+                              "role": {
+                                "enum": [
+                                  "editor",
+                                  "manager",
+                                  "viewer"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "expiresAt",
+                              "principalId",
+                              "principalType",
+                              "role"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "writePolicy": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "editors_only",
+                                "moderated",
+                                "open"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "allowedGroupIds",
+                        "allowedUserIds",
+                        "approverUserIds",
+                        "canManageSharing",
+                        "contentId",
+                        "effectivePrivacyMode",
+                        "inheritsPrivacy",
+                        "managedBy",
+                        "ownerUserId",
+                        "privacyMode",
+                        "privacySourceId",
+                        "privacySourceType",
+                        "shares",
+                        "writePolicy"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Remove a person's notebook page share",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.share.remove",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.share.remove"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.share.remove",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/shares/remove",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.share.remove"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.share.remove",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.share.remove",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.share.remove"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/sharing": {
+      "get": {
+        "description": "Read who can see and edit a notebook page: its own visibility (privacyMode; null when it inherits), the effective visibility after inheritance, the edit policy, and the people and teams it is shared with. canManageSharing says whether you may change it with notebook_visibility_update, notebook_share_upsert and notebook_share_remove; managedBy 'meeting' or 'record' means the page follows its meeting or record and cannot be changed here. Returns 404 when the page does not exist or you can neither see it nor manage its sharing.",
+        "operationId": "notebook.sharing.get",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "allowedGroupIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "allowedUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "approverUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "canManageSharing": {
+                          "type": "boolean"
+                        },
+                        "contentId": {
+                          "type": "string"
+                        },
+                        "effectivePrivacyMode": {
+                          "enum": [
+                            "groups",
+                            "private",
+                            "shared",
+                            "workspace"
+                          ],
+                          "type": "string"
+                        },
+                        "inheritsPrivacy": {
+                          "type": "boolean"
+                        },
+                        "managedBy": {
+                          "enum": [
+                            "meeting",
+                            "page",
+                            "record"
+                          ],
+                          "type": "string"
+                        },
+                        "ownerUserId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacyMode": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "groups",
+                                "private",
+                                "shared",
+                                "workspace"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacySourceId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacySourceType": {
+                          "anyOf": [
+                            {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shares": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "expiresAt": {
+                                "anyOf": [
+                                  {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "principalId": {
+                                "type": "string"
+                              },
+                              "principalType": {
+                                "enum": [
+                                  "team",
+                                  "user"
+                                ],
+                                "type": "string"
+                              },
+                              "role": {
+                                "enum": [
+                                  "editor",
+                                  "manager",
+                                  "viewer"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "expiresAt",
+                              "principalId",
+                              "principalType",
+                              "role"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "writePolicy": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "editors_only",
+                                "moderated",
+                                "open"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "allowedGroupIds",
+                        "allowedUserIds",
+                        "approverUserIds",
+                        "canManageSharing",
+                        "contentId",
+                        "effectivePrivacyMode",
+                        "inheritsPrivacy",
+                        "managedBy",
+                        "ownerUserId",
+                        "privacyMode",
+                        "privacySourceId",
+                        "privacySourceType",
+                        "shares",
+                        "writePolicy"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Get notebook page sharing",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.sharing.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.sharing.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "notebook.sharing.get",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/sharing",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.sharing.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.sharing.get",
+            "requirement": {
+              "allOf": [
+                "synatra:content:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.sharing.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.sharing.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/visibility": {
+      "post": {
+        "description": "Change who can see or edit a notebook page, as the web sharing dialog does. visibility 'workspace' makes the page visible to everyone in the workspace; 'private' limits it to its owner and the people it is shared with. Setting visibility stops the page inheriting from its parent and keeps its current edit policy. writePolicy 'open' lets anyone who can see the page edit it, 'editors_only' limits edits to the owner and editor or manager shares, and 'moderated' sends edits for approval (approverUserIds, when given, replaces the approvers). Child pages that inherit follow the change. Only the page owner or someone who may manage workspace privacy can change it; others get 403. Every change is recorded in notebook_privacy_history. Returns the page's sharing after the change.",
+        "operationId": "notebook.visibility.update",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "approverUserIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "visibility": {
+                    "enum": [
+                      "private",
+                      "workspace"
+                    ],
+                    "type": "string"
+                  },
+                  "writePolicy": {
+                    "enum": [
+                      "editors_only",
+                      "moderated",
+                      "open"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "allowedGroupIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "allowedUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "approverUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "canManageSharing": {
+                          "type": "boolean"
+                        },
+                        "contentId": {
+                          "type": "string"
+                        },
+                        "effectivePrivacyMode": {
+                          "enum": [
+                            "groups",
+                            "private",
+                            "shared",
+                            "workspace"
+                          ],
+                          "type": "string"
+                        },
+                        "inheritsPrivacy": {
+                          "type": "boolean"
+                        },
+                        "managedBy": {
+                          "enum": [
+                            "meeting",
+                            "page",
+                            "record"
+                          ],
+                          "type": "string"
+                        },
+                        "ownerUserId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacyMode": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "groups",
+                                "private",
+                                "shared",
+                                "workspace"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacySourceId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "privacySourceType": {
+                          "anyOf": [
+                            {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shares": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "expiresAt": {
+                                "anyOf": [
+                                  {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "principalId": {
+                                "type": "string"
+                              },
+                              "principalType": {
+                                "enum": [
+                                  "team",
+                                  "user"
+                                ],
+                                "type": "string"
+                              },
+                              "role": {
+                                "enum": [
+                                  "editor",
+                                  "manager",
+                                  "viewer"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "expiresAt",
+                              "principalId",
+                              "principalType",
+                              "role"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "writePolicy": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "editors_only",
+                                "moderated",
+                                "open"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "allowedGroupIds",
+                        "allowedUserIds",
+                        "approverUserIds",
+                        "canManageSharing",
+                        "contentId",
+                        "effectivePrivacyMode",
+                        "inheritsPrivacy",
+                        "managedBy",
+                        "ownerUserId",
+                        "privacyMode",
+                        "privacySourceId",
+                        "privacySourceType",
+                        "shares",
+                        "writePolicy"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Change notebook page visibility",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.visibility.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.visibility.update"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.visibility.update",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/visibility",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.visibility.update"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.visibility.update",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.visibility.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.visibility.update"
         ]
       }
     },
@@ -358536,6 +360431,302 @@
                           ],
                           "type": "object"
                         },
+                        "sync": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "currentAccess": {
+                              "const": "unverified",
+                              "type": "string"
+                            },
+                            "lastAccessFailure": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "cutoffMs": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "hasMore": {
+                                      "type": "boolean"
+                                    },
+                                    "incompleteReason": {
+                                      "enum": [
+                                        "cursor_loop",
+                                        "page_budget"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "itemCount": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "origin": {
+                                      "enum": [
+                                        "bootstrap",
+                                        "lifecycle_catchup",
+                                        "manual",
+                                        "notification",
+                                        "unknown"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "recordedAt": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "stage": {
+                                      "enum": [
+                                        "channels",
+                                        "chats",
+                                        "messages",
+                                        "replies",
+                                        "teams"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "access_denied",
+                                        "destination_complete",
+                                        "incomplete",
+                                        "not_found",
+                                        "page_complete"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "cutoffMs",
+                                    "hasMore",
+                                    "itemCount",
+                                    "recordedAt",
+                                    "stage",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "lastIncomplete": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "cutoffMs": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "hasMore": {
+                                      "type": "boolean"
+                                    },
+                                    "incompleteReason": {
+                                      "enum": [
+                                        "cursor_loop",
+                                        "page_budget"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "itemCount": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "origin": {
+                                      "enum": [
+                                        "bootstrap",
+                                        "lifecycle_catchup",
+                                        "manual",
+                                        "notification",
+                                        "unknown"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "recordedAt": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "stage": {
+                                      "enum": [
+                                        "channels",
+                                        "chats",
+                                        "messages",
+                                        "replies",
+                                        "teams"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "access_denied",
+                                        "destination_complete",
+                                        "incomplete",
+                                        "not_found",
+                                        "page_complete"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "cutoffMs",
+                                    "hasMore",
+                                    "itemCount",
+                                    "recordedAt",
+                                    "stage",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "lastPage": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "cutoffMs": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "hasMore": {
+                                      "type": "boolean"
+                                    },
+                                    "incompleteReason": {
+                                      "enum": [
+                                        "cursor_loop",
+                                        "page_budget"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "itemCount": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "origin": {
+                                      "enum": [
+                                        "bootstrap",
+                                        "lifecycle_catchup",
+                                        "manual",
+                                        "notification",
+                                        "unknown"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "recordedAt": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "stage": {
+                                      "enum": [
+                                        "channels",
+                                        "chats",
+                                        "messages",
+                                        "replies",
+                                        "teams"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "access_denied",
+                                        "destination_complete",
+                                        "incomplete",
+                                        "not_found",
+                                        "page_complete"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "cutoffMs",
+                                    "hasMore",
+                                    "itemCount",
+                                    "recordedAt",
+                                    "stage",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "lastSyncAt": {
+                              "anyOf": [
+                                {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "lastVerifiedAt": {
+                              "anyOf": [
+                                {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "resourceVerified": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "scope": {
+                              "const": "chat_inventory",
+                              "type": "string"
+                            },
+                            "state": {
+                              "enum": [
+                                "denied",
+                                "partial",
+                                "synced_window",
+                                "unknown"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "currentAccess",
+                            "lastAccessFailure",
+                            "lastIncomplete",
+                            "lastPage",
+                            "lastSyncAt",
+                            "lastVerifiedAt",
+                            "resourceVerified",
+                            "scope",
+                            "state"
+                          ],
+                          "type": "object"
+                        },
                         "usageActive": {
                           "type": "boolean"
                         }
@@ -358894,6 +361085,362 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "coverage": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "accountInventoryComplete": {
+                              "type": "boolean"
+                            },
+                            "accounts": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "connectionStatus": {
+                                    "type": "string"
+                                  },
+                                  "credentialId": {
+                                    "maxLength": 512,
+                                    "minLength": 1,
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                    "type": "string"
+                                  },
+                                  "disconnected": {
+                                    "type": "boolean"
+                                  },
+                                  "eligible": {
+                                    "type": "boolean"
+                                  },
+                                  "sync": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "currentAccess": {
+                                        "const": "unverified",
+                                        "type": "string"
+                                      },
+                                      "lastAccessFailure": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "cutoffMs": {
+                                                "maximum": 9007199254740991,
+                                                "minimum": 0,
+                                                "type": "integer"
+                                              },
+                                              "hasMore": {
+                                                "type": "boolean"
+                                              },
+                                              "incompleteReason": {
+                                                "enum": [
+                                                  "cursor_loop",
+                                                  "page_budget"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "itemCount": {
+                                                "maximum": 9007199254740991,
+                                                "minimum": 0,
+                                                "type": "integer"
+                                              },
+                                              "origin": {
+                                                "enum": [
+                                                  "bootstrap",
+                                                  "lifecycle_catchup",
+                                                  "manual",
+                                                  "notification",
+                                                  "unknown"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "recordedAt": {
+                                                "maximum": 9007199254740991,
+                                                "minimum": 0,
+                                                "type": "integer"
+                                              },
+                                              "stage": {
+                                                "enum": [
+                                                  "channels",
+                                                  "chats",
+                                                  "messages",
+                                                  "replies",
+                                                  "teams"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "status": {
+                                                "enum": [
+                                                  "access_denied",
+                                                  "destination_complete",
+                                                  "incomplete",
+                                                  "not_found",
+                                                  "page_complete"
+                                                ],
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "cutoffMs",
+                                              "hasMore",
+                                              "itemCount",
+                                              "recordedAt",
+                                              "stage",
+                                              "status"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "lastIncomplete": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "cutoffMs": {
+                                                "maximum": 9007199254740991,
+                                                "minimum": 0,
+                                                "type": "integer"
+                                              },
+                                              "hasMore": {
+                                                "type": "boolean"
+                                              },
+                                              "incompleteReason": {
+                                                "enum": [
+                                                  "cursor_loop",
+                                                  "page_budget"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "itemCount": {
+                                                "maximum": 9007199254740991,
+                                                "minimum": 0,
+                                                "type": "integer"
+                                              },
+                                              "origin": {
+                                                "enum": [
+                                                  "bootstrap",
+                                                  "lifecycle_catchup",
+                                                  "manual",
+                                                  "notification",
+                                                  "unknown"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "recordedAt": {
+                                                "maximum": 9007199254740991,
+                                                "minimum": 0,
+                                                "type": "integer"
+                                              },
+                                              "stage": {
+                                                "enum": [
+                                                  "channels",
+                                                  "chats",
+                                                  "messages",
+                                                  "replies",
+                                                  "teams"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "status": {
+                                                "enum": [
+                                                  "access_denied",
+                                                  "destination_complete",
+                                                  "incomplete",
+                                                  "not_found",
+                                                  "page_complete"
+                                                ],
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "cutoffMs",
+                                              "hasMore",
+                                              "itemCount",
+                                              "recordedAt",
+                                              "stage",
+                                              "status"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "lastPage": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "cutoffMs": {
+                                                "maximum": 9007199254740991,
+                                                "minimum": 0,
+                                                "type": "integer"
+                                              },
+                                              "hasMore": {
+                                                "type": "boolean"
+                                              },
+                                              "incompleteReason": {
+                                                "enum": [
+                                                  "cursor_loop",
+                                                  "page_budget"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "itemCount": {
+                                                "maximum": 9007199254740991,
+                                                "minimum": 0,
+                                                "type": "integer"
+                                              },
+                                              "origin": {
+                                                "enum": [
+                                                  "bootstrap",
+                                                  "lifecycle_catchup",
+                                                  "manual",
+                                                  "notification",
+                                                  "unknown"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "recordedAt": {
+                                                "maximum": 9007199254740991,
+                                                "minimum": 0,
+                                                "type": "integer"
+                                              },
+                                              "stage": {
+                                                "enum": [
+                                                  "channels",
+                                                  "chats",
+                                                  "messages",
+                                                  "replies",
+                                                  "teams"
+                                                ],
+                                                "type": "string"
+                                              },
+                                              "status": {
+                                                "enum": [
+                                                  "access_denied",
+                                                  "destination_complete",
+                                                  "incomplete",
+                                                  "not_found",
+                                                  "page_complete"
+                                                ],
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "cutoffMs",
+                                              "hasMore",
+                                              "itemCount",
+                                              "recordedAt",
+                                              "stage",
+                                              "status"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "lastSyncAt": {
+                                        "anyOf": [
+                                          {
+                                            "maximum": 9007199254740991,
+                                            "minimum": 0,
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "lastVerifiedAt": {
+                                        "anyOf": [
+                                          {
+                                            "maximum": 9007199254740991,
+                                            "minimum": 0,
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "resourceVerified": {
+                                        "anyOf": [
+                                          {
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "scope": {
+                                        "const": "chat_inventory",
+                                        "type": "string"
+                                      },
+                                      "state": {
+                                        "enum": [
+                                          "denied",
+                                          "partial",
+                                          "synced_window",
+                                          "unknown"
+                                        ],
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "currentAccess",
+                                      "lastAccessFailure",
+                                      "lastIncomplete",
+                                      "lastPage",
+                                      "lastSyncAt",
+                                      "lastVerifiedAt",
+                                      "resourceVerified",
+                                      "scope",
+                                      "state"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "usageActive": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "connectionStatus",
+                                  "credentialId",
+                                  "disconnected",
+                                  "eligible",
+                                  "sync",
+                                  "usageActive"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 100,
+                              "type": "array"
+                            },
+                            "eligibleAccountCount": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "scope": {
+                              "const": "owner_accounts",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "accountInventoryComplete",
+                            "accounts",
+                            "eligibleAccountCount",
+                            "scope"
+                          ],
+                          "type": "object"
                         },
                         "isDone": {
                           "type": "boolean"
@@ -362040,6 +364587,662 @@
         },
         "x-synatra-wire-contracts": [
           "teams.messages.reply"
+        ]
+      }
+    },
+    "/api/v1/synatra/teams/chats/{chatId}/messages/{messageId}/attachments": {
+      "get": {
+        "description": "Discover attachment references on one synced Teams message using its local chatId and messageId from teams.messages.list. Reads the live message as the connected account owner, including channel thread replies. A file_reference is not retrieved content or proof of file access; use teams.attachments.download_url.get next. Cards, inline hosted content and external links are unsupported.",
+        "operationId": "teams.attachments.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra chatId identifier.",
+            "in": "path",
+            "name": "chatId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra messageId identifier.",
+            "in": "path",
+            "name": "messageId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "attachments": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "attachmentId": {
+                                "type": "string"
+                              },
+                              "contentType": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "state": {
+                                "enum": [
+                                  "file_reference",
+                                  "unsupported"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "attachmentId",
+                              "contentType",
+                              "name",
+                              "state"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
+                        "chatId": {
+                          "type": "string"
+                        },
+                        "credentialId": {
+                          "type": "string"
+                        },
+                        "messageId": {
+                          "type": "string"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "attachments",
+                        "chatId",
+                        "credentialId",
+                        "messageId",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List Teams message attachments",
+        "tags": [
+          "synatra-teams"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:teams:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "teams.attachments.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "teams.attachments.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "teams.attachments.list",
+            "ownerSkill": "synatra-teams",
+            "pathParameterAliases": {
+              "chatId": "chatId",
+              "messageId": "messageId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:teams:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:teams:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/teams/chats/:chatId/messages/:messageId/attachments",
+            "statusFidelity": "exact",
+            "wireContract": "teams.attachments.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-teams"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "teams.attachments.list",
+            "requirement": {
+              "allOf": [
+                "synatra:teams:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "teams.attachments.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:teams:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "teams.attachments.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/teams/chats/{chatId}/messages/{messageId}/attachments/{attachmentId}/download-url": {
+      "get": {
+        "description": "Resolve one live Teams message attachment to a short-lived Microsoft download URL under the same owned account. Supports SharePoint/OneDrive file references up to 25 MiB in chats, channels and replies. Requires existing Microsoft file access/consent; never redeems a sharing link or changes permissions. download_ready proves URL resolution, not downloaded bytes. Download immediately without an Authorization header, then analyse the local file (PDFs with supported PDF extraction). Keep the bearer URL private; expiry is provider-controlled, so resolve again after expiry. Deleted, inaccessible, unsupported and oversized files return explicit errors.",
+        "operationId": "teams.attachments.download_url.get",
+        "parameters": [
+          {
+            "description": "Canonical Synatra chatId identifier.",
+            "in": "path",
+            "name": "chatId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra messageId identifier.",
+            "in": "path",
+            "name": "messageId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra attachmentId identifier.",
+            "in": "path",
+            "name": "attachmentId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "attachmentId": {
+                          "type": "string"
+                        },
+                        "chatId": {
+                          "type": "string"
+                        },
+                        "contentType": {
+                          "type": "string"
+                        },
+                        "credentialId": {
+                          "type": "string"
+                        },
+                        "downloadUrl": {
+                          "format": "uri",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "type": "null"
+                        },
+                        "messageId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "sizeBytes": {
+                          "maximum": 26214400,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "state": {
+                          "const": "download_ready",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "attachmentId",
+                        "chatId",
+                        "contentType",
+                        "credentialId",
+                        "downloadUrl",
+                        "expiresAt",
+                        "messageId",
+                        "name",
+                        "sizeBytes",
+                        "state"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Get Teams attachment download URL",
+        "tags": [
+          "synatra-teams"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:teams:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "teams.attachments.download_url.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "teams.attachments.download_url.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "teams.attachments.download_url.get",
+            "ownerSkill": "synatra-teams",
+            "pathParameterAliases": {
+              "attachmentId": "attachmentId",
+              "chatId": "chatId",
+              "messageId": "messageId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:teams:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:teams:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/teams/chats/:chatId/messages/:messageId/attachments/:attachmentId/download-url",
+            "statusFidelity": "exact",
+            "wireContract": "teams.attachments.download_url.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-teams"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "teams.attachments.download_url.get",
+            "requirement": {
+              "allOf": [
+                "synatra:teams:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "teams.attachments.download_url.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:teams:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "teams.attachments.download_url.get"
         ]
       }
     },
@@ -380830,7 +384033,7 @@
   "servers": [
     {
       "description": "Production API host. Agents must select a configured workspace explicitly rather than infer this host as a default.",
-      "url": "https://convex-actions.circeaura.com"
+      "url": "https://convex-actions.synatra.com"
     }
   ],
   "tags": [
@@ -380987,7 +384190,7 @@
       "name": "synatra-tasks"
     },
     {
-      "description": "Audience-resolved Teams reads, recipient lookup, create-or-reuse chat starts and authorised queued messaging shared across Codex, Claude, and OpenClaw.",
+      "description": "Teams reads and document retrieval, recipient lookup, create-or-reuse chat starts and authorised queued messaging shared across Codex, Claude, and OpenClaw.",
       "name": "synatra-teams"
     },
     {
@@ -381007,24 +384210,24 @@
     "canonicalHeaderContracts": 7,
     "canonicalNoContentResponses": 53,
     "canonicalQueryContracts": 192,
-    "canonicalRequestTuples": 740,
+    "canonicalRequestTuples": 746,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 44,
-    "exactRequestBodyContracts": 740,
-    "exactRequiredRequestBodyContracts": 366,
-    "exactSuccessStatusContracts": 741,
-    "fieldLevelRequestDtos": 410,
-    "fieldLevelResponseDtos": 687,
-    "liveHttpOperations": 740,
-    "logicalOperations": 742,
-    "noRequestBodyContracts": 316,
+    "exactRequestBodyContracts": 746,
+    "exactRequiredRequestBodyContracts": 369,
+    "exactSuccessStatusContracts": 747,
+    "fieldLevelRequestDtos": 413,
+    "fieldLevelResponseDtos": 693,
+    "liveHttpOperations": 746,
+    "logicalOperations": 748,
+    "noRequestBodyContracts": 319,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 7,
-    "runtimeBoundOperations": 740,
+    "runtimeBoundOperations": 746,
     "runtimeBoundPhysicalRoutes": 489,
     "schemaFidelity": "mixed",
-    "structuralContracts": 742,
+    "structuralContracts": 748,
     "unknownRequestBodyRequirednessContracts": 16
   },
   "x-synatra-contract-profile-definitions": {
@@ -381145,9 +384348,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 740,
-  "x-synatra-http-endpoint-count": 674,
-  "x-synatra-logical-operation-count": 742,
+  "x-synatra-documented-live-http-operation-count": 746,
+  "x-synatra-http-endpoint-count": 680,
+  "x-synatra-logical-operation-count": 748,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-2c404547252cd008"
+  "x-synatra-registry-version": "synatra-capabilities-v1-fadaffaa05042950"
 }

@@ -25,14 +25,14 @@ SYNATRA_CLI_TRANSPORT_READY=0
 # Native credential-store convention:
 # macOS Keychain generic password:
 #   account: <credential-profile>, e.g. production or staging
-#   service: synatra:<baseUrl>, e.g. synatra:https://convex-actions.circeaura.com
+#   service: synatra:<baseUrl>, e.g. synatra:https://convex-actions.synatra.com
 # Store once with:
 #   security add-generic-password -U -a production \
-#     -s "synatra:https://convex-actions.circeaura.com" -w "$SYNATRA_API_KEY"
+#     -s "synatra:https://convex-actions.synatra.com" -w "$SYNATRA_API_KEY"
 # Windows Credential Manager generic credential:
 #   target: synatra:<credential-profile>:<baseUrl>
 # Store once with:
-#   cmdkey /generic:"synatra:production:https://convex-actions.circeaura.com" /user:production /pass:<api-key>
+#   cmdkey /generic:"synatra:production:https://convex-actions.synatra.com" /user:production /pass:<api-key>
 # A SYNATRA_CREDENTIAL_PROFILE override is available for unusual local setups.
 
 # ── synatra-skills update notifier ─────────────────────────────────────────
@@ -860,7 +860,7 @@ resolve_synatra_env() {
       fi
       ;;
     production|prod)
-      BASE_URL="${SYNATRA_BASE_URL:-https://convex-actions.circeaura.com}"
+      BASE_URL="${SYNATRA_BASE_URL:-https://convex-actions.synatra.com}"
       API_KEY="${SYNATRA_API_KEY:-}"
       SYNATRA_ENV="production"
       [[ -n "$API_KEY" ]] && _synatra_finalize_auth && return

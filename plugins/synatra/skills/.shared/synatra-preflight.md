@@ -44,6 +44,71 @@ done
 test -n "${SYNATRA_CLI:-}" || { echo "Synatra CLI launcher not found" >&2; exit 127; }
 ```
 
+### Native Windows (PowerShell 5.1/7 or cmd)
+
+The installed plugin includes the self-contained `bin/synatra` JavaScript bundle.
+It requires Node >=22, without Bash, WSL, Git or Bun. Do not let an agent select
+a WSL shell just to run the CLI. MCP availability and local CLI readiness are
+separate: a working MCP connection does not establish the launcher's PATH,
+credentials or workspace selection, and a launcher failure does not invalidate MCP.
+
+From PowerShell, resolve the active skill's real directory and probe both support
+locations (replace the placeholder with the active skill directory):
+
+```powershell
+$skillDir = node.exe -p "require('node:fs').realpathSync(process.argv[1])" '<absolute path to the active skill directory>'
+if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve the active skill directory' }
+$SYNATRA_CLI = @(
+  "$skillDir\..\shared\synatra-cli.ps1"
+  "$skillDir\..\.shared\synatra-cli.ps1"
+) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+if (-not $SYNATRA_CLI) { throw 'Synatra CLI launcher not found in this skill distribution' }
+& $SYNATRA_CLI --check-launcher
+& $SYNATRA_CLI doctor --env personal --json
+```
+
+Use the intended existing alias in place of `personal`. `--check-launcher` only
+checks Node and bundle resolution; it reads no credentials, contacts no service
+and selects no workspace. Doctor is the existing read-only access diagnostic;
+run it once for trouble and follow its evidence without repairing credentials or
+selecting a workspace as part of diagnosis. It does not prove provider/item readiness.
+
+If script execution policy blocks `.ps1`, invoke the adjacent `.cmd` from
+PowerShell with `&`; do not change policy. From cmd, use the absolute packaged
+support path directly (the install path may contain spaces/Unicode):
+
+```bat
+"C:\path to plugin\skills\.shared\synatra-cli.cmd" --check-launcher
+"C:\path to plugin\skills\.shared\synatra-cli.cmd" doctor --env personal --json
+```
+
+Missing `node.exe` means it is not visible to **that process**, not necessarily
+absent from the machine. The native entries report standard installation paths
+when those files exist off PATH. Compare `Get-Command node.exe` (PowerShell) or
+`where.exe node.exe` (cmd) in a fresh terminal. If it works there but fails in
+the agent host, a stale inherited environment is supported by that evidence;
+restart the invoking application. Do not install Git/Bun, switch to WSL, mutate
+PATH or repair credentials as a diagnostic. `CLI_BUNDLE_NOT_FOUND` instead names
+the missing packaged file; `NODE_VERSION_UNSUPPORTED` reports the selected runtime.
+
+Prefer `--input-file` for quoted/Unicode JSON on Windows. The file must be UTF-8
+with or without BOM; Windows PowerShell 5.1 `Set-Content -Encoding UTF8` writes a
+BOM and PowerShell 7 accepts `-Encoding utf8NoBOM`. For example, save a private
+`input.json` containing `{"search":"Zoë says \"hello\" 東京"}` and validate without
+credentials or network:
+
+```powershell
+& $SYNATRA_CLI request --env personal --operation companies.list --input-file '.\input.json' --dry-run --json
+```
+
+To verify a candidate distribution on Windows, repeat resolution and this dry-run
+from PowerShell 5.1, PowerShell 7 and cmd in a path containing spaces/Unicode,
+using BOM and BOM-free copies. The serialized query must match. Also run the
+existing `test/windows-cache-acl.test.ts` and `test/native-launcher.test.ts` from
+the CLI package on a Windows development checkout. Linux/static checks cannot
+establish Windows shell or ACL acceptance; source, merge, publication, installation
+and demonstrated runtime behaviour are separate milestones.
+
 ## Credentials and diagnostics
 
 On macOS use the native Keychain; Windows uses its native store. On Linux the
@@ -122,17 +187,34 @@ The notice's `details` carry the recovery path — use them instead of guessing:
 
 - `updateSource` — the marketplace repository the published Synatra skills plugin updates from.
 - `publishedManifestUrl` — raw published manifest (no auth required); fetch it to compare the published `version`/`capabilityRegistryVersion` with the installed one before proposing an update.
-- `liveContractCommand` — returns the server's live contract for one operation. The server catalog is authoritative: if a request is rejected with `VALIDATION_ERROR`, run this for the failing operation and trust its contract (including `*Decoded` schemas) over the bundled skill reference. `VALIDATION_ERROR` details also include field-level `issues` naming the failing field and constraint — prefer correcting from those before re-fetching contracts.
+- `liveContractCommand` — a connected compact MCP call, not a shell/CLI command: call its existing `synatra_search` with `query` set to the failing operation key. Read the matching operation's live `inputSchema`; use that schema for MCP arguments. The server schema is authoritative for that transport. The CLI has no live selected-schema fetch; if MCP is unavailable, report that limit and preserve the error/request ID instead of claiming local help is live. Older notices may call local `capabilities explain` a `liveContractCommand`; it remains local regardless of that label.
+
+For `VALIDATION_ERROR`, first correct the field-level `details.issues` once. Read
+only the selected operation's schema if the issue is unclear. Encoded wire
+constraints and server-decoded (`*Decoded`) constraints are different stages;
+decoded values are not automatically valid CLI input. Follow the bounded
+recovery policy; do not repeat an identical failure or reinstall the same build.
 
 Normal `synatra request` and `request-path` results also inject the same non-blocking `agentContext` notice when the canonical response reports a different server catalog.
 
 ## Construct and verify one operation
 
 Default to `request --env <alias> --operation <key> --input '<flat-json>' --json`.
-For input help use `capabilities explain <key> --input-only --json`; load the full
-contract only for response details or a mismatch. `request --dry-run` uses the
-generated canonical serializer to check a prepared input locally, without a
-credential or network request. Compatibility shell helpers are convenience
+For local input help use `capabilities explain <key> --input-only --json`.
+`input` contains wire schemas and `querySerialization` describes repeated fields;
+`decodedConstraints` describes server-parsed query values separately. Query
+scalars become strings, arrays repeat a query field, and objects become JSON
+strings. CSV fields require one string: for `tasks.get`, use
+`{"taskId":"<task-id>","include":"subtasks,dependencies"}`. Sending
+`"include":["subtasks","dependencies"]` repeats a single-value field and is
+rejected; repeated fields such as `fields` still accept arrays.
+Use `$query`/`$body` when field names need disambiguation. Full `explain` also
+reads the bundled catalog; load it only for local response details. Use connected
+MCP search above for live selected-operation discovery.
+
+`request --dry-run` uses the generated canonical serializer to check a prepared
+input locally, without a credential or network request. It does not prove
+authorization, live schema agreement or item eligibility. Compatibility shell helpers are convenience
 wrappers; do not guess HTTP paths or manually duplicate wire-field mappings.
 
 The CLI v1 envelope is `{version, command, ok, data}` on command success; parser

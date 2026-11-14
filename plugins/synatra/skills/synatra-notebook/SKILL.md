@@ -164,6 +164,10 @@ and communication context.
 
 Notebook hierarchy supports depths `0-32` inclusive. A root page is depth `0`; creating or moving a page below depth `32` is rejected so breadcrumbs, inherited privacy, and move validation remain consistent.
 
+## Sharing
+
+To share a page, read its sharing operation first, then change visibility (`private` or `workspace`, and the edit policy) or add or remove one workspace member's share by user ID; only the page owner or someone who may manage workspace privacy can, a new share emails the person, and every change is recorded in the privacy history. Give `visibility` when you create a page that others should see from the start. Child pages that inherit follow their parent, so share the parent.
+
 ## Privacy history
 
 To answer "who made this page visible, when, and how", read the page's privacy history operation; do not infer it from `updatedAt`, versions or the page's last privacy fields, which later edits overwrite. Only the page owner or someone who may manage its sharing gets a result; anyone else gets 404.

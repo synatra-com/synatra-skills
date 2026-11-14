@@ -7,7 +7,7 @@ Never report an error or incomplete page as an empty collection.
 | Evidence | Next action |
 |---|---|
 | Parser error | Use the supplied corrected command; preserve exact targets. |
-| VALIDATION_ERROR | Correct the named `details.issues` once. If unclear, fetch the selected operation's live contract and decoded constraints. A 400 alone does not prove an outage. |
+| VALIDATION_ERROR | Correct the named `details.issues` once. If unclear and compact MCP is connected, use `synatra_search` for the selected operation's live input schema. CLI `capabilities explain` is bundled local help, not a live fetch; report that limit without MCP. Keep wire inputs separate from server-decoded constraints. A 400 alone does not prove an outage. |
 | Missing credential / source unreadable | Run doctor once. Inspect only the named source's presence, ownership and permissions; never hunt or print keys. |
 | Binding mismatch | Preserve the target host and environment slot. Verify configuration before changing it; do not log in to a new workspace slot. |
 | Expired workspace token | Let the CLI refresh through its existing token manager; a failed refresh is a blocker with its exact error. |

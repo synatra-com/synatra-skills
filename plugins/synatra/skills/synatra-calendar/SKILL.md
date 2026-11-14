@@ -23,6 +23,25 @@ metadata:
 
 # Synatra Calendar Skill
 
+## Read availability honestly
+
+Calendar resource discovery is limited to the selected workspace and current actor's
+native calendar/mailbox grants. Preserve the source scope and returned event-window
+coverage, including truncation and per-source failures. No listed resources or events
+does not establish no connection anywhere, or no meetings in Outlook.
+
+Sign-in ownership, resource home, provider-shared identity and read authority are
+separate. Never expose another person's hidden sign-ins, inventory counts or failure
+reasons. Where a public read omits connection cause, verification or sync timestamps,
+those facts are **unknown**. Neither an empty window nor stored scopes prove live
+consent, licensing, policy, freshness or a successfully synced empty calendar.
+
+Use the existing doctor for route/credential/grant readiness, then only the requested
+existing resource/event read with an explicit time window to check the capability.
+Preserve successful sources alongside partial failures. Do not start broad provider
+scans, reconnects, test writes or schedules; local Outlook access grants no Synatra
+read authority.
+
 ## Canonical capabilities
 
 <!-- synatra-capability-source -->

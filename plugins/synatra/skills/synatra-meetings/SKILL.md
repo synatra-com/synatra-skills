@@ -55,6 +55,13 @@ Optional start/end must be full ISO datetimes (end exclusive); use date-range wi
 the user timezone to derive relative dates. `filter` accepts the existing indexed
 CRM selectors. Text matches subjects, not full transcript contents.
 
+For [sparse company context](../synatra-context/SKILL.md#sparse-company-context),
+use only a verified company/contact filter. An empty linked-meeting list does
+not exclude unlinked meetings. Even a completed subject scan cannot rule out a
+mention inside a transcript. Report the filters, pages and transcript windows
+read; a refused or unavailable transcript is not an empty conversation. Do not
+broaden access or attach a meeting to a company to make the fallback work.
+
 3. Read the transcript and its loops. Distinguish transcript evidence from an
    agreed task. Promote only the specific authorized loop, then check its receipt.
 4. Save a requested summary with synatra-notebook; load that skill only for the

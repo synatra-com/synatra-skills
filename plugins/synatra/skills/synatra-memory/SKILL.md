@@ -57,6 +57,9 @@ private page in their personal workspace unless they choose another.
 - **An existing notebook** — only when the person names it: add
   `source: {workspaceId, notebookId}` (CLI `--attach <notebookId> --source-workspace <id>`).
   Never attach by title alone.
+- **Shared with the workspace** — only when the person asks for it: add
+  `visibility: "workspace"` (CLI `--visibility workspace`) so the workspace's members can
+  read the new notebook. It applies only to a notebook that configure creates.
 
 Pass the revision shown at startup, so a stale "yes" cannot override a newer "no".
 If configure reports `MEMORY_REVISION_CONFLICT`, the choice changed elsewhere: read the

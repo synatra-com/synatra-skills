@@ -57,6 +57,11 @@ Commands:
   chats                            List accessible Teams chats
   get <chatId>                     Get one Teams chat
   messages <chatId>                List messages in a Teams chat
+  attachments <chatId> <messageId>  Discover live attachment references
+  attachment-url <chatId> <messageId> <attachmentId>
+                                   Resolve a temporary private download URL
+  attachment-download <chatId> <messageId> <attachmentId> --out <path>
+                                   Download file bytes (up to 25 MiB)
   reply <chatId>                   Reply in an existing Teams chat/thread
 
 Global Options:
@@ -360,6 +365,44 @@ reply() {
   print_or_fail "teams.reply"
 }
 
+# Reuse the signed-URL download flow used by synatra-email. Never send the
+# Synatra/Microsoft bearer header to storage, or treat an HTTP error as a file.
+attachment_read() {
+  local action="$1" chat_id="${2:-}" message_id="${3:-}" attachment_id="${4:-}"
+  [[ -n "$chat_id" && -n "$message_id" ]] || { echo "Error: chatId and local messageId are required" >&2; exit 1; }
+  local path="/api/v1/synatra/teams/chats/$(uri "$chat_id")/messages/$(uri "$message_id")/attachments"
+  if [[ "$action" != attachments ]]; then
+    [[ -n "$attachment_id" ]] || { echo "Error: attachmentId is required" >&2; exit 1; }
+    path+="/$(uri "$attachment_id")/download-url"
+  fi
+  request_json GET "$path"
+  [[ "$action" == attachment-download ]] || { print_or_fail; return; }
+  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then print_or_fail; fi
+  shift 4
+  [[ "${1:-}" == --out && -n "${2:-}" && $# -eq 2 ]] || { echo "Error: --out <path> is required" >&2; exit 1; }
+  local out="$2" expected temporary download_status
+  [[ ! -e "$out" && ! -L "$out" ]] || { echo "Error: output already exists" >&2; exit 1; }
+  expected=$(printf '%s' "$BODY" | jq -er '.data | select(.state == "download_ready") | .sizeBytes | select(type == "number" and . >= 0 and . <= 26214400)')
+  temporary=$(mktemp "${out}.part.XXXXXX")
+  # The URL is a short-lived bearer secret. Pass it via stdin, not argv or logs.
+  if ! download_status=$(printf '%s' "$BODY" | jq -er '"url = " + (.data.downloadUrl | @json)' | \
+    curl --config - --fail --silent --show-error --proto '=https' --max-redirs 0 \
+      --max-time 120 --max-filesize "$((expected > 0 ? expected : 1))" --output "$temporary" --write-out '%{http_code}'); then
+    rm -f -- "$temporary"
+    echo "Error: download failed; resolve a fresh URL if the reference expired" >&2
+    exit 1
+  fi
+  if [[ "$download_status" != 200 || $(wc -c < "$temporary" | tr -d '[:space:]') != "$expected" ]]; then
+    rm -f -- "$temporary"
+    echo "Error: incomplete download; no file saved" >&2
+    exit 1
+  fi
+  # Atomic no-clobber publication; mktemp created the bytes privately.
+  if ! ln -- "$temporary" "$out"; then rm -f -- "$temporary"; exit 1; fi
+  rm -f -- "$temporary"
+  jq -n --arg out "$out" --argjson sizeBytes "$expected" '{ok:true,state:"downloaded",out:$out,sizeBytes:$sizeBytes}'
+}
+
 case "${1:-}" in
   status)
     shift
@@ -376,6 +419,9 @@ case "${1:-}" in
   messages)
     shift
     list_messages "$@"
+    ;;
+  attachments|attachment-url|attachment-download)
+    attachment_read "$@"
     ;;
   reply)
     shift

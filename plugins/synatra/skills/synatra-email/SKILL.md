@@ -60,6 +60,27 @@ After reading the queue:
 
 Unless the user explicitly asks for diagnostics, lead with actual inbox findings: a bounded set of priority items, why each matters now, and the next useful choices. Translate internal states into natural language. Do not present entitlement modes, HTTP details, operation keys, decision-state codes, or “PPP actions enabled” as the result. A returned action flag is a suggestion the assistant may offer, not authority to execute it.
 
+## Read availability honestly
+
+Mailbox discovery describes the current actor's permitted resources in the selected
+workspace (or the explicitly discovered accessible-workspace fanout). Preserve each
+successful source and `unavailableSources`; a partial failure must not erase success.
+An empty list is not evidence of no connection in another workspace or in Outlook.
+Local Outlook presence does not authorise Synatra access.
+
+Connection ownership, resource home, provider-shared identity and permission to read
+mail are separate. Use current mailbox grants and native mail privacy for every read;
+do not enumerate someone else's hidden sign-ins, counts or error reasons. If the
+public read omits connection cause, verification or sync evidence, report those facts
+as **unknown**. Do not infer disconnected, denied, successfully synced empty or fresh
+from an empty result or `syncEnabled` alone. Notification emails supply partial
+activity evidence, not complete coverage of another provider.
+
+After the existing doctor checks route/credential/grant readiness, verify only the
+requested capability with the existing mailbox/folder/email read and its exact scope
+and search/window. Successful authentication is not provider readiness. Do not run
+automatic broad scans, test writes, reconnects or setup schedules.
+
 ## Configuration
 
 Use the shared preflight for credentials and workspace selection. Do not

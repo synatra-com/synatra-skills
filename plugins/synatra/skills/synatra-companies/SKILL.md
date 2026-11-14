@@ -30,6 +30,11 @@ Use companies only through `synatra-cli`. Do not construct raw HTTP requests or 
 
 Never merge similarly named organisations or replace a verified domain solely to resolve a duplicate without explicit direction. Provider-side identifiers are lookup context only unless the generated contract explicitly requests one.
 
+For sparse company context, follow the [context fallback](../synatra-context/SKILL.md#sparse-company-context).
+Resolve ambiguity before company-specific correspondence searches as well as
+before writes. Use the canonical domain and explicit contact associations as
+evidence; do not infer missing relationships or create links from search hits.
+
 ## Client and company notebooks
 
 For client documents, use `synatra-notebook` and its

@@ -42,6 +42,70 @@ Use this skill first when the user needs operational understanding rather than r
 2. Use digest and attention endpoints for priorities and "what matters now".
 3. Use domain skills such as Contacts, Tasks, Email, Projects, or Attachments for exact records or writes.
 
+## Sparse company context
+
+Use this read-only fallback when the bounded context cannot answer the user's
+question. Sparse means insufficient evidence for that question, not a numeric
+threshold or proof of no activity. Do not scan mail or meetings when the context
+already answers it.
+
+1. **Verify the target.** Follow `synatra-companies` to resolve the strongest
+   supplied ID/domain, then read the canonical company record. If only a name is
+   supplied and several companies match, ask for the distinguishing domain or
+   location before company-specific searches. Never guess a domain from a name.
+   Resolve any relevant people through `synatra-contacts`, using an explicit CRM
+   company association or an exact supplied contact/email. A similar name,
+   employer text or shared email suffix does not establish that association.
+   If identity remains uncertain, report that limit and keep candidates separate.
+2. **Read context once.** Select the existing company context operation from the
+   generated reference. `context.company.get` is an entity/context response,
+   not a graph neighbourhood; do not invent `graph.company.get` or a graph
+   continuation. Its recent activity/captures are a bounded sample. A graph
+   neighbourhood, when used, has unknown or truncated completeness, never proof
+   of absence, even when empty or when no coverage field is returned.
+3. **Choose only the domain needed for the question.** Load the owning skill
+   and current operation contract before constructing input. For correspondence,
+   use `synatra-email` discovery/search and exact content readers with the
+   verified domain or relevant exact contact address as search evidence. Keep
+   the requested workspace/mailbox scope; accessible-workspace fanout is only
+   appropriate when the user's request calls for it and the operation supports
+   it. A contact's mailbox address is a counterparty search term, not authority
+   to select that mailbox. Read a relevant hit before asserting what was agreed;
+   check the actual participants and content rather than treating a text match
+   as a confirmed company relationship.
+4. **For meeting questions, use `synatra-meetings`.** Prefer an exact supplied
+   meeting ID, otherwise supported company/contact filters. The existing CLI
+   meeting-search workflow can scan bounded pages for subject/date/outcome
+   matches. Subject search is not transcript search; an unlinked meeting can be
+   missed by a CRM filter. Read every transcript window before summarising a
+   whole meeting; otherwise describe only the windows read. Missing or
+   inaccessible transcripts remain unavailable evidence.
+5. **Set and retain bounds.** Use the requested time range; otherwise state a
+   task-appropriate range or that no date filter was applied. Start with at most
+   2 email searches of at most 10 hits each and at most 5 meeting pages. Use
+   only the verified domain or up to 2 relevant exact contacts; do not enumerate
+   all staff. Stop when there is enough evidence. Follow
+   only the reader's supported continuation within the stated budget, preserving
+   workspace, filters and any failure checkpoint. At a cap or failure, report
+   incomplete coverage instead of widening terms, workspaces or visibility.
+6. **Answer with evidence and scope.** Separate the sparse CRM/context result
+   from what the domain readers found. Cite readable source records and record
+   the searched workspace/mailbox scope, terms, date range, hit/page/window
+   bounds, continuation and failures. Distinguish a successful empty search
+   within those bounds from an incomplete or failed read. Say “no matches in
+   this search”, never “no activity” or “no relationship”. A fully paged subject
+   scan still says nothing about unsearched transcript contents.
+
+Every read uses the current person's existing grants and native privacy policy.
+Unavailable/hidden records are not evidence of their existence: do not enumerate
+hidden mailboxes, identities, relationships or counts, change credentials, try
+another identity, or bypass a refusal with a provider/raw endpoint. Keep the
+native reader's not-found/denial semantics. Fallback never creates company/contact
+links, graph edges, grants or captures; a later write needs its own instruction.
+
+See [synthetic acceptance cases](references/sparse-context-validation.md) for a
+bounded worked example and privacy/coverage counterexamples.
+
 ## Helper Script
 
 Run from the repository root:

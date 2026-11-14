@@ -1,6 +1,6 @@
 ---
 name: synatra-teams
-description: "Read Teams conversations, resolve people, start or reuse 1:1/group chats with an initial message, and queue replies through Synatra. Use for Microsoft Teams messaging. New channel posts are not supported."
+description: "Read Teams conversations and retrieve chat/channel documents, resolve people, start or reuse 1:1/group chats with an initial message, and queue replies through Synatra. Use for Microsoft Teams messaging and attachments. New channel posts are not supported."
 metadata:
   {
     "openclaw":
@@ -47,6 +47,73 @@ This skill is user-scoped and exposes only conversations connected to the authen
 7. Use `teams.messages.reply` for subsequent messages or an existing channel thread. Treat `202`/`queued:true` as accepted for delivery, not delivered. Read `teams.deliveries.get` using `queueId`: `sent` plus `providerMessageId` proves Teams accepted the message, not that recipients read it. Pending/processing/failed/unknown must be reported accurately; unknown must not be resent automatically. Re-reading synced messages can supply additional evidence but sync absence does not prove delivery failed.
 8. Lead with the human result and audience. Keep raw IDs out of the answer unless needed for ambiguity, verification or troubleshooting.
 
+## Read coverage and availability
+
+Inspect `teams.chats.list` coverage before explaining an empty page. Coverage is
+limited to the current actor's Teams accounts in the selected workspace, including
+permitted disconnected metadata. An empty complete account inventory means no
+eligible account **in this scope**, not no Microsoft connection anywhere. An
+incomplete inventory leaves absence unknown. A foreign or missing credential
+filter returns the same empty owner-scoped inventory; never infer its owner or cause.
+
+For each account, distinguish `eligible`, `disconnected`, inactive usage and the
+stored connection status. `teams.accounts.readiness` accepts a known owned account
+even after disconnection. Stored scopes and identity do not prove live Microsoft
+consent, licensing or policy. `currentAccess` and live entitlement stay unverified.
+
+Sync evidence reuses the subscription's `lastSyncAt`, `lastPage`,
+`lastAccessFailure` and `lastIncomplete`. `synced_window` means successful **chat
+inventory enumeration for the recorded cutoff/window**, not complete message or
+channel history or current freshness. A final page's item count is not an account
+total. State the recorded times and compare them with the requested period; an old
+receipt remains old even if a chat was edited recently. Missing/malformed evidence
+is unknown. Denied and partial receipts remain visible; a later chat enumeration
+does not prove recovery of a failed message/channel destination. An eligible empty
+list with a successful inventory receipt is distinguishable from no eligible
+account, but filters/pagination still bound what that list establishes.
+
+Use the exact requested existing chat/message read to check a post-setup capability;
+do not scan other accounts, reconnect, send test messages or schedule syncs.
+Notification emails are partial evidence of Teams activity and cannot establish
+Teams coverage. Preserve successful results, their workspace/account scope and any
+per-source failures. Clients/servers that omit coverage leave it unknown.
+
+## Reading documents
+
+Use `teams.attachments.list` on the exact local `chatId` and `messageId` returned
+by `teams.messages.list`. This reads the live Microsoft message, including channel
+thread replies, using that conversation's owned account. Choose the intended
+`attachmentId` by name. `file_reference` establishes a link, not file access or
+retrieved content. Cards, inline hosted content and external links are unsupported.
+
+Use `teams.attachments.download_url.get` for the selected attachment. It checks
+the live message again and resolves the file through Microsoft under the same
+identity and existing permissions. `download_ready` means a URL was resolved;
+download the bytes before claiming to have read the document. Never change consent,
+redeem a sharing link, use another account or create a public share to work around
+a denial. A message-read grant alone does not establish file access. Microsoft may
+require existing delegated file consent as well as SharePoint/OneDrive access;
+report denial and ask the owner to review it without requesting broader scopes.
+
+The temporary URL is a bearer secret. Keep it out of normal replies, notes and logs.
+Download immediately without Synatra or Microsoft Authorization headers, with a
+25 MiB byte limit, HTTPS and no redirects. The provider does not return an exact
+expiry (`expiresAt:null`); on an expired reference, relist and resolve a fresh URL.
+Report deleted/unavailable, denied, unsupported and oversized files distinctly.
+
+The helper reuses Synatra's signed-URL file transfer pattern, checks the downloaded
+byte count and saves a private local file without overwriting an existing one:
+
+```bash
+skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" attachments TC-123 TM-456
+skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" attachment-download TC-123 TM-456 ATTACHMENT_ID --out ./scorecard.pdf
+```
+
+Analyse the saved file with the host's supported document tooling. For a PDF,
+`pdftotext ./scorecard.pdf -` extracts text when Poppler is installed; otherwise use
+the host's existing PDF reader/extractor. An image-only PDF may require supported
+OCR. A successful download does not prove text extraction or comprehension.
+
 ## Message formatting
 
 Replies and initial chat messages default to HTML. Plain text is escaped safely:
@@ -65,7 +132,7 @@ longer requests Graph's plain-text rendering mode. Do not select text merely
 because your input uses newlines. Preserve the exact body and content type when
 retrying a start with its original `clientOperationId`.
 
-For HTML content, preserve the approved rendered meaning. Do not escalate importance without instruction. The start path uses normal importance. The convenience shell helper below covers existing reads/replies; use the canonical CLI request surface in [the generated reference](references/operations.generated.md) for readiness, lookup, start, inspection and delivery. Attachments and structured mentions are unsupported: the actual queue transport does not forward those fields. HTML alone does not establish file access or a mention notification.
+For HTML content, preserve the approved rendered meaning. Do not escalate importance without instruction. The start path uses normal importance. The convenience shell helper below covers existing reads/replies; use the canonical CLI request surface in [the generated reference](references/operations.generated.md) for readiness, lookup, start, inspection and delivery. Sending attachments and structured mentions is unsupported: the actual queue transport does not forward those fields. HTML alone does not establish file access or a mention notification.
 
 ## Helper examples
 
