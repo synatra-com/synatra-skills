@@ -47,6 +47,10 @@ This skill is user-scoped and exposes only conversations connected to the authen
 7. Use `teams.messages.reply` for subsequent messages or an existing channel thread. Treat `202`/`queued:true` as accepted for delivery, not delivered. Read `teams.deliveries.get` using `queueId`: `sent` plus `providerMessageId` proves Teams accepted the message, not that recipients read it. Pending/processing/failed/unknown must be reported accurately; unknown must not be resent automatically. Re-reading synced messages can supply additional evidence but sync absence does not prove delivery failed.
 8. Lead with the human result and audience. Keep raw IDs out of the answer unless needed for ambiguity, verification or troubleshooting.
 
+## Calls and meetings
+
+A call or meeting start/end appears in its chat as a `systemEventMessage` with `callEvent` (`kind` `started` or `ended`, `callType` `call` or `meeting`, `durationSeconds` on `ended`, and `participants`). Other messages have `callEvent: null`. Meeting chats and group chats carry these events. Teams does not write most 1:1 calls to the chat, so the absence of an event does not prove that no call happened.
+
 ## Read coverage and availability
 
 Inspect `teams.chats.list` coverage before explaining an empty page. Coverage is

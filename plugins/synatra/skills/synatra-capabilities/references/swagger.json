@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+f12eef21f963"
+    "version": "1.0.0+eb9fd5012a10"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -363243,7 +363243,7 @@
     },
     "/api/v1/synatra/teams/chats/{chatId}/messages": {
       "get": {
-        "description": "List the messages of one Microsoft Teams chat, newest first, with the chat itself. limit 1 to 100, default 50; pass continueCursor back as cursor while isDone is false. The standard view carries bodyPreview; add fields=body for the full HTML body.",
+        "description": "List the messages of one Microsoft Teams chat, newest first, with the chat itself. limit 1 to 100, default 50; pass continueCursor back as cursor while isDone is false. The standard view carries bodyPreview; add fields=body for the full HTML body. A call or meeting start/end is a systemEventMessage with callEvent (kind, callType, durationSeconds on ended, participants); other messages have callEvent null.",
         "operationId": "teams.messages.list",
         "parameters": [
           {
@@ -363798,6 +363798,69 @@
                                   }
                                 ]
                               },
+                              "callEvent": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "callId": {
+                                        "type": "string"
+                                      },
+                                      "callType": {
+                                        "type": "string"
+                                      },
+                                      "durationSeconds": {
+                                        "maximum": 9007199254740991,
+                                        "minimum": 0,
+                                        "type": "integer"
+                                      },
+                                      "initiator": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "displayName": {
+                                            "type": "string"
+                                          },
+                                          "userId": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "type": "object"
+                                      },
+                                      "kind": {
+                                        "enum": [
+                                          "ended",
+                                          "started"
+                                        ],
+                                        "type": "string"
+                                      },
+                                      "participants": {
+                                        "items": {
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "displayName": {
+                                              "type": "string"
+                                            },
+                                            "userId": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "type": "object"
+                                        },
+                                        "maxItems": 500,
+                                        "type": "array"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "participants"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "chatId": {
                                 "maxLength": 512,
                                 "minLength": 1,
@@ -363953,6 +364016,7 @@
                             "required": [
                               "body",
                               "bodyPreview",
+                              "callEvent",
                               "chatId",
                               "createdAt",
                               "deletedAt",
@@ -384352,5 +384416,5 @@
   "x-synatra-http-endpoint-count": 680,
   "x-synatra-logical-operation-count": 748,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-f12eef21f96349d8"
+  "x-synatra-registry-version": "synatra-capabilities-v1-eb9fd5012a10ad67"
 }
