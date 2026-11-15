@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+fadaffaa0504"
+    "version": "1.0.0+f12eef21f963"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -211691,7 +211691,7 @@
     },
     "/api/v1/synatra/emails/provider/move": {
       "post": {
-        "description": "Move up to 100 explicit provider message IDs into a custom folder/label. Gmail requires sourceFolderId and preserves unrelated labels. No historical import.",
+        "description": "Move up to 100 explicit provider message IDs into a custom folder/label. Gmail requires sourceFolderId and preserves unrelated labels. No historical import. A message Synatra holds is moved in order after any change in flight; an item still open after a short wait answers pending: poll operations.get or repeat the same key.",
         "operationId": "emails.provider.move",
         "parameters": [],
         "requestBody": {
@@ -212445,7 +212445,7 @@
     },
     "/api/v1/synatra/emails/provider/place": {
       "post": {
-        "description": "Archive or trash up to 100 explicit provider message IDs without importing them. Reuse idempotencyKey for status/recovery; uncertain writes are verified, never blindly repeated.",
+        "description": "Archive or trash up to 100 explicit provider message IDs without importing them. Reuse idempotencyKey for status/recovery; uncertain writes are verified, never blindly repeated. A message Synatra holds is placed in order after any change in flight; an item still open after a short wait answers pending: poll operations.get or repeat the same key.",
         "operationId": "emails.provider.place",
         "parameters": [],
         "requestBody": {
@@ -384352,5 +384352,5 @@
   "x-synatra-http-endpoint-count": 680,
   "x-synatra-logical-operation-count": 748,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-fadaffaa05042950"
+  "x-synatra-registry-version": "synatra-capabilities-v1-f12eef21f96349d8"
 }

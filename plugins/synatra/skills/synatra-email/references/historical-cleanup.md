@@ -46,6 +46,21 @@ partial outcomes. A completed provider effect can still have `projectionStatus:
 pending`: repeat the same write/key to advance bounded local reconciliation
 (20 existing visibility rows per call). No historical messages are created.
 
+A message that Synatra already holds is moved by Synatra's placement executor,
+in order after any change still in flight for it. The request waits about ten
+seconds for that move. An item still open then answers `pending` (the operation
+too): it is not a failure. Do not send a new key. Poll operations.get, or repeat
+the same write/key, until the item is `confirmed` or `failed`. Item codes from
+that path:
+- `LOCAL_INTENT_SUPERSEDED`: a newer move, delete or undo of the same message
+  replaced this one before it was sent. The newer choice stands; do not retry
+  unless the user still wants this destination.
+- `PLACEMENT_NOT_CONFIRMED`: the mailbox did not confirm the move in time, and
+  Synatra raised a notice to the user. Report it; inspect the message before any
+  new request.
+- `PROVIDER_STATE_CHANGED`: the message changed in the mailbox (moved or deleted
+  there) before this move settled. Re-read it with provider.get before deciding.
+
 Use live folder inventory for custom structure changes. System, hidden,
 Synatra-managed and referenced containers are refused. Graph moves the native
 subtree; Gmail moves rename label paths and only the explicitly selected
@@ -65,6 +80,9 @@ with the provider's settings/rule-read scope; do not bypass the reference guard.
 Active line-stop snapshots and pending manual replays also protect referenced
 destinations. `FOLDER_REFERENCE_COVERAGE_INCOMPLETE` means the bounded reference
 check could not prove safety; resolve it through the owning organisation workflow.
+`FOLDER_HAS_PENDING_PLACEMENT` refuses a folder deletion while a message move
+into that folder (or a descendant) is still open. Wait until the move settles
+(operations.get), then request a fresh preview and delete again.
 
 Verify current inventory, selected placement and receipts before reporting a year
 or folder cleanup complete. Explicit uncertain items require operator inspection.
