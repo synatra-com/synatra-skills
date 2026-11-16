@@ -74,7 +74,7 @@ on `templateId`).
 
 ## Email campaigns (drafts)
 
-1. `campaigns.list` / `campaigns.get` read email campaigns. `list` pages newest first: pass `nextCursor` back as `cursor` with the same filters while it is present, even after an empty page — only `nextCursor: null` means done. `get` returns `readiness.items` (sender, content, audience, plain text), a `preflight` estimate and a recipient preview — personal data, so summarise rather than dump it.
+1. `campaigns.list` / `campaigns.get` read email campaigns. `list` pages newest first: pass `nextCursor` back as `cursor` with the same filters while it is present, even after an empty page — only `nextCursor: null` means done. `get` returns `readiness.items` (sender, content, audience, plain text), an `audiencePreview` report (when supported), legacy `preflight` fields and a recipient sample — personal data, so summarise rather than dump it.
 2. `campaigns.create` makes a draft. Set `launchConfig.sendSource` explicitly: `marketing_provider` or `connected_mailbox`. Save the requested content even if the sender or DNS verification is unfinished. Domain/identity IDs must belong to this workspace. A verified sending domain and matching From address, or an active connected mailbox, are required at test/launch time.
 3. Pass `templateId` to copy a template's content into the draft; later template edits do not reach the campaign unless you update with `refreshTemplateSnapshot: true`.
 4. `campaigns.setAudience` picks `sourceType` `segment` (`segmentId`), `listview` (`listViewId`) or `workspace`. `consentPolicy` is required — ask the user; never assume `implicit`.
@@ -86,10 +86,26 @@ on `templateId`).
 "$SYNATRA_CLI" request --operation campaigns.setAudience --env "$SYNATRA_WORKSPACE" --input '{"campaignId":"CAMPAIGN-ID","sourceType":"segment","segmentId":"SEGMENT-ID","consentPolicy":"explicit"}' --confirm yes --json
 ```
 
+## Check the audience before sending
+
+Check capability discovery for `campaigns.refreshAudiencePreview` and `campaigns.listAudiencePreviewRecipients` first. Older deployments may lack them; report preview refresh as unavailable rather than inventing a consent field or treating legacy estimates as a complete check.
+
+1. Read `campaigns.get`, review its audience and explicit consent policy, then call `campaigns.refreshAudiencePreview` with `campaignId` and that read's `expectedUpdatedAt`. This prepares evidence; it sends nothing. It supports email segment, listview and workspace sources. Fixed cohorts report `not_applicable` and are checked at send; refresh returns `CAMPAIGN_PREVIEW_UNSUPPORTED`.
+2. Read `campaigns.get` for `audiencePreview`. While `running`, counts are partial. Only `status: completed`, `coverage: complete` and `matchesConfiguration: true` provide a complete measured result. Failed, superseded, unavailable or unknown reports cannot support an all-clear. Refresh when inputs change; a completed refresh always re-evaluates, even with unchanged membership.
+3. Explain `processedCount`, `eligibleCount`, `excludedCount` and `reasonCounts`, with the `startedAt`–`completedAt` interval. Counts represent distinct contacts and one primary exclusion per contact. Duplicate destinations count as exclusions. An implicit policy can admit contacts without a recorded consent grant: eligible does not mean positively consented, and unset preferences are not consent. Eligibility is checked again when sending; matching configuration does not prove contacts have not changed since the preview.
+4. To inspect exclusions, call `campaigns.listAudiencePreviewRecipients` with the report's `previewId`, optional `eligibility: excluded` / `reason`, and `limit` (up to 100). Continue with `nextCursor` and identical filters/page size, even after an empty page. A recipient page is not the whole evaluation. Superseded previews reject pagination; refresh and restart. Summarise personal data instead of dumping addresses.
+5. Re-read the campaign after preview work and before launch review: refresh start and completion update `updatedAt`. Reusing the revision read before refreshing returns `CAMPAIGN_CHANGED`. Preview preparation never substitutes for the normal exact launch approval.
+
+```bash
+"$SYNATRA_CLI" request --operation campaigns.refreshAudiencePreview --env "$SYNATRA_WORKSPACE" --input '{"campaignId":"CAMPAIGN-ID","expectedUpdatedAt":1767170000000}' --confirm yes --json
+"$SYNATRA_CLI" request --operation campaigns.get --env "$SYNATRA_WORKSPACE" --input '{"campaignId":"CAMPAIGN-ID"}' --json
+"$SYNATRA_CLI" request --operation campaigns.listAudiencePreviewRecipients --env "$SYNATRA_WORKSPACE" --input '{"campaignId":"CAMPAIGN-ID","previewId":"PREVIEW-ID","eligibility":"excluded","limit":50}' --json
+```
+
 ## Test, launch and cancel
 
 1. `campaigns.sendTest` sends a `[Test]` copy to 1–10 workspace members by `recipientUserIds` (resolve names with synatra-directory; usually the user themself). Inspect setup and effective sender before delivery. For an external inbox use the separate `externalTest` input described below; never put an email address in `recipientUserIds`.
-2. Before `campaigns.launch`, show the user the campaign name, sender, audience with its `preflight` counts, consent policy and timing, and get an explicit "launch" for exactly that. Launch `mode` is `immediate`, or `scheduled` with a future `scheduledAt` (epoch ms). Every native readiness and compliance check runs; relay a refusal's message (for example `CAMPAIGN_MARKETING_SETUP_INCOMPLETE`) rather than retrying.
+2. Before `campaigns.launch`, show the user the campaign name, sender, audience with its measured `audiencePreview` counts when available, consent policy and timing, and get an explicit "launch" for exactly that. Launch `mode` is `immediate`, or `scheduled` with a future `scheduledAt` (epoch ms). Every native readiness and compliance check runs; relay a refusal's message (for example `CAMPAIGN_MARKETING_SETUP_INCOMPLETE`) rather than retrying.
 3. Both actions require `expectedUpdatedAt`: the `updatedAt` from the `campaigns.get` the user reviewed. `409 CAMPAIGN_CHANGED` means the campaign changed since (a test send changes it too): re-read, show the user what changed, and retry with the new value.
 4. `campaigns.cancel` stops and archives a draft, scheduled or running campaign; unsent messages stop, but one already handed to the provider may still arrive. Confirm first.
 
@@ -118,7 +134,7 @@ Before requesting launch approval, complete this checklist:
 - Ask the recipient whether the test arrived; record their feedback in the conversation and distinguish it from system evidence.
 - Confirm actual From/name/Reply-to, subject, concrete maintenance dates and timezone with the recipient.
 - Check rendered footer, company/address and preference link. External preview links cannot prove real unsubscribe behaviour.
-- Report audience total, eligible/excluded counts, consent basis and suppression reasons from the latest available preflight. State when it was evaluated, whether it is partial, and that eligibility is rechecked at dispatch. Segment membership alone is not send eligibility.
+- Report audience total, eligible/excluded counts, consent basis and suppression reasons from the completed matching `audiencePreview` when available; otherwise explain that a measured preview is unavailable. State when it was evaluated, whether it is partial, and that eligibility is rechecked at dispatch. Segment membership alone is not send eligibility.
 - Name every unconfirmed item explicitly. A queued test is not a completed end-to-end test.
 
 ## Recurring maintenance drafts

@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-eb9fd5012a10ad67`
-- Logical operations: 748
-- HTTP paths: 511
-- HTTP method/path endpoints: 680
+- Registry version: `synatra-capabilities-v1-bcdf1d099a58d103`
+- Logical operations: 750
+- HTTP paths: 513
+- HTTP method/path endpoints: 682
 - Permission definitions: 221
-- Owned operations: 748
+- Owned operations: 750
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 746
-- Live CLI operations: 745
+- Live HTTP operations: 748
+- Live CLI operations: 747
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 748/748
-- Runtime-bound operations: 746/746 live HTTP operations
+- Structural request/response/status contracts: 750/750
+- Runtime-bound operations: 748/748 live HTTP operations
 - Runtime-bound physical routes: 489
-- Canonical request tuples: 746/746 live HTTP operations
+- Canonical request tuples: 748/748 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 413/748
-- Field-level response DTOs: 693/748
+- Field-level request DTOs: 414/750
+- Field-level response DTOs: 695/750
 - Canonical no-content response variants: 53
-- Canonical query contracts: 192/748
-- Canonical header contracts: 7/748
-- run_id auto-supply contracts: 7/748
-- Exact request-body mode contracts: 746/748
-- Conservative request-body mode contracts: 2/748
-- No request body: 319/748
-- Exact required request body: 369/748
-- Exact optional request body: 44/748
-- Unknown body requiredness: 16/748
-- Exact success-status contracts: 747/748
-- Conservative multi-status contracts: 1/748
+- Canonical query contracts: 193/750
+- Canonical header contracts: 7/750
+- run_id auto-supply contracts: 7/750
+- Exact request-body mode contracts: 748/750
+- Conservative request-body mode contracts: 2/750
+- No request body: 320/750
+- Exact required request body: 370/750
+- Exact optional request body: 44/750
+- Unknown body requiredness: 16/750
+- Exact success-status contracts: 749/750
+- Conservative multi-status contracts: 1/750
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -51,7 +51,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-budgets | 18 | 18 |
 | synatra-calendar | 7 | 7 |
 | synatra-calls | 5 | 5 |
-| synatra-campaigns | 13 | 13 |
+| synatra-campaigns | 15 | 15 |
 | synatra-capabilities | 31 | 29 |
 | synatra-capture | 4 | 4 |
 | synatra-cms | 83 | 83 |
@@ -274,6 +274,8 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `campaigns.get` | read | GET | `/api/v1/synatra/campaigns/:campaignId` | `synatra:campaign:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
 | `campaigns.launch` | write | POST | `/api/v1/synatra/campaigns/:campaignId/launch` | `synatra:campaign:execute` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
 | `campaigns.list` | read | GET | `/api/v1/synatra/campaigns` | `synatra:campaign:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.listAudiencePreviewRecipients` | read | GET | `/api/v1/synatra/campaigns/:campaignId/audience-preview-recipients` | `synatra:campaign:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
+| `campaigns.refreshAudiencePreview` | write | PUT | `/api/v1/synatra/campaigns/:campaignId/audience-preview` | `synatra:campaign:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
 | `campaigns.sendTest` | write | POST | `/api/v1/synatra/campaigns/:campaignId/test-send` | `synatra:campaign:execute` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
 | `campaigns.setAudience` | write | PUT | `/api/v1/synatra/campaigns/:campaignId/audience` | `synatra:campaign:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |
 | `campaigns.templates.create` | write | POST | `/api/v1/synatra/campaign-templates` | `synatra:template:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-campaigns |

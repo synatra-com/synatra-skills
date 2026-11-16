@@ -155,7 +155,7 @@ Get the upcoming horizon view:
 skills/synatra-digest/scripts/synatra-digest.sh --env "$SYNATRA_WORKSPACE" upcoming --days 7
 ```
 
-Returns a day-by-day view of upcoming tasks, meetings, and flagged days.
+Returns a day-by-day view of upcoming tasks, meetings, and flagged days. A day is flagged for high-priority tasks, more than three meetings, or a guest who declined a meeting you organised (needs calendar read permission).
 
 Options:
 - `--days <n>` — Days to include (default: 5, max: 14)
