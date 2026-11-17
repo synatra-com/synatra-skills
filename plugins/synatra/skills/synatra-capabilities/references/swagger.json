@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+bcdf1d099a58"
+    "version": "1.0.0+bd0c9ecfcdf6"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -209566,7 +209566,7 @@
     },
     "/api/v1/synatra/emails/hydrate": {
       "post": {
-        "description": "Fetch a provider-visible email into Synatra and return its canonical email id.",
+        "description": "Resolve a stored email through actor visibility and return its canonical email id.",
         "operationId": "emails.hydrate",
         "parameters": [],
         "requestBody": {
@@ -385918,5 +385918,5 @@
   "x-synatra-http-endpoint-count": 682,
   "x-synatra-logical-operation-count": 750,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-bcdf1d099a58d103"
+  "x-synatra-registry-version": "synatra-capabilities-v1-bd0c9ecfcdf6fa24"
 }
