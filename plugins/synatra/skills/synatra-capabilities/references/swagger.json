@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+bd0c9ecfcdf6"
+    "version": "1.0.0+f8870d99c4e2"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -230272,6 +230272,16 @@
                         "id": {
                           "type": "string"
                         },
+                        "landingPageTitle": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "landingPageUrl": {
                           "anyOf": [
                             {
@@ -230318,6 +230328,52 @@
                           "anyOf": [
                             {
                               "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "quality": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "reasons": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "source": {
+                                  "enum": [
+                                    "auto",
+                                    "manual"
+                                  ],
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "ok",
+                                    "review",
+                                    "spam"
+                                  ],
+                                  "type": "string"
+                                },
+                                "updatedAt": {
+                                  "type": "number"
+                                },
+                                "updatedBy": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "reasons",
+                                "source",
+                                "status",
+                                "updatedAt"
+                              ],
+                              "type": "object"
                             },
                             {
                               "type": "null"
@@ -230647,11 +230703,31 @@
                             }
                           ]
                         },
+                        "timeToSubmitMs": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "updatedAt": {
                           "anyOf": [
                             {
                               "format": "date-time",
                               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "userAgent": {
+                          "anyOf": [
+                            {
                               "type": "string"
                             },
                             {
@@ -230738,11 +230814,13 @@
                         "formId",
                         "formVersion",
                         "id",
+                        "landingPageTitle",
                         "landingPageUrl",
                         "leadId",
                         "metadata",
                         "processedAt",
                         "projectId",
+                        "quality",
                         "referrerUrl",
                         "responseBreakdown",
                         "responseData",
@@ -230750,7 +230828,9 @@
                         "status",
                         "stepResponses",
                         "submittedAt",
+                        "timeToSubmitMs",
                         "updatedAt",
+                        "userAgent",
                         "utmCampaign",
                         "utmContent",
                         "utmId",
@@ -385918,5 +385998,5 @@
   "x-synatra-http-endpoint-count": 682,
   "x-synatra-logical-operation-count": 750,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-bd0c9ecfcdf6fa24"
+  "x-synatra-registry-version": "synatra-capabilities-v1-f8870d99c4e22537"
 }
