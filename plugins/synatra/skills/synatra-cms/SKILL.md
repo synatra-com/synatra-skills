@@ -250,8 +250,20 @@ being migrated; wait until the move finishes.
    ```
 
    The other operations are `setRichText`, `setImage`, `setVideo`,
-   `setPoster`, `setAlt`, `setLink`, `setForm`, `setProp`, `moveInstance`, `removeInstance` and the
+   `setPoster`, `setAlt`, `setCaption`, `setLink`, `setForm`, `setProp`, `moveInstance`, `removeInstance` and the
    `arrayItemInsert` / `arrayItemMove` / `arrayItemRemove` family for list props.
+   A raw Image's optional `caption` stays separate from its `alt`: use
+   `{ "op": "setCaption", "nodeId": "photo", "value": "Image credit" }`, or
+   an empty string to clear it. It remains a schemaVersion 1 document. Batch
+   `setImage`, `setAlt` and `setCaption` in one apply request to save them in one
+   revision. Non-empty captions render below the image on web pages and in
+   both HTML and plain-text email; omitted or empty captions add no markup.
+   Component captions use `setProp` with the definition's caption prop path.
+   New standard `hero`, `emailHeader`, `emailHero` and `emailImage` definitions
+   bind that text prop to the Image's `caption` target. Web `image` and
+   `gallery` already expose captions through text bindings. Existing sites
+   keep their copied definitions, so inspect the definition before setting a
+   caption prop. Do not put disclosure text in alt text or migrate definitions.
    Blog article/list instances carry a `contentSource`, so content operations
    cannot override their resolved fields. Edit canonical articles through the
    blog operations. Publishing an article to a V2 site creates its page and

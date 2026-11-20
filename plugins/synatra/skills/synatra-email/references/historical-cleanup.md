@@ -18,7 +18,10 @@ For a year, enumerate an explicit UTC range with inclusive `after` and exclusive
 the same filters, limit and mailbox. Cursors expire after 30 minutes and fail
 closed after a connection/depth change. Reduce wide slices and finish enumeration
 before changing its result set. Restart enumeration after moves or deletion;
-provider pages are not snapshots. Spam/Trash is excluded unless explicitly included.
+provider pages are not snapshots. Spam/Trash is excluded unless explicitly included,
+so a page can hold fewer than `limit` messages, or none, while `hasMore` is true:
+keep following `nextCursor`. A `429 RATE_LIMITED` means the provider was busy
+and nothing ran; wait for `Retry-After`, then repeat the same request.
 
 Example after selecting the actual mailbox resource:
 

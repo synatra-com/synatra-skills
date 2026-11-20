@@ -26,6 +26,27 @@ A video review belongs to a project. It holds the footage (sources), the version
 
 Everything is read and written with the caller's own access, exactly as in the app. A review or comment the caller cannot see answers **404**, the same as one that does not exist; do not guess ids or retry with another id.
 
+## Create and prepare a review
+
+- Resolve the project with `synatra-projects`, then call `videoReviews.create` with `projectId` and `title`. Read the new review to get its revision.
+- To upload a local source, choose a UUID for `uploadSessionId`. Show the workspace, review id, local path, file name, MIME type, exact byte count and session id for approval. Then run:
+
+  ```bash
+  "$SYNATRA_CLI" workflow video-review-upload --env "$SYNATRA_WORKSPACE" --review-id REVIEW-ID --upload-session-id SESSION-UUID --file /path/to/footage.mp4 --content-type video/mp4 --confirm yes --json
+  ```
+
+  The helper creates the upload session, sends 8 MiB Azure blocks, commits the block list and confirms the upload. Reuse the same UUID and unchanged file to resume. If the result is still `sealing`, rerun the command to continue confirming.
+- With the API or MCP, use `videoReviews.uploads.create` for the signed link and confirmation token. Put Block and Put Block List against the signed URL. Renew an expiring link with `videoReviews.uploads.renewUrl`. Repeat `videoReviews.uploads.confirm` on `sealing` or `VIDEO_REVIEW_SEAL_RETRY` until the result is `uploaded`. Keep signed URLs and confirmation tokens out of chat and logs. Use `videoReviews.uploads.cancel` to abandon an unfinished upload.
+- For an existing project file, use `videoReviews.sources.add` with its attachment id, role and the current revision. A playable file added without a duration goes to intake for measurement.
+- Read `videoReviews.get` and find the source with `sourceState: "intake"`. Accept it with `videoReviews.sources.accept`, its source id, the role (`video`, `synced` or `supporting`) and the current revision. Leave `durationMs` out to use the server’s measurement. Retry `VIDEO_REVIEW_DURATION_PENDING` after the worker has had time to measure the file. A source that went to intake before server measurement existed has no measurement; `VIDEO_REVIEW_DURATION_INVALID` then means you must pass `durationMs`. Report `VIDEO_REVIEW_DURATION_UNSUPPORTED` or `VIDEO_REVIEW_DURATION_FAILED` if measurement ends without a duration.
+
+## Assign, submit and decide
+
+- Find the named reviewer with `videoReviews.assignmentCandidates`. Follow the cursor until you have a unique eligible match. Pass that candidate's `userId` as `reviewerUserId` to `videoReviews.assignments.set`, with the current revision. Omitting `ownerUserId` keeps the current owner. Changing the reviewer or owner of a submitted review returns it to draft, so submit it again.
+- Call `videoReviews.submitForReview` with the current revision once the material is prepared. The review enters `internal_review` and Synatra sends the existing internal review notification.
+- For work awaiting the caller’s decision, pass `{"reviewer":"me"}` to `videoReviews.list`. It returns only reviews in `internal_review`, so do not add another `status`. Read each review before presenting it for a decision. The nominated reviewer calls `videoReviews.setReady` with the current revision and `ready: true` to approve or `ready: false` to return it to draft.
+- After a stale revision error, read the review again. Show the updated payload and get approval before retrying a write.
+
 ## Comments
 
 There are two kinds of comment, and each can have replies:
@@ -42,7 +63,7 @@ A comment with `drawingShapeCount` has a drawing on its frame. The drawing is vi
 
 ## Writing
 
-Both writes need the user's approval of the exact text and target first.
+Comment writes need the user's approval of the exact text and target first.
 
 - `videoReviews.annotations.create` leaves version feedback (`text`, `versionId`, optional `startMs`/`endMs`), a footage marker (`text`, `spans`) or a reply (`text`, `parentId`, nothing else). Times must lie within the version or source; the server refuses a time past the end.
 - `videoReviews.annotations.setAddressed` marks a top-level comment addressed (`addressed: true`) or opens it again (`false`). Replies cannot be addressed.
