@@ -1,6 +1,6 @@
 ---
 name: synatra-calendar
-description: "Check my calendar, find meetings in my diary, or check availability in Synatra. Use for synced calendar events; use synatra-meetings for recorder transcripts and CRM meeting open loops."
+description: "Check my calendar, find meetings in my diary, check teammate availability, or look up a teammate’s shared calendar details in Synatra. Use for synced calendar events; use synatra-meetings for recorder transcripts and CRM meeting open loops."
 metadata:
   {
     "openclaw":
@@ -26,7 +26,7 @@ metadata:
 ## Read availability honestly
 
 Calendar resource discovery is limited to the selected workspace and current actor's
-native calendar/mailbox grants. Preserve the source scope and returned event-window
+calendar sharing and mailbox grants. Preserve the source scope and returned event-window
 coverage, including truncation and per-source failures. No listed resources or events
 does not establish no connection anywhere, or no meetings in Outlook.
 
@@ -299,6 +299,33 @@ For the canonical CLI path, call the operation directly and preserve the same ru
 ```
 
 `--run-id` must be one ASCII HTTP-safe token of 1–128 characters. Reuse it only for the exact same actor, event ID, and body. The calendar helper preserves an explicit `--run-id`; otherwise it generates one. In dedicated synatra-cli mode its delete command uses canonical `"$SYNATRA_CLI" request --operation calendar.events.delete`, while legacy credential setups retain the compatibility transport. The helper also records approval challenges for OpenClaw webhook correlation.
+
+## Find time with teammates
+
+Resolve each person to an active workspace user ID with the Synatra directory skill.
+Pass every intended attendee, including the caller when they are attending, and use an
+explicit time window in the requested timezone. The API returns each person’s busy
+intervals and lookup status. Offer the returned common free slots only when
+`complete` is true. If anyone is hidden, disconnected, outside the sync window, or
+truncated, say whose availability is unconfirmed.
+
+```bash
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --operation calendar.availability.get \
+  --input '{"userId":["<my-user-id>","<teammate-user-id>"],"startDateTime":"2026-12-03T09:00:00Z","endDateTime":"2026-12-03T17:00:00Z","durationMinutes":30}' --json
+```
+
+For a named teammate’s appointment details, pass a single `userId` to
+`calendar.events.list` with a start and end. Eligible primary work calendars
+share ordinary appointments by default. The owner’s calendar settings can limit
+sharing. Private appointments and appointments awaiting privacy information
+contribute to `busySlots` when they block time. Their details are withheld.
+`busySlots` also includes busy time from ordinary appointments and is the source
+for scheduling. Follow `nextCursor` for more event details. Add `includeBody: true` when the user asks for the invite body.
+
+```bash
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --operation calendar.events.list \
+  --input '{"userId":"<teammate-user-id>","startDateTime":"2026-12-03T09:00:00Z","endDateTime":"2026-12-03T17:00:00Z","view":"expanded"}' --json
+```
 
 ## Relative dates
 

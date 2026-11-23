@@ -141,6 +141,24 @@ How to use them:
 - Changes apply to every existing project on the pipeline straight away. Confirm the pipeline with the user before changing it.
 - Setting up gated projects end to end (closing tasks in a template, phase owners) is covered in `synatra-projects` → Phase gates.
 
+## Stage time limits
+
+`lifecycle.stages.create` and `lifecycle.stages.update` take `slaPolicy`, the
+same time limit the web stage editor sets. It replaces the stage's whole
+policy; omit it to leave the policy alone, or send `"enabled": false` to switch
+it off. Read it back from `list` (`stages[].slaPolicy`).
+
+- `targetDurationMinutes`: the time allowed in the stage (10 days = 14400).
+- `breachAction`: `flag_and_escalate` notifies `escalationTargets` (active member
+  user ids, or `role:<roleId>`); `flag_only` only flags the record.
+- `autoCreateTask` with `taskTemplate`: a task is created when a record enters
+  the stage, due `dueOffsetMinutes` later (default: the time limit).
+
+```bash
+"$SYNATRA_CLI" request --operation lifecycle.stages.update --env "$SYNATRA_WORKSPACE" --confirm yes --json \
+  --input '{"pipelineId":"<pipelineId>","stageId":"<stageId>","slaPolicy":{"enabled":true,"timerMode":"absolute","targetDurationMinutes":14400,"breachAction":"flag_and_escalate","escalationTargets":["<userId>"],"autoCreateTask":true,"taskTemplate":{"title":"Chase pro-forma"}}}'
+```
+
 ## Notes
 
 - The list endpoint returns full pipelines + stages in a single round trip — prefer it over multiple `get` calls.

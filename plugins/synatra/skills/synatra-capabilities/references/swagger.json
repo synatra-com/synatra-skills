@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+94f9b806a02f"
+    "version": "1.0.0+a8963c46098a"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -56579,7 +56579,7 @@
     },
     "/api/v1/synatra/calendar/availability": {
       "get": {
-        "description": "Read availability for calendar resources: busy and free slots. Pass date (YYYY-MM-DD) for one day, or both startDateTime and endDateTime. With date, the window runs from workingStartHour to workingEndHour, default 9 to 18, in UTC. Free slots are at least durationMinutes long (5 to 480, default 30). Every accessible calendar is used unless resourceId or resourceIds (from calendar_resources_list) is given. When workingStartHour and workingEndHour are omitted, the acting user's saved scheduling preferences (working hours, buffers, minimum notice) shape the result, and a range entirely before now plus minNoticeMinutes returns no slots.",
+        "description": "Read availability for calendar resources: busy and free slots. Pass date (YYYY-MM-DD) for one day, or both startDateTime and endDateTime. With date, the window runs from workingStartHour to workingEndHour, default 9 to 18, in UTC. Free slots are at least durationMinutes long (5 to 480, default 30). Without selectors uses the acting user’s My day calendars. Pass resourceId or resourceIds to select readable calendar resources. To find common free time with teammates instead, pass up to 20 distinct userId values from directory search, including the acting user when needed. Attendee lookups return busy intervals and coverage for each person and only suggest common free slots when all were checked. For these lookups totalEventsConsidered counts the per-attendee busy intervals considered. Without userId, when workingStartHour and workingEndHour are omitted, the acting user's saved scheduling preferences (working hours, buffers, minimum notice) shape the result, and a range entirely before now plus minNoticeMinutes returns no slots.",
         "operationId": "calendar.availability.get",
         "parameters": [
           {
@@ -56698,6 +56698,26 @@
             "x-synatra-query-multiplicity": "reject"
           },
           {
+            "description": "Canonical Synatra userId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "userId",
+            "required": false,
+            "schema": {
+              "items": {
+                "maxLength": 512,
+                "minLength": 1,
+                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                "type": "string"
+              },
+              "maxItems": 20,
+              "minItems": 1,
+              "type": "array"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "repeat"
+          },
+          {
             "description": "Canonical Synatra workingEndHour query parameter.",
             "explode": true,
             "in": "query",
@@ -56734,6 +56754,61 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "attendees": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "busySlots": {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "endDateTime": {
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                                      "type": "string"
+                                    },
+                                    "startDateTime": {
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "endDateTime",
+                                    "startDateTime"
+                                  ],
+                                  "type": "object"
+                                },
+                                "maxItems": 10000,
+                                "type": "array"
+                              },
+                              "status": {
+                                "enum": [
+                                  "hidden",
+                                  "not_connected",
+                                  "ok",
+                                  "outside_sync",
+                                  "truncated"
+                                ],
+                                "type": "string"
+                              },
+                              "userId": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "busySlots",
+                              "status",
+                              "userId"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        },
                         "busySlots": {
                           "items": {
                             "additionalProperties": false,
@@ -56757,6 +56832,9 @@
                           },
                           "maxItems": 10000,
                           "type": "array"
+                        },
+                        "complete": {
+                          "type": "boolean"
                         },
                         "freeSlots": {
                           "items": {
@@ -57076,6 +57154,17 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                   "type": "string"
                 },
+                "userId": {
+                  "items": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "maxItems": 20,
+                  "minItems": 1,
+                  "type": "array"
+                },
                 "workingEndHour": {
                   "pattern": "^(?:0|[1-9]\\d*)$",
                   "type": "string"
@@ -57129,6 +57218,11 @@
                   "multiplicity": "reject",
                   "style": "form"
                 },
+                "userId": {
+                  "explode": true,
+                  "multiplicity": "repeat",
+                  "style": "form"
+                },
                 "workingEndHour": {
                   "explode": true,
                   "multiplicity": "reject",
@@ -57160,7 +57254,7 @@
     },
     "/api/v1/synatra/calendar/events": {
       "get": {
-        "description": "List calendar events (meetings) between startDateTime and endDateTime, sorted by start. Returns 25 events per page by default; pass limit (up to 200) and follow nextCursor for the rest. When complete is false the scan stopped early (coverageReasons says why) and events after the last one returned may be missing: narrow the date range or pass resourceIds. Without resourceIds only the calendars that count toward the user's own day are read; pass resourceIds (from calendar_resources_list) to look at a colleague's or a shared calendar. An event with calendarOwnerName is on someone else's calendar, never the user's own commitment. The standard view leaves out bodies, full attendee lists and long links; attendeeCount and attendeePreview (up to three) summarise attendees; includeBody=true adds the full invite body (bodyContent) in any view, and view=expanded returns every field, bodyPreview included.",
+        "description": "List calendar events (meetings) between startDateTime and endDateTime, sorted by start. Returns 25 events per page by default; pass limit (up to 200) and follow nextCursor for the rest. When complete is false the scan stopped early (coverageReasons says why) and events after the last one returned may be missing: narrow the date range or pass resourceIds. Without resourceIds only the calendars that count toward the user's own day are read; pass resourceIds (from calendar_resources_list) to look at a colleague's or a shared calendar. To look up a teammate by workspace userId, pass both window bounds (up to 31 days) and omit resource IDs. The result includes busySlots and availabilityStatus. Ordinary appointments appear in items where team details are allowed. Private appointments contribute busy time only. An event with calendarOwnerName is on someone else's calendar, never the user's own commitment. The standard view leaves out bodies, full attendee lists and long links; attendeeCount and attendeePreview (up to three) summarise attendees; includeBody=true adds the full invite body (bodyContent) in any view, and view=expanded returns every field, bodyPreview included.",
         "operationId": "calendar.events.list",
         "parameters": [
           {
@@ -57328,6 +57422,21 @@
             "x-synatra-query-multiplicity": "reject"
           },
           {
+            "description": "Canonical Synatra userId query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "userId",
+            "required": false,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
             "description": "Canonical Synatra view query parameter.",
             "explode": true,
             "in": "query",
@@ -57354,6 +57463,40 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "availabilityStatus": {
+                          "enum": [
+                            "hidden",
+                            "not_connected",
+                            "ok",
+                            "outside_sync",
+                            "truncated"
+                          ],
+                          "type": "string"
+                        },
+                        "busySlots": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endDateTime": {
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                                "type": "string"
+                              },
+                              "startDateTime": {
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "endDateTime",
+                              "startDateTime"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
                         "complete": {
                           "type": "boolean"
                         },
@@ -58102,6 +58245,12 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                   "type": "string"
                 },
+                "userId": {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                  "type": "string"
+                },
                 "view": {
                   "enum": [
                     "expanded",
@@ -58165,6 +58314,11 @@
                   "style": "form"
                 },
                 "startDateTime": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "userId": {
                   "explode": true,
                   "multiplicity": "reject",
                   "style": "form"
@@ -114065,6 +114219,9 @@
                               "industry": {
                                 "type": "string"
                               },
+                              "isSupplier": {
+                                "type": "boolean"
+                              },
                               "lifecyclePipelineId": {
                                 "type": "string"
                               },
@@ -115624,6 +115781,9 @@
                             "industry": {
                               "type": "string"
                             },
+                            "isSupplier": {
+                              "type": "boolean"
+                            },
                             "lifecyclePipelineId": {
                               "type": "string"
                             },
@@ -116236,6 +116396,9 @@
                         "industry": {
                           "type": "string"
                         },
+                        "isSupplier": {
+                          "type": "boolean"
+                        },
                         "lifecyclePipelineId": {
                           "type": "string"
                         },
@@ -116661,6 +116824,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -116674,6 +116841,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -116705,6 +116886,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -116739,6 +116948,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -116752,6 +116965,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -116783,6 +117010,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -116817,6 +117072,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -116830,6 +117089,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -116861,6 +117134,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -116895,6 +117196,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -116908,6 +117213,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -116939,6 +117258,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -116973,6 +117320,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -116986,6 +117337,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117017,6 +117382,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117051,6 +117444,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117064,6 +117461,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117095,6 +117506,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117129,6 +117568,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117142,6 +117585,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117173,6 +117630,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117207,6 +117692,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117220,6 +117709,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117251,6 +117754,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117285,6 +117816,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117298,6 +117833,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117329,6 +117878,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117363,6 +117940,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117376,6 +117957,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117407,6 +118002,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117441,6 +118064,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117454,6 +118081,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117485,6 +118126,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117519,6 +118188,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117532,6 +118205,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117563,6 +118250,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117597,6 +118312,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117610,6 +118329,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117641,6 +118374,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117675,6 +118436,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117688,6 +118453,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117719,6 +118498,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117753,6 +118560,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117766,6 +118577,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117797,6 +118622,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117831,6 +118684,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117844,6 +118701,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117875,6 +118746,34 @@
                         },
                         "maxItems": 8192,
                         "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
                       },
                       "vatNumber": {
                         "type": "string"
@@ -117909,6 +118808,10 @@
                       "industry": {
                         "type": "string"
                       },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "$ref": "#/$defs/__schema0"
@@ -117922,6 +118825,20 @@
                         "minLength": 1,
                         "pattern": "\\S",
                         "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
                       },
                       "phone": {
                         "type": "string"
@@ -117954,6 +118871,34 @@
                         "maxItems": 8192,
                         "type": "array"
                       },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
+                      },
                       "vatNumber": {
                         "type": "string"
                       },
@@ -117966,6 +118911,498 @@
                     },
                     "required": [
                       "metadata"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string"
+                      },
+                      "domain": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "industry": {
+                        "type": "string"
+                      },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "postalCode": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "stateRegion": {
+                        "type": "string"
+                      },
+                      "streetAddress": {
+                        "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
+                      },
+                      "vatNumber": {
+                        "type": "string"
+                      },
+                      "website": {
+                        "type": "string"
+                      },
+                      "yearFounded": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "ownerId"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string"
+                      },
+                      "domain": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "industry": {
+                        "type": "string"
+                      },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "postalCode": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "stateRegion": {
+                        "type": "string"
+                      },
+                      "streetAddress": {
+                        "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
+                      },
+                      "vatNumber": {
+                        "type": "string"
+                      },
+                      "website": {
+                        "type": "string"
+                      },
+                      "yearFounded": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "teamId"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string"
+                      },
+                      "domain": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "industry": {
+                        "type": "string"
+                      },
+                      "isSupplier": {
+                        "description": "Mark the company as a supplier (true) or not (false). Suppliers appear in purchase_orders.suppliers.list.",
+                        "type": "boolean"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "postalCode": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "stateRegion": {
+                        "type": "string"
+                      },
+                      "streetAddress": {
+                        "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "vatNumber": {
+                        "type": "string"
+                      },
+                      "website": {
+                        "type": "string"
+                      },
+                      "yearFounded": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "territoryId"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string"
+                      },
+                      "domain": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "industry": {
+                        "type": "string"
+                      },
+                      "isSupplier": {
+                        "type": "boolean"
+                      },
+                      "metadata": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "ownerId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "User id of the owning salesperson; must be an active Synatra member of this workspace. null clears the owner."
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "postalCode": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "stateRegion": {
+                        "type": "string"
+                      },
+                      "streetAddress": {
+                        "type": "string"
+                      },
+                      "tagIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "tags": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8192,
+                        "type": "array"
+                      },
+                      "teamId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM team id. null clears the team."
+                      },
+                      "territoryId": {
+                        "anyOf": [
+                          {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\s]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Active CRM territory id. null clears the territory."
+                      },
+                      "vatNumber": {
+                        "type": "string"
+                      },
+                      "website": {
+                        "type": "string"
+                      },
+                      "yearFounded": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "isSupplier"
                     ],
                     "type": "object"
                   }
@@ -283413,6 +284850,132 @@
                       }
                     ]
                   },
+                  "slaPolicy": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoCreateTask": {
+                        "type": "boolean"
+                      },
+                      "breachAction": {
+                        "enum": [
+                          "flag_and_escalate",
+                          "flag_only"
+                        ],
+                        "type": "string"
+                      },
+                      "businessHours": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "endHourUtc": {
+                            "maximum": 24,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "startHourUtc": {
+                            "maximum": 23,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "workingDays": {
+                            "items": {
+                              "maximum": 6,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "maxItems": 7,
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "endHourUtc",
+                          "startHourUtc",
+                          "workingDays"
+                        ],
+                        "type": "object"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "escalationTargets": {
+                        "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "type": "array"
+                      },
+                      "followUpReasonTemplate": {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "followUpStateOnEntry": {
+                        "enum": [
+                          "follow_up_needed",
+                          "none",
+                          "waiting_on_customer",
+                          "waiting_on_internal"
+                        ],
+                        "type": "string"
+                      },
+                      "targetDurationMinutes": {
+                        "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "taskTemplate": {
+                        "additionalProperties": false,
+                        "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                        "properties": {
+                          "description": {
+                            "maxLength": 4000,
+                            "type": "string"
+                          },
+                          "dueOffsetMinutes": {
+                            "type": "number"
+                          },
+                          "priority": {
+                            "enum": [
+                              "critical",
+                              "high",
+                              "low",
+                              "medium"
+                            ],
+                            "type": "string"
+                          },
+                          "title": {
+                            "maxLength": 500,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "type": "object"
+                      },
+                      "timerMode": {
+                        "enum": [
+                          "absolute",
+                          "business_hours"
+                        ],
+                        "type": "string"
+                      },
+                      "warnBeforeMinutes": {
+                        "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "breachAction",
+                      "enabled",
+                      "targetDurationMinutes",
+                      "timerMode"
+                    ],
+                    "type": "object"
+                  },
                   "unleashedOrderStatus": {
                     "anyOf": [
                       {
@@ -284321,6 +285884,132 @@
                           }
                         ]
                       },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -284447,6 +286136,132 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -284575,6 +286390,132 @@
                           }
                         ]
                       },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -284701,6 +286642,132 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -284829,6 +286896,132 @@
                           }
                         ]
                       },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -284955,6 +287148,132 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -285083,6 +287402,132 @@
                           }
                         ]
                       },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -285209,6 +287654,132 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -285337,6 +287908,132 @@
                           }
                         ]
                       },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -285463,6 +288160,132 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -285591,6 +288414,132 @@
                           }
                         ]
                       },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -285717,6 +288666,132 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
                       },
                       "unleashedOrderStatus": {
                         "anyOf": [
@@ -285845,6 +288920,132 @@
                           }
                         ]
                       },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
+                      },
                       "unleashedOrderStatus": {
                         "anyOf": [
                           {
@@ -285858,6 +289059,259 @@
                     },
                     "required": [
                       "agentRoutingAgentId"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "agentJobType": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentRoutingAgentId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "approvalConfig": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoAdvanceOnApproval": {
+                            "type": "boolean"
+                          },
+                          "checklist": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "description": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "type": "object"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          },
+                          "layer": {
+                            "enum": [
+                              "both",
+                              "client",
+                              "internal"
+                            ],
+                            "type": "string"
+                          },
+                          "rejectionTargetStageId": {
+                            "type": "string"
+                          },
+                          "requiredApprovers": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "maxItems": 8192,
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "autoAdvanceOnApproval",
+                          "layer"
+                        ],
+                        "type": "object"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "dispatchesToAgent": {
+                        "type": "boolean"
+                      },
+                      "isClosed": {
+                        "type": "boolean"
+                      },
+                      "isWon": {
+                        "type": "boolean"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "probability": {
+                        "type": "number"
+                      },
+                      "reservesStock": {
+                        "type": "boolean"
+                      },
+                      "setsCompanyStageId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "slaPolicy": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "autoCreateTask": {
+                            "type": "boolean"
+                          },
+                          "breachAction": {
+                            "enum": [
+                              "flag_and_escalate",
+                              "flag_only"
+                            ],
+                            "type": "string"
+                          },
+                          "businessHours": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "endHourUtc": {
+                                "maximum": 24,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "startHourUtc": {
+                                "maximum": 23,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "workingDays": {
+                                "items": {
+                                  "maximum": 6,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "maxItems": 7,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "endHourUtc",
+                              "startHourUtc",
+                              "workingDays"
+                            ],
+                            "type": "object"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "escalationTargets": {
+                            "description": "Who is notified on breach: active member user ids, or role:<roleId> selectors.",
+                            "items": {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxItems": 50,
+                            "type": "array"
+                          },
+                          "followUpReasonTemplate": {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          "followUpStateOnEntry": {
+                            "enum": [
+                              "follow_up_needed",
+                              "none",
+                              "waiting_on_customer",
+                              "waiting_on_internal"
+                            ],
+                            "type": "string"
+                          },
+                          "targetDurationMinutes": {
+                            "description": "Time allowed in the stage, in minutes (10 days = 14400).",
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                          },
+                          "taskTemplate": {
+                            "additionalProperties": false,
+                            "description": "With autoCreateTask, the task created when a record enters the stage, due dueOffsetMinutes later (default: the time limit). {{entityType}}, {{entityId}} and {{policyId}} are replaced.",
+                            "properties": {
+                              "description": {
+                                "maxLength": 4000,
+                                "type": "string"
+                              },
+                              "dueOffsetMinutes": {
+                                "type": "number"
+                              },
+                              "priority": {
+                                "enum": [
+                                  "critical",
+                                  "high",
+                                  "low",
+                                  "medium"
+                                ],
+                                "type": "string"
+                              },
+                              "title": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "timerMode": {
+                            "enum": [
+                              "absolute",
+                              "business_hours"
+                            ],
+                            "type": "string"
+                          },
+                          "warnBeforeMinutes": {
+                            "description": "Minutes before the limit at which the record is flagged at risk; at most targetDurationMinutes.",
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "breachAction",
+                          "enabled",
+                          "targetDurationMinutes",
+                          "timerMode"
+                        ],
+                        "type": "object"
+                      },
+                      "unleashedOrderStatus": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "slaPolicy"
                     ],
                     "type": "object"
                   }
@@ -417738,5 +421192,5 @@
   "x-synatra-http-endpoint-count": 706,
   "x-synatra-logical-operation-count": 774,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-94f9b806a02f6812"
+  "x-synatra-registry-version": "synatra-capabilities-v1-a8963c46098aa040"
 }

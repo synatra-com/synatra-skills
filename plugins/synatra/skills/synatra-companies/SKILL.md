@@ -54,6 +54,23 @@ than creating a second company wrapper or moving the native home by guesswork.
 
 Add `--confirm yes` only after approval. The bundled `scripts/synatra-companies.sh` is a compatibility launcher for the same CLI syntax; it has no separate company contract.
 
+## Owner, team, territory and supplier
+
+`companies.update` sets `ownerId` (an active workspace member's user id),
+`teamId`, `territoryId` and `isSupplier`. Send `null` to clear an owner, team or
+territory. A non-member owner is refused with a 400 naming `ownerId`. Suppliers
+appear in `purchase_orders.suppliers.list`.
+
+```bash
+"$SYNATRA_CLI" request --operation companies.update --env "$SYNATRA_WORKSPACE" --input '{"companyId":"<companyId>","ownerId":"<userId>"}' --confirm yes --json
+```
+
+To allocate many clients, there is no bulk operation: the web bulk Owner edit
+also updates one company at a time. Show the full company → owner list, get one
+approval for it, then run one `companies.update` per company and report any
+that failed. Company writes are rate-limited per workspace; on a 429, wait and
+continue.
+
 ## Filter by custom field
 
 Get field keys and types from `custom_fields.list` (`{"objectType":"company"}`).
