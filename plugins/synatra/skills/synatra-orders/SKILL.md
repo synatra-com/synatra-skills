@@ -1,6 +1,6 @@
 ---
 name: synatra-orders
-description: "Look up suppliers; list, read and create draft purchase orders, sales orders and invoices; edit draft headers, VAT and lines through synatra-cli. Use for procurement and supplier purchase orders as well as customer orders and invoices. Never sends, voids, records payments or syncs documents."
+description: "Look up suppliers; list, read and create draft purchase orders, sales orders and invoices; edit draft headers, VAT and lines; read and set which deal stage an Unleashed order status moves a deal into, through synatra-cli. Use for procurement and supplier purchase orders as well as customer orders and invoices. Never sends, voids, records payments or syncs documents."
 ---
 
 # Synatra Purchase Orders, Sales Orders and Invoices
@@ -74,6 +74,15 @@ An invoice number can be set with `invoices.update` only where the workspace num
 ## Invoice lines can move a budget
 
 An invoice line generated from a budget carries `budgetId` in the read response. Changing its quantity or removing it moves that budget's invoiced total by the same amount, net of tax, in the same transaction. Before an approval on a line with a `budgetId`, name the budget link and say the budget's invoiced total will move; do not present it as a local edit to one invoice.
+
+## Unleashed order status to deal stage mapping
+
+Each Unleashed connection can map an order status to a deal stage. When the order sync sees that status, it moves the order's deal into the stage, and the Lifecycle Stage Changed workflow trigger fires. Read the current mapping and the allowed statuses with `orders.deal_stage_mapping.list`, and the deal pipeline's stage IDs with `lifecycle.pipelines.get`. `orders.deal_stage_mapping.set` replaces one connection's whole mapping: send every entry to keep, each status once, with the `sourceKind` that `statusOptions` gives it. It changes no other sync setting, and it does not start the order sync; say so when `ordersSyncEnabled` is false. A custom status that is missing needs a refresh of the order statuses on the connection in the app. The sync moves a deal only forward and only while the deal is open. It reads the custom status only while the order status is not Completed, Cancelled or Deleted, so a status set after Completed moves nothing. Show the connection, pipeline and before/after mapping, and get approval before the write.
+
+```bash
+"$SYNATRA_CLI" request --operation orders.deal_stage_mapping.list --env "$SYNATRA_WORKSPACE" --json
+"$SYNATRA_CLI" request --operation orders.deal_stage_mapping.set --env "$SYNATRA_WORKSPACE" --input '{"integrationConfigId":"CONFIG-ID","pipelineId":"PIPELINE-ID","mappings":[{"sourceKind":"order_status","sourceValue":"Completed","targetStageId":"STAGE-ID"}]}' --confirm yes --json
+```
 
 ## Required workflow
 

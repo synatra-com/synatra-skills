@@ -205,6 +205,11 @@ Create a new form with multi-step configuration:
 | `max` | number | No | Maximum number value |
 | `storageMode` | string | No | "crm" (maps to CRM field) or "response_only" |
 | `crmMapping` | object | No | CRM field mapping (when storageMode is "crm") |
+| `systemKey` | string | No | Built-in question marker: "heard_about" or "heard_about_other" (see below) |
+
+#### Email field for workflows
+
+A "Form Submitted" workflow that acts on the person's contact or lead, or replies to them through `contact.email`, needs the form's built-in email field. Give that field `"storageMode": "crm"` and `"crmMapping": {"objectType": "lead", "fieldKey": "email", "isBuiltIn": true}`. Without it, the submission creates no contact or lead, so the trigger has no `contact.*` or `lead.*` variables. A custom CRM-mapped email field gives only `mappedValues.<fieldKey>`: a reply can use it in `to`, but no contact is linked. A `response_only` field is never available to workflows. Also make the built-in email field `required` and do not hide it with a condition. Then `contact.email`, `contact.id` and `lead.id` always have a value.
 
 #### Field Types
 
@@ -220,6 +225,24 @@ Create a new form with multi-step configuration:
 - `url` — URL input
 - `currency` — Currency input (supports `currency` property)
 - `consent` — Consent/GDPR checkbox
+
+#### "How did you hear about us?" (built-in question)
+
+Add it as two response-only fields; Marketing → Performance counts the answers by value:
+
+```json
+{ "id": "heard-about", "type": "radio", "label": "How did you hear about us?", "storageMode": "response_only",
+  "systemKey": "heard_about",
+  "crmFieldOptions": [
+    { "value": "search", "label": "Search engine" }, { "value": "ai_assistant", "label": "AI assistant" },
+    { "value": "social", "label": "Social media" }, { "value": "referral", "label": "Friend or colleague" },
+    { "value": "event", "label": "Event" }, { "value": "other", "label": "Other" }] }
+{ "id": "heard-about-other", "type": "text", "label": "Please specify", "storageMode": "response_only",
+  "systemKey": "heard_about_other",
+  "conditionalDisplay": [{ "fieldId": "heard-about", "operator": "equals", "value": "other", "action": "show" }] }
+```
+
+Keep the six values; labels may be reworded (only the stored value is counted, never the label). One per form. Set the form's `enableConditionalLogic: true`, or every renderer ignores the `conditionalDisplay` rule and always shows "Please specify". It never writes CRM fields, including `source`.
 
 #### Settings Schema
 

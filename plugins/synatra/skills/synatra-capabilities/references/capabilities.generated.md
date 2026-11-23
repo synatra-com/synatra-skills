@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-69e9efe7ea26b6c7`
-- Logical operations: 764
-- HTTP paths: 526
-- HTTP method/path endpoints: 696
+- Registry version: `synatra-capabilities-v1-94f9b806a02f6812`
+- Logical operations: 774
+- HTTP paths: 532
+- HTTP method/path endpoints: 706
 - Permission definitions: 221
-- Owned operations: 764
+- Owned operations: 774
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 762
-- Live CLI operations: 761
+- Live HTTP operations: 772
+- Live CLI operations: 771
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 764/764
-- Runtime-bound operations: 762/762 live HTTP operations
-- Runtime-bound physical routes: 501
-- Canonical request tuples: 762/762 live HTTP operations
+- Structural request/response/status contracts: 774/774
+- Runtime-bound operations: 772/772 live HTTP operations
+- Runtime-bound physical routes: 511
+- Canonical request tuples: 772/772 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 425/764
-- Field-level response DTOs: 709/764
-- Canonical no-content response variants: 53
-- Canonical query contracts: 195/764
-- Canonical header contracts: 7/764
-- run_id auto-supply contracts: 7/764
-- Exact request-body mode contracts: 762/764
-- Conservative request-body mode contracts: 2/764
-- No request body: 322/764
-- Exact required request body: 381/764
-- Exact optional request body: 44/764
-- Unknown body requiredness: 17/764
-- Exact success-status contracts: 763/764
-- Conservative multi-status contracts: 1/764
+- Field-level request DTOs: 428/774
+- Field-level response DTOs: 718/774
+- Canonical no-content response variants: 54
+- Canonical query contracts: 196/774
+- Canonical header contracts: 7/774
+- run_id auto-supply contracts: 7/774
+- Exact request-body mode contracts: 772/774
+- Conservative request-body mode contracts: 2/774
+- No request body: 328/774
+- Exact required request body: 384/774
+- Exact optional request body: 44/774
+- Unknown body requiredness: 18/774
+- Exact success-status contracts: 773/774
+- Conservative multi-status contracts: 1/774
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -52,7 +52,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-calendar | 7 | 7 |
 | synatra-calls | 5 | 5 |
 | synatra-campaigns | 15 | 15 |
-| synatra-capabilities | 31 | 29 |
+| synatra-capabilities | 36 | 34 |
 | synatra-capture | 4 | 4 |
 | synatra-cms | 84 | 84 |
 | synatra-companies | 13 | 13 |
@@ -61,7 +61,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-deals | 9 | 9 |
 | synatra-digest | 4 | 4 |
 | synatra-directory | 1 | 1 |
-| synatra-email | 85 | 85 |
+| synatra-email | 88 | 88 |
 | synatra-entity-comments | 4 | 4 |
 | synatra-feedback | 1 | 1 |
 | synatra-forms | 9 | 9 |
@@ -71,7 +71,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-meetings | 13 | 13 |
 | synatra-memory | 6 | 6 |
 | synatra-notebook | 19 | 19 |
-| synatra-orders | 30 | 30 |
+| synatra-orders | 32 | 32 |
 | synatra-pipelines | 9 | 9 |
 | synatra-product-updates | 4 | 4 |
 | synatra-products | 9 | 9 |
@@ -501,6 +501,9 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `emails.mailOrganisation.domainRules.save` | write | POST | `/api/v1/synatra/mail-organisation/domain-rules` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.mailOrganisation.settings.get` | read | GET | `/api/v1/synatra/mail-organisation/settings` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.mailboxes.list` | read | GET | `/api/v1/synatra/mailboxes` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.mailboxes.sharing.get` | read | GET | `/api/v1/synatra/mailboxes/:mailboxId/sharing` | `synatra:email:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.mailboxes.sharing.grant` | write | PUT | `/api/v1/synatra/mailboxes/:mailboxId/sharing/people/:userId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
+| `emails.mailboxes.sharing.revoke` | delete | DELETE | `/api/v1/synatra/mailboxes/:mailboxId/sharing/people/:userId` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.markRead` | write | POST | `/api/v1/synatra/emails/:emailId/read` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.place` | write | POST | `/api/v1/synatra/emails/:emailId/:placement` | `synatra:email:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
 | `emails.promoteContact` | write | POST | `/api/v1/synatra/emails/:emailId/promote-contact` | `synatra:contacts:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-email |
@@ -672,6 +675,8 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `openloops.resolve` | write | POST | `/api/v1/synatra/openloops/:loopId/resolve` | `synatra:attention:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-meetings |
 | `openloops.snooze` | write | POST | `/api/v1/synatra/openloops/:loopId/snooze` | `synatra:attention:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-meetings |
 | `orders.create` | write | POST | `/api/v1/synatra/orders` | `synatra:orders:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-orders |
+| `orders.deal_stage_mapping.list` | read | GET | `/api/v1/synatra/order-deal-stage-mappings` | `synatra:config:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-orders |
+| `orders.deal_stage_mapping.set` | write | PUT | `/api/v1/synatra/order-deal-stage-mappings/:integrationConfigId` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-orders |
 | `orders.get` | read | GET | `/api/v1/synatra/orders/:orderId` | `synatra:orders:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-orders |
 | `orders.line_items.create` | write | POST | `/api/v1/synatra/orders/:orderId/line-items` | `synatra:orders:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-orders |
 | `orders.line_items.delete` | delete | DELETE | `/api/v1/synatra/orders/:orderId/line-items/:lineItemId` | `synatra:orders:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-orders |
@@ -746,6 +751,11 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `reports.execute` | read | POST | `/api/v1/synatra/reports/:reportId/execute` | `synatra:reports:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `reports.get` | read | GET | `/api/v1/synatra/reports/:reportId` | `synatra:reports:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `reports.list` | read | GET | `/api/v1/synatra/reports` | `synatra:reports:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
+| `reports.schedules.create` | write | POST | `/api/v1/synatra/reports/schedules` | `synatra:reports:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
+| `reports.schedules.delete` | delete | DELETE | `/api/v1/synatra/reports/schedules/:scheduleId` | `synatra:reports:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
+| `reports.schedules.get` | read | GET | `/api/v1/synatra/reports/schedules/:scheduleId` | `synatra:reports:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
+| `reports.schedules.list` | read | GET | `/api/v1/synatra/reports/schedules` | `synatra:reports:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
+| `reports.schedules.update` | write | PATCH | `/api/v1/synatra/reports/schedules/:scheduleId` | `synatra:reports:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `reports.templates.instantiate` | write | POST | `/api/v1/synatra/reports/templates/:templateKey/instantiate` | `synatra:reports:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `reports.templates.list` | read | GET | `/api/v1/synatra/reports/templates` | `synatra:reports:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `reports.update` | write | PATCH | `/api/v1/synatra/reports/:reportId` | `synatra:reports:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |

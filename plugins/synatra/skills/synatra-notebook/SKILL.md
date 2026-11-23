@@ -126,7 +126,7 @@ skills/synatra-notebook/scripts/synatra-notebook.sh --env "$SYNATRA_WORKSPACE" -
 - `--sort-by <title|createdAt|updatedAt|status|contentType>`
 - `--sort-order <asc|desc>`
 
-To find a page by title, tag or topic when you have no id, use `"$SYNATRA_CLI" request --operation notebook.search --env "$SYNATRA_WORKSPACE" --input '{"query":"renewal"}' --json` (also `contentType`, `status` and `limit` up to 25). Each item's `contentItemId` is the id the other Notebook operations take. There is no cursor: when `complete` is false, narrow the search before saying nothing else matches.
+To find a page by title, tag or topic when you have no id, use `"$SYNATRA_CLI" request --operation notebook.search --env "$SYNATRA_WORKSPACE" --input '{"query":"renewal"}' --json` (also `contentType`, `status` and `limit` up to 25). Each item's `contentItemId` is the id the other Notebook operations take; operations such as `notebook.markdown.get` name that input `notebookId`. There is no cursor: when `complete` is false, narrow the search before saying nothing else matches.
 
 ## Markdown Formatting
 

@@ -21,7 +21,7 @@ stage; probabilities are defaults for forecasting that the admin can tune.
 Contract (80) → Won / Lost.
 
 **Product sales / wholesale**: Enquiry (10) → Quote sent (40) → Order confirmed (80) →
-Won / Lost. Consider `reservesStock` on the confirmed stage if stock is tracked.
+Won / Lost. Consider `reservesStock` on the confirmed stage if stock is tracked: it counts the stage's deal lines into each product's reserved quantity. Holding stock in Unleashed is a workflow step, not a stage setting.
 
 **Project / tender work**: Opportunity (10) → Bid preparation (25) → Bid submitted (50) →
 Shortlisted (70) → Won / Lost.

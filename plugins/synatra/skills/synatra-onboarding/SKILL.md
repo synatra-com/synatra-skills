@@ -1,6 +1,6 @@
 ---
 name: synatra-onboarding
-description: "Set up a Synatra workspace for a company: interview the admin about how they sell and work, audit what the workspace already has, then configure pipelines, custom fields, record layouts and list views, teams and team experiences, regional settings and brand kit, finance and inbox settings, products, mail routing and forms through the owning Synatra skills, and walk the admin through the steps that stay human (inviting users and roles, connecting mailboxes and calendars, mailbox sharing, integrations, imports). Use when someone says 'onboard us to Synatra', 'set up our portal/workspace', 'get Synatra ready for <company>', or asks which Synatra settings a new company should configure. Also the standing entry point after setup: re-run it ('where are we with Synatra?', 'what's next for our workspace?') to check the saved onboarding plan against the live workspace, show a status board, and continue the next steps."
+description: "Set up a Synatra workspace for a company: interview the admin about how they sell and work, audit what the workspace already has, then configure pipelines, custom fields, record layouts and list views, teams and team experiences, regional settings and brand kit, finance and inbox settings, products, mail routing, forms, order-status-to-stage mapping and automation workflows (created off) through the owning Synatra skills, and walk the admin through the steps that stay human (inviting users and roles, connecting mailboxes and calendars, mailbox sharing, integrations, imports). Use when someone says 'onboard us to Synatra', 'set up our portal/workspace', 'get Synatra ready for <company>', or asks which Synatra settings a new company should configure. Also the standing entry point after setup: re-run it ('where are we with Synatra?', 'what's next for our workspace?') to check the saved onboarding plan against the live workspace, show a status board, and continue the next steps."
 ---
 
 # Synatra Onboarding
@@ -28,7 +28,7 @@ Then check what this credential can do before promising anything:
 ```
 
 Setup writes need an admin's credential with the configuration, pipeline, team,
-workspace, brand, email, product and form write grants. If a grant is missing, keep
+workspace, brand, email, product, form and workflow write grants. If a grant is missing, keep
 going with the read-only audit and hand those steps to the admin in the UI rather than
 stopping.
 
@@ -43,6 +43,8 @@ stopping.
 | Workspace members (read) | `synatra-directory` |
 | Product catalogue and product custom fields | `synatra-products` |
 | Lead-capture and intake forms | `synatra-forms` |
+| Order-status-to-deal-stage mapping for a connected order system (Unleashed) | `synatra-orders` |
+| Automation workflows: reminders, follow-ups, approvals, tasks and email drafts | `synatra-automation` |
 | Project types (read) and phases on named projects | `synatra-projects` |
 | Onboarding plan and progress page | `synatra-notebook` |
 | Outcome checks: recent deals and leads, meetings, briefing runs, form responses | `synatra-deals`, `synatra-leads`, `synatra-meetings`, `synatra-briefing`, `synatra-forms` |
@@ -92,6 +94,8 @@ one. Read, in parallel where possible:
 - `workspace.settings.get`, `brand_kits.list`, `workspace_teams.list`,
   `custom_fields.list`, `object_settings.get` and `list_views.list` per object,
   `form_layouts.list`, `tax_profiles.list`, `inbox_sla.get`
+- `automation.workflows.list`, and `orders.deal_stage_mapping.list` if an order system
+  such as Unleashed is connected
 
 Summarise it as a short "you have / you're missing" list. Record counts of existing
 deals/leads per stage only if you plan to change those stages.
@@ -114,13 +118,19 @@ audit already answered.
    (sales@, info@, support@).
 6. **Email and calendar provider.** Microsoft 365, Google Workspace, or IMAP.
 7. **Money.** Currency, whether they quote/invoice from Synatra, accounting system
-   (Xero, QuickBooks), and whether they have a product/service list.
+   (Xero, QuickBooks), and whether they have a product/service list. If an order system
+   such as Unleashed is connected, which order status means which deal stage, for example
+   which status means "paid". Ask; do not assume one.
 8. **Delivery.** Do won deals turn into projects? What are their project phases?
 9. **What else do you track?** Facts about contacts, companies and deals that aren't
    standard fields (e.g. contract renewal date, account tier, referral source) — these
    become custom fields; ask which should show on the record header and in list views.
 10. **Response times.** Do they promise customers a reply time on shared inboxes?
 11. **Existing data.** CRM or spreadsheets to import, and roughly how many records.
+12. **What should happen automatically?** Reminders, follow-ups, approvals, tasks for the
+    salesperson, emails to clients. For each one: what starts it, how long it waits,
+    who gets the task or reviews the email, and what stops it (for example the deal
+    moves on). Their answers become workflows.
 
 Use [references/pipeline-templates.md](references/pipeline-templates.md) as a starting
 point, then rename to the company's own vocabulary.
@@ -140,6 +150,11 @@ Write the plan as a concrete diff against the audit, grouped by area:
   interview called for them;
 - products to create;
 - forms to create (as drafts);
+- the order-status-to-stage mapping, if an order system is connected;
+- workflows, one row each: the trigger, the steps, who gets each task or reviews each
+  email, what stops it, and anything that blocks it (a missing trigger value, a
+  template, a person's answer). For each workflow, read the trigger's variables first
+  (`synatra-automation`) and say plainly what it cannot do;
 - UI steps the admin must do themselves, in order.
 
 Give every item a **success check**: the read that will prove it is working, not just
@@ -151,9 +166,12 @@ Synatra; that is expected.
 
 Save it as a notebook page ("Synatra onboarding — <Company>") via `synatra-notebook`
 with a **Plan** table: area, change, owner (agent or a named person), success check,
-status, evidence date. This page is what later runs start from, so save it unless the
+status, evidence date. If the setup has more than a few workflows, keep their full
+definitions and the IDs they need on a separate implementation guide page, linked from
+the plan. This page is what later runs start from, so save it unless the
 admin declines; if they do, say that the next run will have to audit from scratch. Ask for approval once for the
-whole batch; that approval covers the listed writes. Anything not on the list, or a
+whole batch; that approval covers the listed writes, except the order-status mapping and the
+workflows: step 4 shows their exact payloads for a separate approval. Anything not on the list, or a
 change to the list, needs a fresh yes.
 
 ### 4. Apply the API-writable changes
@@ -192,6 +210,18 @@ Order matters — later steps reference earlier IDs:
 10. **Delivery.** Delivery stages live on the seeded `project` pipeline (step 1).
    Project types are read-only over the API, and phases belong to individual
    projects, so only set phases for existing projects the admin names.
+11. **Order-status mapping** (`synatra-orders`), after the admin connects the order
+   system (step 5 of the workflow): map each status to the stage the admin chose. The
+   mapping replaces the connection's whole mapping. Show the connection, the pipeline
+   and the mapping before and after, and get the admin's approval of that write.
+12. **Workflows** (`synatra-automation`), last, because they use the IDs of everything
+   above: pipelines and stages, users, mailboxes, email templates and forms.
+   Collect those IDs first. For each workflow: read the trigger's variables,
+   validate, preview the schedule if it is scheduled, and simulate. Then show the
+   complete definition with the real IDs, get the admin's approval, and create it.
+   The approval of the plan in step 3 does not cover these payloads, because they
+   exist only now. A workflow is always created **off**; turn one on only when the
+   admin asks for that workflow.
 
 After each area, read it back (`list`/`get`) and report what is verified, not what was
 sent.
@@ -205,18 +235,22 @@ paths from [references/ui-setup-paths.md](references/ui-setup-paths.md), in this
 1. **Invite users** and choose each person's role and permissions (teams themselves
    were set up in step 4; add invited people to them once they accept).
 2. **Connect mailboxes** — each person connects their own; an admin connects shared
-   inboxes. Then set each mailbox's placement and sharing grants.
+   inboxes. Then set each mailbox's placement and sharing grants. Turn on **Workflow
+   send** for each mailbox that a planned workflow sends or drafts from.
 3. **Connect calendars** from the mailbox detail page.
 4. **Email signatures** for other people — each person sets their own, or the agent
    sets them when running with that person's credential.
-5. **Integrations** — accounting, WhatsApp, meeting recorder, Microsoft Teams.
+5. **Integrations** — accounting, order and stock systems such as Unleashed,
+   WhatsApp, meeting recorder, Microsoft Teams.
 6. **Import** existing contacts, companies and deals by CSV.
 7. **Quote settings and the invoice sending mailbox** if they bill from Synatra.
 8. **AI assistant connection** so their own agents can use Synatra.
 
 After the admin says a step is done, re-run the matching read (e.g.
-`emails.mailboxes.list`, `calendar.targets.list`, `directory.users.list`) to confirm,
-then continue any step that was waiting on it (usually mail routing). A connected
+`emails.mailboxes.list`, `calendar.targets.list`, `directory.users.list`,
+`orders.deal_stage_mapping.list`) to confirm,
+then continue any step that was waiting on it (usually mail routing, the order-status
+mapping and workflows). A connected
 mailbox or calendar is "configured, unproven" until its success check passes; mailbox,
 calendar and briefing reads only show the credential owner's own, so other people's
 connections stay "can't verify" unless they run the check themselves.
@@ -240,6 +274,9 @@ once the team has worked in it.
   making a personal mailbox visible to the whole workspace as a shortcut; shared inboxes
   are placed as shared, personal mailboxes are shared by explicit grant. Leave the
   decision with the admin and the mailbox owner.
+- **Workflows stay off.** Validate them, simulate them and create them (always off).
+  Turn one on or run it only when the admin asks for that workflow. A workflow that is on sends,
+  creates and changes things by itself.
 - **No sending or publishing** during onboarding: no emails, campaigns, form publishes,
   CMS publishes, or invoices unless the admin asks for that specific action.
 - **Workspace settings affect everyone.** Custom fields, layouts, default views and team
