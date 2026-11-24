@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+a8963c46098a"
+    "version": "1.0.0+b0c81e1b552c"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -228380,6 +228380,12 @@
                                 "maxLength": 16384,
                                 "type": "string"
                               },
+                              "folderId": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
                               "folderName": {
                                 "maxLength": 1000000,
                                 "type": "string"
@@ -238128,6 +238134,12 @@
                             "maxLength": 16384,
                             "type": "string"
                           },
+                          "folderId": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                            "type": "string"
+                          },
                           "folderName": {
                             "maxLength": 1000000,
                             "type": "string"
@@ -240366,6 +240378,12 @@
                         },
                         "flag": {
                           "maxLength": 16384,
+                          "type": "string"
+                        },
+                        "folderId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
                           "type": "string"
                         },
                         "folderName": {
@@ -421192,5 +421210,5 @@
   "x-synatra-http-endpoint-count": 706,
   "x-synatra-logical-operation-count": 774,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-a8963c46098aa040"
+  "x-synatra-registry-version": "synatra-capabilities-v1-b0c81e1b552c989d"
 }
