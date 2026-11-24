@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+b0c81e1b552c"
+    "version": "1.0.0+ec41554df1a5"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -236835,7 +236835,33 @@
                               },
                               "type": "array"
                             },
+                            "incompleteMailboxes": {
+                              "description": "Mailboxes whose search did not finish, so results are missing for them. temporarily_unavailable: retry shortly, or search that mailbox alone with mailboxAddress.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "mailboxAddress": {
+                                    "maxLength": 16384,
+                                    "type": "string"
+                                  },
+                                  "reason": {
+                                    "enum": [
+                                      "search_failed",
+                                      "temporarily_unavailable"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "mailboxAddress",
+                                  "reason"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
                             "mailboxesSearched": {
+                              "description": "Mailboxes the search was sent to. Any listed in incompleteMailboxes did not finish.",
                               "items": {
                                 "maxLength": 16384,
                                 "type": "string"
@@ -236889,6 +236915,30 @@
                                 "required": [
                                   "mailboxAddress",
                                   "reason"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "warnings": {
+                              "description": "Mailboxes searched with reduced coverage. participant_search_unavailable: matches on sender and recipient names were skipped.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "mailboxAddress": {
+                                    "maxLength": 16384,
+                                    "type": "string"
+                                  },
+                                  "warning": {
+                                    "enum": [
+                                      "participant_search_unavailable"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "mailboxAddress",
+                                  "warning"
                                 ],
                                 "type": "object"
                               },
@@ -293979,7 +294029,33 @@
                               },
                               "type": "array"
                             },
+                            "incompleteMailboxes": {
+                              "description": "Mailboxes whose search did not finish, so results are missing for them. temporarily_unavailable: retry shortly, or search that mailbox alone with mailboxAddress.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "mailboxAddress": {
+                                    "maxLength": 16384,
+                                    "type": "string"
+                                  },
+                                  "reason": {
+                                    "enum": [
+                                      "search_failed",
+                                      "temporarily_unavailable"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "mailboxAddress",
+                                  "reason"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
                             "mailboxesSearched": {
+                              "description": "Mailboxes the search was sent to. Any listed in incompleteMailboxes did not finish.",
                               "items": {
                                 "maxLength": 16384,
                                 "type": "string"
@@ -294033,6 +294109,30 @@
                                 "required": [
                                   "mailboxAddress",
                                   "reason"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "warnings": {
+                              "description": "Mailboxes searched with reduced coverage. participant_search_unavailable: matches on sender and recipient names were skipped.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "mailboxAddress": {
+                                    "maxLength": 16384,
+                                    "type": "string"
+                                  },
+                                  "warning": {
+                                    "enum": [
+                                      "participant_search_unavailable"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "mailboxAddress",
+                                  "warning"
                                 ],
                                 "type": "object"
                               },
@@ -421210,5 +421310,5 @@
   "x-synatra-http-endpoint-count": 706,
   "x-synatra-logical-operation-count": 774,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-b0c81e1b552c989d"
+  "x-synatra-registry-version": "synatra-capabilities-v1-ec41554df1a51ebd"
 }
