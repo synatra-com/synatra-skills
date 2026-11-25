@@ -1,6 +1,6 @@
 ---
 name: synatra-attachments
-description: "Safely manage Synatra entity attachments with upload, list, signed download URL, link, and unlink operations. Use when a user wants to attach a local file, inspect files on a record, download one, reuse an existing attachment, remove a link, or explicitly delete an orphaned underlying file."
+description: "Attach files to Synatra records, create/update/revoke public sntr.uk file share links, get private download URLs, or link/unlink record attachments. Use for files on tasks, projects, deals, or companies (not Studio Media or dev synatra-share)."
 metadata:
   {
     "openclaw":
@@ -53,6 +53,17 @@ An upload is complete only after all of these steps succeed:
 3. Confirm the upload with the returned `attachmentId` and `confirmToken`.
 4. List the target entity and verify the attachment is present and no longer pending.
 
+### Upload over MCP
+
+The record tools are families that take `entityType` (`call`, `company`, `contact`, `deal`, `lead`, `mailbox_message`, `meeting`, `note`, `project`, `social_post`, `task`, `whatsapp_message`) and `entityId`:
+
+1. Call `attachments_upload_url_create` with `entityType`, `entityId`, `fileName`, `contentType`, the exact `sizeBytes` and optional `checksumSha256`. For a task, call `attachments_task_upload_url_create` with the same fields and a stable `requestId`; reuse that `requestId` only to retry the same upload.
+2. PUT the raw bytes to `upload.sasUrl` with one header for each `upload.headers` entry, for example `curl -sS --fail -X PUT --data-binary @proposal.pdf -H '<name>: <value>' '<sasUrl>'`. Quote the URL and send it straight away.
+3. Call `attachments_confirm` with the same `entityType` and `entityId`, plus `attachmentId` and `confirmToken` from step 1 (this includes tasks).
+4. Call `attachments_list` with `entityType`, `entityId` and `includePending: "true"`, and check the file is present and no longer pending.
+
+Step 2 needs a shell. A hosted chat client with no shell cannot finish the upload: say so and ask the person to attach the file in the Synatra web app. Use the same family tools (`attachments_list`, `attachments_link`, `attachments_unlink`, `attachments_download_url_get`) for the other record operations below.
+
 The bundled `upload` command performs this lifecycle. If byte transfer succeeds but confirmation fails, do not claim the file is attached and do not blindly create another upload. Re-list with pending items, report the partial state, and recover from the returned identifiers when possible.
 
 Signed upload and download URLs are temporary bearer credentials. Do not expose them in ordinary responses, persist them in notes, or reuse them after expiry. Give the user the URL only when they requested it and include its expiry when returned.
@@ -62,6 +73,20 @@ Signed upload and download URLs are temporary bearer credentials. Do not expose 
 - Default to `hardDeleteIfOrphan: false`. This removes only the relationship and retains the stored attachment if it becomes orphaned.
 - Use `hardDeleteIfOrphan: true` only when the user explicitly approves both unlinking from the named entity and permanently deleting the underlying file if no links remain.
 - After unlink, report the server's `unlinked`, `orphaned`, and `deletedAttachment` results. Never describe an unlink as a deletion unless `deletedAttachment` is true.
+
+## Public file sharing (`sntr.uk`)
+
+Native public file sharing (`file_shares.*`) creates opaque public links (`https://share.sntr.uk/s/<token>` on production, `https://staging.sntr.uk/s/<token>` on staging) backed directly by canonical Synatra attachments (`core_attachments`). Prefer this over the developer-only `synatra-share` skill whenever the file already lives in Synatra or belongs on a Synatra record.
+
+### Rules & safety
+
+- **Bearer public access:** Anyone with the returned `/s/<token>` URL can fetch the file without signing in until it expires or is revoked. Never create, replace, or turn on inline HTML rendering for a public link unless the user explicitly asked to share or update it, and show the exact file name, placement, slug, expiry, and `allowHtmlRender` setting before approval.
+- **Return the URL unchanged:** Give the user the exact `publicUrl` returned by the API. Do not rewrite the host and do not call an `sntr.uk` URL "staging" or temporary when it came from production.
+- **Stable link replacement (`--slug` / `--replace-*`):**
+  - Pass `--slug <name>` (1-64 lowercase letters, digits, hyphens) to give a share a workspace-scoped stable handle. Later, upload the new attachment version and either pass `--slug <name> --overwrite-existing-slug` to `share-create` or call `share-update <shareId> --replace-attachment-id <newId> --replace-entity-type <type> --replace-entity-id <id>` — the opaque `/s/<token>` URL stays identical while serving the new file.
+- **Sandboxed HTML rendering (`--allow-html-render`):** HTML files default to attachment download (`allowHtmlRender: false`). Opt in (`--allow-html-render true`) only when the user wants interactive in-browser viewing (served under an opaque-origin CSP sandbox on `sntr.uk`).
+- **Privacy boundaries (fail-closed):** Private Project files, HR documents, mailbox/WhatsApp attachments, 1:1 records, daily plans, and system-staged files cannot be shared publicly (`409`). Scoped API keys cannot access or share the user's private `My uploads` (`desktop_drop`) files — only personal credentials can.
+- **Inspect first:** Call `attachment-shares <attachmentId>` or `shares` before creating a new link so you can reuse or update an existing share instead of minting duplicates.
 
 ## Helper examples
 
@@ -83,8 +108,23 @@ skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSP
 
 # Permanently delete the stored file if this unlink makes it orphaned; requires separate explicit approval
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes unlink ATTACHMENT-ID --entity-type task --entity-id TASK_UUID --hard-delete-if-orphan true
+
+# List active public shares across workspace files you can read (or --scope mine, --status revoked)
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" shares --scope workspace --status active
+
+# Check sharing eligibility and active public links for one attachment
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" attachment-shares ATTACHMENT-ID
+
+# Create a public share link (optional --slug, --overwrite-existing-slug, --expires-at <epochMs>, --allow-html-render true)
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes share-create ATTACHMENT-ID --entity-type task --entity-id TASK_UUID --slug launch-brief
+
+# Update a share's slug/expiry/HTML rendering or replace its target file while keeping the same opaque URL
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes share-update SHARE-ID --replace-attachment-id NEW-ATTACHMENT-ID --replace-entity-type task --replace-entity-id TASK_UUID
+
+# Revoke a public share link immediately
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes share-revoke SHARE-ID
 ```
 
 For “create a task with files”, create and verify the task with `synatra-tasks`, upload each file, then list the task attachments. If one file fails, name the successful and failed files separately instead of rolling them into a single success claim.
 
-Common actionable server errors include `UNSUPPORTED_ENTITY_TYPE`, `ENTITY_NOT_FOUND`, `ATTACHMENT_TOO_LARGE`, `ATTACHMENT_EXTENSION_BLOCKED`, `ENTITY_ATTACHMENT_LIMIT_REACHED`, and `APPROVAL_REQUIRED`.
+Common actionable server errors include `UNSUPPORTED_ENTITY_TYPE`, `ENTITY_NOT_FOUND`, `ATTACHMENT_TOO_LARGE`, `ATTACHMENT_EXTENSION_BLOCKED`, `ENTITY_ATTACHMENT_LIMIT_REACHED`, `SHARE_SLUG_IN_USE`, `SHARE_LIMIT_REACHED`, `INVALID_SLUG`, `INVALID_EXPIRY`, and `APPROVAL_REQUIRED`.

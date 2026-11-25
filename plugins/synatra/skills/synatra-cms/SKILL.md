@@ -135,10 +135,20 @@ Assigning pages to route areas:
 ## Media Asset Upload
 
 1. Create an asset record with `cms.assets.create`.
-2. Request an upload URL with `cms.assets.uploadUrl`.
-3. Upload the binary to the returned `sasUrl`.
-4. Confirm with `cms.assets.confirmUpload`.
+2. Request an upload URL with `cms.assets.uploadUrl` (`assetId`, `contentType`).
+3. PUT the raw bytes to the returned `uploadUrl`, sending each `headers` entry as a header.
+4. Confirm with `cms.assets.confirmUpload` (`assetId`, optional `contentType` and `size`).
 5. Reference the asset ID from a V2 document node (`setImage`, `setVideo` or `setPoster`).
+
+On MCP the tools are `cms_assets_create`, `cms_assets_uploadUrl` and
+`cms_assets_confirmUpload`. A theme package (a zip) follows the same pattern:
+`cms_themes_packageUploadUrl` (`themeId`, `contentType: "application/zip"`)
+returns `uploadUrl`, `headers` and `blobPath`; PUT the zip, then call
+`cms_themes_packageConfirm` with `themeId` and that `blobPath`. Step 3 needs a
+shell (for example `curl -sS --fail -X PUT --data-binary @hero.jpg -H '<name>: <value>' '<uploadUrl>'`).
+A hosted chat client with no shell cannot finish it; ask the person to upload
+the file in the Synatra web app instead. The upload URL is a
+temporary write credential: do not show or store it.
 
 ## Website builder V2 documents
 
@@ -294,7 +304,9 @@ being migrated; wait until the move finishes.
    `complete: false` with the last status when `--timeout-seconds` (default
    1200) passes first. Pass `--operation-id` to replay a request whose
    response was lost, and `--no-wait` to return after the request alone. The
-   calls it makes are:
+   workflow is CLI-only; on MCP make the calls yourself (`cms_v2_pages_render`,
+   `cms_v2_releases_request`, then `cms_v2_releases_get` every 5 seconds until
+   `status` is `published` or `failed`, for at most 20 minutes). The calls are:
    - Check a page first with `cms.v2.pages.render` (`siteId`, `pageId`,
      optional `revision`: `draft`, the default, or a checkpoint number). It
      returns the page `html`, the site `css`, render `warnings` and the asset

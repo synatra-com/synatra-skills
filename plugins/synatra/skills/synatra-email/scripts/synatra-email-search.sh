@@ -2,8 +2,8 @@
 #
 # Synatra Email Search CLI Helper
 #
-# Searches across all connected email mailboxes (Exchange + Gmail) via
-# provider-native APIs. Supports text search, sender/recipient filters,
+# Searches the mail synced to Synatra across every mailbox you can read
+# (emails.search, Postgres). Supports word search, sender/recipient filters,
 # attachment presence, and date ranges.
 #
 

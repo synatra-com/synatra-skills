@@ -25,10 +25,17 @@ describe("synatra-calendar helper surface", () => {
 
   it("documents and calls the assistant calendar targets and write endpoints", () => {
     const source = fs.readFileSync(SCRIPT_PATH, "utf8");
+    const skill = fs.readFileSync(SKILL_PATH, "utf8");
 
     expect(source).toContain("targets           List accessible calendar mailboxes and calendars");
     expect(source).toContain('"/api/v1/synatra/calendar/targets"');
     expect(source).toContain('"/api/v1/synatra/calendar/events"');
+    expect(source).toContain("--show-as <status>");
+    expect(source).toContain("workingElsewhere");
+    expect(skill).toContain("All-day events and free/busy status (`showAs`)");
+    expect(skill).toContain("defaults to `showAs: \"free\"`");
+    expect(skill).toContain("2026-11-30T00:00:00Z");
+    expect(skill).toContain("2026-12-01T00:00:00Z");
   });
 
   it("preserves the API error instead of piping a missing item array into jq", () => {

@@ -112,6 +112,11 @@ skills/synatra-notebook/scripts/synatra-notebook.sh --env "$SYNATRA_WORKSPACE" -
 skills/synatra-notebook/scripts/synatra-notebook.sh --env "$SYNATRA_WORKSPACE" --confirm yes link-entity NOTEBOOK-ID --entity-type contact --entity-id CONTACT-ID
 ```
 
+The file options are helper conveniences. On MCP, pass the content inline:
+`--markdown-file` becomes `markdown` on `notebook_create`, `set-markdown --file`
+becomes `markdown` on `notebook_markdown_put`, and `--pages-file` becomes the
+`pages` array on `notebook_nested_pages_create`.
+
 ## Common Filters
 
 `list` supports:

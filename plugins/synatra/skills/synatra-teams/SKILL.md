@@ -113,6 +113,14 @@ skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" attachm
 skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" attachment-download TC-123 TM-456 ATTACHMENT_ID --out ./scorecard.pdf
 ```
 
+`attachment-download --out` is a helper option. On MCP, call
+`teams_attachments_list` and `teams_attachments_download_url_get` (`chatId`,
+`messageId`, `attachmentId`). When `state` is `download_ready`, fetch `downloadUrl` straight away from a
+shell under the same rules (no Authorization header, no redirects, 25 MiB limit),
+for example `curl -fsS --proto '=https' --max-filesize 26214400 -o ./scorecard.pdf '<downloadUrl>'`.
+Do not overwrite an existing file. A client with no shell cannot fetch or read
+the document; report the file name and that it was not read.
+
 Analyse the saved file with the host's supported document tooling. For a PDF,
 `pdftotext ./scorecard.pdf -` extracts text when Poppler is installed; otherwise use
 the host's existing PDF reader/extractor. An image-only PDF may require supported

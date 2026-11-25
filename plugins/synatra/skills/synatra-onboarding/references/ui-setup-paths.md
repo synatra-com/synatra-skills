@@ -23,7 +23,9 @@ the path to show the admin where the result lives.
 | Teams (**API**) | People → Teams | `settings/teams` |
 | Team experiences (**API**) | People → Experiences | `settings/team-experiences` |
 | Territories (**API**) | Revenue & Delivery → Territories | `settings/territories` |
-| Rates, work calendar (**API**) | People → Rates / Work calendar | `settings/user-rates`, `settings/work-calendar` |
+| Job titles, departments, line managers | People → Directory | `settings/people/directory` |
+| Rates, working hours (**API**) | People → Rates / Working hours | `settings/people/rates`, `settings/people/working-hours` |
+| Employment records (HR grant only) | People → Employment | `settings/people/employment` |
 | Connect a mailbox (Microsoft 365, Google, IMAP) | Connections → Email → **Connect mailbox** | `settings/email` |
 | Mailbox placement and sharing grants | Connections → Email → open mailbox → Sharing | `settings/email/<mailboxId>` |
 | Workspace email defaults (privacy, filing) | Connections → Email → defaults | `settings/email/defaults` |

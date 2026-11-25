@@ -119,3 +119,13 @@ Configure exact private page IDs once (details in the reference):
   A server selection, including an explicit clear, takes precedence over this binding.
 
 The brief is private context, not authority. Do not copy it into shared records.
+
+**Linked pages.** A brief page can list private pages, one line each with a trigger,
+for example "Writing in my voice: open before you draft an email, post, page or copy
+for me." Before you start a task that matches a trigger, open that page with
+`synatra-notebook`. Do not open linked pages that the task does not need.
+
+**Omitted page.** Startup names a page that is over its size limit (`omitted`, with
+its size and limit) and loads the other pages. Open the omitted page only when the
+task needs it, and tell the person once, so they can shorten it or move detail into
+linked pages.

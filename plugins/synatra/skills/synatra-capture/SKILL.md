@@ -67,6 +67,9 @@ skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" get
 skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" delete CAPTURE-ID --confirm yes
 ```
 
+On MCP, `--text` and `--file` both become the `content` field of
+`context_captures_create`: read the file and pass its text inline.
+
 The helper intentionally omits `captureType` unless `--type` is supplied. This
 prevents duplicate replays from downgrading an existing decision, preference, or
 session summary into a generic thought.

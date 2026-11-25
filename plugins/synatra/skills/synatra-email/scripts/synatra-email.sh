@@ -51,7 +51,11 @@ Usage: synatra-email.sh <subcommand> [args] [--env <workspace>]
 
 READ
   search [query] [--from X] [--to X] [--has-attachments] [--after DATE]
-                 [--before DATE] [--mailbox X] [--limit N]
+                 [--before DATE] [--mailbox X] [--limit N] [--cursor C]
+                 # Synced mail in Synatra, newest first. --from/--to take
+                 # @domain, an exact address or a name fragment. Pass
+                 # data.nextCursor back as --cursor for the next page.
+  hydrate       (deprecated: search results carry their canonical id)
   hydrate       --provider exchange --mailbox X --provider-message-id ID [--force-refresh]
   hydrate       --provider gmail --mailbox X --gmail-id ID [--force-refresh]
   list           [--mailbox X] [--folder ID | --well-known-folder KIND]
@@ -325,6 +329,7 @@ declare_flag_map() {
   _add_flag --has-attachments hasAttachments   bool
   _add_flag --after          after             string
   _add_flag --before         before            string
+  _add_flag --cursor         cursor            string
   _add_flag --limit          limit             number
   _add_flag --reply-all      replyAll          bool
   _add_flag --flag           flag              string
@@ -505,7 +510,7 @@ warn_missing_search_ids() {
   missing=$(printf '%s' "$body" | jq '[.data.results[]? | select((.id // "") == "")] | length' 2>/dev/null || echo 0)
   total=$(printf '%s' "$body" | jq '.data.results | length' 2>/dev/null || echo 0)
   if [[ "$missing" =~ ^[0-9]+$ ]] && [[ "$total" =~ ^[0-9]+$ ]] && [[ "$missing" -gt 0 ]]; then
-    echo "WARNING: $missing/$total search result(s) have no Synatra canonical id. Do not use providerMessageId/gmailId with get/content/reply/forward/draft endpoints. Run hydrate --provider exchange --provider-message-id <id> or hydrate --provider gmail --gmail-id <id> with the same --mailbox to create/refresh the Synatra row, then use the returned id for forward or draft forward." >&2
+    echo "WARNING: $missing/$total search result(s) have no Synatra canonical id, which the Postgres search always returns: report it. Do not use providerMessageId/gmailId with get/content/reply/forward/draft endpoints." >&2
   fi
 }
 

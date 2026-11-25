@@ -54,6 +54,9 @@ Knowing my goals does not authorise starting unrelated work or contacting others
 
 ## USER template — about me
 
+Keep USER a short index. Core facts stay on the page; detail goes into private
+linked pages, one line each with a trigger that says when to open it.
+
 ```markdown
 # USER — About me
 
@@ -66,7 +69,29 @@ Reviewed: YYYY-MM-DD. Explicit facts and preferences; revise when I correct them
 - Current outcomes: see the Current programmes page.
 
 Unknowns: [anything relevant that has not been established].
+
+## Linked pages (open the matching page before you start that task)
+
+- [Writing in my voice](notebook link): open before you draft an email, post, page or copy for me.
+- [People I buy gifts for](notebook link): open before you suggest or buy a gift.
 ```
+
+## Linked page template
+
+Create each linked page as an active, explicitly private notebook page, the same as
+the brief pages. Put it under USER so it is easy to find. Bootstrap does not read
+it; the agent opens it when the trigger matches.
+
+```markdown
+# [Topic], e.g. Writing in my voice
+
+Reviewed: YYYY-MM-DD. Open when: [the trigger, as written on the USER page].
+
+[The detail: rules, examples, people, preferences.]
+```
+
+Do not copy writing, email or scheduling rules that Synatra's assistant preferences
+already hold (Settings → AI Assistant). Startup injects those preferences already.
 
 ## Current programmes template
 
@@ -111,16 +136,17 @@ hook after installation or a hook definition change. Start a new conversation to
 verify injection before any model tool call. `context bootstrap` remains an alias
 for older instructions; new setup uses `memory bootstrap`.
 
-SOUL and USER are capped at 4,000 characters each; programmes at 6,000. Oversized
-pages are withheld, never silently cut. Put detail in linked pages, fetched as needed.
-Each loaded page includes its ID/version and the read timestamp. Offline fallback is
-at most 24 hours old, labelled cached and bound to the same credential and route.
-Denied access, a missing page, changed privacy or invalid content withholds the brief.
+SOUL and USER are capped at 4,000 characters each; programmes at 6,000. A page over
+its limit is never cut: startup omits that page, names it with its size and limit,
+and still loads the other pages. Put detail in linked pages, fetched as needed.
+Each loaded page includes its ID/version and the read timestamp. Reads are live; there
+is no offline copy. Denied access, a missing page, changed privacy, invalid content
+or an outage withholds the whole brief.
 Never place secrets in these pages. Context is visible to the model/client hosting it;
 do not load a personal brief into shared or unattended agents without the person's
 explicit agreement about that destination.
 
-`context clear --confirm yes` deletes only this device's binding and cached brief.
+`context clear --confirm yes` deletes only this device's binding (and any brief cache an older build left).
 It does not delete notebook pages, change project memory or clear a server selection
 (`auth_brief_update` with `brief: null` does that). Each device needs its own binding; notebook content remains canonical across devices.
 

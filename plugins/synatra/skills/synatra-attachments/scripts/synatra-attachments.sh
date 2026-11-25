@@ -2,8 +2,9 @@
 #
 # Synatra Attachments CLI Helper
 #
-# Supports generic attachment operations across entity types:
+# Supports generic attachment & native public file-share operations:
 #   upload, list, download-url, link, unlink
+#   shares, attachment-shares, share-create, share-update, share-revoke
 #
 # Write calls send X-Run-Id and log approval challenges for webhook correlation.
 #
@@ -59,6 +60,11 @@ Commands:
   download-url <attachmentId>     Get a signed download URL for an attachment
   link <attachmentId>             Link an existing attachment to an entity
   unlink <attachmentId>           Unlink attachment from an entity
+  shares                          List public file share links (sntr.uk)
+  attachment-shares <attachmentId> List active public share links & eligibility for one file
+  share-create <attachmentId>     Create a public share link (or overwrite an existing slug)
+  share-update <shareId>          Update a share's slug/expiry/HTML render or replace its target file
+  share-revoke <shareId>          Revoke an active public share link immediately
 
 Global Options:
   --env <env>                     Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
@@ -85,12 +91,42 @@ link Options:
 unlink Options:
   --hard-delete-if-orphan <bool>  true|false (default: false; true may permanently delete the stored file)
 
+shares Options:
+  --scope <scope>                 workspace|mine (default: workspace)
+  --status <status>               active|revoked (default: active)
+  --limit <1-50>                  Page size (default: 30)
+  --cursor <cursor>               nextCursor from previous page
+  --view <standard|expanded>      Optional view projection
+
+share-create Options:
+  --entity-type <type>            Entity type holding this attachment (required)
+  --entity-id <id>                Entity ID (required)
+  --slug <slug>                   Optional workspace-scoped slug (1-64 chars)
+  --overwrite-existing-slug       Repoint an existing active slug in place, keeping its opaque URL
+  --expires-at <epochMs>          Optional future expiry timestamp in Unix epoch ms
+  --allow-html-render <bool>      true|false (opt in to sandboxed inline HTML rendering)
+
+share-update Options:
+  --slug <slug>                   Set slug (or pass --clear-slug to remove)
+  --clear-slug                    Remove the workspace slug
+  --expires-at <epochMs>          Set a new future expiry timestamp in Unix epoch ms
+  --clear-expiry                  Remove expiry
+  --allow-html-render <bool>      true|false
+  --replace-attachment-id <id>    Repoint share to a new attachment (requires --replace-entity-type and --replace-entity-id)
+  --replace-entity-type <type>    Entity type of replacement attachment
+  --replace-entity-id <id>        Entity ID of replacement attachment
+
 Examples:
   synatra-attachments.sh list --entity-type task --entity-id TASK_UUID
   synatra-attachments.sh upload --entity-type task --entity-id TASK_UUID --file ./spec.pdf
   synatra-attachments.sh download-url att-123 --entity-type task --entity-id TASK_UUID
   synatra-attachments.sh link att-123 --entity-type deal --entity-id DEAL-42 --relationship reference
   synatra-attachments.sh unlink att-123 --entity-type task --entity-id TASK_UUID
+  synatra-attachments.sh shares --scope workspace --status active
+  synatra-attachments.sh attachment-shares att-123
+  synatra-attachments.sh share-create att-123 --entity-type task --entity-id TASK_UUID --slug launch-brief
+  synatra-attachments.sh share-update share-456 --replace-attachment-id att-789 --replace-entity-type task --replace-entity-id TASK_UUID
+  synatra-attachments.sh share-revoke share-456
 USAGE
 }
 
@@ -454,6 +490,216 @@ command_unlink() {
   echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
 }
 
+command_shares() {
+  local scope=""
+  local status=""
+  local limit=""
+  local cursor=""
+  local view=""
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --scope) scope="$2"; shift 2 ;;
+      --status) status="$2"; shift 2 ;;
+      --limit) limit="$2"; shift 2 ;;
+      --cursor) cursor="$2"; shift 2 ;;
+      --view) view="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+
+  local qs=""
+  local sep="?"
+  if [[ -n "$scope" ]]; then qs+="${sep}scope=$(jq -rn --arg v "$scope" '$v|@uri')"; sep="&"; fi
+  if [[ -n "$status" ]]; then qs+="${sep}status=$(jq -rn --arg v "$status" '$v|@uri')"; sep="&"; fi
+  if [[ -n "$limit" ]]; then qs+="${sep}limit=$(jq -rn --arg v "$limit" '$v|@uri')"; sep="&"; fi
+  if [[ -n "$cursor" ]]; then qs+="${sep}cursor=$(jq -rn --arg v "$cursor" '$v|@uri')"; sep="&"; fi
+  if [[ -n "$view" ]]; then qs+="${sep}view=$(jq -rn --arg v "$view" '$v|@uri')"; sep="&"; fi
+
+  request_json "GET" "${BASE_URL}/api/v1/synatra/file-shares${qs}" "" "file_shares.list"
+  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+    exit 1
+  fi
+
+  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+}
+
+command_attachment_shares() {
+  local attachment_id="$1"
+  shift
+
+  if [[ $# -gt 0 ]]; then
+    echo "Unknown option: $1" >&2
+    exit 1
+  fi
+
+  local encoded_id
+  encoded_id=$(jq -rn --arg v "$attachment_id" '$v|@uri')
+  request_json "GET" "${BASE_URL}/api/v1/synatra/file-shares/attachments/${encoded_id}" "" "file_shares.attachment.list"
+  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+    exit 1
+  fi
+
+  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+}
+
+command_share_create() {
+  local attachment_id="$1"
+  shift
+
+  local entity_type=""
+  local entity_id=""
+  local slug=""
+  local overwrite_existing_slug="false"
+  local expires_at=""
+  local allow_html_render=""
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --entity-type) entity_type="$2"; shift 2 ;;
+      --entity-id) entity_id="$2"; shift 2 ;;
+      --slug) slug="$2"; shift 2 ;;
+      --overwrite-existing-slug) overwrite_existing_slug="true"; shift ;;
+      --expires-at) expires_at="$2"; shift 2 ;;
+      --allow-html-render) allow_html_render="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+
+  require_entity "$entity_type" "$entity_id"
+  if [[ -n "$allow_html_render" && "$allow_html_render" != "true" && "$allow_html_render" != "false" ]]; then
+    echo "Error: --allow-html-render must be true or false" >&2
+    exit 1
+  fi
+
+  local payload
+  payload=$(jq -n \
+    --arg attachmentId "$attachment_id" \
+    --arg entityType "$entity_type" \
+    --arg entityId "$entity_id" \
+    --arg slug "$slug" \
+    --arg overwrite "$overwrite_existing_slug" \
+    --arg expiresAt "$expires_at" \
+    --arg allowHtml "$allow_html_render" \
+    '{attachmentId:$attachmentId, entityType:$entityType, entityId:$entityId}
+      + (if $slug != "" then {slug:$slug} else {} end)
+      + (if $overwrite == "true" then {overwriteExistingSlug:true} else {} end)
+      + (if $expiresAt != "" then {expiresAt:($expiresAt|tonumber)} else {} end)
+      + (if $allowHtml != "" then {allowHtmlRender:($allowHtml == "true")} else {} end)')
+
+  request_json "POST" "${BASE_URL}/api/v1/synatra/file-shares" "$payload" "file_shares.create"
+  if is_approval_response "$HTTP_CODE" "$BODY"; then
+    record_approval "share-create" "$BODY"
+    return
+  fi
+  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+    exit 1
+  fi
+
+  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+}
+
+command_share_update() {
+  local share_id="$1"
+  shift
+
+  local slug=""
+  local clear_slug="false"
+  local expires_at=""
+  local clear_expiry="false"
+  local allow_html_render=""
+  local replace_attachment_id=""
+  local replace_entity_type=""
+  local replace_entity_id=""
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --slug) slug="$2"; shift 2 ;;
+      --clear-slug) clear_slug="true"; shift ;;
+      --expires-at) expires_at="$2"; shift 2 ;;
+      --clear-expiry) clear_expiry="true"; shift ;;
+      --allow-html-render) allow_html_render="$2"; shift 2 ;;
+      --replace-attachment-id) replace_attachment_id="$2"; shift 2 ;;
+      --replace-entity-type) replace_entity_type="$2"; shift 2 ;;
+      --replace-entity-id) replace_entity_id="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+
+  if [[ -n "$allow_html_render" && "$allow_html_render" != "true" && "$allow_html_render" != "false" ]]; then
+    echo "Error: --allow-html-render must be true or false" >&2
+    exit 1
+  fi
+  if [[ -n "$replace_attachment_id" || -n "$replace_entity_type" || -n "$replace_entity_id" ]]; then
+    if [[ -z "$replace_attachment_id" || -z "$replace_entity_type" || -z "$replace_entity_id" ]]; then
+      echo "Error: --replace-attachment-id, --replace-entity-type, and --replace-entity-id must all be provided together" >&2
+      exit 1
+    fi
+  fi
+
+  local payload
+  payload=$(jq -n \
+    --arg slug "$slug" \
+    --arg clearSlug "$clear_slug" \
+    --arg expiresAt "$expires_at" \
+    --arg clearExpiry "$clear_expiry" \
+    --arg allowHtml "$allow_html_render" \
+    --arg replaceAttachmentId "$replace_attachment_id" \
+    --arg replaceEntityType "$replace_entity_type" \
+    --arg replaceEntityId "$replace_entity_id" \
+    '{}
+      + (if $clearSlug == "true" then {slug:null} elif $slug != "" then {slug:$slug} else {} end)
+      + (if $clearExpiry == "true" then {expiresAt:null} elif $expiresAt != "" then {expiresAt:($expiresAt|tonumber)} else {} end)
+      + (if $allowHtml != "" then {allowHtmlRender:($allowHtml == "true")} else {} end)
+      + (if $replaceAttachmentId != "" then {replaceTarget:{attachmentId:$replaceAttachmentId, entityType:$replaceEntityType, entityId:$replaceEntityId}} else {} end)')
+
+  if [[ "$payload" == "{}" ]]; then
+    echo "Error: provide at least one update flag (--slug, --clear-slug, --expires-at, --clear-expiry, --allow-html-render, or --replace-*)" >&2
+    exit 1
+  fi
+
+  local encoded_id
+  encoded_id=$(jq -rn --arg v "$share_id" '$v|@uri')
+  request_json "PATCH" "${BASE_URL}/api/v1/synatra/file-shares/${encoded_id}" "$payload" "file_shares.update"
+  if is_approval_response "$HTTP_CODE" "$BODY"; then
+    record_approval "share-update" "$BODY"
+    return
+  fi
+  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+    exit 1
+  fi
+
+  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+}
+
+command_share_revoke() {
+  local share_id="$1"
+  shift
+
+  if [[ $# -gt 0 ]]; then
+    echo "Unknown option: $1" >&2
+    exit 1
+  fi
+
+  local encoded_id
+  encoded_id=$(jq -rn --arg v "$share_id" '$v|@uri')
+  request_json "DELETE" "${BASE_URL}/api/v1/synatra/file-shares/${encoded_id}" "" "file_shares.revoke"
+  if is_approval_response "$HTTP_CODE" "$BODY"; then
+    record_approval "share-revoke" "$BODY"
+    return
+  fi
+  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+    exit 1
+  fi
+
+  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+}
+
 CMD="$1"
 shift || true
 
@@ -484,6 +730,37 @@ case "$CMD" in
       exit 1
     fi
     command_unlink "$@"
+    ;;
+  shares)
+    command_shares "$@"
+    ;;
+  attachment-shares)
+    if [[ $# -lt 1 ]]; then
+      echo "Error: attachmentId is required" >&2
+      exit 1
+    fi
+    command_attachment_shares "$@"
+    ;;
+  share-create)
+    if [[ $# -lt 1 ]]; then
+      echo "Error: attachmentId is required" >&2
+      exit 1
+    fi
+    command_share_create "$@"
+    ;;
+  share-update)
+    if [[ $# -lt 1 ]]; then
+      echo "Error: shareId is required" >&2
+      exit 1
+    fi
+    command_share_update "$@"
+    ;;
+  share-revoke)
+    if [[ $# -lt 1 ]]; then
+      echo "Error: shareId is required" >&2
+      exit 1
+    fi
+    command_share_revoke "$@"
     ;;
   *)
     echo "Error: unknown command '$CMD'" >&2

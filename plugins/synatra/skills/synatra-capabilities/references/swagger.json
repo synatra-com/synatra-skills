@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+ec41554df1a5"
+    "version": "1.0.0+9b23b4bf509c"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -13624,6 +13624,682 @@
           "attachments.social_post.list",
           "attachments.task.list",
           "attachments.whatsapp_message.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/attachments/email-upload-confirm": {
+      "post": {
+        "description": "Confirm a file uploaded with emails_uploads_create after its bytes were PUT to the signed URL. Returns the attachment (id, fileName, sizeBytes); pass id in attachmentIds on emails_send or emails_draft_create.",
+        "operationId": "emails.uploads.confirm",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "attachmentId": {
+                    "allOf": [
+                      {
+                        "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                      },
+                      {
+                        "pattern": "\\S"
+                      }
+                    ],
+                    "description": "attachmentId returned by emails_uploads_create.",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "confirmToken": {
+                    "description": "confirmToken returned by emails_uploads_create.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "attachmentId",
+                  "confirmToken"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 2048
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "contentType": {
+                          "description": "MIME type of the file (e.g. 'application/pdf').",
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "fileName": {
+                          "description": "File name the recipient sees, with its extension (e.g. 'Receipt.pdf').",
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "id": {
+                          "allOf": [
+                            {
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                            },
+                            {
+                              "pattern": "\\S"
+                            }
+                          ],
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "sizeBytes": {
+                          "description": "Exact file size in bytes (up to 25 MB).",
+                          "exclusiveMinimum": 0,
+                          "maximum": 26214400,
+                          "type": "integer"
+                        },
+                        "updatedAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "uploadState": {
+                          "const": "uploaded",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "contentType",
+                        "createdAt",
+                        "fileName",
+                        "id",
+                        "sizeBytes",
+                        "updatedAt",
+                        "uploadState"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Confirm email upload",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation_multi_status"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.uploads.confirm",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.uploads.confirm"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation_multi_status",
+            "httpStatus": "live",
+            "operationKey": "emails.uploads.confirm",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/attachments/email-upload-confirm",
+            "statusFidelity": "exact",
+            "wireContract": "emails.uploads.confirm"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.uploads.confirm",
+            "requirement": {
+              "allOf": [
+                "synatra:email:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.uploads.confirm",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.uploads.confirm"
+        ]
+      }
+    },
+    "/api/v1/synatra/attachments/email-upload-url": {
+      "post": {
+        "description": "Start uploading a local file to attach to a new email. Pass fileName, contentType and the exact sizeBytes. Then PUT the raw file bytes to upload.sasUrl with each upload.headers entry as a header (for example `curl -X PUT --data-binary @Receipt.pdf -H '<name>: <value>' '<sasUrl>'`), call emails_uploads_confirm with attachmentId and confirmToken, and pass the attachmentId in attachmentIds on emails_send or emails_draft_create. The file stays private to you until you send it.",
+        "operationId": "emails.uploads.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "checksumSha256": {
+                    "description": "Optional lowercase hex SHA-256 of the file bytes.",
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "contentType": {
+                    "description": "MIME type of the file (e.g. 'application/pdf').",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "fileName": {
+                    "description": "File name the recipient sees, with its extension (e.g. 'Receipt.pdf').",
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "sizeBytes": {
+                    "description": "Exact file size in bytes (up to 25 MB).",
+                    "exclusiveMinimum": 0,
+                    "maximum": 26214400,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "contentType",
+                  "fileName",
+                  "sizeBytes"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 4096
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "attachmentId": {
+                          "allOf": [
+                            {
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                            },
+                            {
+                              "pattern": "\\S"
+                            }
+                          ],
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "confirmToken": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "upload": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "expiresAt": {
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                              "type": "string"
+                            },
+                            "headers": {
+                              "additionalProperties": {
+                                "maxLength": 8192,
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "maxLength": 256,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "sasUrl": {
+                              "format": "uri",
+                              "maxLength": 16384,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "expiresAt",
+                            "headers",
+                            "sasUrl"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "attachmentId",
+                        "confirmToken",
+                        "expiresAt",
+                        "upload"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Create email upload URL",
+        "tags": [
+          "synatra-email"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:email:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "emails.uploads.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "emails.uploads.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "emails.uploads.create",
+            "ownerSkill": "synatra-email",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:email:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:email:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/attachments/email-upload-url",
+            "statusFidelity": "exact",
+            "wireContract": "emails.uploads.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-email"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "emails.uploads.create",
+            "requirement": {
+              "allOf": [
+                "synatra:email:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "emails.uploads.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:email:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "emails.uploads.create"
         ]
       }
     },
@@ -27171,6 +27847,43 @@
                                 "brief": {
                                   "additionalProperties": false,
                                   "properties": {
+                                    "omitted": {
+                                      "items": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "length": {
+                                            "maximum": 9007199254740991,
+                                            "minimum": 0,
+                                            "type": "integer"
+                                          },
+                                          "limit": {
+                                            "exclusiveMinimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "role": {
+                                            "enum": [
+                                              "programmes",
+                                              "soul",
+                                              "user"
+                                            ],
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "length",
+                                          "limit",
+                                          "role"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "maxItems": 3,
+                                      "type": "array"
+                                    },
                                     "pages": {
                                       "items": {
                                         "additionalProperties": false,
@@ -27225,6 +27938,7 @@
                                     }
                                   },
                                   "required": [
+                                    "omitted",
                                     "pages",
                                     "status",
                                     "workspaceId"
@@ -58347,7 +59061,7 @@
         ]
       },
       "post": {
-        "description": "Create a calendar event.",
+        "description": "Create a calendar event. For all-day events (isAllDay: true), pass exclusive endDateTime bounds (midnight of the day after the last day, e.g. 2026-11-30T00:00:00Z to 2026-12-01T00:00:00Z for one day, matching calendar.events.list and `synatra-cli date-range`). All-day creates default to showAs: 'free' when showAs is omitted; pass showAs ('free', 'tentative', 'busy', 'oof', 'workingElsewhere') to override (Google Calendar maps 'free' to transparent and all other values to opaque).",
         "operationId": "calendar.events.create",
         "parameters": [
           {
@@ -58419,11 +59133,13 @@
                     "type": "boolean"
                   },
                   "endDateTime": {
+                    "description": "ISO 8601 end date-time with offset (exclusive). For isAllDay: true, pass midnight of the day after the last day (e.g. a single day on 2026-11-30 uses startDateTime 2026-11-30T00:00:00Z and endDateTime 2026-12-01T00:00:00Z, or endExclusive from `synatra-cli date-range`).",
                     "format": "date-time",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                     "type": "string"
                   },
                   "isAllDay": {
+                    "description": "Mark the event as all-day. Uses exclusive endDateTime (midnight of the day after the last day). Creating an all-day event without showAs defaults to 'free'.",
                     "type": "boolean"
                   },
                   "location": {
@@ -58444,7 +59160,19 @@
                     ],
                     "type": "string"
                   },
+                  "showAs": {
+                    "description": "Free/busy status: free, tentative, busy, oof, or workingElsewhere. Creating an all-day event defaults to 'free' when omitted; timed creates use the provider default ('busy'). Microsoft Exchange stores all five values; Google Calendar maps 'free' to transparent and all other values to opaque.",
+                    "enum": [
+                      "busy",
+                      "free",
+                      "oof",
+                      "tentative",
+                      "workingElsewhere"
+                    ],
+                    "type": "string"
+                  },
                   "startDateTime": {
+                    "description": "ISO 8601 start date-time with offset. For isAllDay: true, pass the start day's midnight (or start from `synatra-cli date-range`).",
                     "format": "date-time",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                     "type": "string"
@@ -59114,7 +59842,7 @@
         ]
       },
       "patch": {
-        "description": "Update a calendar event.",
+        "description": "Update a calendar event. Only supplied fields are changed. For all-day events (isAllDay: true), pass exclusive endDateTime bounds (midnight of the day after the last day). Pass showAs ('free', 'tentative', 'busy', 'oof', 'workingElsewhere') to change free/busy status (Google Calendar maps 'free' to transparent and all other values to opaque).",
         "operationId": "calendar.events.update",
         "parameters": [
           {
@@ -59192,11 +59920,13 @@
                     "type": "boolean"
                   },
                   "endDateTime": {
+                    "description": "ISO 8601 end date-time with offset (exclusive). For isAllDay: true, pass midnight of the day after the last day (e.g. a single day on 2026-11-30 uses startDateTime 2026-11-30T00:00:00Z and endDateTime 2026-12-01T00:00:00Z, or endExclusive from `synatra-cli date-range`).",
                     "format": "date-time",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                     "type": "string"
                   },
                   "isAllDay": {
+                    "description": "Mark the event as all-day. Uses exclusive endDateTime (midnight of the day after the last day). Creating an all-day event without showAs defaults to 'free'.",
                     "type": "boolean"
                   },
                   "location": {
@@ -59211,7 +59941,19 @@
                     ],
                     "type": "string"
                   },
+                  "showAs": {
+                    "description": "Free/busy status: free, tentative, busy, oof, or workingElsewhere. Creating an all-day event defaults to 'free' when omitted; timed creates use the provider default ('busy'). Microsoft Exchange stores all five values; Google Calendar maps 'free' to transparent and all other values to opaque.",
+                    "enum": [
+                      "busy",
+                      "free",
+                      "oof",
+                      "tentative",
+                      "workingElsewhere"
+                    ],
+                    "type": "string"
+                  },
                   "startDateTime": {
+                    "description": "ISO 8601 start date-time with offset. For isAllDay: true, pass the start day's midnight (or start from `synatra-cli date-range`).",
                     "format": "date-time",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                     "type": "string"
@@ -112808,7 +113550,7 @@
         ]
       },
       "post": {
-        "description": "Create a comment.",
+        "description": "Add a comment to a record, such as a task, project, deal, contact, company, lead, meeting or social post. entityType and entityId name the record; for a task, entityId must be the task's id from tasks_list, not its number.",
         "operationId": "comments.create",
         "parameters": [],
         "requestBody": {
@@ -228260,7 +229002,7 @@
             "name": "search",
             "required": false,
             "schema": {
-              "description": "Optional substring filter on stored messages (for full provider search use emails_search).",
+              "description": "Optional words to find in stored messages: every word must start a word of the subject, the sender or recipient names and addresses, or the first 4,000 characters of the body. For sender, recipient or date filters across every folder use emails_search.",
               "maxLength": 1000000,
               "type": "string"
             },
@@ -228819,7 +229561,7 @@
                   "type": "string"
                 },
                 "search": {
-                  "description": "Optional substring filter on stored messages (for full provider search use emails_search).",
+                  "description": "Optional words to find in stored messages: every word must start a word of the subject, the sender or recipient names and addresses, or the first 4,000 characters of the body. For sender, recipient or date filters across every folder use emails_search.",
                   "maxLength": 1000000,
                   "type": "string"
                 },
@@ -229324,7 +230066,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "attachmentIds": {
-                    "description": "Optional uploaded Synatra entity attachment IDs (from attachments upload) to attach (up to 100).",
+                    "description": "Optional attachment IDs to attach (up to 100). For a local file, upload it first with emails_uploads_create and emails_uploads_confirm.",
                     "items": {
                       "maxLength": 512,
                       "minLength": 1,
@@ -231408,7 +232150,7 @@
     },
     "/api/v1/synatra/emails/hydrate": {
       "post": {
-        "description": "Import or resolve a provider email into Synatra storage under your mailbox visibility and return its canonical emailId (for emails_get, emails_content_get, reply, or placement). Pass provider='exchange' with providerMessageId, OR provider='gmail' with gmailId, along with mailboxAddress (from emails_search).",
+        "description": "Deprecated: emails_search now returns the canonical id on every result, so this call is not needed. Resolves a stored Exchange or Gmail message under your mailbox visibility to its canonical emailId; it never imports mail. Pass provider='exchange' with providerMessageId, OR provider='gmail' with gmailId, along with mailboxAddress.",
         "operationId": "emails.hydrate",
         "parameters": [],
         "requestBody": {
@@ -234640,7 +235382,7 @@
     },
     "/api/v1/synatra/emails/provider/list": {
       "post": {
-        "description": "Enumerate one connected mailbox by UTC date range using opaque native pagination. Metadata only; no import or read-state change. Enumerate a complete slice before mutating it.",
+        "description": "Read one connected mailbox live from its provider by UTC date range, with opaque native pagination. Add query for a live keyword search of that mailbox's full history: whole bodies, and mail Synatra has not synced (subject, sender and recipients only for a metadata-only mailbox). For fast search of synced mail across every mailbox, use emails_search. Metadata only; no import or read-state change. Enumerate a complete slice before mutating it.",
         "operationId": "emails.provider.list",
         "parameters": [],
         "requestBody": {
@@ -234698,6 +235440,13 @@
                   "mailboxId": {
                     "description": "Connected mailbox resource ID from emails_mailboxes_list.",
                     "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "query": {
+                    "description": "Optional keyword search, run live by the provider over this mailbox's full history: whole bodies, and mail Synatra has not synced. A metadata-only mailbox matches subject, sender and recipients only.",
+                    "maxLength": 512,
                     "minLength": 1,
                     "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
                     "type": "string"
@@ -234993,7 +235742,7 @@
             "apiKeyAuth": []
           }
         ],
-        "summary": "Browse historical provider mail",
+        "summary": "Browse or search one mailbox live",
         "tags": [
           "synatra-email"
         ],
@@ -236721,7 +237470,7 @@
     },
     "/api/v1/synatra/emails/search": {
       "post": {
-        "description": "Search emails across your mailboxes, newest first. Pass at least one of query, from, to or hasAttachments; after and before narrow the date range. Every mailbox is searched unless mailboxAddress is set. limit 1 to 50, default 25. There is no paging: metadata.truncated says results were cut off. A result without an id needs emails_hydrate before emails_get. To browse a folder, use emails_list.",
+        "description": "Search the synced mail in Synatra, newest first: every mailbox you can read and the threads shared with you, or only mailboxAddress. Pass at least one of query, from, to, hasAttachments, after or before. from and to take '@domain', an exact address, or a name fragment. limit 1 to 50, default 25; pass nextCursor back as cursor for the next page (a page can be short and still have one). Every result has its canonical id for emails_get and writes. Exchange and Gmail mail older than the sync window (about three months), or not yet synced, is not here: search one mailbox live with emails_provider_list and query (full history, whole bodies). A search that is too broad answers 422 EMAIL_SEARCH_TOO_BROAD: add a word, a sender, a mailbox or a date range. To browse a folder, use emails_list.",
         "operationId": "emails.search",
         "parameters": [
           {
@@ -236765,17 +237514,22 @@
                 "additionalProperties": false,
                 "properties": {
                   "after": {
-                    "description": "Lower-bound date/datetime filter (ISO-8601 date or datetime).",
+                    "description": "Received at or after this ISO-8601 date (UTC midnight) or date-time.",
                     "maxLength": 16384,
                     "type": "string"
                   },
                   "before": {
-                    "description": "Upper-bound date/datetime filter (ISO-8601 date or datetime).",
+                    "description": "Received before this ISO-8601 date (UTC midnight) or date-time.",
+                    "maxLength": 16384,
+                    "type": "string"
+                  },
+                  "cursor": {
+                    "description": "Opaque nextCursor from a previous emails_search response with the same criteria.",
                     "maxLength": 16384,
                     "type": "string"
                   },
                   "from": {
-                    "description": "Filter by sender email address or display name.",
+                    "description": "Sender filter: '@example.com' matches exactly that domain, 'name@example.com' exactly that address, other text any sender address or display name that contains it.",
                     "maxLength": 16384,
                     "type": "string"
                   },
@@ -236784,24 +237538,24 @@
                     "type": "boolean"
                   },
                   "limit": {
-                    "description": "Maximum results to return (1-50, default 25; not paginated).",
+                    "description": "Results per page (1-50, default 25).",
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer"
                   },
                   "mailboxAddress": {
-                    "description": "Optional mailbox email address (from emails_mailboxes_list) to search only one mailbox; omit to search all accessible mailboxes.",
+                    "description": "Optional mailbox email address (from emails_mailboxes_list) to search only that mailbox; omit to search every mailbox you can read and the threads shared with you.",
                     "maxLength": 16384,
                     "type": "string"
                   },
                   "query": {
-                    "description": "Free-text search query (subject, body, sender). At least one of query, from, to, or hasAttachments is required.",
+                    "description": "Words to find (up to 8). Every word must start a word of the subject, the sender or recipient names and addresses, or the first 4,000 characters of the body. At least one of query, from, to, hasAttachments, after or before is required.",
                     "maxLength": 256,
                     "minLength": 1,
                     "type": "string"
                   },
                   "to": {
-                    "description": "Filter by recipient email address or display name.",
+                    "description": "To or Cc recipient filter (never Bcc), matched as 'from' is.",
                     "maxLength": 16384,
                     "type": "string"
                   }
@@ -236825,6 +237579,9 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "hasMore": {
+                          "type": "boolean"
+                        },
                         "metadata": {
                           "additionalProperties": false,
                           "properties": {
@@ -236861,7 +237618,7 @@
                               "type": "array"
                             },
                             "mailboxesSearched": {
-                              "description": "Mailboxes the search was sent to. Any listed in incompleteMailboxes did not finish.",
+                              "description": "Mailboxes the search covered (results can also come from threads shared with you from other mailboxes).",
                               "items": {
                                 "maxLength": 16384,
                                 "type": "string"
@@ -236954,6 +237711,11 @@
                           ],
                           "type": "object"
                         },
+                        "nextCursor": {
+                          "description": "Pass as cursor, with the same criteria, for the next page. A page can hold fewer than limit results and still have one.",
+                          "maxLength": 16384,
+                          "type": "string"
+                        },
                         "results": {
                           "items": {
                             "additionalProperties": false,
@@ -236983,6 +237745,11 @@
                                 },
                                 "type": "array"
                               },
+                              "conversationId": {
+                                "description": "Provider conversation id: pass as threadId to emails_thread_get.",
+                                "maxLength": 16384,
+                                "type": "string"
+                              },
                               "from": {
                                 "additionalProperties": false,
                                 "properties": {
@@ -237009,6 +237776,7 @@
                                 "type": "boolean"
                               },
                               "id": {
+                                "description": "Canonical Synatra email id for emails_get, emails_content_get and every write. Always present.",
                                 "maxLength": 512,
                                 "minLength": 1,
                                 "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
@@ -237085,6 +237853,7 @@
                         }
                       },
                       "required": [
+                        "hasMore",
                         "metadata",
                         "results"
                       ],
@@ -237356,7 +238125,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "attachmentIds": {
-                    "description": "Optional uploaded Synatra entity attachment IDs (up to 100).",
+                    "description": "Optional attachment IDs to attach (up to 100). For a local file, upload it first with emails_uploads_create and emails_uploads_confirm.",
                     "items": {
                       "maxLength": 512,
                       "minLength": 1,
@@ -240274,7 +241043,7 @@
                   "pattern": "^(?!(?:unread|drafts|thread|search|hydrate|send|draft|bulk)$).+$"
                 }
               ],
-              "description": "Canonical email ID from emails_list, emails_search (when present), or emails_hydrate.",
+              "description": "Canonical email ID from emails_list, emails_search, or emails_hydrate.",
               "maxLength": 512,
               "minLength": 1,
               "type": "string"
@@ -243481,7 +244250,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "attachmentIds": {
-                    "description": "Optional uploaded Synatra entity attachment IDs (up to 100).",
+                    "description": "Optional attachment IDs (up to 100). For a local file, upload it first with attachments_upload_url_create and attachments_confirm, using entityType mailbox_message and this emailId.",
                     "items": {
                       "maxLength": 512,
                       "minLength": 1,
@@ -244384,7 +245153,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "attachmentIds": {
-                    "description": "Optional uploaded Synatra entity attachment IDs (up to 100).",
+                    "description": "Optional attachment IDs (up to 100). For a local file, upload it first with attachments_upload_url_create and attachments_confirm, using entityType mailbox_message and this emailId.",
                     "items": {
                       "maxLength": 512,
                       "minLength": 1,
@@ -246253,6 +247022,2327 @@
         },
         "x-synatra-wire-contracts": [
           "feedback.submit"
+        ]
+      }
+    },
+    "/api/v1/synatra/file-shares": {
+      "get": {
+        "description": "List public file share links you created (scope=mine) or across workspace files you can read (scope=workspace, default). Filter by status (active default, or revoked). limit 1-50, default 30; follow nextCursor while hasMore is true (including when scanLimited is true). Private Project files and unreadable placements are excluded.",
+        "operationId": "file_shares.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "description": "nextCursor from the previous page.",
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra fields query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "schema": {
+              "items": {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              "maxItems": 64,
+              "type": "array"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "repeat"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "description": "Shares per page, 1-50 (default 30).",
+              "pattern": "^(?:[1-9]|[1-4][0-9]|50)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra scope query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "description": "Filter to shares you created ('mine') or all shares on files you can read ('workspace', default).",
+              "enum": [
+                "mine",
+                "workspace"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra status query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "description": "Filter by share status ('active' default, or 'revoked').",
+              "enum": [
+                "active",
+                "revoked"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra view query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "enum": [
+                "expanded",
+                "standard"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "hasMore": {
+                          "type": "boolean"
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "allowHtmlRender": {
+                                "type": "boolean"
+                              },
+                              "attachmentId": {
+                                "allOf": [
+                                  {
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                  },
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ],
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "canManage": {
+                                "type": "boolean"
+                              },
+                              "canRevoke": {
+                                "type": "boolean"
+                              },
+                              "contentType": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "createdAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "createdBy": {
+                                "allOf": [
+                                  {
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                  },
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ],
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "createdByName": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "expiresAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "fileName": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "id": {
+                                "allOf": [
+                                  {
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                  },
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ],
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "isExpired": {
+                                "type": "boolean"
+                              },
+                              "isMine": {
+                                "type": "boolean"
+                              },
+                              "kind": {
+                                "enum": [
+                                  "document",
+                                  "image",
+                                  "other",
+                                  "video"
+                                ],
+                                "type": "string"
+                              },
+                              "mode": {
+                                "enum": [
+                                  "named",
+                                  "snapshot"
+                                ],
+                                "type": "string"
+                              },
+                              "publicUrl": {
+                                "format": "uri",
+                                "maxLength": 2048,
+                                "type": "string"
+                              },
+                              "revision": {
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              "revokedAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "revokedReason": {
+                                "enum": [
+                                  "file_binned",
+                                  "file_deleted",
+                                  "manual"
+                                ],
+                                "type": "string"
+                              },
+                              "sizeBytes": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "slug": {
+                                "maxLength": 64,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "active",
+                                  "revoked"
+                                ],
+                                "type": "string"
+                              },
+                              "updatedAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "allowHtmlRender",
+                              "attachmentId",
+                              "canManage",
+                              "canRevoke",
+                              "contentType",
+                              "createdAt",
+                              "createdBy",
+                              "fileName",
+                              "id",
+                              "isExpired",
+                              "isMine",
+                              "kind",
+                              "mode",
+                              "publicUrl",
+                              "revision",
+                              "sizeBytes",
+                              "status",
+                              "updatedAt"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 50,
+                          "type": "array"
+                        },
+                        "nextCursor": {
+                          "type": "string"
+                        },
+                        "scanLimited": {
+                          "const": true,
+                          "description": "The page stopped at the per-page scan cap; continue with nextCursor.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "hasMore",
+                        "items"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List public file share links",
+        "tags": [
+          "synatra-attachments"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "file_shares.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "file_shares.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "file_shares.list",
+            "ownerSkill": "synatra-attachments",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/file-shares",
+            "statusFidelity": "exact",
+            "wireContract": "file_shares.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-attachments"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "file_shares.list",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "file_shares.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "cursor": {
+                  "description": "nextCursor from the previous page.",
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "fields": {
+                  "items": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "maxItems": 64,
+                  "type": "array"
+                },
+                "limit": {
+                  "description": "Shares per page, 1-50 (default 30).",
+                  "pattern": "^(?:[1-9]|[1-4][0-9]|50)$",
+                  "type": "string"
+                },
+                "scope": {
+                  "description": "Filter to shares you created ('mine') or all shares on files you can read ('workspace', default).",
+                  "enum": [
+                    "mine",
+                    "workspace"
+                  ],
+                  "type": "string"
+                },
+                "status": {
+                  "description": "Filter by share status ('active' default, or 'revoked').",
+                  "enum": [
+                    "active",
+                    "revoked"
+                  ],
+                  "type": "string"
+                },
+                "view": {
+                  "enum": [
+                    "expanded",
+                    "standard"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "fields": {
+                  "explode": true,
+                  "multiplicity": "repeat",
+                  "style": "form"
+                },
+                "limit": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "scope": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "status": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "view": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "file_shares.list"
+        ]
+      },
+      "post": {
+        "description": "Create an opaque public share link (https://<shareHost>/s/<token>) for an eligible Synatra attachment, or repoint an existing workspace-scoped slug in place when overwriteExistingSlug is true (preserving the same opaque URL). Requires live write access on the named placement. Refuses Private Project files, HR documents, mailbox/WhatsApp attachments, and 1:1 records. Public links grant bearer access to anyone with the URL; create only when explicitly asked.",
+        "operationId": "file_shares.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "allowHtmlRender": {
+                    "description": "Opt in to interactive inline HTML rendering on sntr.uk under an opaque-origin CSP sandbox (applies only to HTML files).",
+                    "type": "boolean"
+                  },
+                  "attachmentId": {
+                    "allOf": [
+                      {
+                        "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                      },
+                      {
+                        "pattern": "\\S"
+                      }
+                    ],
+                    "description": "Canonical Synatra attachment ID to share.",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "entityId": {
+                    "allOf": [
+                      {
+                        "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                      },
+                      {
+                        "pattern": "\\S"
+                      }
+                    ],
+                    "description": "Record ID (or actor user ID for desktop_drop).",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "entityType": {
+                    "description": "Record or placement type holding this attachment (e.g. task, project, content_item, company, desktop_drop).",
+                    "enum": [
+                      "call",
+                      "company",
+                      "contact",
+                      "content_item",
+                      "deal",
+                      "desktop_drop",
+                      "lead",
+                      "meeting",
+                      "note",
+                      "order",
+                      "project",
+                      "project_phase",
+                      "task",
+                      "video_review"
+                    ],
+                    "type": "string"
+                  },
+                  "expiresAt": {
+                    "description": "Optional expiry timestamp in Unix epoch milliseconds (must be in the future, up to 5 years).",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "overwriteExistingSlug": {
+                    "description": "When true and slug already exists on an active share you have write access to, repoint that share to attachmentId while keeping its opaque URL.",
+                    "type": "boolean"
+                  },
+                  "slug": {
+                    "description": "Optional workspace-scoped stable slug (1-64 lowercase letters, digits, hyphens) for in-place replacement keeping the same opaque URL.",
+                    "maxLength": 64,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "attachmentId",
+                  "entityId",
+                  "entityType"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 4096
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "allowHtmlRender": {
+                          "type": "boolean"
+                        },
+                        "attachmentId": {
+                          "allOf": [
+                            {
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                            },
+                            {
+                              "pattern": "\\S"
+                            }
+                          ],
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "canManage": {
+                          "type": "boolean"
+                        },
+                        "canRevoke": {
+                          "type": "boolean"
+                        },
+                        "contentType": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "createdBy": {
+                          "allOf": [
+                            {
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                            },
+                            {
+                              "pattern": "\\S"
+                            }
+                          ],
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "createdByName": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "fileName": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "id": {
+                          "allOf": [
+                            {
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                            },
+                            {
+                              "pattern": "\\S"
+                            }
+                          ],
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "isExpired": {
+                          "type": "boolean"
+                        },
+                        "isMine": {
+                          "type": "boolean"
+                        },
+                        "kind": {
+                          "enum": [
+                            "document",
+                            "image",
+                            "other",
+                            "video"
+                          ],
+                          "type": "string"
+                        },
+                        "mode": {
+                          "enum": [
+                            "named",
+                            "snapshot"
+                          ],
+                          "type": "string"
+                        },
+                        "publicUrl": {
+                          "format": "uri",
+                          "maxLength": 2048,
+                          "type": "string"
+                        },
+                        "revision": {
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        "revokedAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "revokedReason": {
+                          "enum": [
+                            "file_binned",
+                            "file_deleted",
+                            "manual"
+                          ],
+                          "type": "string"
+                        },
+                        "sizeBytes": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "slug": {
+                          "maxLength": 64,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "active",
+                            "revoked"
+                          ],
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "allowHtmlRender",
+                        "attachmentId",
+                        "canManage",
+                        "canRevoke",
+                        "contentType",
+                        "createdAt",
+                        "createdBy",
+                        "fileName",
+                        "id",
+                        "isExpired",
+                        "isMine",
+                        "kind",
+                        "mode",
+                        "publicUrl",
+                        "revision",
+                        "sizeBytes",
+                        "status",
+                        "updatedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Create a public file share link",
+        "tags": [
+          "synatra-attachments"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "file_shares.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "file_shares.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "file_shares.create",
+            "ownerSkill": "synatra-attachments",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/file-shares",
+            "statusFidelity": "exact",
+            "wireContract": "file_shares.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-attachments"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "file_shares.create",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "file_shares.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "file_shares.create"
+        ]
+      }
+    },
+    "/api/v1/synatra/file-shares/attachments/{attachmentId}": {
+      "get": {
+        "description": "Read sharing eligibility and active public share links for one attachment. Authorised readers receive active links so they can copy or reshare them; editors also get canShare and canManage. Returns 404 when the caller cannot read the file.",
+        "operationId": "file_shares.attachment.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra attachmentId identifier.",
+            "in": "path",
+            "name": "attachmentId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                },
+                {
+                  "pattern": "\\S"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "ineligibleReason": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "isHtmlCandidate": {
+                          "type": "boolean"
+                        },
+                        "shares": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "allowHtmlRender": {
+                                "type": "boolean"
+                              },
+                              "attachmentId": {
+                                "allOf": [
+                                  {
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                  },
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ],
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "canManage": {
+                                "type": "boolean"
+                              },
+                              "canRevoke": {
+                                "type": "boolean"
+                              },
+                              "contentType": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "createdAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "createdBy": {
+                                "allOf": [
+                                  {
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                  },
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ],
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "createdByName": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "expiresAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "fileName": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "id": {
+                                "allOf": [
+                                  {
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                                  },
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ],
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "isExpired": {
+                                "type": "boolean"
+                              },
+                              "isMine": {
+                                "type": "boolean"
+                              },
+                              "kind": {
+                                "enum": [
+                                  "document",
+                                  "image",
+                                  "other",
+                                  "video"
+                                ],
+                                "type": "string"
+                              },
+                              "mode": {
+                                "enum": [
+                                  "named",
+                                  "snapshot"
+                                ],
+                                "type": "string"
+                              },
+                              "publicUrl": {
+                                "format": "uri",
+                                "maxLength": 2048,
+                                "type": "string"
+                              },
+                              "revision": {
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              "revokedAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "revokedReason": {
+                                "enum": [
+                                  "file_binned",
+                                  "file_deleted",
+                                  "manual"
+                                ],
+                                "type": "string"
+                              },
+                              "sizeBytes": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "slug": {
+                                "maxLength": 64,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "active",
+                                  "revoked"
+                                ],
+                                "type": "string"
+                              },
+                              "updatedAt": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "allowHtmlRender",
+                              "attachmentId",
+                              "canManage",
+                              "canRevoke",
+                              "contentType",
+                              "createdAt",
+                              "createdBy",
+                              "fileName",
+                              "id",
+                              "isExpired",
+                              "isMine",
+                              "kind",
+                              "mode",
+                              "publicUrl",
+                              "revision",
+                              "sizeBytes",
+                              "status",
+                              "updatedAt"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "canShare",
+                        "isHtmlCandidate",
+                        "shares"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List public share links for one file",
+        "tags": [
+          "synatra-attachments"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "file_shares.attachment.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "file_shares.attachment.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "file_shares.attachment.list",
+            "ownerSkill": "synatra-attachments",
+            "pathParameterAliases": {
+              "attachmentId": "attachmentId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/file-shares/attachments/:attachmentId",
+            "statusFidelity": "exact",
+            "wireContract": "file_shares.attachment.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-attachments"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "file_shares.attachment.list",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "file_shares.attachment.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "file_shares.attachment.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/file-shares/{shareId}": {
+      "delete": {
+        "description": "Revoke an active public file share immediately so its /s/<token> URL stops resolving. Allowed for anyone with write access on the file, the share's creator, or a workspace settings admin (within the credential's scopes).",
+        "operationId": "file_shares.revoke",
+        "parameters": [
+          {
+            "description": "Canonical Synatra shareId identifier.",
+            "in": "path",
+            "name": "shareId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                },
+                {
+                  "pattern": "\\S"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "revoked": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "revoked"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Revoke a public file share link",
+        "tags": [
+          "synatra-attachments"
+        ],
+        "x-synatra-action-type": "delete",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "delete_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "file_shares.revoke",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "file_shares.revoke"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "delete",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "delete_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "file_shares.revoke",
+            "ownerSkill": "synatra-attachments",
+            "pathParameterAliases": {
+              "shareId": "shareId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/file-shares/:shareId",
+            "statusFidelity": "exact",
+            "wireContract": "file_shares.revoke"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-attachments"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "file_shares.revoke",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "file_shares.revoke",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "file_shares.revoke"
+        ]
+      },
+      "patch": {
+        "description": "Update an active public file share's workspace slug, expiry, sandboxed HTML rendering toggle, or target attachment (replaceTarget) while preserving the exact same opaque public URL. Requires live write access on the current file (and on the new placement when replacing the file).",
+        "operationId": "file_shares.update",
+        "parameters": [
+          {
+            "description": "Canonical Synatra shareId identifier.",
+            "in": "path",
+            "name": "shareId",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                },
+                {
+                  "pattern": "\\S"
+                }
+              ],
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "allowHtmlRender": {
+                    "description": "Enable or disable sandboxed inline HTML rendering (applies only to HTML files).",
+                    "type": "boolean"
+                  },
+                  "expiresAt": {
+                    "anyOf": [
+                      {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Set a new future expiry timestamp in Unix epoch milliseconds, or null to remove expiry."
+                  },
+                  "replaceTarget": {
+                    "additionalProperties": false,
+                    "description": "Repoint this share to a newly uploaded eligible attachment while keeping the exact same opaque public URL.",
+                    "properties": {
+                      "attachmentId": {
+                        "allOf": [
+                          {
+                            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                          },
+                          {
+                            "pattern": "\\S"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "entityId": {
+                        "allOf": [
+                          {
+                            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                          },
+                          {
+                            "pattern": "\\S"
+                          }
+                        ],
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "entityType": {
+                        "enum": [
+                          "call",
+                          "company",
+                          "contact",
+                          "content_item",
+                          "deal",
+                          "desktop_drop",
+                          "lead",
+                          "meeting",
+                          "note",
+                          "order",
+                          "project",
+                          "project_phase",
+                          "task",
+                          "video_review"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "attachmentId",
+                      "entityId",
+                      "entityType"
+                    ],
+                    "type": "object"
+                  },
+                  "slug": {
+                    "anyOf": [
+                      {
+                        "maxLength": 64,
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Set or clear (null) the workspace-scoped slug."
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 4096
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "allowHtmlRender": {
+                          "type": "boolean"
+                        },
+                        "attachmentId": {
+                          "allOf": [
+                            {
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                            },
+                            {
+                              "pattern": "\\S"
+                            }
+                          ],
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "canManage": {
+                          "type": "boolean"
+                        },
+                        "canRevoke": {
+                          "type": "boolean"
+                        },
+                        "contentType": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "createdBy": {
+                          "allOf": [
+                            {
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                            },
+                            {
+                              "pattern": "\\S"
+                            }
+                          ],
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "createdByName": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "fileName": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "id": {
+                          "allOf": [
+                            {
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                            },
+                            {
+                              "pattern": "\\S"
+                            }
+                          ],
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "isExpired": {
+                          "type": "boolean"
+                        },
+                        "isMine": {
+                          "type": "boolean"
+                        },
+                        "kind": {
+                          "enum": [
+                            "document",
+                            "image",
+                            "other",
+                            "video"
+                          ],
+                          "type": "string"
+                        },
+                        "mode": {
+                          "enum": [
+                            "named",
+                            "snapshot"
+                          ],
+                          "type": "string"
+                        },
+                        "publicUrl": {
+                          "format": "uri",
+                          "maxLength": 2048,
+                          "type": "string"
+                        },
+                        "revision": {
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        "revokedAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "revokedReason": {
+                          "enum": [
+                            "file_binned",
+                            "file_deleted",
+                            "manual"
+                          ],
+                          "type": "string"
+                        },
+                        "sizeBytes": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "slug": {
+                          "maxLength": 64,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "active",
+                            "revoked"
+                          ],
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "allowHtmlRender",
+                        "attachmentId",
+                        "canManage",
+                        "canRevoke",
+                        "contentType",
+                        "createdAt",
+                        "createdBy",
+                        "fileName",
+                        "id",
+                        "isExpired",
+                        "isMine",
+                        "kind",
+                        "mode",
+                        "publicUrl",
+                        "revision",
+                        "sizeBytes",
+                        "status",
+                        "updatedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Update or replace a public file share link",
+        "tags": [
+          "synatra-attachments"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "file_shares.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "file_shares.update"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "file_shares.update",
+            "ownerSkill": "synatra-attachments",
+            "pathParameterAliases": {
+              "shareId": "shareId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/file-shares/:shareId",
+            "statusFidelity": "exact",
+            "wireContract": "file_shares.update"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-attachments"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "file_shares.update",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "file_shares.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "file_shares.update"
         ]
       }
     },
@@ -293827,7 +296917,7 @@
     },
     "/api/v1/synatra/mail-organisation/domain-plan/preview": {
       "post": {
-        "description": "Preview exact sender-domain matches and their canonicalEmailIds before calling emails_mailOrganisation_domainPlan_apply to create rules or move messages.",
+        "description": "Preview the newest synced messages from exactly one sender domain, with their canonicalEmailIds, before calling emails_mailOrganisation_domainPlan_apply to create rules or move messages. Reads the mail stored in Synatra (no provider search); unresolvedCount is always 0.",
         "operationId": "emails.mailOrganisation.domainPlan.preview",
         "parameters": [],
         "requestBody": {
@@ -293919,6 +297009,11 @@
                                 },
                                 "type": "array"
                               },
+                              "conversationId": {
+                                "description": "Provider conversation id: pass as threadId to emails_thread_get.",
+                                "maxLength": 16384,
+                                "type": "string"
+                              },
                               "from": {
                                 "additionalProperties": false,
                                 "properties": {
@@ -293945,6 +297040,7 @@
                                 "type": "boolean"
                               },
                               "id": {
+                                "description": "Canonical Synatra email id for emails_get, emails_content_get and every write. Always present.",
                                 "maxLength": 512,
                                 "minLength": 1,
                                 "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
@@ -294055,7 +297151,7 @@
                               "type": "array"
                             },
                             "mailboxesSearched": {
-                              "description": "Mailboxes the search was sent to. Any listed in incompleteMailboxes did not finish.",
+                              "description": "Mailboxes the search covered (results can also come from threads shared with you from other mailboxes).",
                               "items": {
                                 "maxLength": 16384,
                                 "type": "string"
@@ -307855,6 +310951,43 @@
                         "personal": {
                           "additionalProperties": false,
                           "properties": {
+                            "omitted": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "length": {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "limit": {
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "type": "integer"
+                                  },
+                                  "role": {
+                                    "enum": [
+                                      "programmes",
+                                      "soul",
+                                      "user"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "length",
+                                  "limit",
+                                  "role"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 3,
+                              "type": "array"
+                            },
                             "pages": {
                               "items": {
                                 "additionalProperties": false,
@@ -307914,6 +311047,7 @@
                             }
                           },
                           "required": [
+                            "omitted",
                             "pages",
                             "promptContext",
                             "selection",
@@ -347333,7 +350467,7 @@
     },
     "/api/v1/synatra/projects": {
       "get": {
-        "description": "List projects for the workspace, most recently updated first. Filter by ownerId, companyId, contactId, dealId, parentProjectId or lifecycle stage. sortBy is updatedAt, createdAt, name, targetEndDate or startDate. search and searchTerm are the same full-text match: send only one, and not with sortBy or sortOrder, as results are ranked by relevance. limit 1 to 100, default 50; page with offset (0 to 500) while hasMore is true. customFieldFilters narrows by custom-field value (one JSON condition per value, e.g. {\"fieldKey\":\"approver\",\"operator\":\"equals\",\"value\":\"<userId>\"}; keys and types from custom_fields_list); the count is then unknown (totalCount -1) and paging uses nextCursor.",
+        "description": "List projects for the workspace, most recently updated first. Filter by ownerId, companyId, contactId, dealId, parentProjectId or lifecycle stage. sortBy is updatedAt, createdAt, name, targetEndDate or startDate. search and searchTerm are the same free-text match on name, key and reference number: send only one, and not with sortBy or sortOrder. Every word must appear, as a whole word or the start of one, so send a few keywords: each extra word finds fewer projects. limit 1 to 100, default 50; page with offset (0 to 500) while hasMore is true. customFieldFilters narrows by custom-field value (one JSON condition per value, e.g. {\"fieldKey\":\"approver\",\"operator\":\"equals\",\"value\":\"<userId>\"}; keys and types from custom_fields_list); the count is then unknown (totalCount -1) and paging uses nextCursor.",
         "operationId": "projects.list",
         "parameters": [
           {
@@ -421167,25 +424301,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 7,
     "canonicalNoContentResponses": 54,
-    "canonicalQueryContracts": 196,
-    "canonicalRequestTuples": 772,
+    "canonicalQueryContracts": 197,
+    "canonicalRequestTuples": 779,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 44,
-    "exactRequestBodyContracts": 772,
-    "exactRequiredRequestBodyContracts": 384,
-    "exactSuccessStatusContracts": 773,
-    "fieldLevelRequestDtos": 428,
-    "fieldLevelResponseDtos": 718,
-    "liveHttpOperations": 772,
-    "logicalOperations": 774,
-    "noRequestBodyContracts": 328,
+    "exactRequestBodyContracts": 779,
+    "exactRequiredRequestBodyContracts": 388,
+    "exactSuccessStatusContracts": 780,
+    "fieldLevelRequestDtos": 432,
+    "fieldLevelResponseDtos": 725,
+    "liveHttpOperations": 779,
+    "logicalOperations": 781,
+    "noRequestBodyContracts": 331,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 7,
-    "runtimeBoundOperations": 772,
-    "runtimeBoundPhysicalRoutes": 511,
+    "runtimeBoundOperations": 779,
+    "runtimeBoundPhysicalRoutes": 518,
     "schemaFidelity": "mixed",
-    "structuralContracts": 774,
+    "structuralContracts": 781,
     "unknownRequestBodyRequirednessContracts": 18
   },
   "x-synatra-contract-profile-definitions": {
@@ -421306,9 +424440,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 772,
-  "x-synatra-http-endpoint-count": 706,
-  "x-synatra-logical-operation-count": 774,
+  "x-synatra-documented-live-http-operation-count": 779,
+  "x-synatra-http-endpoint-count": 713,
+  "x-synatra-logical-operation-count": 781,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-ec41554df1a51ebd"
+  "x-synatra-registry-version": "synatra-capabilities-v1-9b23b4bf509c6f77"
 }

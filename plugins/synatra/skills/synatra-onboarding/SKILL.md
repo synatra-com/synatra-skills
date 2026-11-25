@@ -1,6 +1,6 @@
 ---
 name: synatra-onboarding
-description: "Set up a Synatra workspace for a company: interview the admin about how they sell and work, audit what the workspace already has, then configure pipelines, custom fields, record layouts and list views, teams and team experiences, regional settings and brand kit, finance and inbox settings, products, mail routing, forms, order-status-to-stage mapping and automation workflows (created off) through the owning Synatra skills, and walk the admin through the steps that stay human (inviting users and roles, connecting mailboxes and calendars, mailbox sharing, integrations, imports). Use when someone says 'onboard us to Synatra', 'set up our portal/workspace', 'get Synatra ready for <company>', or asks which Synatra settings a new company should configure. Also the standing entry point after setup: re-run it ('where are we with Synatra?', 'what's next for our workspace?') to check the saved onboarding plan against the live workspace, show a status board, and continue the next steps."
+description: "Guided setup and status check for onboarding a company's live Synatra workspace: audit settings, coordinate owning Synatra skills (pipelines, custom fields, layouts, teams, finance, inbox, forms, automations), and track human steps. Use for 'onboard us to Synatra' or 'where are we with Synatra?'; not for writing repo files or agent SKILL.md docs."
 ---
 
 # Synatra Onboarding

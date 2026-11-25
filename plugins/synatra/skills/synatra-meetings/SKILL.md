@@ -55,6 +55,17 @@ Optional start/end must be full ISO datetimes (end exclusive); use date-range wi
 the user timezone to derive relative dates. `filter` accepts the existing indexed
 CRM selectors. Text matches subjects, not full transcript contents.
 
+The workflow is CLI-only. On MCP, page `meetings_list` yourself: pass
+`limit: "100"`, `from` (inclusive) and `to` (exclusive) for the dates, and the
+same CRM selectors (`contactId`, `companyId`, `dealId`, `projectId`, `leadId`,
+`ownerId`, `status`, `lifecyclePipelineId` with `lifecycleStageId`). For text,
+either pass `search` (it matches subject and meeting text and returns relevance
+order) or keep the items whose `subject` contains the text. Filter `outcome`
+on the returned items yourself. Follow `nextCursor` while `hasMore` is true, up
+to 5 pages unless the user asks for more, and stop if a cursor repeats. Report
+the pages read and whether `hasMore` was still true; an unfinished scan does not
+prove absence.
+
 For [sparse company context](../synatra-context/SKILL.md#sparse-company-context),
 use only a verified company/contact filter. An empty linked-meeting list does
 not exclude unlinked meetings. Even a completed subject scan cannot rule out a

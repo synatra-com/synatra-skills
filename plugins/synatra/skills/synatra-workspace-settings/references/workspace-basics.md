@@ -62,6 +62,14 @@ workflow guidance only.
   uploaded to: to reuse another workspace's logo, upload the file again here. Treat
   the upload URL as a short-lived secret: use it straight away and do not show or
   store it.
+- Logo over MCP: call `brand_kits_logo_upload_url_create` (no input). It returns
+  `uploadUrl`. POST the image bytes from a shell, for example
+  `curl -sS --fail -X POST -H 'Content-Type: image/png' --data-binary @logo.png '<uploadUrl>'`,
+  and read `storageId` from the JSON reply. Then call `brand_kits_update` with
+  `brandKitId` and `logo: {"storageId": "<storageId>", "alt": "<alt text>"}`, or
+  pass the same `logo` to `brand_kits_create`. There is no separate confirm step.
+  A hosted chat client with no shell cannot send the bytes; ask the admin to
+  upload the logo on Settings > Brand.
 - The workspace default kit brands every form and site without an explicit kit.
   Setting a new default replaces the old one. Archiving the default clears it;
   forms and sites already using an archived kit keep their branding.

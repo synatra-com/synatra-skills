@@ -129,6 +129,8 @@ A **project template** is a reusable blueprint of phases and tasks. Creating a p
    - `failed` or `cancelled`: a partially created project exists. Give the user its link and let them decide whether to keep or archive it. A new attempt needs a new id.
    - `paused`: it will not finish by itself. Cancel it (`instantiation-cancel JOB-ID`) only if the user asks.
 
+`--wait` is a helper option. On MCP, call `project_templates_instantiate` with `templateId`, `name`, `key`, the other fields and a fresh `clientOperationId` (same reuse rule as above). Take `jobId` from the reply and call `project_template_instantiations_get` with it every few seconds (start at 1 second, back off to 10) until `status` is `completed`, `failed`, `cancelled` or `paused`, for at most 5 minutes. If it is still running then, tell the user the job is still building and give them the `jobId`. Cancel with `project_template_instantiations_cancel` only if the user asks.
+
 Archived templates cannot be used for new projects.
 
 ## Curate Templates (template administrators)

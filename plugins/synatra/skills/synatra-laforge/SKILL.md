@@ -18,6 +18,8 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) for exact operation keys and request shapes.
 
+LaForge permissions can only be granted to a named credential, so a personal sign-in never carries them. The `laforge_*` MCP tools are therefore hidden on the personal `/mcp` and compact connections. This is a deliberate security rule. To use LaForge, connect a workspace MCP endpoint (`/mcp/workspaces/<workspaceId>`) backed by a scoped assistant credential that an operator has granted the LaForge permissions, or use the CLI with such a credential. If neither is available, say so and stop.
+
 Every dispatch, answer, and control operation is permission-gated on the server. Possession of a run identifier is never authority to act on that run. Take each operation's required permission from the live listing above rather than from prose, and if an operation is absent for the active credential, report the missing grant instead of routing around it.
 
 ## Modes

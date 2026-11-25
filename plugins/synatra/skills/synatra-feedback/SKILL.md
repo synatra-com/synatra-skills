@@ -39,7 +39,7 @@ python3 <skill-dir>/scripts/prepare-report.py --title "Search error" \
   --input-file /private/report.json --confirm yes --json
 ```
 
-For MCP, send the same flat JSON: `title`, `description`, stable `requestId`, and optional `attachments: [{"fileName":"error.log","contentType":"text/plain","dataBase64":"<standard padded base64 of reviewed file bytes>"}]`. Compact MCP places it unchanged inside `synatra_write.arguments`. Keep the private prepared JSON for approval/recovery retries; never paste base64 into chat or notebook checkpoints. Do not rerun preparation against changing live logs after approval.
+For MCP, send the same flat JSON: `title`, `description`, stable `requestId`, and optional `attachments: [{"fileName":"error.log","contentType":"text/plain","dataBase64":"<standard padded base64 of reviewed file bytes>"}]`. Compact MCP places it unchanged inside `synatra_write.arguments`. The helper only needs a local shell, not the CLI: on MCP with a shell, run it and pass the content of the prepared JSON file as the tool arguments. A hosted chat client with no shell or file access cannot read or encode files; submit a text-only report and tell the user that no files were attached. Keep the private prepared JSON for approval/recovery retries; never paste base64 into chat or notebook checkpoints. Do not rerun preparation against changing live logs after approval.
 
 ## Retries and limits
 

@@ -1,6 +1,6 @@
 ---
 name: synatra-workspace-settings
-description: "Read and change Synatra workspace configuration through synatra-cli: list the tag catalogue and archive obsolete tags, custom fields and object settings (field options, labels, numbering, project delivery role rosters, lead conversion mappings), record layouts, create templates and list views, workspace teams and team experiences, workspace bots and their API keys, regional settings, workspace name and brand kits, finance settings (tax profiles, invoice settings, territories, user rates, work calendars; quote settings read-only), and inbox SLA, business hours and email signatures. Use when an admin or the synatra-onboarding skill wants to configure how a workspace works. Inviting users, access-control roles and permissions, and mailbox connection or sharing stay in the app."
+description: "Read and change Synatra workspace admin configuration through synatra-cli: tags, custom fields, layouts, templates, list views, teams, bots/API keys, regional settings, workspace name/brand kit, finance/tax profiles, inbox SLA, business hours, and email signatures. Only for configuring settings inside Synatra, not external design or merch tasks."
 ---
 
 # Synatra Workspace Settings

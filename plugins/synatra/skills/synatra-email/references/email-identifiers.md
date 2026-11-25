@@ -5,11 +5,11 @@ Use the canonical `id` returned by Synatra list, search, get, or hydrate respons
 | Field | Use |
 |---|---|
 | `id` | Canonical opaque Synatra ID, normally `EML-…`; use for all Synatra message endpoints. |
-| `providerMessageId` | Exchange/Gmail provider identity; use for explicit `emails.provider.*` operations in the same discovered mailbox, or to hydrate a result that lacks `id`. |
+| `providerMessageId` | Exchange/Gmail provider identity; use for explicit `emails.provider.*` operations in the same discovered mailbox. |
 | `gmailId` | Gmail API identity; never use as a Synatra path ID. |
 | `internetMessageId` | RFC 2822 threading/reference identity; not routable. |
 
-If a provider search result omits `id`, run `hydrate` with the same provider, mailbox, and provider identity. Use only the canonical `id` returned after hydration.
+Search results always carry `id` (the search reads Synatra's synced copy). `hydrate` is deprecated: it only resolves a stored message's provider identity to the same `id`.
 
 Historical inspection and cleanup through `emails.provider.*` intentionally skip
 hydration. Use the raw `providerMessageId` and exact `mailboxId` returned by

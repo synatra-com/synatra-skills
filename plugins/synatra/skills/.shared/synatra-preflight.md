@@ -18,12 +18,38 @@ agent memory, repo instructions or skill text).
 
 ## Prefer the Synatra MCP tools when connected
 
-If `synatra_*` MCP tools are available, use them instead of the CLI and skip the
-rest of this preflight. Operation `a.b` in any skill is tool `a_b` with the same
-flat input, plus `workspaceId` chosen from `synatra_workspaces_list`. Workflow
-rules still apply: confirm writes with the user first. If a write returns an
-approval URL, show it to the user and retry the same call once they have
-approved. Otherwise continue with the CLI below.
+If the Synatra MCP tools are connected (a personal or compact connection lists
+`synatra_workspaces_list`; a workspace connection lists the operation tools
+directly), use them instead of the CLI and skip the rest of this preflight. Each tool takes
+the same flat input as the CLI, plus `workspaceId` chosen from
+`synatra_workspaces_list` on a personal connection. Workflow rules still apply:
+confirm writes with the user first. If a write returns an approval URL, show it
+to the user and retry the same call once they have approved. Otherwise continue
+with the CLI below.
+
+- **Tool names.** Most tools are the operation key with `.` replaced by `_`
+  (`tasks.complete` is `tasks_complete`). Per-record operations are folded into
+  family tools that take `entityType`: `attachments_list`, `attachments_link`,
+  `attachments_unlink`, `attachments_download_url_get`,
+  `attachments_upload_url_create`, `attachments_confirm` and
+  `context_entity_get`. So `attachments.contact.list` is `attachments_list` with
+  `entityType: "contact"`. A task upload keeps its own tool,
+  `attachments_task_upload_url_create`. Confirm a name in the tool list (or with
+  `synatra_search` on the compact connection) before you call it; do not derive it.
+- **Capability checks.** Where a skill says to run `capabilities list` or
+  `capabilities explain`, use the connected tool list instead. On the compact
+  connection, call `synatra_search` with the operation key or the task; each
+  match carries its live `inputSchema`. A tool that is not listed is not
+  available on this connection. A permission refusal comes back in the tool
+  error. The `capabilities` commands are CLI-only.
+- **Not on MCP.** `bots.issue_key` and `product_updates.*` are CLI-only. The
+  `laforge_*` tools are hidden on the personal `/mcp` connection; see
+  `synatra-laforge`.
+- **Files.** Where a skill passes `--markdown-file`, `--file` or another local
+  file option, read the file and pass its content inline in the named input
+  field. A signed-URL upload needs the raw bytes sent to the returned URL from a
+  shell (for example `curl`). A hosted chat client with no shell cannot finish
+  one; say so and offer the Synatra web app instead.
 
 ## Resolve the canonical launcher
 

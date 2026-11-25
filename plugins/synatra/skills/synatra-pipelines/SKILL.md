@@ -1,6 +1,6 @@
 ---
 name: synatra-pipelines
-description: "Manage Synatra lifecycle pipelines and stages over the external REST API. Use when an agent needs to discover pipelines, create or change a staged workflow, reorder stages, or resolve stage IDs for task assignment."
+description: "Manage Synatra lifecycle pipelines and stages across tasks, deals, projects, orders, and invoices. Use when inspecting available lifecycle stages, discovering pipelines, creating or changing a staged workflow, reordering stages, or resolving stage IDs."
 metadata:
   {
     "openclaw":

@@ -1,6 +1,6 @@
 ---
 name: synatra-orders
-description: "Look up suppliers; list, read and create draft purchase orders, sales orders and invoices; edit draft headers, VAT and lines; read and set which deal stage an Unleashed order status moves a deal into, through synatra-cli. Use for procurement and supplier purchase orders as well as customer orders and invoices. Never sends, voids, records payments or syncs documents."
+description: "Look up suppliers; list, read and create draft purchase orders, sales orders and invoices; edit draft headers, VAT and lines; map Unleashed order statuses to deal stages through synatra-cli. Never sends, voids, records payments or syncs documents. Use synatra-pipelines to inspect or configure lifecycle stages."
 ---
 
 # Synatra Purchase Orders, Sales Orders and Invoices

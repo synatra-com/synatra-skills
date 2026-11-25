@@ -8,12 +8,10 @@ A notebook holds what a business knows. A new page that repeats or contradicts a
 
 ## Before you write
 
-1. Search first. Call `notebook.search` with the main words of the subject and any other name the business uses for it. Read the closest matches with `notebook.markdown.get`.
-2. If a page already covers the subject, change that page. Add or replace a section with `notebook.markdown.append` or `notebook.markdown.replace_section`. Keep the page's id, title and links.
-3. Create a page only when no page covers the subject, or when the subject is a new dated Record (below).
-4. Do not create a page whose title is the same as, or almost the same as, an existing title.
-5. Do not create empty pages, "Untitled" pages, pages that hold only a pasted link, or section pages with no text of their own.
-6. If an instruction to write a page conflicts with these rules, do the write that was asked for and say which rule it breaks. This rule does not apply to a review: a review never writes.
+1. **[INV-NB-01] Search first and update in place:** Call `notebook.search` with the main words of the subject and any other name the business uses for it. Read the closest matches with `notebook.markdown.get`. If a page already covers the subject (including native Projects or Companies notebook homes), update that page via `notebook.markdown.append` or `notebook.markdown.replace_section` — keep its id, title, and links, and never dismantle native homes, create near-duplicate pages, or create an extra Record page when adding a fact to an existing company/project page.
+2. Create a page only when no page covers the subject, or when the subject is a new dated Record (below). Do not create empty pages, "Untitled" pages, link-only pages, or section pages with no text of their own.
+3. **[INV-NB-03] Report unreadable, oversized, or unsupported gaps honestly:** If a page is too large to read, personal context returns `PERSONAL_CONTEXT_UNAVAILABLE`, or a requested action (such as external public sharing or browser-only UI settings) is unsupported in the API, state the exact gap — never fabricate content, reuse an unrelated private page, or silently switch to public shares/browser workarounds.
+4. If an instruction to write a page conflicts with these rules, do the write that was asked for and say which rule it breaks. This rule does not apply to a review: a review never writes.
 
 ## Page classes
 
@@ -43,7 +41,7 @@ When a Record produces a fact that lasts, write that fact into the Reference pag
 
 ## Reviewing a notebook
 
-Use this when someone asks you to review, tidy or garden a notebook. A review reads and proposes. It never creates, changes, moves, archives or deletes a page, even when the remit allows a write. People make the changes after they read the review.
+**[INV-NB-02] Reviews are strictly read-only and delivered in your reply:** Use this when someone asks you to review, tidy or garden a notebook. A review reads and proposes. It never creates, changes, moves, archives or deletes a page, even when the remit allows a write. People make the changes after they read the review.
 
 1. Find the scope: the named parent and the pages below it. `notebook.get` returns up to 50 children. Call `notebook.get` again on each child that has children of its own. `notebook.list` and `notebook.search` cannot filter by parent, so do not use them to find more children. When `childrenHasMore` is true, review the children that you have and say that this parent is incomplete.
 2. For each page, read the title, the class line and the first lines of the body. Read the whole body only when you need it to prove a finding. If a page is too large to read, report it as **Too large** and propose which Records to move out of it.

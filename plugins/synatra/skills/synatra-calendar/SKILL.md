@@ -187,6 +187,26 @@ skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" -
 
 If the API returns `CALENDAR_TARGET_REQUIRED`, call `targets` or set a default in Calendar Settings instead of guessing.
 
+#### All-day events and free/busy status (`showAs`)
+
+- **Exclusive end bounds**: All-day events (`isAllDay: true` or `--all-day`) use an **exclusive** `endDateTime` — midnight on the day **after** the last day — matching `calendar.events.list`, `synatra-cli date-range` (`start` / `endExclusive`), Microsoft Graph, and Google Calendar:
+  - Single day (Mon 30 Nov 2026): `startDateTime: "2026-11-30T00:00:00Z"`, `endDateTime: "2026-12-01T00:00:00Z"` (or pass `start` and `endExclusive` from `date-range --date 2026-11-30 --timezone <zone> --json`).
+  - Two days (Mon 30 Nov – Tue 1 Dec 2026): `startDateTime: "2026-11-30T00:00:00Z"`, `endDateTime: "2026-12-02T00:00:00Z"`.
+- **Free/busy status (`showAs`)**: `calendar.events.create` and `calendar.events.update` accept optional `showAs` (`free`, `tentative`, `busy`, `oof`, `workingElsewhere`; helper flag `--show-as <status>`).
+  - **All-day default**: Creating an all-day event (`isAllDay: true`) without `showAs` defaults to `showAs: "free"` (Microsoft `showAs: "free"`, Google `transparency: "transparent"`), so informational all-day banners such as "Work from home" or birthdays do not block the calendar. Pass `showAs: "oof"` or `showAs: "busy"` when an all-day event should block availability, or `showAs: "workingElsewhere"` on Exchange when explicitly requested.
+  - **Timed default**: Creating a timed event without `showAs` keeps the provider default (`busy`). Updates only change `showAs` when explicitly supplied.
+  - **Provider mapping**: Microsoft Exchange stores all five values (`free`, `tentative`, `busy`, `oof`, `workingElsewhere`). Google Calendar maps `free` to `transparent` and all other values to `opaque`.
+  - **Availability impact**: `free` (and Google `transparent`) events do not block free slots in `calendar.availability.get`; `busy`, `tentative`, `oof`, and `workingElsewhere` do.
+
+```bash
+# Single-day all-day banner (defaults to showAs: "free" when omitted)
+"$SYNATRA_CLI" request \
+  --operation calendar.events.create \
+  --env "$SYNATRA_WORKSPACE" \
+  --input '{"resourceId":"<resource-id>","calendarId":"<calendar-id>","subject":"Work from home","startDateTime":"2026-11-30T00:00:00Z","endDateTime":"2026-12-01T00:00:00Z","isAllDay":true,"showAs":"free","timeZone":"Europe/London"}' \
+  --confirm yes
+```
+
 ### List CRM Meetings
 
 Query manually-created CRM meetings (NOT provider calendar events):

@@ -1,6 +1,6 @@
 ---
 name: synatra-task-review
-description: "Assess a Synatra project backlog for task clarity and implementation readiness, then generate a filterable HTML collaboration report with persistent shortlisting and copyable agent briefs. Use when asked to review open tasks, analyse Development/Bugs/User Feedback or another backlog, identify ready work, or turn task analysis into a shared review page. Supports separately authorized code investigations, optional Synatra Share publication and explicit per-task T3 Code launches."
+description: "Review and cluster open Synatra backlog tasks (Development, Bugs, User Feedback) for implementation readiness and shortlist reports. Use to analyse open tasks across a project rather than simple single-task edits."
 ---
 
 # Task Review

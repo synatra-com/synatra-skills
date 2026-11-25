@@ -148,7 +148,8 @@ Create/Update Options:
   --attendee <email>    Required attendee (repeatable)
   --optional-attendee <email>
                         Optional attendee (repeatable)
-  --all-day             Mark event as all-day
+  --all-day             Mark event as all-day (exclusive --end; defaults --show-as to free on create)
+  --show-as <status>    Free/busy status: free | tentative | busy | oof | workingElsewhere
   --online              Request an online meeting when supported
   --send-updates        Send provider updates/cancellations using mode "all"
   --send-updates-mode   all | none | externalOnly
@@ -499,6 +500,7 @@ build_calendar_write_payload() {
   local body=""
   local location=""
   local is_all_day="false"
+  local show_as=""
   local create_online_meeting="false"
   local send_updates=""
   local -a required_attendees=()
@@ -517,12 +519,18 @@ build_calendar_write_payload() {
       --attendee) required_attendees+=("$2"); shift 2 ;;
       --optional-attendee) optional_attendees+=("$2"); shift 2 ;;
       --all-day) is_all_day="true"; shift ;;
+      --show-as) show_as="$2"; shift 2 ;;
       --online) create_online_meeting="true"; shift ;;
       --send-updates) send_updates="all"; shift ;;
       --send-updates-mode) send_updates="$2"; shift 2 ;;
       *) shift ;;
     esac
   done
+
+  if [[ -n "$show_as" ]] && [[ "$show_as" != "free" && "$show_as" != "tentative" && "$show_as" != "busy" && "$show_as" != "oof" && "$show_as" != "workingElsewhere" ]]; then
+    echo "Error: --show-as must be one of: free, tentative, busy, oof, workingElsewhere" >&2
+    exit 1
+  fi
 
   if [[ -n "$send_updates" ]] && [[ "$send_updates" != "all" && "$send_updates" != "none" && "$send_updates" != "externalOnly" ]]; then
     echo "Error: --send-updates-mode must be one of: all, none, externalOnly" >&2
@@ -543,6 +551,7 @@ build_calendar_write_payload() {
     --arg body "$body" \
     --arg location "$location" \
     --argjson isAllDay "$is_all_day" \
+    --arg showAs "$show_as" \
     --argjson createOnlineMeeting "$create_online_meeting" \
     --arg sendUpdates "$send_updates" \
     --argjson requiredAttendees "$required_attendees_json" \
@@ -558,6 +567,7 @@ build_calendar_write_payload() {
     + (if ($body | length) > 0 then {body: $body} else {} end)
     + (if ($location | length) > 0 then {location: $location} else {} end)
     + (if $isAllDay then {isAllDay: true} else {} end)
+    + (if ($showAs | length) > 0 then {showAs: $showAs} else {} end)
     + (if $createOnlineMeeting then {createOnlineMeeting: true} else {} end)
     + (if ($sendUpdates | length) > 0 then {sendUpdates: $sendUpdates} else {} end)
     + (if (($requiredAttendees | length) + ($optionalAttendees | length)) > 0

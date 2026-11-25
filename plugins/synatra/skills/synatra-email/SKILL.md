@@ -1,6 +1,6 @@
 ---
 name: synatra-email
-description: "Check my inbox, find an email, draft a reply, or organize mail in Synatra. Use for connected Exchange/Gmail mailboxes and Inbox Intelligence; sending requires authorization."
+description: "Check my inbox, clean up unread mail, configure Inbox Lines, find emailed documents, inspect Outlook/Synatra drafts, or draft/send 1:1 follow-up emails in Synatra. Use for connected Exchange/Gmail/IMAP mailboxes; sending requires authorization."
 metadata:
   {
     "openclaw":
@@ -191,8 +191,7 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" folders
 # ── READ ───────────────────────────────────────────────────────────────────
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" search "invoice from Acme"
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" search --from "billing@acme.com" --has-attachments
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" hydrate --provider exchange --mailbox james@company.com --provider-message-id AQMk...
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" hydrate --provider gmail --mailbox james@gmail.com --gmail-id 18f...
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" search --from "@acme.com" --after 2026-10-01 --cursor "<nextCursor>"
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" list --mailbox james@company.com --limit 25
 # `list` without a folder is cross-folder mailbox history — archived and
 # deleted mail included. For "what is actually sitting in my Inbox", name the
@@ -305,6 +304,11 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
   --placement trash --mailbox you@co.com --email-ids "<emailId1>;<emailId2>"
 ```
 
+On MCP, the helper-only reads map to tools as follows:
+
+- `unread`: call `emails_unread_get`. With no arguments the server sums every folder of every mailbox you can read; add `wellKnownFolder` (for example `inbox`) or a `folderId`, and `mailboxAddress` for one mailbox. No client-side sum is needed.
+- `attachment-download`: call `emails_attachments_downloadUrl` with `emailId`, `attachmentId` and `_body: {"disposition": "attachment"}`, then fetch the returned `url` straight away from a shell (for example `curl -fsSL -o ./brief.docx '<url>'`) and delete a partial file on failure. A client with no shell can only report the attachment's name and size from `emails_attachments_list`.
+
 ## Inbox triage and intelligence
 
 Follow the mandatory routing and presentation rules above, then use [references/inbox-intelligence.md](references/inbox-intelligence.md) for the complete queue → inspect → decide workflow, action semantics, learning guardrails, and response examples. All writes follow the shared task-state authorization policy, including already-authorized concrete actions.
@@ -357,8 +361,8 @@ say whether the change would be accepted.
 - For a personal mailbox, only the person who connected it can share it, in a
   business workspace, while it is connected.
 - For a verified provider-shared (team) mailbox, either the person who
-  connected it or a workspace administrator (holding `synatra:config:write` or
-  `synatra:config:admin` on both membership and credential) can inspect, grant
+  connected it or a workspace administrator (one with configuration write or
+  admin permission on both membership and credential) can inspect, grant
   and revoke access on its single-mailbox group. A mailbox in a group that
   covers other mailboxes is changed in the web app.
 - A grant lets the person read and reply. It never gives triage or calendar
@@ -385,7 +389,7 @@ When the user asks to “draft a reply,” use `draft reply`, not `reply`; draft
 
 > **Use the `id` field from search/list/get responses for every endpoint that takes `<emailId>`. Do not pass `providerMessageId`, `gmailId`, or `internetMessageId` as URL ids.**
 
-If a provider-visible search result lacks `id`, hydrate it before a canonical-message follow-up. The explicit provider operations accept its provider identity without hydration. Read [references/email-identifiers.md](references/email-identifiers.md) when choosing or recovering an identifier.
+Search results always carry `id`; `hydrate` is deprecated. The explicit provider operations (`emails.provider.*`) take a provider identity instead. Read [references/email-identifiers.md](references/email-identifiers.md) when choosing or recovering an identifier.
 
 
 ## Assistant approval gate
@@ -396,20 +400,40 @@ All writes require the skill-level explicit approval described above. The API ma
 
 Send, reply, forward, and draft-send are asynchronous. Report a successful `202` as queued, not delivered; confirm delivery separately when required. See [references/drafts-and-delivery.md](references/drafts-and-delivery.md).
 
+## Attach a local file to a new email
+
+`attachmentIds` on `emails.send` and `emails.draft.create` take Synatra attachment IDs, not file paths. To attach a file from the local disk, upload it first. This works over MCP and the CLI (`request <operation> --input`):
+
+1. Call `emails.uploads.create` (MCP `emails_uploads_create`) with `fileName`, `contentType` and the exact `sizeBytes`.
+2. PUT the raw file bytes to `upload.sasUrl`, with one `-H '<name>: <value>'` for each `upload.headers` entry: `curl -sS --fail -X PUT --data-binary @Receipt.pdf -H 'x-ms-blob-type: BlockBlob' ... '<sasUrl>'`. Quote the URL. The signed URL expires, so upload straight away.
+3. Call `emails.uploads.confirm` with `attachmentId` and `confirmToken`.
+4. Pass every confirmed ID in `attachmentIds` on `emails.send` or `emails.draft.create`. Confirm the send as usual.
+
+The file stays in your own uploads (private to you) until the email takes it. If the client has no shell or file access (a hosted chat client), the bytes cannot be uploaded: ask the person to attach the file in the Synatra composer instead.
+
+## Attach a local file to a reply or forward
+
+A reply or forward takes a new file through the original email, the same path the web composer uses:
+
+1. Call `attachments.mailbox_message.upload_url.create` (MCP `attachments_upload_url_create` with `entityType: "mailbox_message"`) with `entityId` set to the `emailId` you are replying to or forwarding, plus `fileName`, `contentType` and the exact `sizeBytes`.
+2. PUT the raw bytes to `upload.sasUrl` with each `upload.headers` entry as a header, as in step 2 above.
+3. Call `attachments.mailbox_message.confirm` (MCP `attachments_confirm`, same `entityType` and `entityId`) with `attachmentId` and `confirmToken`.
+4. Pass the `attachmentId` in `attachmentIds` on `emails.reply` or `emails.forward` (MCP `emails_reply`, `emails_forward`). The send moves the file from the original email onto the new message. Confirm the send as usual.
+
 ## Error responses
 
 Use the structured error code and details rather than guessing. For `MAILBOX_NOT_CONNECTED`, list mailboxes and retry only with an exact returned `address`. Read [references/error-recovery.md](references/error-recovery.md) for common codes and recovery flows.
 
 ## How search works
 
-Search is provider-native across connected Exchange and Gmail mailboxes. Read [references/search.md](references/search.md) for filters, partial-failure behavior, result limits, and the hydrate workflow.
+Search reads the mail synced to Synatra (about the last three months for Exchange and Gmail), across every folder of the mailboxes you can read and the threads shared with you, newest first, with paging. Read [references/search.md](references/search.md) for the word and sender rules, paging, refusals, and the live search of one mailbox (`emails.provider.list` with `query`: full history, whole bodies, unsynced mail) for mail that search does not find.
 
 ## Limitations
 
-- Search results capped at 50 across all mailboxes
+- Search returns at most 50 results a page (page on with `nextCursor`) and covers synced mail only
 - Send and draft-send are queued (not synchronous) — confirm via UI/polling
 - IMAP drafts not implemented
-- Attachments must already exist in Synatra attachment storage; pass `attachmentIds`
+- `attachmentIds` must be Synatra attachment IDs; upload a local file first (see "Attach a local file to a new email" and "Attach a local file to a reply or forward")
 - The `appLink` route requires the Synatra web app — the desktop Tauri build loads the same URL
 
 ## Implementation pointers
@@ -436,6 +460,11 @@ This reads the exact intelligence panel independently of queue ranking. Offer
 only the returned eligible actions. Empty/disabled results cannot support a
 promise to defer. The result grants no authorization and does not invent missing
 decision-version tokens. Preserve existing queue tokens when they are available.
+
+On MCP, call `inbox_intelligence_get` with `threadId` (and `workItemId` when you
+have one). Offer actions only when `variant` is `focus`, and then only those
+whose flag in `actions` is true: `canReply`, `canDefer`, `canDelegate`,
+`canDone`, `canDelete`, `canArchive`. For `proposal` or `empty`, offer none.
 
 ### Bounded Lines settings inspection
 

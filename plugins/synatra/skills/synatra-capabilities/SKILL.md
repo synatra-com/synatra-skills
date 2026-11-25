@@ -1,6 +1,6 @@
 ---
 name: synatra-capabilities
-description: "Inspect the canonical Synatra capability registry through synatra-cli. Use when a user or agent needs to know which API operations exist, which permissions or credential grants they require, whether HTTP/CLI transport is live, which skill owns an operation, why a credential cannot perform an action, or which capabilities are available in a configured workspace."
+description: "Inspect which Synatra skill or API/MCP operation owns an action, what operations exist, and what permissions or credential grants are required. Use for skill-ownership questions, capability discovery, missing MCP tools, or permission errors."
 ---
 
 # Synatra Capabilities
@@ -62,7 +62,13 @@ Never suggest the deprecated `synatra:api:read` or `synatra:api:write` scopes. U
 
 ## MCP tools
 
-Every live HTTP operation in the registry is also an MCP tool on the Synatra MCP endpoint (personal OAuth connection `POST /mcp`, which adds a required `workspaceId` input from `synatra_workspaces_list`, or `POST /mcp/workspaces/<workspaceId>[/<owning-skill>]`). When those tools are connected, prefer them over the CLI, as the shared preflight says. The tool name is the operation key with `.` replaced by `_` (`tasks.complete` → `tasks_complete`), the group is the owning skill, and the input is the same flat object `request --input` takes. Tool annotations mirror `actionType`; the required permission and approval policy travel in `_meta`. Availability, permissions, and approval semantics come from this registry, never from the tool list alone.
+Almost every live HTTP operation in the registry is also an MCP tool on the Synatra MCP endpoint (personal OAuth connection `POST /mcp`, which adds a required `workspaceId` input from `synatra_workspaces_list`, or `POST /mcp/workspaces/<workspaceId>[/<owning-skill>]`). When those tools are connected, prefer them over the CLI, as the shared preflight says. Most tool names are the operation key with `.` replaced by `_` (`tasks.complete` → `tasks_complete`), the group is the owning skill, and the input is the same flat object `request --input` takes. Confirm a tool name in the tool list or with `synatra_search` rather than deriving it. Tool annotations mirror `actionType`; the required permission and approval policy travel in `_meta`. Availability, permissions, and approval semantics come from this registry, never from the tool list alone. The exceptions:
+
+- Operations that differ only by record type are one family tool with an `entityType` input: `attachments_list`, `attachments_link`, `attachments_unlink`, `attachments_download_url_get`, `attachments_upload_url_create`, `attachments_confirm` and `context_entity_get`. `attachments.contact.list` is `attachments_list` with `entityType: "contact"`. A task upload keeps its own tool, `attachments_task_upload_url_create` (it takes an optional `requestId` retry key); task confirm uses `attachments_confirm`.
+- Only `bots.issue_key` (it returns a secret) and the platform-admin `product_updates.*` are CLI-only. Signed-URL uploads are listed: record attachments, `brand_kits_logo_upload_url_create`, `cms_assets_uploadUrl`, `cms_themes_packageUploadUrl`, `emails_uploads_create`, media and video review uploads. The agent sends the bytes to the returned URL from a shell, then calls the confirm tool where there is one; the owning skill gives the steps.
+- Operations whose permission must be named on a credential (`laforge.*`) are hidden on the personal `/mcp` and compact connections, because a personal sign-in never carries those permissions. Use a workspace connection backed by a scoped assistant credential that an operator granted them, or the CLI with such a credential.
+
+There is no `capabilities` operation on MCP. `capabilities list` and `capabilities explain` are CLI-only. Over MCP, the connected tool list is the capability list: a tool that is absent is not available on that connection. On the compact connection (`/mcp/compact`), call `synatra_search` with the operation key or the task; each match carries its live `inputSchema` and says whether to run it with `synatra_read` or `synatra_write`. A permission refusal comes back in the tool error, so report the missing permission it names.
 
 When an MCP tool call returns `input_required` with an approval link, show that link to the user, wait for them to approve in Synatra, then retry the same call unchanged. Never route around a pending approval through the CLI or another tool.
 
