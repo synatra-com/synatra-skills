@@ -1,6 +1,6 @@
 ---
 name: synatra-notebook
-description: "Save to my notebook, find my notes, read a Synatra notebook link, or update a saved page. Use for durable documents, nested pages and company/project notebook homes; use synatra-capture for shared assistant learning."
+description: "Save to my notebook, find my notes, read a Synatra notebook link, update a saved page, or write a Standard Operating Procedure (SOP), governed procedure or checklist. Use for durable documents, nested pages, company/project notebook homes and SOPs; use synatra-capture for shared assistant learning."
 metadata:
   {
     "openclaw":
@@ -37,6 +37,18 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 Read [references/procedure.md](references/procedure.md) before you create, change or review a notebook page. It holds the shared rules that Synatra coworkers also load: search before you create, change the page that already exists, give each page a class (Reference, Decision or Record), and review a notebook for duplicates, stale pages and contradictions without changing it.
 
 Use the Synatra Notebook API through the dedicated `synatra` CLI transport and shared assistant capability layer. Treat Notebook items as standalone business artifacts. Use parent-child hierarchy when a page belongs to or inherits context from another page; use ordinary entity links or inline references for looser relationships.
+
+## Standard Operating Procedures (SOPs)
+
+Read [references/sops.md](references/sops.md) before you create, convert, read or change an SOP, a governed procedure or a checklist page. An SOP is governed: nothing you write is published until a human approver accepts it in Notebook.
+
+Routing rules:
+
+- To create an SOP, ALWAYS use `notebook.sop.create` (MCP: `notebook_sop_create`). Never use plain `notebook.create`: it makes an ordinary document and refuses `contentType: "sop"` with markdown.
+- To turn an existing Notebook page into an SOP, use `notebook.sop.convert` (MCP: `notebook_sop_convert`).
+- `notebook.sop.create` never writes unapproved prose to the live document. It saves a private draft (`mode: "draft"`, the default) or submits Proposal #1 (`mode: "submit_for_review"`). A human approver publishes it in Notebook.
+- Do not use `notebook.markdown.put`, `.append`, `.replace_section` or `.replace_paragraph` on an SOP. They return 403. Use `notebook.sop.draft.save` and `notebook.sop.proposal.submit`.
+- Read an SOP with `notebook.sop.get`, not `notebook.markdown.get`: it returns the structured fields, your draft and the pending proposals.
 
 ## Company and project material
 

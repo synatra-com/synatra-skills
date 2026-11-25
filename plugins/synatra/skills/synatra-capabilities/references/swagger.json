@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+9b23b4bf509c"
+    "version": "1.0.0+f26d74ad9bf0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -29548,7 +29548,7 @@
     },
     "/api/v1/synatra/automation/runs": {
       "get": {
-        "description": "List runs, newest first, by workflowId and/or status. A page can be short or empty while hasMore is true.",
+        "description": "List runs, newest first, by workflowId and/or status; or needsAttention=true for runs waiting on a decision (each with its open attention items). A page can be short or empty while hasMore is true.",
         "operationId": "automation.runs.list",
         "parameters": [
           {
@@ -29592,6 +29592,23 @@
             "schema": {
               "description": "Items per page, 1-100 (default 50). Sending it returns { items, nextCursor, hasMore }.",
               "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra needsAttention query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "needsAttention",
+            "required": false,
+            "schema": {
+              "description": "true: only runs with open items needing a decision (failed, outcome unknown, overdue); status is not allowed.",
+              "enum": [
+                "false",
+                "true"
+              ],
               "type": "string"
             },
             "style": "form",
@@ -29669,6 +29686,47 @@
                           "items": {
                             "additionalProperties": false,
                             "properties": {
+                              "attention": {
+                                "description": "With needsAttention: the run's open items on this page.",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "actionType": {
+                                      "type": "string"
+                                    },
+                                    "issueCode": {
+                                      "type": "string"
+                                    },
+                                    "itemId": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "enum": [
+                                        "failed",
+                                        "outcome_unknown",
+                                        "overdue"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "openedAt": {
+                                      "type": "number"
+                                    },
+                                    "stepLabel": {
+                                      "type": "string"
+                                    },
+                                    "stepRunId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "itemId",
+                                    "kind",
+                                    "openedAt"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
                               "cancelledAt": {
                                 "type": "number"
                               },
@@ -29967,6 +30025,14 @@
                   "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
                   "type": "string"
                 },
+                "needsAttention": {
+                  "description": "true: only runs with open items needing a decision (failed, outcome unknown, overdue); status is not allowed.",
+                  "enum": [
+                    "false",
+                    "true"
+                  ],
+                  "type": "string"
+                },
                 "status": {
                   "description": "Pass workflowId, status or both.",
                   "enum": [
@@ -30013,6 +30079,11 @@
                   "multiplicity": "reject",
                   "style": "form"
                 },
+                "needsAttention": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
                 "status": {
                   "explode": true,
                   "multiplicity": "reject",
@@ -30049,7 +30120,7 @@
     },
     "/api/v1/synatra/automation/runs/{runId}": {
       "get": {
-        "description": "Read a run and its steps in order: status, attempts, skip reason, condition trace, output and error. valuesHidden: from an email thread this person can't see.",
+        "description": "Read a run and its steps in order: status, attempts, skip reason, condition trace, output and error. valuesHidden: from an email thread this person can't see. recovery: open items and which automation_runs_recover actions are available, and why not.",
         "operationId": "automation.runs.get",
         "parameters": [
           {
@@ -30076,9 +30147,144 @@
                       "additionalProperties": false,
                       "properties": {
                         "context": {},
+                        "recovery": {
+                          "additionalProperties": false,
+                          "description": "Open items needing a decision, and the actions this credential may take on each.",
+                          "properties": {
+                            "items": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "actions": {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "action": {
+                                          "enum": [
+                                            "cancel",
+                                            "check_now",
+                                            "confirm_sent",
+                                            "dismiss",
+                                            "resend",
+                                            "retry",
+                                            "retry_current",
+                                            "skip_step"
+                                          ],
+                                          "type": "string"
+                                        },
+                                        "available": {
+                                          "type": "boolean"
+                                        },
+                                        "unavailable": {
+                                          "description": "Why not, e.g. principal_lost_access, outcome_unknown.",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "action",
+                                        "available"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "changedStepIds": {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "currentVersion": {
+                                    "type": "number"
+                                  },
+                                  "destinationOrigin": {
+                                    "type": "string"
+                                  },
+                                  "expectedAttempt": {
+                                    "description": "Pass back to automation_runs_recover.",
+                                    "type": "number"
+                                  },
+                                  "itemId": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "enum": [
+                                      "failed",
+                                      "outcome_unknown",
+                                      "overdue"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "stepLabel": {
+                                    "type": "string"
+                                  },
+                                  "stepRunId": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "actions",
+                                  "itemId",
+                                  "kind"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "principalName": {
+                              "description": "The person the run executes as.",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ],
+                          "type": "object"
+                        },
                         "run": {
                           "additionalProperties": false,
                           "properties": {
+                            "attention": {
+                              "description": "With needsAttention: the run's open items on this page.",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "actionType": {
+                                    "type": "string"
+                                  },
+                                  "issueCode": {
+                                    "type": "string"
+                                  },
+                                  "itemId": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "enum": [
+                                      "failed",
+                                      "outcome_unknown",
+                                      "overdue"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "openedAt": {
+                                    "type": "number"
+                                  },
+                                  "stepLabel": {
+                                    "type": "string"
+                                  },
+                                  "stepRunId": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "itemId",
+                                  "kind",
+                                  "openedAt"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
                             "cancelledAt": {
                               "type": "number"
                             },
@@ -30663,6 +30869,326 @@
         },
         "x-synatra-wire-contracts": [
           "automation.runs.cancel"
+        ]
+      }
+    },
+    "/api/v1/synatra/automation/runs/{runId}/recover": {
+      "post": {
+        "description": "Decide an open item from runs.get recovery: retry, retry_current, skip_step, confirm_sent, resend, dismiss, check_now or cancel. The run continues as the person who started it. Only on the person's explicit request; each call needs approval of this exact request.",
+        "operationId": "automation.runs.recover",
+        "parameters": [
+          {
+            "description": "Canonical Synatra runId identifier.",
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "maxLength": 256,
+              "minLength": 1,
+              "pattern": "^[^/\\s]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "cancel",
+                      "check_now",
+                      "confirm_sent",
+                      "dismiss",
+                      "resend",
+                      "retry",
+                      "retry_current",
+                      "skip_step"
+                    ],
+                    "type": "string"
+                  },
+                  "expectedAttempt": {
+                    "description": "From runs.get; a mismatch returns status changed.",
+                    "type": "number"
+                  },
+                  "itemId": {
+                    "description": "From runs.get recovery.items.",
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "note": {
+                    "maxLength": 500,
+                    "type": "string"
+                  },
+                  "operationId": {
+                    "description": "Idempotency key (7 days): a repeat returns the first result; a new body is 409 IDEMPOTENCY_KEY_REUSED.",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action",
+                  "itemId",
+                  "operationId"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "status": {
+                          "description": "done: settled (or this operationId already was). changed: the run moved on; re-read it. refused: see unavailable.",
+                          "enum": [
+                            "changed",
+                            "done",
+                            "refused"
+                          ],
+                          "type": "string"
+                        },
+                        "unavailable": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Recover an automation run",
+        "tags": [
+          "synatra-automation"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:workflow:execute",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "automation.runs.recover",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "automation.runs.recover"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "automation.runs.recover",
+            "ownerSkill": "synatra-automation",
+            "pathParameterAliases": {
+              "runId": "runId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:workflow:execute"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:workflow:execute",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/automation/runs/:runId/recover",
+            "statusFidelity": "exact",
+            "wireContract": "automation.runs.recover"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-automation"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "automation.runs.recover",
+            "requirement": {
+              "allOf": [
+                "synatra:workflow:execute"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "automation.runs.recover",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:workflow:execute",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "automation.runs.recover"
         ]
       }
     },
@@ -32522,6 +33048,14 @@
                         "isActive": {
                           "type": "boolean"
                         },
+                        "replayStarted": {
+                          "description": "Activate only: the replay of what arrived while paused started.",
+                          "type": "boolean"
+                        },
+                        "replayTotal": {
+                          "description": "Activate only: events that replay will start.",
+                          "type": "number"
+                        },
                         "replayed": {
                           "description": "True when replaying an earlier request with the same operationId.",
                           "type": "boolean"
@@ -33088,6 +33622,73 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "pause": {
+                          "additionalProperties": false,
+                          "description": "Present while the workflow is paused after repeated failures, or replaying what arrived meanwhile.",
+                          "properties": {
+                            "failedRuns": {
+                              "type": "number"
+                            },
+                            "firstFailureAt": {
+                              "type": "number"
+                            },
+                            "pausedAt": {
+                              "type": "number"
+                            },
+                            "replay": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "done": {
+                                  "type": "number"
+                                },
+                                "failed": {
+                                  "type": "boolean"
+                                },
+                                "finished": {
+                                  "type": "boolean"
+                                },
+                                "refused": {
+                                  "type": "number"
+                                },
+                                "total": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "done",
+                                "failed",
+                                "finished",
+                                "refused",
+                                "total"
+                              ],
+                              "type": "object"
+                            },
+                            "waiting": {
+                              "additionalProperties": false,
+                              "description": "Events that arrived while paused and match the trigger (last 7 days); activate with replayWhilePaused to start them.",
+                              "properties": {
+                                "capped": {
+                                  "type": "boolean"
+                                },
+                                "count": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "capped",
+                                "count"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "failedRuns",
+                            "firstFailureAt",
+                            "pausedAt",
+                            "waiting"
+                          ],
+                          "type": "object"
+                        },
                         "readiness": {
                           "additionalProperties": false,
                           "properties": {
@@ -33550,6 +34151,14 @@
                         "isActive": {
                           "type": "boolean"
                         },
+                        "replayStarted": {
+                          "description": "Activate only: the replay of what arrived while paused started.",
+                          "type": "boolean"
+                        },
+                        "replayTotal": {
+                          "description": "Activate only: events that replay will start.",
+                          "type": "number"
+                        },
                         "replayed": {
                           "description": "True when replaying an earlier request with the same operationId.",
                           "type": "boolean"
@@ -33793,7 +34402,7 @@
     },
     "/api/v1/synatra/automation/workflows/{workflowId}/activate": {
       "post": {
-        "description": "Turn a workflow on: its trigger starts real runs from now on (existing records are not enrolled). Refused while blockers remain. Only on the person's explicit request; each call needs approval of this exact request.",
+        "description": "Turn a workflow on: its trigger starts real runs from now on (existing records are not enrolled). Refused while blockers remain. After an auto-pause, replayWhilePaused also starts what arrived while paused (workflows.get pause.waiting). Only on the person's explicit request; each call needs approval of this exact request.",
         "operationId": "automation.workflows.activate",
         "parameters": [
           {
@@ -33825,6 +34434,10 @@
                     "description": "Idempotency key (7 days): a repeat returns the first result; a new body is 409 IDEMPOTENCY_KEY_REUSED.",
                     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
                     "type": "string"
+                  },
+                  "replayWhilePaused": {
+                    "description": "After an auto-pause, also start the events that arrived while paused (default false). Only when the person asks.",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -33851,6 +34464,14 @@
                       "properties": {
                         "isActive": {
                           "type": "boolean"
+                        },
+                        "replayStarted": {
+                          "description": "Activate only: the replay of what arrived while paused started.",
+                          "type": "boolean"
+                        },
+                        "replayTotal": {
+                          "description": "Activate only: events that replay will start.",
+                          "type": "number"
                         },
                         "replayed": {
                           "description": "True when replaying an earlier request with the same operationId.",
@@ -34147,6 +34768,14 @@
                       "properties": {
                         "isActive": {
                           "type": "boolean"
+                        },
+                        "replayStarted": {
+                          "description": "Activate only: the replay of what arrived while paused started.",
+                          "type": "boolean"
+                        },
+                        "replayTotal": {
+                          "description": "Activate only: events that replay will start.",
+                          "type": "number"
                         },
                         "replayed": {
                           "description": "True when replaying an earlier request with the same operationId.",
@@ -113550,7 +114179,7 @@
         ]
       },
       "post": {
-        "description": "Add a comment to a record, such as a task, project, deal, contact, company, lead, meeting or social post. entityType and entityId name the record; for a task, entityId must be the task's id from tasks_list, not its number.",
+        "description": "Add a team-visible comment to a record. entityType is one of task, project, project_phase, contact, company, deal, lead, product, order, invoice, meeting or social_post; any other value is refused. entityId names the record; for a task, it must be the task's id from tasks_list, not its number. content is required, 1 to 30000 characters. parentCommentId replies to a top-level comment on the same record; replies to replies are refused. mentionedUserIds (up to 100 user ids) notifies those people. metadata is optional JSON. Returns the new comment's id and noteId. The caller needs read access to the record, and edit access inside a Private project; on a task the caller must also be involved in it or hold all-tasks write access; an order or invoice also needs finance access. A record the caller cannot read is refused.",
         "operationId": "comments.create",
         "parameters": [],
         "requestBody": {
@@ -256599,7 +257228,7 @@
     },
     "/api/v1/synatra/glossary/terms": {
       "get": {
-        "description": "List canonical workspace glossary terms. Search includes aliases. Proposals are candidates; approval and retirement require the owning person's personal credential. Updates replace editable fields; retired terms are immutable.",
+        "description": "List canonical workspace glossary terms. Returns one page (default 25, at most 100 with `limit`). While `hasMore` is true, call again with `cursor` set to `nextCursor` and the same filters; stop when `hasMore` is false. Search includes aliases. Proposals are candidates; approval and retirement require the owning person's personal credential. Updates replace editable fields; retired terms are immutable.",
         "operationId": "glossary.terms.list",
         "parameters": [
           {
@@ -258316,9 +258945,21 @@
     },
     "/api/v1/synatra/glossary/terms/search": {
       "get": {
-        "description": "Search canonical workspace glossary terms. Search includes aliases. Proposals are candidates; approval and retirement require the owning person's personal credential. Updates replace editable fields; retired terms are immutable.",
+        "description": "Search canonical workspace glossary terms, best match first. Returns one page (default 20, at most 100 with `limit`). While `hasMore` is true, call again with `cursor` set to `nextCursor` and the same query, filters and `limit`; stop when `hasMore` is false. An exact alias match always leads the first page. A search reaches at most 1,024 matches; for a complete set use `glossary.terms.list` with filters. Search includes aliases. Proposals are candidates; approval and retirement require the owning person's personal credential. Updates replace editable fields; retired terms are immutable.",
         "operationId": "glossary.terms.search",
         "parameters": [
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
           {
             "description": "Canonical Synatra kind query parameter.",
             "explode": true,
@@ -258336,6 +258977,19 @@
                 "service",
                 "system"
               ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
               "type": "string"
             },
             "style": "form",
@@ -258383,6 +259037,9 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "hasMore": {
+                          "type": "boolean"
+                        },
                         "items": {
                           "items": {
                             "additionalProperties": false,
@@ -258510,9 +259167,13 @@
                             "type": "object"
                           },
                           "type": "array"
+                        },
+                        "nextCursor": {
+                          "type": "string"
                         }
                       },
                       "required": [
+                        "hasMore",
                         "items"
                       ],
                       "type": "object"
@@ -258722,6 +259383,9 @@
             "schema": {
               "additionalProperties": false,
               "properties": {
+                "cursor": {
+                  "type": "string"
+                },
                 "kind": {
                   "enum": [
                     "acronym",
@@ -258733,6 +259397,10 @@
                     "service",
                     "system"
                   ],
+                  "type": "string"
+                },
+                "limit": {
+                  "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
                   "type": "string"
                 },
                 "query": {
@@ -258756,7 +259424,17 @@
             },
             "serialization": {
               "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
                 "kind": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "limit": {
                   "explode": true,
                   "multiplicity": "first",
                   "style": "form"
@@ -266802,7 +267480,7 @@
     },
     "/api/v1/synatra/inbox/triage/decision": {
       "post": {
-        "description": "Commit a triage decision contract (do, defer, delegate, done, or delete) on a Synatra inbox thread (threadId, thr-…). Requires expectedDecisionVersion from inbox_triage_list (view=expanded) for optimistic concurrency. Optionally pass expectedWorkItemId and propagateToMailbox to sync placement back to the mail provider.",
+        "description": "Commit a Done or Defer decision on a mail thread (threadId, thr-…), as the key's user, with the same rights as that user in the web app. Pass expectedDecisionVersion from inbox_triage_list: it is the mail work item version, and a stale one answers INBOX_TRIAGE_STALE (refresh the queue). The answer carries the new version. The same call again returns the same receipt and applies nothing twice. Not available for mail, and refused with INBOX_TRIAGE_UNAVAILABLE_FOR_MAIL: do, delegate and delete, and done with propagateToMailbox true (it does not archive). expectedWorkItemId is accepted and not compared. A note on done is not stored for mail. A coworker may decide only a thread that no person has decided on, so it must not retry its own decision: the thread then reads as decided and the retry is refused.",
         "operationId": "inbox.triage.commit",
         "parameters": [],
         "requestBody": {
@@ -267038,20 +267716,20 @@
                     ]
                   },
                   "expectedDecisionVersion": {
-                    "description": "Optimistic concurrency token (decisionVersion) from inbox_triage_list with view=expanded.",
+                    "description": "The thread's decisionVersion from inbox_triage_list: the mail work item version, as a whole number in a string. A thread that shows \"none\" has no version yet: refresh the queue.",
                     "maxLength": 16384,
                     "minLength": 1,
                     "type": "string"
                   },
                   "expectedWorkItemId": {
-                    "description": "Optional work item ID expected on this thread (from inbox_triage_list) to guard against concurrent changes.",
+                    "description": "Accepted and not compared for mail: expectedDecisionVersion is the concurrency guard.",
                     "maxLength": 16384,
                     "minLength": 1,
                     "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
                     "type": "string"
                   },
                   "propagateToMailbox": {
-                    "description": "Set true to propagate applicable placement/archive/trash effects back to the mail provider.",
+                    "description": "Must be false or absent: closing and archiving mail are two commands, so true is refused as not available for mail.",
                     "type": "boolean"
                   },
                   "threadId": {
@@ -267093,7 +267771,15 @@
                           "type": "string"
                         },
                         "mailboxWritebackScheduled": {
+                          "description": "Always false for mail: Done does not archive.",
                           "type": "boolean"
+                        },
+                        "operationId": {
+                          "description": "The receipt key of this decision (derived from the thread, expectedDecisionVersion and the change). The same call again returns the same receipt.",
+                          "maxLength": 16384,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
                         },
                         "pipelineId": {
                           "maxLength": 16384,
@@ -267112,14 +267798,25 @@
                           "minLength": 1,
                           "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
                           "type": "string"
+                        },
+                        "version": {
+                          "description": "The work item version after the decision. It is the decisionVersion of the next decision on this thread.",
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "workItemId": {
+                          "maxLength": 16384,
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
                         }
                       },
                       "required": [
-                        "contractId",
                         "mailboxWritebackScheduled",
-                        "pipelineId",
-                        "stageAfter",
-                        "stageBefore"
+                        "operationId",
+                        "version",
+                        "workItemId"
                       ],
                       "type": "object"
                     },
@@ -306017,7 +306714,7 @@
     },
     "/api/v1/synatra/meetings": {
       "get": {
-        "description": "List meetings and recordings, newest startTime first (sortOrder=asc for oldest first). from and to bound startTime (from inclusive, to exclusive; a date or ISO datetime). hasTranscript=true returns only meetings with a transcript (recordings); the latest recording is limit=1, hasTranscript=true, then meetings_transcript_get with its id. search matches subject and meeting text and returns relevance order instead of date order. Filter by status, contactId, companyId, dealId, projectId, leadId or ownerId, or by lifecyclePipelineId with lifecycleStageId; filters combine. Voice notes and deleted meetings are left out. limit 1 to 100, default 50; follow nextCursor while hasMore is true. Pages are filled server-side; a short or empty page with hasMore true means scanLimitReached, so narrow with from/to or follow nextCursor. Pass an item's id (not its MTG- meetingId) to meetings_get. For future meetings use meetings_upcoming_get.",
+        "description": "List meetings and recordings, newest startTime first (sortOrder=asc for oldest first). from and to bound startTime (from inclusive, to exclusive; a date or ISO datetime). hasTranscript=true returns only meetings with a transcript (recordings); the latest recording is limit=1, hasTranscript=true, then meetings_transcript_get with its id. search matches subject and meeting text and returns relevance order instead of date order. Filter by status, contactId, companyId, dealId, projectId, leadId or ownerId, or by lifecyclePipelineId with lifecycleStageId; filters combine. Voice notes and deleted meetings are left out. limit 1 to 100, default 50; follow nextCursor while hasMore is true. Pages are filled server-side; a page can be short or empty while hasMore is true, so keep following nextCursor (or narrow with from/to). Trust totalCount only when totalCountIsExact is true; otherwise it is a running count or -1. scanLimitReached true means the server stopped reading early on that page, not that the list ended: follow hasMore and nextCursor. Pass an item's id (not its MTG- meetingId) to meetings_get. For future meetings use meetings_upcoming_get.",
         "operationId": "meetings.list",
         "parameters": [
           {
@@ -314430,7 +315127,7 @@
         ]
       },
       "post": {
-        "description": "Create a notebook item. visibility 'private' (only you and people you share it with) or 'workspace' (everyone in the workspace) sets the new page's own visibility; without it a top-level page gets the workspace's notebook default and a child page follows its parent.",
+        "description": "Create an ordinary notebook item (document, note, content_idea). Do NOT use this for Standard Operating Procedures (SOPs) or governed procedures: use notebook_sop_create instead (notebook_create refuses contentType 'sop' with markdown). visibility 'private' (only you and people you share it with) or 'workspace' (everyone in the workspace) sets the new page's own visibility; without it a top-level page gets the workspace's notebook default and a child page follows its parent.",
         "operationId": "notebook.create",
         "parameters": [],
         "requestBody": {
@@ -314956,7 +315653,7 @@
         ]
       },
       "get": {
-        "description": "Read a single notebook item by its id from notebook_list: metadata, breadcrumbs, up to 50 child pages (childrenHasMore says when there are more), linked distributions and recent versions. The page body is not included; use notebook_markdown_get for the markdown. Returns 404 when the item does not exist or the caller cannot see it.",
+        "description": "Read a single notebook item by its id from notebook_list: metadata, breadcrumbs, up to 50 child pages (childrenHasMore says when there are more), linked distributions and recent versions. The page body is not included; use notebook_markdown_get for ordinary page markdown, or notebook_sop_get when contentType is 'sop'. Returns 404 when the item does not exist or the caller cannot see it.",
         "operationId": "notebook.get",
         "parameters": [
           {
@@ -316178,7 +316875,7 @@
         ]
       },
       "patch": {
-        "description": "Update a notebook item.",
+        "description": "Update live metadata (title, description, status, tags, owner) on a notebook item. For SOP body, checklist, applicability or dependencies, use notebook_sop_draft_save and notebook_sop_proposal_submit.",
         "operationId": "notebook.update",
         "parameters": [
           {
@@ -316507,6 +317204,314 @@
         ]
       }
     },
+    "/api/v1/synatra/notebook/items/{notebookId}/convert-to-sop": {
+      "post": {
+        "description": "Turn an ordinary notebook page you can edit into a governed SOP. Its current body is kept as a version and the page becomes moderated, so later changes need approval. Unless seedDraft is false, headings named Purpose, Inputs, Risks and Quality bar become SOP sections (missing ones are added) in a private draft for you; edit it with notebook_sop_draft_save and submit it with notebook_sop_proposal_submit.",
+        "operationId": "notebook.sop.convert",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "seedDraft": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 4096
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "contentItemId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "draftId": {
+                          "anyOf": [
+                            {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "seededDraft": {
+                          "type": "boolean"
+                        },
+                        "webUrl": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "contentItemId",
+                        "draftId",
+                        "ok",
+                        "seededDraft",
+                        "webUrl"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Convert notebook page to SOP",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.sop.convert",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.sop.convert"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.sop.convert",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/convert-to-sop",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.sop.convert"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.sop.convert",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.sop.convert",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "optional",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.sop.convert"
+        ]
+      }
+    },
     "/api/v1/synatra/notebook/items/{notebookId}/entity-links": {
       "post": {
         "description": "Create an entity link for a notebook item.",
@@ -316814,7 +317819,7 @@
     },
     "/api/v1/synatra/notebook/items/{notebookId}/markdown": {
       "get": {
-        "description": "Read notebook markdown.",
+        "description": "Read notebook markdown. For SOPs (contentType 'sop'), this exports only the approved markdown; use notebook_sop_get to inspect structured fields, checklist stepIds, your draft and pending proposals.",
         "operationId": "notebook.markdown.get",
         "parameters": [
           {
@@ -317095,7 +318100,7 @@
         ]
       },
       "put": {
-        "description": "Update notebook markdown.",
+        "description": "Replace markdown on an ordinary notebook item. Returns 403 on governed SOPs; use notebook_sop_draft_save and notebook_sop_proposal_submit instead.",
         "operationId": "notebook.markdown.put",
         "parameters": [
           {
@@ -317431,7 +318436,7 @@
     },
     "/api/v1/synatra/notebook/items/{notebookId}/markdown/append": {
       "post": {
-        "description": "Append markdown to an existing notebook item without rewriting the whole document.",
+        "description": "Append markdown to an ordinary notebook item without rewriting the whole document. Returns 403 on governed SOPs; use notebook_sop_draft_save and notebook_sop_proposal_submit instead.",
         "operationId": "notebook.markdown.append",
         "parameters": [
           {
@@ -317769,7 +318774,7 @@
     },
     "/api/v1/synatra/notebook/items/{notebookId}/markdown/replace-paragraph": {
       "post": {
-        "description": "Replace a single top-level paragraph of a notebook item.",
+        "description": "Replace a single top-level paragraph of an ordinary notebook item. Returns 403 on governed SOPs; use notebook_sop_draft_save and notebook_sop_proposal_submit instead.",
         "operationId": "notebook.markdown.replace_paragraph",
         "parameters": [
           {
@@ -318129,7 +319134,7 @@
     },
     "/api/v1/synatra/notebook/items/{notebookId}/markdown/replace-section": {
       "post": {
-        "description": "Replace a single section of a notebook item identified by heading text.",
+        "description": "Replace a single section of an ordinary notebook item identified by heading text. Returns 403 on governed SOPs; use notebook_sop_draft_save and notebook_sop_proposal_submit instead.",
         "operationId": "notebook.markdown.replace_section",
         "parameters": [
           {
@@ -321255,6 +322260,2295 @@
         ]
       }
     },
+    "/api/v1/synatra/notebook/items/{notebookId}/sop": {
+      "get": {
+        "description": "Read an SOP as structured fields: lifecycle (draft, in_review, approved or superseded), the published definition (purpose, inputs, risks, qualityBar, applicability), process paragraphs, checklist steps with their stepIds, dependencies, your own unsubmitted draft (myDraft) and pending proposals. currentVersionId is the expectedVersionId for notebook_sop_proposal_submit. canEdit says whether you can draft or propose changes; isApprover whether you can approve them in Notebook. Returns 404 when the page does not exist, you cannot see it, or it is not an SOP.",
+        "operationId": "notebook.sop.get",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "approvedAt": {
+                          "anyOf": [
+                            {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "approvedVersionId": {
+                          "anyOf": [
+                            {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "approvedVersionNumber": {
+                          "anyOf": [
+                            {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "approverUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 10000,
+                          "type": "array"
+                        },
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "checklist": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "identifiedCount": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "steps": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "checked": {
+                                    "type": "boolean"
+                                  },
+                                  "ordinal": {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "stepId": {
+                                    "type": "string"
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "checked",
+                                  "ordinal",
+                                  "text"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 500,
+                              "type": "array"
+                            },
+                            "totalCount": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "identifiedCount",
+                            "steps",
+                            "totalCount"
+                          ],
+                          "type": "object"
+                        },
+                        "contentId": {
+                          "type": "string"
+                        },
+                        "currentVersionId": {
+                          "anyOf": [
+                            {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "definition": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "applicability": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "roleKeys": {
+                                      "items": {
+                                        "maxLength": 4096,
+                                        "type": "string"
+                                      },
+                                      "maxItems": 50,
+                                      "type": "array"
+                                    },
+                                    "teamIds": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "maxItems": 50,
+                                      "type": "array"
+                                    }
+                                  },
+                                  "type": "object"
+                                },
+                                "inputs": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "maxItems": 50,
+                                  "type": "array"
+                                },
+                                "purpose": {
+                                  "type": "string"
+                                },
+                                "qualityBar": {
+                                  "type": "string"
+                                },
+                                "risks": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "maxItems": 50,
+                                  "type": "array"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "dependencies": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "references": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "accessible": {
+                                    "type": "boolean"
+                                  },
+                                  "approvedVersionNumber": {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "contentId": {
+                                    "type": "string"
+                                  },
+                                  "stepId": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 10000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "accessible",
+                                  "contentId",
+                                  "title"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 25,
+                              "type": "array"
+                            },
+                            "truncated": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "references",
+                            "truncated"
+                          ],
+                          "type": "object"
+                        },
+                        "documentId": {
+                          "anyOf": [
+                            {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "isApprover": {
+                          "type": "boolean"
+                        },
+                        "lifecycle": {
+                          "enum": [
+                            "approved",
+                            "draft",
+                            "in_review",
+                            "superseded"
+                          ],
+                          "type": "string"
+                        },
+                        "myDraft": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "baseVersionId": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 512,
+                                      "minLength": 1,
+                                      "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "checklist": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "identifiedCount": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "steps": {
+                                      "items": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "checked": {
+                                            "type": "boolean"
+                                          },
+                                          "ordinal": {
+                                            "maximum": 9007199254740991,
+                                            "minimum": 0,
+                                            "type": "integer"
+                                          },
+                                          "stepId": {
+                                            "type": "string"
+                                          },
+                                          "text": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "checked",
+                                          "ordinal",
+                                          "text"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "maxItems": 500,
+                                      "type": "array"
+                                    },
+                                    "totalCount": {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "identifiedCount",
+                                    "steps",
+                                    "totalCount"
+                                  ],
+                                  "type": "object"
+                                },
+                                "definition": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applicability": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "roleKeys": {
+                                          "items": {
+                                            "maxLength": 4096,
+                                            "type": "string"
+                                          },
+                                          "maxItems": 50,
+                                          "type": "array"
+                                        },
+                                        "teamIds": {
+                                          "items": {
+                                            "type": "string"
+                                          },
+                                          "maxItems": 50,
+                                          "type": "array"
+                                        }
+                                      },
+                                      "type": "object"
+                                    },
+                                    "inputs": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "maxItems": 50,
+                                      "type": "array"
+                                    },
+                                    "purpose": {
+                                      "type": "string"
+                                    },
+                                    "qualityBar": {
+                                      "type": "string"
+                                    },
+                                    "risks": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "maxItems": 50,
+                                      "type": "array"
+                                    }
+                                  },
+                                  "type": "object"
+                                },
+                                "dependencies": {
+                                  "anyOf": [
+                                    {
+                                      "items": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "contentId": {
+                                            "type": "string"
+                                          },
+                                          "stepId": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "contentId"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "maxItems": 25,
+                                      "type": "array"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "draftId": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                  "type": "string"
+                                },
+                                "evidence": {
+                                  "anyOf": [
+                                    {
+                                      "items": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "sourceId": {
+                                            "type": "string"
+                                          },
+                                          "sourceType": {
+                                            "maxLength": 4096,
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "sourceId",
+                                          "sourceType"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "maxItems": 25,
+                                      "type": "array"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "isStale": {
+                                  "type": "boolean"
+                                },
+                                "process": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "maxItems": 500,
+                                  "type": "array"
+                                },
+                                "savedAt": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "baseVersionId",
+                                "checklist",
+                                "definition",
+                                "dependencies",
+                                "draftId",
+                                "evidence",
+                                "isStale",
+                                "process",
+                                "savedAt"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "pendingProposals": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "items": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "isMine": {
+                                    "type": "boolean"
+                                  },
+                                  "isStale": {
+                                    "type": "boolean"
+                                  },
+                                  "preview": {
+                                    "type": "string"
+                                  },
+                                  "proposalId": {
+                                    "maxLength": 512,
+                                    "minLength": 1,
+                                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                    "type": "string"
+                                  },
+                                  "proposalNumber": {
+                                    "anyOf": [
+                                      {
+                                        "maximum": 9007199254740991,
+                                        "minimum": 0,
+                                        "type": "integer"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "submittedAt": {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "submittedBy": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "isMine",
+                                  "isStale",
+                                  "preview",
+                                  "proposalId",
+                                  "proposalNumber",
+                                  "submittedAt",
+                                  "submittedBy"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 100,
+                              "type": "array"
+                            },
+                            "truncated": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "items",
+                            "truncated"
+                          ],
+                          "type": "object"
+                        },
+                        "process": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 500,
+                          "type": "array"
+                        },
+                        "title": {
+                          "maxLength": 10000,
+                          "type": "string"
+                        },
+                        "webUrl": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        "writePolicy": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "editors_only",
+                                "moderated",
+                                "open"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "approvedAt",
+                        "approvedVersionId",
+                        "approvedVersionNumber",
+                        "approverUserIds",
+                        "canEdit",
+                        "checklist",
+                        "contentId",
+                        "currentVersionId",
+                        "definition",
+                        "dependencies",
+                        "documentId",
+                        "isApprover",
+                        "lifecycle",
+                        "myDraft",
+                        "pendingProposals",
+                        "process",
+                        "title",
+                        "webUrl",
+                        "writePolicy"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Get SOP",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.sop.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.sop.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "notebook.sop.get",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:read"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/sop",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.sop.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.sop.get",
+            "requirement": {
+              "allOf": [
+                "synatra:content:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.sop.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.sop.get"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/sop/draft": {
+      "delete": {
+        "description": "Delete your private unsubmitted draft of an SOP. discarded is false when you had no draft. The published SOP and any pending proposals are not changed.",
+        "operationId": "notebook.sop.draft.discard",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "discarded": {
+                          "type": "boolean"
+                        },
+                        "ok": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "discarded",
+                        "ok"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Discard SOP draft",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "delete",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "delete_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.sop.draft.discard",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.sop.draft.discard"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "delete",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "delete_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.sop.draft.discard",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/sop/draft",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.sop.draft.discard"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.sop.draft.discard",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.sop.draft.discard",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.sop.draft.discard"
+        ]
+      },
+      "put": {
+        "description": "Save your private draft of an SOP from structured fields (the same fields as notebook_sop_create). Send at least one SOP field; the draft replaces your previous draft as a whole, so include every field you want to keep. Nobody else sees it and nothing is published. baseVersionId defaults to your existing draft's pinned base (or the SOP's current version for a new draft) so saving edits never silently rebases a stale draft; pass baseVersionId explicitly to rebase.",
+        "operationId": "notebook.sop.draft.save",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "applicability": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "roleKeys": {
+                        "items": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "type": "array"
+                      },
+                      "teamIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "baseVersionId": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "checklistSteps": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "checked": {
+                          "type": "boolean"
+                        },
+                        "stepId": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "text": {
+                          "maxLength": 4000,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 500,
+                    "type": "array"
+                  },
+                  "dependencies": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "contentId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "stepId": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "contentId"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 25,
+                    "type": "array"
+                  },
+                  "evidence": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "sourceId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "sourceType": {
+                          "enum": [
+                            "company",
+                            "contact",
+                            "content_item",
+                            "deal",
+                            "inbox_thread",
+                            "lead",
+                            "meeting"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "sourceId",
+                        "sourceType"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 25,
+                    "type": "array"
+                  },
+                  "inputs": {
+                    "items": {
+                      "maxLength": 4000,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "process": {
+                    "items": {
+                      "maxLength": 100000,
+                      "type": "string"
+                    },
+                    "maxItems": 500,
+                    "type": "array"
+                  },
+                  "purpose": {
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
+                  "qualityBar": {
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
+                  "risks": {
+                    "items": {
+                      "maxLength": 4000,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 1048576
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "baseVersionId": {
+                          "anyOf": [
+                            {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "draftId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "savedAt": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "baseVersionId",
+                        "draftId",
+                        "ok",
+                        "savedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Save SOP draft",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.sop.draft.save",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.sop.draft.save"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.sop.draft.save",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/sop/draft",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.sop.draft.save"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.sop.draft.save",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.sop.draft.save",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.sop.draft.save"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/sop/proposals": {
+      "post": {
+        "description": "Submit an SOP change for review. With no SOP fields (or fromDraft true) your saved draft is submitted; otherwise the inline fields (as in notebook_sop_create) are submitted directly. Inline submit replaces the whole SOP body (send every body section/step you want to keep), while omitted applicability, dependencies and evidence keep their current published values. An approver publishes or rejects it in Notebook; this operation never approves. Pass expectedVersionId (currentVersionId from notebook_sop_get) to fail with 409 if the SOP changed meanwhile.",
+        "operationId": "notebook.sop.proposal.submit",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "applicability": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "roleKeys": {
+                        "items": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "type": "array"
+                      },
+                      "teamIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "checklistSteps": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "checked": {
+                          "type": "boolean"
+                        },
+                        "stepId": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "text": {
+                          "maxLength": 4000,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 500,
+                    "type": "array"
+                  },
+                  "dependencies": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "contentId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "stepId": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "contentId"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 25,
+                    "type": "array"
+                  },
+                  "evidence": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "sourceId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "sourceType": {
+                          "enum": [
+                            "company",
+                            "contact",
+                            "content_item",
+                            "deal",
+                            "inbox_thread",
+                            "lead",
+                            "meeting"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "sourceId",
+                        "sourceType"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 25,
+                    "type": "array"
+                  },
+                  "expectedSavedAt": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "expectedVersionId": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fromDraft": {
+                    "type": "boolean"
+                  },
+                  "inputs": {
+                    "items": {
+                      "maxLength": 4000,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "process": {
+                    "items": {
+                      "maxLength": 100000,
+                      "type": "string"
+                    },
+                    "maxItems": 500,
+                    "type": "array"
+                  },
+                  "purpose": {
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
+                  "qualityBar": {
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
+                  "risks": {
+                    "items": {
+                      "maxLength": 4000,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  }
+                },
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 1048576
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "proposalId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "proposalNumber": {
+                          "anyOf": [
+                            {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "source": {
+                          "enum": [
+                            "draft",
+                            "inline"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "proposalId",
+                        "proposalNumber",
+                        "source"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Submit SOP proposal",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.sop.proposal.submit",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.sop.proposal.submit"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.sop.proposal.submit",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/sop/proposals",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.sop.proposal.submit"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.sop.proposal.submit",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.sop.proposal.submit",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "optional",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.sop.proposal.submit"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/items/{notebookId}/sop/proposals/{proposalId}/withdraw": {
+      "post": {
+        "description": "Withdraw your own pending proposal for an SOP (proposalId from notebook_sop_get pendingProposals). withdrawn is false when it was already approved, rejected or withdrawn. Only the person who submitted it can withdraw it.",
+        "operationId": "notebook.sop.proposal.withdraw",
+        "parameters": [
+          {
+            "description": "Canonical Synatra notebookId identifier.",
+            "in": "path",
+            "name": "notebookId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra proposalId identifier.",
+            "in": "path",
+            "name": "proposalId",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            }
+          },
+          "description": "JSON object accepted by this endpoint. Whether the body is required is not yet canonical; `required: false` is a conservative representation and does not promise that an omitted body will succeed. Field-level DTOs are also not yet canonical.",
+          "required": false,
+          "x-synatra-requiredness-fidelity": "unknown"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "withdrawn": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "withdrawn"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Withdraw SOP proposal",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.sop.proposal.withdraw",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.sop.proposal.withdraw"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.sop.proposal.withdraw",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {
+              "notebookId": "notebookId",
+              "proposalId": "proposalId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/items/:notebookId/sop/proposals/:proposalId/withdraw",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.sop.proposal.withdraw"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.sop.proposal.withdraw",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.sop.proposal.withdraw",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "unknown",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.sop.proposal.withdraw"
+        ]
+      }
+    },
     "/api/v1/synatra/notebook/items/{notebookId}/visibility": {
       "post": {
         "description": "Change who can see or edit a notebook page, as the web sharing dialog does. visibility 'workspace' makes the page visible to everyone in the workspace; 'private' limits it to its owner and the people it is shared with. Setting visibility stops the page inheriting from its parent and keeps its current edit policy. writePolicy 'open' lets anyone who can see the page edit it, 'editors_only' limits edits to the owner and editor or manager shares, and 'moderated' sends edits for approval (approverUserIds, when given, replaces the approvers). Child pages that inherit follow the change. Only the page owner or someone who may manage workspace privacy can change it; others get 403. Every change is recorded in notebook_privacy_history. Returns the page's sharing after the change.",
@@ -322265,6 +325559,554 @@
         },
         "x-synatra-wire-contracts": [
           "notebook.search"
+        ]
+      }
+    },
+    "/api/v1/synatra/notebook/sops": {
+      "post": {
+        "description": "Create a governed SOP (standard operating procedure) from structured fields: purpose, inputs, process (paragraphs), checklistSteps (text, optional stepId and checked), risks and qualityBar, plus optional applicability (teamIds), dependencies (other SOP pages) and evidence (source ids). The page is created empty and moderated: nothing you send is published. mode 'draft' (default) saves the content as your private draft; 'submit_for_review' submits it as a proposal for an approver to publish in Notebook. Approval is never done here. parentContentItemId, entityType/entityId, visibility and tags work as in notebook_create. Pass requestId to make retries safe. Use notebook_sop_get to read it back.",
+        "operationId": "notebook.sop.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "applicability": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "roleKeys": {
+                        "items": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "type": "array"
+                      },
+                      "teamIds": {
+                        "items": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "checklistSteps": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "checked": {
+                          "type": "boolean"
+                        },
+                        "stepId": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "text": {
+                          "maxLength": 4000,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 500,
+                    "type": "array"
+                  },
+                  "dependencies": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "contentId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "stepId": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "contentId"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 25,
+                    "type": "array"
+                  },
+                  "description": {
+                    "maxLength": 100000,
+                    "type": "string"
+                  },
+                  "entityId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "entityType": {
+                    "enum": [
+                      "company",
+                      "contact",
+                      "deal",
+                      "lead",
+                      "project",
+                      "project_phase",
+                      "task"
+                    ],
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "sourceId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "sourceType": {
+                          "enum": [
+                            "company",
+                            "contact",
+                            "content_item",
+                            "deal",
+                            "inbox_thread",
+                            "lead",
+                            "meeting"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "sourceId",
+                        "sourceType"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 25,
+                    "type": "array"
+                  },
+                  "inputs": {
+                    "items": {
+                      "maxLength": 4000,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "mode": {
+                    "enum": [
+                      "draft",
+                      "submit_for_review"
+                    ],
+                    "type": "string"
+                  },
+                  "ownerUserId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "parentContentItemId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                    "type": "string"
+                  },
+                  "process": {
+                    "items": {
+                      "maxLength": 100000,
+                      "type": "string"
+                    },
+                    "maxItems": 500,
+                    "type": "array"
+                  },
+                  "purpose": {
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
+                  "qualityBar": {
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "risks": {
+                    "items": {
+                      "maxLength": 4000,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "tagIds": {
+                    "items": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "tags": {
+                    "items": {
+                      "maxLength": 4096,
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "type": "array"
+                  },
+                  "title": {
+                    "maxLength": 10000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "enum": [
+                      "private",
+                      "workspace"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 1048576
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "contentItemId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "created": {
+                          "type": "boolean"
+                        },
+                        "documentId": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "draftId": {
+                          "anyOf": [
+                            {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mode": {
+                          "enum": [
+                            "draft",
+                            "submit_for_review"
+                          ],
+                          "type": "string"
+                        },
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "proposalId": {
+                          "anyOf": [
+                            {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "proposalNumber": {
+                          "anyOf": [
+                            {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "webUrl": {
+                          "maxLength": 4096,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "contentItemId",
+                        "created",
+                        "documentId",
+                        "draftId",
+                        "mode",
+                        "ok",
+                        "proposalId",
+                        "proposalNumber",
+                        "webUrl"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Create SOP",
+        "tags": [
+          "synatra-notebook"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:content:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "notebook.sop.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "notebook.sop.create"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "notebook.sop.create",
+            "ownerSkill": "synatra-notebook",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:content:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/notebook/sops",
+            "statusFidelity": "exact",
+            "wireContract": "notebook.sop.create"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-notebook"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "notebook.sop.create",
+            "requirement": {
+              "allOf": [
+                "synatra:content:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "notebook.sop.create",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:content:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "notebook.sop.create"
         ]
       }
     },
@@ -368441,9 +372283,39 @@
     },
     "/api/v1/synatra/reports/schedules": {
       "get": {
-        "description": "List the workspace's report email schedules: saved reports sent daily, weekly or monthly, and the daily and weekly sales digests, with recipients, local send hour and last send time.",
+        "description": "List the workspace's report email schedules: saved reports sent daily, weekly or monthly, and the daily and weekly sales digests, with recipients, local send hour and last send time. Returns one page (default 50, at most 100 with `limit`). While `hasMore` is true, call again with `cursor` set to `nextCursor` and the same `limit`; stop when `hasMore` is false.",
         "operationId": "reports.schedules.list",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "description": "nextCursor from the previous page.",
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "description": "Schedules per page, 1-100 (default 50).",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "first"
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -368454,6 +372326,9 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "hasMore": {
+                          "type": "boolean"
+                        },
                         "items": {
                           "items": {
                             "additionalProperties": false,
@@ -368616,11 +372491,15 @@
                             ],
                             "type": "object"
                           },
-                          "maxItems": 200,
+                          "maxItems": 100,
                           "type": "array"
+                        },
+                        "nextCursor": {
+                          "type": "string"
                         }
                       },
                       "required": [
+                        "hasMore",
                         "items"
                       ],
                       "type": "object"
@@ -368801,7 +372680,7 @@
                 "synatra:reports:read"
               ]
             },
-            "queryContract": "not_canonical",
+            "queryContract": "field_level",
             "requestFidelity": "exact",
             "requiredPermission": "synatra:reports:read",
             "schemaFidelity": "field_level",
@@ -368823,12 +372702,42 @@
             }
           }
         ],
-        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-contract": "field_level",
         "x-synatra-query-object-schemas": [
           {
             "operationKey": "reports.schedules.list",
-            "schema": null,
-            "serialization": null
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "cursor": {
+                  "description": "nextCursor from the previous page.",
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "limit": {
+                  "description": "Schedules per page, 1-100 (default 50).",
+                  "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                },
+                "limit": {
+                  "explode": true,
+                  "multiplicity": "first",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
           }
         ],
         "x-synatra-request-body-requiredness": "none",
@@ -424242,7 +428151,7 @@
       "name": "synatra-memory"
     },
     {
-      "description": "Synatra Notebook item, markdown, and nested-page hierarchy operations shared across Codex, Claude, and OpenClaw.",
+      "description": "Synatra Notebook item, markdown, nested-page hierarchy, and governed SOP operations shared across Codex, Claude, and OpenClaw.",
       "name": "synatra-notebook"
     },
     {
@@ -424301,26 +428210,26 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 7,
     "canonicalNoContentResponses": 54,
-    "canonicalQueryContracts": 197,
-    "canonicalRequestTuples": 779,
+    "canonicalQueryContracts": 198,
+    "canonicalRequestTuples": 787,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
-    "exactOptionalRequestBodyContracts": 44,
-    "exactRequestBodyContracts": 779,
-    "exactRequiredRequestBodyContracts": 388,
-    "exactSuccessStatusContracts": 780,
-    "fieldLevelRequestDtos": 432,
-    "fieldLevelResponseDtos": 725,
-    "liveHttpOperations": 779,
-    "logicalOperations": 781,
-    "noRequestBodyContracts": 331,
+    "exactOptionalRequestBodyContracts": 46,
+    "exactRequestBodyContracts": 787,
+    "exactRequiredRequestBodyContracts": 391,
+    "exactSuccessStatusContracts": 788,
+    "fieldLevelRequestDtos": 437,
+    "fieldLevelResponseDtos": 733,
+    "liveHttpOperations": 787,
+    "logicalOperations": 789,
+    "noRequestBodyContracts": 333,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 7,
-    "runtimeBoundOperations": 779,
-    "runtimeBoundPhysicalRoutes": 518,
+    "runtimeBoundOperations": 787,
+    "runtimeBoundPhysicalRoutes": 519,
     "schemaFidelity": "mixed",
-    "structuralContracts": 781,
-    "unknownRequestBodyRequirednessContracts": 18
+    "structuralContracts": 789,
+    "unknownRequestBodyRequirednessContracts": 19
   },
   "x-synatra-contract-profile-definitions": {
     "body_read": {
@@ -424440,9 +428349,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 779,
-  "x-synatra-http-endpoint-count": 713,
-  "x-synatra-logical-operation-count": 781,
+  "x-synatra-documented-live-http-operation-count": 787,
+  "x-synatra-http-endpoint-count": 721,
+  "x-synatra-logical-operation-count": 789,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-9b23b4bf509c6f77"
+  "x-synatra-registry-version": "synatra-capabilities-v1-f26d74ad9bf0c005"
 }

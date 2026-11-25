@@ -22,7 +22,14 @@ describe("synatra-automation scope contract", () => {
       "automation.runs.list",
       "automation.runs.get",
       "automation.runs.cancel",
+      "automation.runs.recover",
     ]) expect(skill).toContain(operation);
+  });
+
+  it("keeps recovery and replay on the person's explicit choice", () => {
+    expect(skill).toMatch(/`automation.runs.recover`[^\n]*\*\*only when the person explicitly chooses the action\*\*/);
+    expect(skill).toMatch(/replayWhilePaused: true[^\n]*never pick it for the person/);
+    expect(skill).toContain("needsAttention=true");
   });
 
   it("describes the actions whose config schema is open", () => {

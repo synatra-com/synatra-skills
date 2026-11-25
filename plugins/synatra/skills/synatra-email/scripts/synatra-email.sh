@@ -136,13 +136,8 @@ MAILBOX
 INBOX TRIAGE (PPP)
   triage queue [--mailbox X] [--energy low|medium|high] [--include-snoozed] [--limit N]
   triage inspect (--thread-id ID [--work-item-id ID] | --candidate-id ID [--mailbox X])
-  triage decide <threadId> --action do|defer|delegate|done|delete
-      [--work-item-id ID] [--mode MODE] [--return-at EPOCH_MS]
-      --decision-version VERSION
-      [--start-at EPOCH_MS] [--duration-minutes N] [--starter-prompt TEXT]
-      [--assignee-user ID | --assignee-team ID] [--due-at EPOCH_MS]
-      [--delete-reason one_off|harmful|low_value|legitimate]
-      [--scope sender|domain] [--note TEXT] [--archive true|false]
+  triage decide <threadId> --action done|defer --decision-version VERSION   (mail: done does not archive;
+      [--mode MODE] [--return-at EPOCH_MS] [--note TEXT]                       do, delegate, delete refused)
   rule decide <candidateId> --decision accepted|rejected|snoozed
 
 CATEGORIES / MAIL ORGANISATION
@@ -603,22 +598,12 @@ triage_decide() {
   local thread_id="${1:-}"
   [[ -n "$thread_id" ]] || { echo "ERROR: triage decide requires <threadId>" >&2; exit 1; }
   shift
-  local action="" mode="" return_at="" start_at="" duration_minutes="" starter_prompt=""
-  local assignee_user="" assignee_team="" due_at=""
-  local delete_reason="" scope="" note="" archive="" work_item_id="" decision_version=""
+  local action="" mode="" return_at="" note="" archive="" work_item_id="" decision_version=""
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --action) action="${2:-}"; shift 2 ;;
       --mode) mode="${2:-}"; shift 2 ;;
       --return-at) return_at="${2:-}"; shift 2 ;;
-      --start-at) start_at="${2:-}"; shift 2 ;;
-      --duration-minutes) duration_minutes="${2:-}"; shift 2 ;;
-      --starter-prompt) starter_prompt="${2:-}"; shift 2 ;;
-      --assignee-user) assignee_user="${2:-}"; shift 2 ;;
-      --assignee-team) assignee_team="${2:-}"; shift 2 ;;
-      --due-at) due_at="${2:-}"; shift 2 ;;
-      --delete-reason) delete_reason="${2:-}"; shift 2 ;;
-      --scope) scope="${2:-}"; shift 2 ;;
       --note) note="${2:-}"; shift 2 ;;
       --archive) archive="${2:-}"; shift 2 ;;
       --work-item-id) work_item_id="${2:-}"; shift 2 ;;
@@ -630,13 +615,6 @@ triage_decide() {
   [[ -n "$decision_version" ]] || { echo "ERROR: triage decide requires --decision-version from triage queue" >&2; exit 1; }
   local contract propagate=false
   case "$action" in
-    do)
-      mode="${mode:-reply}"
-      [[ "$mode" == "reply" || "$mode" == "ask_luna" || "$mode" == "schedule" ]] || { echo "ERROR: do mode must be reply, ask_luna, or schedule" >&2; exit 1; }
-      [[ -z "$start_at" ]] || require_future_epoch_ms --start-at "$start_at"
-      [[ -z "$duration_minutes" ]] || require_positive_integer --duration-minutes "$duration_minutes"
-      contract=$(jq -n --arg mode "$mode" --arg startAt "$start_at" --arg durationMinutes "$duration_minutes" --arg starterPrompt "$starter_prompt" --arg note "$note" '{kind:"do",mode:$mode} + (if $startAt == "" then {} else {startAt:($startAt|tonumber)} end) + (if $durationMinutes == "" then {} else {durationMinutes:($durationMinutes|tonumber)} end) + (if $starterPrompt == "" then {} else {starterPrompt:$starterPrompt} end) + (if $note == "" then {} else {note:$note} end)')
-      ;;
     defer)
       mode="${mode:-snooze_until}"
       [[ "$mode" == "snooze_until" || "$mode" == "snooze_until_reply_or_date" ]] || { echo "ERROR: defer mode is invalid" >&2; exit 1; }
@@ -644,38 +622,12 @@ triage_decide() {
       require_future_epoch_ms --return-at "$return_at"
       contract=$(jq -n --arg mode "$mode" --argjson returnAt "$return_at" --arg note "$note" '{kind:"defer",mode:$mode,returnAt:$returnAt} + (if $note == "" then {} else {note:$note} end)')
       ;;
-    delegate)
-      mode="${mode:-handoff}"
-      [[ "$mode" == "handoff" || "$mode" == "handoff_with_deadline" || "$mode" == "handoff_and_watch" ]] || { echo "ERROR: delegate mode is invalid" >&2; exit 1; }
-      [[ -z "$assignee_user" || -z "$assignee_team" ]] || { echo "ERROR: choose only one of --assignee-user or --assignee-team" >&2; exit 1; }
-      [[ -n "$assignee_user" || -n "$assignee_team" ]] || { echo "ERROR: delegate requires --assignee-user or --assignee-team" >&2; exit 1; }
-      if [[ "$mode" == "handoff_with_deadline" ]]; then
-        [[ -n "$due_at" ]] || { echo "ERROR: handoff_with_deadline requires --due-at EPOCH_MS" >&2; exit 1; }
-        require_future_epoch_ms --due-at "$due_at"
-      fi
-      if [[ -n "$assignee_user" ]]; then
-        contract=$(jq -n --arg mode "$mode" --arg userId "$assignee_user" --arg dueAt "$due_at" --arg note "$note" '{kind:"delegate",mode:$mode,assignee:{kind:"user",userId:$userId}} + (if $dueAt == "" then {} else {dueAt:($dueAt|tonumber)} end) + (if $note == "" then {} else {note:$note} end)')
-      else
-        contract=$(jq -n --arg mode "$mode" --arg teamId "$assignee_team" --arg dueAt "$due_at" --arg note "$note" '{kind:"delegate",mode:$mode,assignee:{kind:"team",teamId:$teamId}} + (if $dueAt == "" then {} else {dueAt:($dueAt|tonumber)} end) + (if $note == "" then {} else {note:$note} end)')
-      fi
-      ;;
     done)
       [[ -z "$archive" || "$archive" == "true" || "$archive" == "false" ]] || { echo "ERROR: --archive must be true or false" >&2; exit 1; }
-      propagate="${archive:-true}"
+      propagate="${archive:-false}"
       contract=$(jq -n --arg note "$note" '{kind:"done"} + (if $note == "" then {} else {note:$note} end)')
       ;;
-    delete)
-      [[ "$delete_reason" == "one_off" || "$delete_reason" == "harmful" || "$delete_reason" == "low_value" || "$delete_reason" == "legitimate" ]] || { echo "ERROR: delete requires --delete-reason one_off|harmful|low_value|legitimate" >&2; exit 1; }
-      if [[ "$delete_reason" == "harmful" || "$delete_reason" == "low_value" ]]; then
-        scope="${scope:-sender}"
-        [[ "$scope" == "sender" || "$scope" == "domain" ]] || { echo "ERROR: --scope must be sender or domain" >&2; exit 1; }
-      elif [[ -n "$scope" ]]; then
-        echo "ERROR: --scope is only valid for harmful or low_value" >&2; exit 1
-      fi
-      propagate=true
-      contract=$(jq -n --arg reason "$delete_reason" --arg scope "$scope" --arg note "$note" '{kind:"delete",protectionClass:$reason} + (if $scope == "" then {} else {scope:$scope} end) + (if $note == "" then {} else {note:$note} end)')
-      ;;
-    *) echo "ERROR: --action must be do, defer, delegate, done, or delete" >&2; exit 1 ;;
+    *) echo "ERROR: --action must be done or defer (do, delegate and delete are not available for mail)" >&2; exit 1 ;;
   esac
   local body
   body=$(jq -n --arg threadId "$thread_id" --arg workItemId "$work_item_id" --arg decisionVersion "$decision_version" --argjson contract "$contract" --argjson propagate "$propagate" '{threadId:$threadId,contract:$contract,propagateToMailbox:$propagate} + (if $workItemId == "" then {} else {expectedWorkItemId:$workItemId} end) + (if $decisionVersion == "" then {} else {expectedDecisionVersion:$decisionVersion} end)')

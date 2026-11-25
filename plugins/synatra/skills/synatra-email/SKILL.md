@@ -252,9 +252,8 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" triage 
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" triage inspect --candidate-id <candidateId>
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes triage decide <threadId> --action defer \
   --work-item-id <workItemId> --decision-version <decisionVersion> --return-at 1900000000000
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes triage decide <threadId> --action delete \
-  --work-item-id <workItemId> --decision-version <decisionVersion> \
-  --delete-reason harmful --scope sender --note "Repeated phishing"
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes triage decide <threadId> --action done \
+  --decision-version <decisionVersion>
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes rule decide <candidateId> --decision accepted
 
 # Marketing is categorisation, not spam feedback.

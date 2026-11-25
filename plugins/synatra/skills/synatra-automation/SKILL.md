@@ -1,6 +1,6 @@
 ---
 name: synatra-automation
-description: "Build, check, try and control Synatra automation workflows through synatra-cli or MCP: read the trigger and action catalog, create and edit workflows (always created off), validate them, preview schedules, simulate them with a sample record, and — only when the person asks — turn them on or run them now; list, read and cancel runs, and archive workflows. Use when a user wants an automation, a scheduled job, a 'when X happens do Y' rule, or to see or stop what a workflow did."
+description: "Build, check, try and control Synatra automation workflows through synatra-cli or MCP: read the trigger and action catalog, create and edit workflows (always created off), validate them, preview schedules, simulate them with a sample record, and — only when the person asks — turn them on or run them now; list, read, cancel and recover runs, and archive workflows. Use when a user wants an automation, a scheduled job, a 'when X happens do Y' rule, or to see, stop or fix what a workflow did."
 ---
 
 # Synatra Automation
@@ -73,4 +73,12 @@ Never present validation or simulation as proof that something happened, and nev
 - `automation.workflows.list` and `automation.runs.list` page with `limit` and `cursor`. A page can be short, even empty, while `hasMore` is true: keep paging until it is false before saying "there are none".
 - `automation.runs.get` shows each step's status, attempts, skip reason and condition trace. `valuesHidden: true` means the run came from an email thread this person can't see; report that the values are withheld rather than guessing them.
 - A queued notification is queued, not delivered. Report exactly what the run says, and do not claim success from `ok: false`.
+- A workflow that fails five times in fifteen minutes pauses itself (routines never do). `automation.workflows.get` then returns `pause`: when it paused, how many runs failed and `waiting` (events that arrived since, last 7 days). Explain the failures before offering to turn it back on. `automation.workflows.activate` with `replayWhilePaused: true` also starts the waiting events; offer that choice, never pick it for the person.
+
+## Runs that need a decision
+
+- `automation.runs.list` with `needsAttention=true` (optionally with `workflowId`, never `status`) lists runs waiting on a person, each with its open `attention` items: `failed` (a step failed after its retries), `outcome_unknown` (a request may or may not have arrived) and `overdue` (a wait or retry is over an hour late).
+- `automation.runs.get` returns `recovery`: each open item with its `itemId`, `expectedAttempt` and the actions, each `available` or with the reason it is `unavailable` (for example `principal_lost_access`: the person the run executes as no longer has the access it needs). Tell the person the reason; do not look for another way around it.
+- `automation.runs.recover` takes `itemId`, `action`, `operationId` and the `expectedAttempt` from `runs.get` — **only when the person explicitly chooses the action** for that run, with approval of that exact request. Actions: `retry`, `retry_current` (with the workflow's current settings), `skip_step`, `dismiss` (failed); `confirm_sent` (it arrived; nothing is sent again) or `resend` (it did not; it may send again) for outcome unknown — ask the person to check at the destination first; `check_now` or `cancel` (overdue). The run continues as the person who started it.
+- `status: "changed"` means the run moved on since it was read: read it again and ask again. `"refused"` comes with `unavailable`. Reusing an `operationId` returns `"done"` without acting twice.
 - Format every time with tenant-aware formatting in the person's time zone, never a hard-coded locale.
