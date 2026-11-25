@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+f26d74ad9bf0"
+    "version": "1.0.0+d11d4432d696"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -309044,7 +309044,7 @@
         ]
       },
       "get": {
-        "description": "Read a single meeting by its id from meetings_list or meetings_upcoming_get. Use the id field, not the MTG- meetingId field, or you get 404. Returns subject, body, start and end, location, meetingUrl, outcome, the linked contact, company, deal and project ids, the team, tags, and where the meeting came from (source, externalId and transcriptKind). When the body is the meeting's transcript, it holds only the first 4,000 characters and truncatedFields lists body; read the whole transcript with meetings_transcript_get.",
+        "description": "Read a single meeting by its id from meetings_list or meetings_upcoming_get. Use the id field, not the MTG- meetingId field, or you get 404. Returns subject, body, start and end, location, meetingUrl, outcome, the attendees with their names, emails and roles, the linked contact, company, deal and project ids, the team, tags, and where the meeting came from (source, externalId and transcriptKind). When the body is the meeting's transcript, it holds only the first 4,000 characters and truncatedFields lists body; read the whole transcript with meetings_transcript_get.",
         "operationId": "meetings.get",
         "parameters": [
           {
@@ -309120,6 +309120,61 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "attendees": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "contactId": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 512,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "email": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 320,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "maxLength": 512,
+                                "type": "string"
+                              },
+                              "roles": {
+                                "items": {
+                                  "enum": [
+                                    "attendee",
+                                    "invitee",
+                                    "recorder",
+                                    "speaker"
+                                  ],
+                                  "type": "string"
+                                },
+                                "maxItems": 4,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "contactId",
+                              "email",
+                              "name",
+                              "roles"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
                         },
                         "body": {
                           "anyOf": [
@@ -428353,5 +428408,5 @@
   "x-synatra-http-endpoint-count": 721,
   "x-synatra-logical-operation-count": 789,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-f26d74ad9bf0c005"
+  "x-synatra-registry-version": "synatra-capabilities-v1-d11d4432d696e3ad"
 }
