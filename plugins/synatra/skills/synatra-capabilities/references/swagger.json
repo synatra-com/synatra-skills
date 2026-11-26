@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+d11d4432d696"
+    "version": "1.0.0+70c2fec4abb7"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -269748,6 +269748,10 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "termsText": {
+                    "maxLength": 50000,
+                    "type": "string"
+                  },
                   "total": {
                     "minimum": 0,
                     "type": "number"
@@ -270091,6 +270095,16 @@
                         "taxTotal": {
                           "type": "number"
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -270146,6 +270160,7 @@
                         "subTotal",
                         "taxProfileId",
                         "taxTotal",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -270743,6 +270758,16 @@
                         "taxTotal": {
                           "type": "number"
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -270797,6 +270822,7 @@
                         "subTotal",
                         "taxProfileId",
                         "taxTotal",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -271061,7 +271087,7 @@
         ]
       },
       "patch": {
-        "description": "Change an invoice's customer, reference, dates, VAT profile or owner. Everything but the owner changes only on a draft; null clears a field, and a null VAT profile returns the invoice to the customer's. The number can be set only where invoice numbering is off.",
+        "description": "Change an invoice's customer, reference, dates, terms, VAT profile or owner. Everything but the owner changes only on a draft; null clears a field, and a null VAT profile returns the invoice to the customer's. The number can be set only where invoice numbering is off.",
         "operationId": "invoices.update",
         "parameters": [
           {
@@ -271147,6 +271173,17 @@
                     "anyOf": [
                       {
                         "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "termsText": {
+                    "anyOf": [
+                      {
+                        "maxLength": 50000,
                         "type": "string"
                       },
                       {
@@ -271482,6 +271519,16 @@
                         "taxTotal": {
                           "type": "number"
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -271536,6 +271583,7 @@
                         "subTotal",
                         "taxProfileId",
                         "taxTotal",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -272470,6 +272518,16 @@
                         "taxTotal": {
                           "type": "number"
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -272524,6 +272582,7 @@
                         "subTotal",
                         "taxProfileId",
                         "taxTotal",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -273598,6 +273657,16 @@
                         "taxTotal": {
                           "type": "number"
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -273652,6 +273721,7 @@
                         "subTotal",
                         "taxProfileId",
                         "taxTotal",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -274240,6 +274310,16 @@
                         "taxTotal": {
                           "type": "number"
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -274294,6 +274374,7 @@
                         "subTotal",
                         "taxProfileId",
                         "taxTotal",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -274891,6 +274972,16 @@
                         "taxTotal": {
                           "type": "number"
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -274945,6 +275036,7 @@
                         "subTotal",
                         "taxProfileId",
                         "taxTotal",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -275540,6 +275632,16 @@
                         "taxTotal": {
                           "type": "number"
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -275594,6 +275696,7 @@
                         "subTotal",
                         "taxProfileId",
                         "taxTotal",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -333063,6 +333166,10 @@
                         "minLength": 1,
                         "type": "string"
                       },
+                      "termsText": {
+                        "maxLength": 50000,
+                        "type": "string"
+                      },
                       "total": {
                         "minimum": 0,
                         "type": "number"
@@ -333124,6 +333231,10 @@
                       },
                       "taxProfileId": {
                         "minLength": 1,
+                        "type": "string"
+                      },
+                      "termsText": {
+                        "maxLength": 50000,
                         "type": "string"
                       },
                       "total": {
@@ -333670,6 +333781,16 @@
                             }
                           ]
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -333721,6 +333842,7 @@
                         "taxProfileId",
                         "taxTotal",
                         "teamId",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -334523,6 +334645,16 @@
                             }
                           ]
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -334574,6 +334706,7 @@
                         "taxProfileId",
                         "taxTotal",
                         "teamId",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -334837,7 +334970,7 @@
         ]
       },
       "patch": {
-        "description": "Change a sales order's customer, contact, deal, reference, dates, comments, VAT profile or owner. Customer, contact, deal, dates and VAT change only on a draft; null clears a field, and a null VAT profile returns the order to the customer's.",
+        "description": "Change a sales order's customer, contact, deal, reference, dates, comments, terms, VAT profile or owner. Customer, contact, deal, dates, terms and VAT change only on a draft; null clears a field, and a null VAT profile returns the order to the customer's.",
         "operationId": "orders.update",
         "parameters": [
           {
@@ -334950,6 +335083,17 @@
                     "anyOf": [
                       {
                         "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "termsText": {
+                    "anyOf": [
+                      {
+                        "maxLength": 50000,
                         "type": "string"
                       },
                       {
@@ -335491,6 +335635,16 @@
                             }
                           ]
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -335542,6 +335696,7 @@
                         "taxProfileId",
                         "taxTotal",
                         "teamId",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -336692,6 +336847,16 @@
                             }
                           ]
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -336743,6 +336908,7 @@
                         "taxProfileId",
                         "taxTotal",
                         "teamId",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -338024,6 +338190,16 @@
                             }
                           ]
                         },
+                        "termsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "territoryId": {
                           "anyOf": [
                             {
@@ -338075,6 +338251,7 @@
                         "taxProfileId",
                         "taxTotal",
                         "teamId",
+                        "termsText",
                         "territoryId",
                         "total",
                         "updatedAt",
@@ -428408,5 +428585,5 @@
   "x-synatra-http-endpoint-count": 721,
   "x-synatra-logical-operation-count": 789,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-d11d4432d696e3ad"
+  "x-synatra-registry-version": "synatra-capabilities-v1-70c2fec4abb7f43d"
 }
