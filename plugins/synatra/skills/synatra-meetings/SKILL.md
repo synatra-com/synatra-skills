@@ -59,8 +59,8 @@ The workflow is CLI-only. On MCP, page `meetings_list` yourself: pass
 `limit: "100"`, `from` (inclusive) and `to` (exclusive) for the dates, and the
 same CRM selectors (`contactId`, `companyId`, `dealId`, `projectId`, `leadId`,
 `ownerId`, `status`, `lifecyclePipelineId` with `lifecycleStageId`). For text,
-either pass `search` (it matches subject and meeting text and returns relevance
-order) or keep the items whose `subject` contains the text. Filter `outcome`
+either pass `search` (every word must be in the meeting, transcript words included;
+date order) or keep the items whose `subject` contains the text. Filter `outcome`
 on the returned items yourself. Follow `nextCursor` while `hasMore` is true, up
 to 5 pages unless the user asks for more, and stop if a cursor repeats. Report
 the pages read and whether `hasMore` was still true; an unfinished scan does not
