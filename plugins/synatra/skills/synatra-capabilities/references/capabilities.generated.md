@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-b514f8b87ff394ed`
-- Logical operations: 789
-- HTTP paths: 544
-- HTTP method/path endpoints: 721
+- Registry version: `synatra-capabilities-v1-bb531693bcf18f21`
+- Logical operations: 793
+- HTTP paths: 546
+- HTTP method/path endpoints: 725
 - Permission definitions: 221
-- Owned operations: 789
+- Owned operations: 793
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 787
-- Live CLI operations: 786
+- Live HTTP operations: 791
+- Live CLI operations: 790
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 789/789
-- Runtime-bound operations: 787/787 live HTTP operations
-- Runtime-bound physical routes: 519
-- Canonical request tuples: 787/787 live HTTP operations
+- Structural request/response/status contracts: 793/793
+- Runtime-bound operations: 791/791 live HTTP operations
+- Runtime-bound physical routes: 523
+- Canonical request tuples: 791/791 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 437/789
-- Field-level response DTOs: 733/789
+- Field-level request DTOs: 439/793
+- Field-level response DTOs: 737/793
 - Canonical no-content response variants: 54
-- Canonical query contracts: 198/789
-- Canonical header contracts: 7/789
-- run_id auto-supply contracts: 7/789
-- Exact request-body mode contracts: 787/789
-- Conservative request-body mode contracts: 2/789
-- No request body: 333/789
-- Exact required request body: 391/789
-- Exact optional request body: 46/789
-- Unknown body requiredness: 19/789
-- Exact success-status contracts: 788/789
-- Conservative multi-status contracts: 1/789
+- Canonical query contracts: 200/793
+- Canonical header contracts: 7/793
+- run_id auto-supply contracts: 7/793
+- Exact request-body mode contracts: 791/793
+- Conservative request-body mode contracts: 2/793
+- No request body: 335/793
+- Exact required request body: 393/793
+- Exact optional request body: 46/793
+- Unknown body requiredness: 19/793
+- Exact success-status contracts: 792/793
+- Conservative multi-status contracts: 1/793
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -83,7 +83,8 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-teams | 11 | 11 |
 | synatra-time | 12 | 12 |
 | synatra-video-reviews | 18 | 18 |
-| synatra-workspace-settings | 86 | 86 |
+| synatra-whatsapp | 3 | 3 |
+| synatra-workspace-settings | 87 | 87 |
 
 ## Explicit gaps
 
@@ -752,6 +753,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `purchase_orders.suppliers.list` | read | GET | `/api/v1/synatra/purchase-orders/suppliers` | `synatra:purchase_orders:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-orders |
 | `purchase_orders.update` | write | PATCH | `/api/v1/synatra/purchase-orders/:purchaseOrderId` | `synatra:purchase_orders:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-orders |
 | `quote_settings.get` | read | GET | `/api/v1/synatra/quote-settings` | `synatra:config:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
+| `quote_settings.update` | write | PATCH | `/api/v1/synatra/quote-settings` | `synatra:config:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `quotes.create` | write | POST | `/api/v1/synatra/quotes` | `synatra:quotes:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-quotes |
 | `quotes.get` | read | GET | `/api/v1/synatra/quotes/:quoteId` | `synatra:quotes:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-quotes |
 | `quotes.line_items.create` | write | POST | `/api/v1/synatra/quotes/:quoteId/line-items` | `synatra:quotes:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-quotes |
@@ -873,6 +875,9 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `videoReviews.uploads.create` | write | POST | `/api/v1/synatra/video-reviews/uploads/create` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-video-reviews |
 | `videoReviews.uploads.renewUrl` | write | POST | `/api/v1/synatra/video-reviews/uploads/renew-url` | `synatra:projects:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-video-reviews |
 | `videoReviews.versions.list` | read | GET | `/api/v1/synatra/video-reviews/:reviewId/versions` | `synatra:projects:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-video-reviews |
+| `whatsapp.personal.chats.list` | read | GET | `/api/v1/synatra/whatsapp/personal/chats` | `synatra:whatsapp:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-whatsapp |
+| `whatsapp.personal.messages.list` | read | GET | `/api/v1/synatra/whatsapp/personal/chats/:conversationId/messages` | `synatra:whatsapp:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-whatsapp |
+| `whatsapp.personal.messages.send` | write | POST | `/api/v1/synatra/whatsapp/personal/chats/:conversationId/messages` | `synatra:whatsapp:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-whatsapp |
 | `widgets.catalog.get` | read | GET | `/api/v1/synatra/widgets/catalog` | `synatra:dashboards:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-capabilities |
 | `work_calendars.get` | read | GET | `/api/v1/synatra/work-calendars` | `synatra:team-members:write` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `work_calendars.set` | write | POST | `/api/v1/synatra/work-calendars` | `synatra:team-members:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |

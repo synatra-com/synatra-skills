@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+b514f8b87ff3"
+    "version": "1.0.0+bb531693bcf1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -268459,7 +268459,7 @@
     },
     "/api/v1/synatra/invoice-settings": {
       "get": {
-        "description": "Read whether customer invoice email is enabled and which mailbox it is sent from.",
+        "description": "Read customer invoice email settings, sending mailbox, and workspace default terms text and URLs for invoices and sales orders.",
         "operationId": "invoice_settings.get",
         "parameters": [],
         "responses": {
@@ -268506,6 +268506,46 @@
                             }
                           ]
                         },
+                        "defaultOrderTermsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "defaultOrderTermsUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "defaultTermsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "defaultTermsUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "sendingEnabled": {
                           "type": "boolean"
                         },
@@ -268522,6 +268562,10 @@
                       },
                       "required": [
                         "customerEmailSender",
+                        "defaultOrderTermsText",
+                        "defaultOrderTermsUrl",
+                        "defaultTermsText",
+                        "defaultTermsUrl",
                         "sendingEnabled",
                         "updatedAt"
                       ],
@@ -268747,7 +268791,7 @@
         ]
       },
       "patch": {
-        "description": "Turn customer invoice email on or off. The sending mailbox is chosen in the app.",
+        "description": "Update customer invoice email opt-in and/or workspace default terms text and URLs for invoices and sales orders (pass null to clear a terms field). The sending mailbox is chosen in the app.",
         "operationId": "invoice_settings.update",
         "parameters": [],
         "requestBody": {
@@ -268756,13 +268800,54 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "defaultOrderTermsText": {
+                    "anyOf": [
+                      {
+                        "maxLength": 50000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "defaultOrderTermsUrl": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2048,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "defaultTermsText": {
+                    "anyOf": [
+                      {
+                        "maxLength": 50000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "defaultTermsUrl": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2048,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "sendingEnabled": {
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "sendingEnabled"
-                ],
                 "type": "object"
               }
             }
@@ -268815,6 +268900,46 @@
                             }
                           ]
                         },
+                        "defaultOrderTermsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "defaultOrderTermsUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "defaultTermsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "defaultTermsUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "sendingEnabled": {
                           "type": "boolean"
                         },
@@ -268831,6 +268956,10 @@
                       },
                       "required": [
                         "customerEmailSender",
+                        "defaultOrderTermsText",
+                        "defaultOrderTermsUrl",
+                        "defaultTermsText",
+                        "defaultTermsUrl",
                         "sendingEnabled",
                         "updatedAt"
                       ],
@@ -325174,7 +325303,7 @@
     },
     "/api/v1/synatra/notebook/search": {
       "get": {
-        "description": "Find Notebook pages when you do not have an id. With query, every word must start a word of the title, description, tags, source label or the first 16,000 characters of the body; the best match comes first (pages named after the words, then the closest, then the most recently updated), and when no page matches every word, close matches by spelling are returned with a coverageNote that says so. Without query, the most recently updated pages. Filter by contentType or status (active, draft or archived). Task backing documents and other non-Notebook records are left out. limit 1 to 25, default 10. There is no cursor: when complete is false more pages may match, so narrow the search or raise limit before saying there are no more. Each item's contentItemId is the id notebook_get and the other Notebook operations take. Use notebook_list to browse or page through every page.",
+        "description": "Find Notebook pages when you do not have an id. With query, every word must start a word of the title, description, tags, source label or the first 16,000 characters of the body; the best match comes first (pages named after the words, then the closest, then the most recently updated), and when no page matches every word, close matches (pages that hold most of the words, hold the words inside a word of the title or description, or are spelled close to the query) are returned with a coverageNote that says so. Without query, the most recently updated pages. Filter by contentType or status (active, draft or archived). Task backing documents and other non-Notebook records are left out. limit 1 to 25, default 10. There is no cursor: when complete is false more pages may match, so narrow the search or raise limit before saying there are no more. Each item's contentItemId is the id notebook_get and the other Notebook operations take. Use notebook_list to browse or page through every page.",
         "operationId": "notebook.search",
         "parameters": [
           {
@@ -364469,7 +364598,7 @@
     },
     "/api/v1/synatra/quote-settings": {
       "get": {
-        "description": "Read which mailbox the post-signature customer quote email is sent from.",
+        "description": "Read the post-signature customer quote email mailbox, workspace default quote terms text and URL, and whether quote acceptance creates a draft order and pro forma invoice.",
         "operationId": "quote_settings.get",
         "parameters": [],
         "responses": {
@@ -364482,6 +364611,9 @@
                     "data": {
                       "additionalProperties": false,
                       "properties": {
+                        "createOrderOnAcceptance": {
+                          "type": "boolean"
+                        },
                         "customerEmailSender": {
                           "anyOf": [
                             {
@@ -364516,6 +364648,26 @@
                             }
                           ]
                         },
+                        "defaultTermsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "defaultTermsUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "updatedAt": {
                           "anyOf": [
                             {
@@ -364528,7 +364680,10 @@
                         }
                       },
                       "required": [
+                        "createOrderOnAcceptance",
                         "customerEmailSender",
+                        "defaultTermsText",
+                        "defaultTermsUrl",
                         "updatedAt"
                       ],
                       "type": "object"
@@ -364750,6 +364905,356 @@
         },
         "x-synatra-wire-contracts": [
           "quote_settings.get"
+        ]
+      },
+      "patch": {
+        "description": "Update workspace default quote terms text and URL (pass null to clear) and/or whether quote acceptance creates a draft order and pro forma invoice. The sending mailbox and acceptance recipient list are chosen in the app.",
+        "operationId": "quote_settings.update",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "createOrderOnAcceptance": {
+                    "type": "boolean"
+                  },
+                  "defaultTermsText": {
+                    "anyOf": [
+                      {
+                        "maxLength": 50000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "defaultTermsUrl": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2048,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "createOrderOnAcceptance": {
+                          "type": "boolean"
+                        },
+                        "customerEmailSender": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "executionUserId": {
+                                  "type": "string"
+                                },
+                                "mailboxAddress": {
+                                  "type": "string"
+                                },
+                                "mailboxResourceId": {
+                                  "type": "string"
+                                },
+                                "provider": {
+                                  "enum": [
+                                    "google",
+                                    "imap",
+                                    "microsoft"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "executionUserId",
+                                "mailboxAddress"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "defaultTermsText": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "defaultTermsUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "updatedAt": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "createOrderOnAcceptance",
+                        "customerEmailSender",
+                        "defaultTermsText",
+                        "defaultTermsUrl",
+                        "updatedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Update quote settings",
+        "tags": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "create_or_mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:config:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "quote_settings.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "quote_settings.update"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "create_or_mutation",
+            "httpStatus": "live",
+            "operationKey": "quote_settings.update",
+            "ownerSkill": "synatra-workspace-settings",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:config:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:config:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/quote-settings",
+            "statusFidelity": "exact",
+            "wireContract": "quote_settings.update"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-workspace-settings"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "quote_settings.update",
+            "requirement": {
+              "allOf": [
+                "synatra:config:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "quote_settings.update",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:config:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "quote_settings.update"
         ]
       }
     },
@@ -421403,6 +421908,1320 @@
         ]
       }
     },
+    "/api/v1/synatra/whatsapp/personal/chats": {
+      "get": {
+        "description": "List the chats and groups of your linked personal WhatsApp, most recent message first, with unread counts and the last message preview. Filter with search (name or number) or unread=true. limit 1 to 100, default 50; pass continueCursor back as cursor while isDone is false. Only the owner's own linked personal WhatsApp account, with the owner's live personal credential; workspace, bot and scoped keys are refused.",
+        "operationId": "whatsapp.personal.chats.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra search query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra unread query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "unread",
+            "required": false,
+            "schema": {
+              "enum": [
+                "false",
+                "true"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "continueCursor": {
+                          "anyOf": [
+                            {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "isDone": {
+                          "type": "boolean"
+                        },
+                        "page": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "conversationId": {
+                                "maxLength": 200,
+                                "minLength": 1,
+                                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "group": {
+                                "type": "boolean"
+                              },
+                              "href": {
+                                "type": "string"
+                              },
+                              "lastMessageAt": {
+                                "anyOf": [
+                                  {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lastMessageDirection": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lastMessagePreview": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "linkedContactId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "phone": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "priority": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unreadCount": {
+                                "maximum": 9007199254740991,
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "conversationId",
+                              "group",
+                              "href",
+                              "lastMessageAt",
+                              "lastMessageDirection",
+                              "lastMessagePreview",
+                              "linkedContactId",
+                              "name",
+                              "phone",
+                              "priority",
+                              "unreadCount"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "continueCursor",
+                        "isDone",
+                        "page"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List my personal WhatsApp chats",
+        "tags": [
+          "synatra-whatsapp"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:whatsapp:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "whatsapp.personal.chats.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "whatsapp.personal.chats.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "whatsapp.personal.chats.list",
+            "ownerSkill": "synatra-whatsapp",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:whatsapp:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:whatsapp:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/whatsapp/personal/chats",
+            "statusFidelity": "exact",
+            "wireContract": "whatsapp.personal.chats.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-whatsapp"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "whatsapp.personal.chats.list",
+            "requirement": {
+              "allOf": [
+                "synatra:whatsapp:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "whatsapp.personal.chats.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "cursor": {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "limit": {
+                  "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
+                  "type": "string"
+                },
+                "search": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "unread": {
+                  "enum": [
+                    "false",
+                    "true"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "limit": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "search": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "unread": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:whatsapp:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "whatsapp.personal.chats.list"
+        ]
+      }
+    },
+    "/api/v1/synatra/whatsapp/personal/chats/{conversationId}/messages": {
+      "get": {
+        "description": "Read one personal WhatsApp chat and its messages, newest first. In a group, senderName and senderPhone show who wrote each received message. Media shows as its type and caption only. limit 1 to 100, default 50; pass continueCursor back as cursor while isDone is false. Only the owner's own linked personal WhatsApp account, with the owner's live personal credential; workspace, bot and scoped keys are refused.",
+        "operationId": "whatsapp.personal.messages.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra conversationId identifier.",
+            "in": "path",
+            "name": "conversationId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "chat": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "conversationId": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                              "type": "string"
+                            },
+                            "group": {
+                              "type": "boolean"
+                            },
+                            "href": {
+                              "type": "string"
+                            },
+                            "lastMessageAt": {
+                              "anyOf": [
+                                {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "lastMessageDirection": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "lastMessagePreview": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "linkedContactId": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "phone": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "priority": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "unreadCount": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "conversationId",
+                            "group",
+                            "href",
+                            "lastMessageAt",
+                            "lastMessageDirection",
+                            "lastMessagePreview",
+                            "linkedContactId",
+                            "name",
+                            "phone",
+                            "priority",
+                            "unreadCount"
+                          ],
+                          "type": "object"
+                        },
+                        "continueCursor": {
+                          "anyOf": [
+                            {
+                              "maxLength": 512,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "isDone": {
+                          "type": "boolean"
+                        },
+                        "page": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "at": {
+                                "anyOf": [
+                                  {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "direction": {
+                                "type": "string"
+                              },
+                              "hasMedia": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "maxLength": 200,
+                                "minLength": 1,
+                                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                                "type": "string"
+                              },
+                              "isForwarded": {
+                                "type": "boolean"
+                              },
+                              "mediaType": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "messageType": {
+                                "type": "string"
+                              },
+                              "senderName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "senderPhone": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "status": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "text": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "at",
+                              "direction",
+                              "hasMedia",
+                              "id",
+                              "isForwarded",
+                              "mediaType",
+                              "messageType",
+                              "senderName",
+                              "senderPhone",
+                              "status",
+                              "text"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "chat",
+                        "continueCursor",
+                        "isDone",
+                        "page"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List messages in my personal WhatsApp chat",
+        "tags": [
+          "synatra-whatsapp"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:whatsapp:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "whatsapp.personal.messages.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "whatsapp.personal.messages.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "whatsapp.personal.messages.list",
+            "ownerSkill": "synatra-whatsapp",
+            "pathParameterAliases": {
+              "conversationId": "conversationId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:whatsapp:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:whatsapp:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/whatsapp/personal/chats/:conversationId/messages",
+            "statusFidelity": "exact",
+            "wireContract": "whatsapp.personal.messages.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-whatsapp"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "whatsapp.personal.messages.list",
+            "requirement": {
+              "allOf": [
+                "synatra:whatsapp:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "whatsapp.personal.messages.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "cursor": {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "limit": {
+                  "pattern": "^(?:[1-9]|[1-9][0-9]|100)$",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "limit": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:whatsapp:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "whatsapp.personal.messages.list"
+        ]
+      },
+      "post": {
+        "description": "Send one text message from your linked personal WhatsApp into an existing chat or group (conversationId from whatsapp.personal.chats.list); it cannot start a new chat. At most 5 sends a minute and 100 a day for the account. Personal use only: never send bulk or marketing messages, because WhatsApp can ban the number. A queued result is not proof of delivery; the message shows as sent or failed in the chat. Only the owner's own linked personal WhatsApp account, with the owner's live personal credential; workspace, bot and scoped keys are refused.",
+        "operationId": "whatsapp.personal.messages.send",
+        "parameters": [
+          {
+            "description": "Canonical Synatra conversationId identifier.",
+            "in": "path",
+            "name": "conversationId",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "maxLength": 4000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "conversationId": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "messageId": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+                          "type": "string"
+                        },
+                        "queued": {
+                          "const": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "conversationId",
+                        "messageId",
+                        "queued"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Reply in my personal WhatsApp chat",
+        "tags": [
+          "synatra-whatsapp"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:whatsapp:write",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "whatsapp.personal.messages.send",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "whatsapp.personal.messages.send"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "whatsapp.personal.messages.send",
+            "ownerSkill": "synatra-whatsapp",
+            "pathParameterAliases": {
+              "conversationId": "conversationId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:whatsapp:write"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:whatsapp:write",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/whatsapp/personal/chats/:conversationId/messages",
+            "statusFidelity": "exact",
+            "wireContract": "whatsapp.personal.messages.send"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-whatsapp"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "whatsapp.personal.messages.send",
+            "requirement": {
+              "allOf": [
+                "synatra:whatsapp:write"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "whatsapp.personal.messages.send",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:whatsapp:write",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "whatsapp.personal.messages.send"
+        ]
+      }
+    },
     "/api/v1/synatra/widgets/catalog": {
       "get": {
         "description": "Read the canonical widget datasource, renderer, and definition key catalog.",
@@ -428435,6 +430254,10 @@
       "name": "synatra-video-reviews"
     },
     {
+      "description": "The caller's own linked personal WhatsApp: read chats and groups, see who is waiting for a reply, and send capped replies into existing chats, shared across Codex, Claude, and OpenClaw.",
+      "name": "synatra-whatsapp"
+    },
+    {
       "description": "Synatra workspace configuration (tag catalogue and archiving obsolete tags, custom fields, project delivery role rosters, object settings, record layouts, create templates, list views, workspace teams, team experiences, workspace bots and their API keys, regional settings, brand kits, finance settings, inbox SLA, email signatures) through the canonical CLI capability layer.",
       "name": "synatra-workspace-settings"
     }
@@ -428442,25 +430265,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 7,
     "canonicalNoContentResponses": 54,
-    "canonicalQueryContracts": 198,
-    "canonicalRequestTuples": 787,
+    "canonicalQueryContracts": 200,
+    "canonicalRequestTuples": 791,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 46,
-    "exactRequestBodyContracts": 787,
-    "exactRequiredRequestBodyContracts": 391,
-    "exactSuccessStatusContracts": 788,
-    "fieldLevelRequestDtos": 437,
-    "fieldLevelResponseDtos": 733,
-    "liveHttpOperations": 787,
-    "logicalOperations": 789,
-    "noRequestBodyContracts": 333,
+    "exactRequestBodyContracts": 791,
+    "exactRequiredRequestBodyContracts": 393,
+    "exactSuccessStatusContracts": 792,
+    "fieldLevelRequestDtos": 439,
+    "fieldLevelResponseDtos": 737,
+    "liveHttpOperations": 791,
+    "logicalOperations": 793,
+    "noRequestBodyContracts": 335,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 7,
-    "runtimeBoundOperations": 787,
-    "runtimeBoundPhysicalRoutes": 519,
+    "runtimeBoundOperations": 791,
+    "runtimeBoundPhysicalRoutes": 523,
     "schemaFidelity": "mixed",
-    "structuralContracts": 789,
+    "structuralContracts": 793,
     "unknownRequestBodyRequirednessContracts": 19
   },
   "x-synatra-contract-profile-definitions": {
@@ -428581,9 +430404,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 787,
-  "x-synatra-http-endpoint-count": 721,
-  "x-synatra-logical-operation-count": 789,
+  "x-synatra-documented-live-http-operation-count": 791,
+  "x-synatra-http-endpoint-count": 725,
+  "x-synatra-logical-operation-count": 793,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-b514f8b87ff394ed"
+  "x-synatra-registry-version": "synatra-capabilities-v1-bb531693bcf18f21"
 }

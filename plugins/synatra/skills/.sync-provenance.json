@@ -1,6 +1,6 @@
 {
   "syncedFrom": "circeaura",
-  "syncedAtUtc": "2026-11-26T12:46:23.337Z",
+  "syncedAtUtc": "2026-11-26T18:33:20.300Z",
   "skills": [
     "synatra-activity-notes",
     "synatra-agents",
@@ -46,6 +46,7 @@
     "synatra-teams",
     "synatra-time",
     "synatra-video-reviews",
+    "synatra-whatsapp",
     "synatra-workspace-settings",
     "shared"
   ],

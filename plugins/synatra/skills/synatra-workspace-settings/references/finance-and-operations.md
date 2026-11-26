@@ -32,12 +32,24 @@ page is only how to use them well.
 
 ## Invoice and quote settings
 
-- You can read both, including which mailbox customer emails are sent from.
-- You can turn customer invoice email on or off. Turning it on sends nothing by itself,
-  but once on, people can email invoices to customers; confirm the admin wants that.
-- Choosing or changing the sending mailbox for invoices or quotes stays in the app
-  (Settings, Invoices / Quotes): it decides whose mailbox customer mail goes out from.
-  If the settings show no sender, tell the admin to pick one there.
+- You can read both, including which mailbox customer emails are sent from, workspace
+  default terms text and links for quotes, sales orders and invoices, and whether quote
+  acceptance creates a draft order and pro forma invoice.
+- You can update `sendingEnabled` and invoice/sales order default terms
+  (`defaultTermsText`, `defaultTermsUrl`, `defaultOrderTermsText`,
+  `defaultOrderTermsUrl`) via `invoice_settings.update`, and quote default terms
+  (`defaultTermsText`, `defaultTermsUrl`) and `createOrderOnAcceptance` via
+  `quote_settings.update`. Omitted fields stay untouched; pass `null` to clear a
+  default terms field. Links must be public HTTP/HTTPS URLs without credentials, and
+  combined terms text + link per document type must stay within 50,000 characters.
+- Defaults apply only to newly created quotes, sales orders and invoices; changing them
+  never rewrites existing documents.
+- Turning customer invoice email on sends nothing by itself, but once on, people can
+  email invoices to customers; confirm the admin wants that.
+- Choosing or changing the sending mailbox for invoices or quotes (and extra quote
+  acceptance notification recipients) stays in the app (Settings, Invoices / Quotes):
+  it decides whose mailbox customer mail goes out from. If the settings show no sender,
+  tell the admin to pick one there.
 
 ## Territories
 

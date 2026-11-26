@@ -1,0 +1,7 @@
+interface:
+  display_name: "Synatra WhatsApp"
+  short_description: "Read and reply to your personal WhatsApp"
+  default_prompt: "Use $synatra-whatsapp to show me who is waiting for a reply on my personal WhatsApp and what they want."
+
+policy:
+  allow_implicit_invocation: true
