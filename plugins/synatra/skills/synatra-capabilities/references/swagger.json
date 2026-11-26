@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+70c2fec4abb7"
+    "version": "1.0.0+64b012ee27c1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -314161,7 +314161,7 @@
     },
     "/api/v1/synatra/notebook/items": {
       "get": {
-        "description": "List notebook pages, newest updated first. Without search, only top-level pages are listed (use notebook_get for child pages), in index order: sortBy updatedAt (default) or createdAt, sortOrder desc (default) or asc, and from/to (ISO date-times, inclusive) bound that same date. Filter by type, status, stageId (the stage stored on the item itself), ownerId or tagIds; tagIds cannot be combined with from, to or search. Generated SEO, social and campaign items (seo_brief, keyword_research_snapshot, serp_analysis_snapshot, brand_dna, social_post, campaign) and Pulse client documents are left out unless type names one. With search (title, description, body and tags), sub-pages are included and results come in relevance order; sortBy, sortOrder, from and to cannot be combined with search. limit 1 to 100, default 25; follow nextCursor while hasMore is true and keep the same filters and sort. One request reads a bounded number of items, so a page can hold fewer than limit items, or none, while hasMore is true; keep following nextCursor. page and pageSize still work for older callers, but a deep page fails with NOTEBOOK_LIST_WINDOW_EXCEEDED; use the cursor instead. total and totalPages are -1 unless one page-number read saw the whole list. Use notebook_markdown_get for a page's content.",
+        "description": "List notebook pages, newest updated first. Without search, only top-level pages are listed (use notebook_get for child pages), in index order: sortBy updatedAt (default) or createdAt, sortOrder desc (default) or asc, and from/to (ISO date-times, inclusive) bound that same date. Filter by type, status, stageId (the stage stored on the item itself), ownerId or tagIds; tagIds cannot be combined with from, to or search. Generated SEO, social and campaign items (seo_brief, keyword_research_snapshot, serp_analysis_snapshot, brand_dna, social_post, campaign) and Pulse client documents are left out unless type names one. With search (every word must start a word of the title, description, tags, source label or the first 16,000 characters of the body), sub-pages are included, pages whose title holds the whole text come first, then newest updated first, and total is exact; sortBy, sortOrder, from, to and tagIds cannot be combined with search. limit 1 to 100, default 25; follow nextCursor while hasMore is true and keep the same filters and sort. One request reads a bounded number of items, so a page can hold fewer than limit items, or none, while hasMore is true; keep following nextCursor. page and pageSize still work for older callers, but a deep page fails with NOTEBOOK_LIST_WINDOW_EXCEEDED; use the cursor instead. total and totalPages are -1 unless one page-number read saw the whole list. Use notebook_markdown_get for a page's content.",
         "operationId": "notebook.list",
         "parameters": [
           {
@@ -325174,7 +325174,7 @@
     },
     "/api/v1/synatra/notebook/search": {
       "get": {
-        "description": "Find Notebook pages by title, tag or source text when you do not have an id, most recently updated first. Filter by contentType or status (active, draft or archived). Task backing documents and other non-Notebook records are left out. limit 1 to 25, default 10. There is no cursor: when complete is false more pages may match, so narrow the search or raise limit before saying there are no more. Each item's contentItemId is the id notebook_get and the other Notebook operations take. Use notebook_list to browse or page through every page.",
+        "description": "Find Notebook pages when you do not have an id. With query, every word must start a word of the title, description, tags, source label or the first 16,000 characters of the body; pages whose title holds the whole query come first, then the most recently updated, and when no page matches every word, close matches by spelling are returned with a coverageNote that says so. Without query, the most recently updated pages. Filter by contentType or status (active, draft or archived). Task backing documents and other non-Notebook records are left out. limit 1 to 25, default 10. There is no cursor: when complete is false more pages may match, so narrow the search or raise limit before saying there are no more. Each item's contentItemId is the id notebook_get and the other Notebook operations take. Use notebook_list to browse or page through every page.",
         "operationId": "notebook.search",
         "parameters": [
           {
@@ -387529,7 +387529,7 @@
     },
     "/api/v1/synatra/tasks": {
       "get": {
-        "description": "List tasks for the workspace. Sort with sortBy and sortOrder (for example sortBy=updatedAt, sortOrder=desc for the latest), and filter by ownerId (a user id; auth_context_get returns your own), isClosed, lifecycleStageId, projectId, due dates, last-update dates or searchTerm. For tasks not updated since a date, use updatedBefore=YYYY-MM-DD (UTC) instead of comparing updatedAt values. includeSubtasks cannot be combined with projectId. To spot parents, subtasks and dependencies, add openSubtaskCount, parentTaskId, dependencies and blocks to fields; dependencies and blocks are the ids of tasks this one is blocked by and blocks, and are null when they could not all be checked (then use tasks_get include=dependencies). While hasMore is true, pass nextCursor unchanged as cursor, and keep the same filters, sort and limit when you do; a page can be short or empty and still have more. Stop when hasMore is false.",
+        "description": "List tasks for the workspace. Sort with sortBy and sortOrder (for example sortBy=updatedAt, sortOrder=desc for the latest), and filter by ownerId (a user id; auth_context_get returns your own), isClosed, lifecycleStageId, projectId, due dates, last-update dates or searchTerm (a few keywords from the task title, number or description: every word must appear, as a whole word or the start of one, so each extra word finds fewer tasks). For tasks not updated since a date, use updatedBefore=YYYY-MM-DD (UTC) instead of comparing updatedAt values. includeSubtasks cannot be combined with projectId. To spot parents, subtasks and dependencies, add openSubtaskCount, parentTaskId, dependencies and blocks to fields; dependencies and blocks are the ids of tasks this one is blocked by and blocks, and are null when they could not all be checked (then use tasks_get include=dependencies). While hasMore is true, pass nextCursor unchanged as cursor, and keep the same filters, sort and limit when you do; a page can be short or empty and still have more. Stop when hasMore is false.",
         "operationId": "tasks.list",
         "parameters": [
           {
@@ -428585,5 +428585,5 @@
   "x-synatra-http-endpoint-count": 721,
   "x-synatra-logical-operation-count": 789,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-70c2fec4abb7f43d"
+  "x-synatra-registry-version": "synatra-capabilities-v1-64b012ee27c12815"
 }
