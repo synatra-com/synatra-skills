@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+8f58754bbf45"
+    "version": "1.0.0+301c8118a747"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -263359,6 +263359,38 @@
                             }
                           ]
                         },
+                        "mailboxes": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "fallback": {
+                                "enum": [
+                                  "none",
+                                  "targets",
+                                  "workspace"
+                                ],
+                                "type": "string"
+                              },
+                              "firstResponseMinutes": {
+                                "type": "number"
+                              },
+                              "mailboxId": {
+                                "type": "string"
+                              },
+                              "nextResponseMinutes": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "fallback",
+                              "firstResponseMinutes",
+                              "mailboxId",
+                              "nextResponseMinutes"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
                         "policy": {
                           "anyOf": [
                             {
@@ -263414,18 +263446,18 @@
                               "firstResponseMinutes": {
                                 "type": "number"
                               },
-                              "firstResponseMinutesBusinessHours": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "mailboxId": {
                                 "anyOf": [
                                   {
-                                    "type": "number"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
                                   }
                                 ]
-                              },
-                              "id": {
-                                "type": "string"
                               },
                               "matchers": {
                                 "anyOf": [
@@ -263439,7 +263471,8 @@
                                         "op": {
                                           "enum": [
                                             "eq",
-                                            "in"
+                                            "in",
+                                            "not_in"
                                           ],
                                           "type": "string"
                                         },
@@ -263474,18 +263507,15 @@
                               "nextResponseMinutes": {
                                 "type": "number"
                               },
-                              "nextResponseMinutesBusinessHours": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
                               "order": {
                                 "type": "number"
+                              },
+                              "outcome": {
+                                "enum": [
+                                  "none",
+                                  "targets"
+                                ],
+                                "type": "string"
                               },
                               "policyId": {
                                 "type": "string"
@@ -263498,12 +263528,12 @@
                               "createdAt",
                               "enabled",
                               "firstResponseMinutes",
-                              "firstResponseMinutesBusinessHours",
                               "id",
+                              "mailboxId",
                               "matchers",
                               "nextResponseMinutes",
-                              "nextResponseMinutesBusinessHours",
                               "order",
+                              "outcome",
                               "policyId",
                               "updatedAt"
                             ],
@@ -263548,6 +263578,7 @@
                       },
                       "required": [
                         "businessHours",
+                        "mailboxes",
                         "policy",
                         "rules",
                         "settings"
@@ -264583,45 +264614,48 @@
                     "minimum": 1,
                     "type": "integer"
                   },
-                  "firstResponseMinutesBusinessHours": {
-                    "maximum": 525600,
-                    "minimum": 1,
-                    "type": "integer"
+                  "mailboxId": {
+                    "description": "The mailbox address the rule belongs to.",
+                    "maxLength": 320,
+                    "minLength": 3,
+                    "type": "string"
                   },
                   "matchers": {
                     "items": {
                       "additionalProperties": false,
                       "properties": {
                         "field": {
-                          "description": "thread.channel | thread.sourceKey | thread.customerTier | thread.tagIds | contact.vibe | contact.customField:<key> | company.industry | company.customField:<key>",
-                          "pattern": "^(?:thread\\.(?:channel|sourceKey|customerTier|tagIds)|contact\\.vibe|contact\\.customField:[A-Za-z0-9_.-]{1,128}|company\\.industry|company\\.customField:[A-Za-z0-9_.-]{1,128})$",
+                          "description": "thread.tag (tag ids) | contact.id / company.id (record ids) | contact.stage / company.stage (lifecycle stage ids) | contact.vibe / company.vibe (emoji) | contact.tag / company.tag (tag ids). The company is the thread's linked company, else the linked contact's primary company.",
+                          "enum": [
+                            "company.id",
+                            "company.stage",
+                            "company.tag",
+                            "company.vibe",
+                            "contact.id",
+                            "contact.stage",
+                            "contact.tag",
+                            "contact.vibe",
+                            "thread.tag"
+                          ],
                           "type": "string"
                         },
                         "op": {
+                          "description": "in: the field has one of the values. not_in: it has none of them (a missing value counts as none).",
                           "enum": [
-                            "eq",
-                            "in"
+                            "in",
+                            "not_in"
                           ],
                           "type": "string"
                         },
                         "value": {
-                          "anyOf": [
-                            {
-                              "maxLength": 512,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            {
-                              "items": {
-                                "maxLength": 512,
-                                "minLength": 1,
-                                "type": "string"
-                              },
-                              "maxItems": 100,
-                              "minItems": 1,
-                              "type": "array"
-                            }
-                          ]
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "minItems": 1,
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -264639,15 +264673,19 @@
                     "minimum": 1,
                     "type": "integer"
                   },
-                  "nextResponseMinutesBusinessHours": {
-                    "maximum": 525600,
-                    "minimum": 1,
-                    "type": "integer"
+                  "outcome": {
+                    "description": "targets: the rule sets firstResponseMinutes / nextResponseMinutes. none: matching threads get no SLA.",
+                    "enum": [
+                      "none",
+                      "targets"
+                    ],
+                    "type": "string"
                   }
                 },
                 "required": [
                   "clientOperationId",
                   "firstResponseMinutes",
+                  "mailboxId",
                   "nextResponseMinutes"
                 ],
                 "type": "object"
@@ -264677,18 +264715,18 @@
                         "firstResponseMinutes": {
                           "type": "number"
                         },
-                        "firstResponseMinutesBusinessHours": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "mailboxId": {
                           "anyOf": [
                             {
-                              "type": "number"
+                              "type": "string"
                             },
                             {
                               "type": "null"
                             }
                           ]
-                        },
-                        "id": {
-                          "type": "string"
                         },
                         "matchers": {
                           "anyOf": [
@@ -264702,7 +264740,8 @@
                                   "op": {
                                     "enum": [
                                       "eq",
-                                      "in"
+                                      "in",
+                                      "not_in"
                                     ],
                                     "type": "string"
                                   },
@@ -264737,18 +264776,15 @@
                         "nextResponseMinutes": {
                           "type": "number"
                         },
-                        "nextResponseMinutesBusinessHours": {
-                          "anyOf": [
-                            {
-                              "type": "number"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
                         "order": {
                           "type": "number"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "none",
+                            "targets"
+                          ],
+                          "type": "string"
                         },
                         "policyId": {
                           "type": "string"
@@ -264761,12 +264797,12 @@
                         "createdAt",
                         "enabled",
                         "firstResponseMinutes",
-                        "firstResponseMinutesBusinessHours",
                         "id",
+                        "mailboxId",
                         "matchers",
                         "nextResponseMinutes",
-                        "nextResponseMinutesBusinessHours",
                         "order",
+                        "outcome",
                         "policyId",
                         "updatedAt"
                       ],
@@ -265163,52 +265199,42 @@
                     "minimum": 1,
                     "type": "integer"
                   },
-                  "firstResponseMinutesBusinessHours": {
-                    "anyOf": [
-                      {
-                        "maximum": 525600,
-                        "minimum": 1,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
                   "matchers": {
                     "items": {
                       "additionalProperties": false,
                       "properties": {
                         "field": {
-                          "description": "thread.channel | thread.sourceKey | thread.customerTier | thread.tagIds | contact.vibe | contact.customField:<key> | company.industry | company.customField:<key>",
-                          "pattern": "^(?:thread\\.(?:channel|sourceKey|customerTier|tagIds)|contact\\.vibe|contact\\.customField:[A-Za-z0-9_.-]{1,128}|company\\.industry|company\\.customField:[A-Za-z0-9_.-]{1,128})$",
+                          "description": "thread.tag (tag ids) | contact.id / company.id (record ids) | contact.stage / company.stage (lifecycle stage ids) | contact.vibe / company.vibe (emoji) | contact.tag / company.tag (tag ids). The company is the thread's linked company, else the linked contact's primary company.",
+                          "enum": [
+                            "company.id",
+                            "company.stage",
+                            "company.tag",
+                            "company.vibe",
+                            "contact.id",
+                            "contact.stage",
+                            "contact.tag",
+                            "contact.vibe",
+                            "thread.tag"
+                          ],
                           "type": "string"
                         },
                         "op": {
+                          "description": "in: the field has one of the values. not_in: it has none of them (a missing value counts as none).",
                           "enum": [
-                            "eq",
-                            "in"
+                            "in",
+                            "not_in"
                           ],
                           "type": "string"
                         },
                         "value": {
-                          "anyOf": [
-                            {
-                              "maxLength": 512,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            {
-                              "items": {
-                                "maxLength": 512,
-                                "minLength": 1,
-                                "type": "string"
-                              },
-                              "maxItems": 100,
-                              "minItems": 1,
-                              "type": "array"
-                            }
-                          ]
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "minItems": 1,
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -265226,17 +265252,13 @@
                     "minimum": 1,
                     "type": "integer"
                   },
-                  "nextResponseMinutesBusinessHours": {
-                    "anyOf": [
-                      {
-                        "maximum": 525600,
-                        "minimum": 1,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
+                  "outcome": {
+                    "description": "targets: the rule sets firstResponseMinutes / nextResponseMinutes. none: matching threads get no SLA.",
+                    "enum": [
+                      "none",
+                      "targets"
+                    ],
+                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -265266,18 +265288,18 @@
                         "firstResponseMinutes": {
                           "type": "number"
                         },
-                        "firstResponseMinutesBusinessHours": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "mailboxId": {
                           "anyOf": [
                             {
-                              "type": "number"
+                              "type": "string"
                             },
                             {
                               "type": "null"
                             }
                           ]
-                        },
-                        "id": {
-                          "type": "string"
                         },
                         "matchers": {
                           "anyOf": [
@@ -265291,7 +265313,8 @@
                                   "op": {
                                     "enum": [
                                       "eq",
-                                      "in"
+                                      "in",
+                                      "not_in"
                                     ],
                                     "type": "string"
                                   },
@@ -265326,18 +265349,15 @@
                         "nextResponseMinutes": {
                           "type": "number"
                         },
-                        "nextResponseMinutesBusinessHours": {
-                          "anyOf": [
-                            {
-                              "type": "number"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
                         "order": {
                           "type": "number"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "none",
+                            "targets"
+                          ],
+                          "type": "string"
                         },
                         "policyId": {
                           "type": "string"
@@ -265350,12 +265370,12 @@
                         "createdAt",
                         "enabled",
                         "firstResponseMinutes",
-                        "firstResponseMinutesBusinessHours",
                         "id",
+                        "mailboxId",
                         "matchers",
                         "nextResponseMinutes",
-                        "nextResponseMinutesBusinessHours",
                         "order",
+                        "outcome",
                         "policyId",
                         "updatedAt"
                       ],
@@ -431210,5 +431230,5 @@
   "x-synatra-http-endpoint-count": 725,
   "x-synatra-logical-operation-count": 793,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-8f58754bbf450097"
+  "x-synatra-registry-version": "synatra-capabilities-v1-301c8118a74742f0"
 }
