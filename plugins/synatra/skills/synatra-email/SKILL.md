@@ -353,13 +353,14 @@ its semantics differ from message placement into Trash.
 read and reply from a whole mailbox, as the Email Control Centre sharing panel
 does. Use a `mailboxId` from `emails.mailboxes.list` (or
 `emails.mailboxes.list` with `{"scope":"shared"}` for a workspace administrator
-listing verified team/shared mailboxes connected by colleagues) and a member's
+listing mailboxes in Shared Mailboxes connected by colleagues) and a member's
 `userId` from `directory.users.list`. Read first: `canShare` and `canRevoke`
 say whether the change would be accepted.
 
-- For a personal mailbox, only the person who connected it can share it, in a
+- For a private mailbox, only the person who connected it can share it, in a
   business workspace, while it is connected.
-- For a verified provider-shared (team) mailbox, either the person who
+- For a mailbox in Shared Mailboxes (a verified provider-shared team mailbox,
+  or a personal mailbox placed in Shared Mailboxes), either the person who
   connected it or a workspace administrator (one with configuration write or
   admin permission on both membership and credential) can inspect, grant
   and revoke access on its single-mailbox group. A mailbox in a group that

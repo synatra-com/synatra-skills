@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+bb531693bcf1"
+    "version": "1.0.0+aa9d385593b0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -83862,6 +83862,124 @@
                                     "minimum": 0,
                                     "type": "integer"
                                   },
+                                  "customCodeSnippets": {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "code": {
+                                          "maxLength": 65536,
+                                          "type": "string"
+                                        },
+                                        "enabled": {
+                                          "type": "boolean"
+                                        },
+                                        "id": {
+                                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                          "type": "string"
+                                        },
+                                        "loading": {
+                                          "enum": [
+                                            "blocking",
+                                            "defer"
+                                          ],
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "maxLength": 120,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        },
+                                        "placement": {
+                                          "enum": [
+                                            "bodyEnd",
+                                            "head"
+                                          ],
+                                          "type": "string"
+                                        },
+                                        "scope": {
+                                          "oneOf": [
+                                            {
+                                              "additionalProperties": false,
+                                              "properties": {
+                                                "kind": {
+                                                  "const": "all",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "kind"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            {
+                                              "additionalProperties": false,
+                                              "properties": {
+                                                "kind": {
+                                                  "const": "pages",
+                                                  "type": "string"
+                                                },
+                                                "pageIds": {
+                                                  "items": {
+                                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                                    "type": "string"
+                                                  },
+                                                  "maxItems": 100,
+                                                  "minItems": 1,
+                                                  "type": "array"
+                                                }
+                                              },
+                                              "required": [
+                                                "kind",
+                                                "pageIds"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            {
+                                              "additionalProperties": false,
+                                              "properties": {
+                                                "kind": {
+                                                  "const": "routeArea",
+                                                  "type": "string"
+                                                },
+                                                "routeAreaId": {
+                                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "kind",
+                                                "routeAreaId"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            {
+                                              "additionalProperties": false,
+                                              "properties": {
+                                                "kind": {
+                                                  "const": "blogArticles",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "kind"
+                                              ],
+                                              "type": "object"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "code",
+                                        "id",
+                                        "name",
+                                        "placement",
+                                        "scope"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 50,
+                                    "type": "array"
+                                  },
                                   "defaultTemplateKey": {
                                     "description": "Classic sites only; a V2 site has no default template.",
                                     "maxLength": 16384,
@@ -83916,6 +84034,16 @@
                                         },
                                         "maxItems": 50,
                                         "type": "array"
+                                      },
+                                      "llmsIntro": {
+                                        "type": "string"
+                                      },
+                                      "llmsMode": {
+                                        "enum": [
+                                          "custom",
+                                          "generated"
+                                        ],
+                                        "type": "string"
                                       },
                                       "llmsTxt": {
                                         "type": "string"
@@ -84078,6 +84206,124 @@
                                 "minimum": 0,
                                 "type": "integer"
                               },
+                              "customCodeSnippets": {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "code": {
+                                      "maxLength": 65536,
+                                      "type": "string"
+                                    },
+                                    "enabled": {
+                                      "type": "boolean"
+                                    },
+                                    "id": {
+                                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                      "type": "string"
+                                    },
+                                    "loading": {
+                                      "enum": [
+                                        "blocking",
+                                        "defer"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "maxLength": 120,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "placement": {
+                                      "enum": [
+                                        "bodyEnd",
+                                        "head"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "scope": {
+                                      "oneOf": [
+                                        {
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "kind": {
+                                              "const": "all",
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ],
+                                          "type": "object"
+                                        },
+                                        {
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "kind": {
+                                              "const": "pages",
+                                              "type": "string"
+                                            },
+                                            "pageIds": {
+                                              "items": {
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                                "type": "string"
+                                              },
+                                              "maxItems": 100,
+                                              "minItems": 1,
+                                              "type": "array"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "pageIds"
+                                          ],
+                                          "type": "object"
+                                        },
+                                        {
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "kind": {
+                                              "const": "routeArea",
+                                              "type": "string"
+                                            },
+                                            "routeAreaId": {
+                                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "routeAreaId"
+                                          ],
+                                          "type": "object"
+                                        },
+                                        {
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "kind": {
+                                              "const": "blogArticles",
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ],
+                                          "type": "object"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "code",
+                                    "id",
+                                    "name",
+                                    "placement",
+                                    "scope"
+                                  ],
+                                  "type": "object"
+                                },
+                                "maxItems": 50,
+                                "type": "array"
+                              },
                               "defaultTemplateKey": {
                                 "description": "Classic sites only; a V2 site has no default template.",
                                 "maxLength": 16384,
@@ -84132,6 +84378,16 @@
                                     },
                                     "maxItems": 50,
                                     "type": "array"
+                                  },
+                                  "llmsIntro": {
+                                    "type": "string"
+                                  },
+                                  "llmsMode": {
+                                    "enum": [
+                                      "custom",
+                                      "generated"
+                                    ],
+                                    "type": "string"
                                   },
                                   "llmsTxt": {
                                     "type": "string"
@@ -85015,6 +85271,124 @@
                           "minimum": 0,
                           "type": "integer"
                         },
+                        "customCodeSnippets": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "maxLength": 65536,
+                                "type": "string"
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                "type": "string"
+                              },
+                              "loading": {
+                                "enum": [
+                                  "blocking",
+                                  "defer"
+                                ],
+                                "type": "string"
+                              },
+                              "name": {
+                                "maxLength": 120,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "placement": {
+                                "enum": [
+                                  "bodyEnd",
+                                  "head"
+                                ],
+                                "type": "string"
+                              },
+                              "scope": {
+                                "oneOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "kind": {
+                                        "const": "all",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "kind": {
+                                        "const": "pages",
+                                        "type": "string"
+                                      },
+                                      "pageIds": {
+                                        "items": {
+                                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                          "type": "string"
+                                        },
+                                        "maxItems": 100,
+                                        "minItems": 1,
+                                        "type": "array"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "pageIds"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "kind": {
+                                        "const": "routeArea",
+                                        "type": "string"
+                                      },
+                                      "routeAreaId": {
+                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "routeAreaId"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "kind": {
+                                        "const": "blogArticles",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind"
+                                    ],
+                                    "type": "object"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "id",
+                              "name",
+                              "placement",
+                              "scope"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 50,
+                          "type": "array"
+                        },
                         "defaultTemplateKey": {
                           "description": "Classic sites only; a V2 site has no default template.",
                           "maxLength": 16384,
@@ -85069,6 +85443,16 @@
                               },
                               "maxItems": 50,
                               "type": "array"
+                            },
+                            "llmsIntro": {
+                              "type": "string"
+                            },
+                            "llmsMode": {
+                              "enum": [
+                                "custom",
+                                "generated"
+                              ],
+                              "type": "string"
                             },
                             "llmsTxt": {
                               "type": "string"
@@ -85610,6 +85994,124 @@
                     "maxLength": 65536,
                     "type": "string"
                   },
+                  "customCodeSnippets": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "maxLength": 65536,
+                          "type": "string"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                          "type": "string"
+                        },
+                        "loading": {
+                          "enum": [
+                            "blocking",
+                            "defer"
+                          ],
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 120,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "placement": {
+                          "enum": [
+                            "bodyEnd",
+                            "head"
+                          ],
+                          "type": "string"
+                        },
+                        "scope": {
+                          "oneOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "all",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "pages",
+                                  "type": "string"
+                                },
+                                "pageIds": {
+                                  "items": {
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                    "type": "string"
+                                  },
+                                  "maxItems": 100,
+                                  "minItems": 1,
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "pageIds"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "routeArea",
+                                  "type": "string"
+                                },
+                                "routeAreaId": {
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "routeAreaId"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "blogArticles",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ],
+                              "type": "object"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "id",
+                        "name",
+                        "placement",
+                        "scope"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
                   "customHeadCode": {
                     "maxLength": 65536,
                     "type": "string"
@@ -85668,6 +86170,16 @@
                         },
                         "maxItems": 50,
                         "type": "array"
+                      },
+                      "llmsIntro": {
+                        "type": "string"
+                      },
+                      "llmsMode": {
+                        "enum": [
+                          "custom",
+                          "generated"
+                        ],
+                        "type": "string"
                       },
                       "llmsTxt": {
                         "type": "string"
@@ -96389,6 +96901,124 @@
                               "minimum": 0,
                               "type": "integer"
                             },
+                            "customCodeSnippets": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "code": {
+                                    "maxLength": 65536,
+                                    "type": "string"
+                                  },
+                                  "enabled": {
+                                    "type": "boolean"
+                                  },
+                                  "id": {
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                    "type": "string"
+                                  },
+                                  "loading": {
+                                    "enum": [
+                                      "blocking",
+                                      "defer"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "maxLength": 120,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "placement": {
+                                    "enum": [
+                                      "bodyEnd",
+                                      "head"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "scope": {
+                                    "oneOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "all",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "pages",
+                                            "type": "string"
+                                          },
+                                          "pageIds": {
+                                            "items": {
+                                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                              "type": "string"
+                                            },
+                                            "maxItems": 100,
+                                            "minItems": 1,
+                                            "type": "array"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "pageIds"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "routeArea",
+                                            "type": "string"
+                                          },
+                                          "routeAreaId": {
+                                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "routeAreaId"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "blogArticles",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "type": "object"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "id",
+                                  "name",
+                                  "placement",
+                                  "scope"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
                             "defaultTemplateKey": {
                               "description": "Classic sites only; a V2 site has no default template.",
                               "maxLength": 16384,
@@ -96443,6 +97073,16 @@
                                   },
                                   "maxItems": 50,
                                   "type": "array"
+                                },
+                                "llmsIntro": {
+                                  "type": "string"
+                                },
+                                "llmsMode": {
+                                  "enum": [
+                                    "custom",
+                                    "generated"
+                                  ],
+                                  "type": "string"
                                 },
                                 "llmsTxt": {
                                   "type": "string"
@@ -262886,11 +263526,22 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "escalationUserIds": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "notifyAssignee": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "enabled",
-                            "enabledAt"
+                            "enabledAt",
+                            "escalationUserIds",
+                            "notifyAssignee"
                           ],
                           "type": "object"
                         }
@@ -264934,7 +265585,7 @@
     },
     "/api/v1/synatra/inbox-sla/settings": {
       "patch": {
-        "description": "Turn inbox SLA tracking on or off for the workspace.",
+        "description": "Turn inbox SLA tracking on or off for the workspace, and choose who is alerted when a reply is overdue.",
         "operationId": "inbox_sla.settings.update",
         "parameters": [],
         "requestBody": {
@@ -264944,6 +265595,18 @@
                 "additionalProperties": false,
                 "properties": {
                   "enabled": {
+                    "type": "boolean"
+                  },
+                  "escalationUserIds": {
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
+                  },
+                  "notifyAssignee": {
                     "type": "boolean"
                   }
                 },
@@ -264980,11 +265643,22 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "escalationUserIds": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "notifyAssignee": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "enabled",
-                        "enabledAt"
+                        "enabledAt",
+                        "escalationUserIds",
+                        "notifyAssignee"
                       ],
                       "type": "object"
                     },
@@ -265119,7 +265793,7 @@
             "apiKeyAuth": []
           }
         ],
-        "summary": "Turn inbox SLA on or off",
+        "summary": "Update inbox SLA settings",
         "tags": [
           "synatra-workspace-settings"
         ],
@@ -300146,7 +300820,7 @@
     },
     "/api/v1/synatra/mailboxes": {
       "get": {
-        "description": "List the email mailboxes the authenticated user can act on (send, draft, search). Use this when the user-supplied mailbox address fails with MAILBOX_NOT_CONNECTED. Pass scope=shared to list every verified team/shared mailbox in the workspace (for emails_mailboxes_sharing_*) even before you have read access to it — requires workspace admin membership and synatra:config:write or synatra:config:admin on the credential.",
+        "description": "List the email mailboxes the authenticated user can act on (send, draft, search). Use this when the user-supplied mailbox address fails with MAILBOX_NOT_CONNECTED. Pass scope=shared to list every mailbox in the workspace's Shared Mailboxes (for emails_mailboxes_sharing_*) even before you have read access to it — requires workspace admin membership and synatra:config:write or synatra:config:admin on the credential.",
         "operationId": "emails.mailboxes.list",
         "parameters": [
           {
@@ -300156,7 +300830,7 @@
             "name": "scope",
             "required": false,
             "schema": {
-              "description": "accessible (default): mailboxes you can read or act on. shared: every verified team/shared mailbox in the workspace for sharing administration (requires workspace admin membership and synatra:config:write or synatra:config:admin on the credential).",
+              "description": "accessible (default): mailboxes you can read or act on. shared: every mailbox in the workspace's Shared Mailboxes (verified team mailboxes, and mailboxes placed in Shared Mailboxes) for sharing administration (requires workspace admin membership and synatra:config:write or synatra:config:admin on the credential).",
               "enum": [
                 "accessible",
                 "shared"
@@ -300520,7 +301194,7 @@
               "additionalProperties": false,
               "properties": {
                 "scope": {
-                  "description": "accessible (default): mailboxes you can read or act on. shared: every verified team/shared mailbox in the workspace for sharing administration (requires workspace admin membership and synatra:config:write or synatra:config:admin on the credential).",
+                  "description": "accessible (default): mailboxes you can read or act on. shared: every mailbox in the workspace's Shared Mailboxes (verified team mailboxes, and mailboxes placed in Shared Mailboxes) for sharing administration (requires workspace admin membership and synatra:config:write or synatra:config:admin on the credential).",
                   "enum": [
                     "accessible",
                     "shared"
@@ -300558,7 +301232,7 @@
     },
     "/api/v1/synatra/mailboxes/{mailboxId}/sharing": {
       "get": {
-        "description": "Read who can read and reply from a whole mailbox (mailboxId from emails_mailboxes_list, or scope=shared for workspace admins), as the Email Control Centre sharing panel shows it. Visible to the person who connected the mailbox, and to workspace mailbox administrators only for a verified team/shared mailbox. canShare and canRevoke say whether emails_mailboxes_sharing_grant and emails_mailboxes_sharing_revoke would be accepted. Returns 404 when the mailbox does not exist in this workspace or you cannot see its sharing.",
+        "description": "Read who can read and reply from a whole mailbox (mailboxId from emails_mailboxes_list, or scope=shared for workspace admins), as the Email Control Centre sharing panel shows it. Visible to the person who connected the mailbox, and to workspace mailbox administrators only for a mailbox in Shared Mailboxes (a verified team mailbox, or a mailbox placed there). canShare and canRevoke say whether emails_mailboxes_sharing_grant and emails_mailboxes_sharing_revoke would be accepted. Returns 404 when the mailbox does not exist in this workspace or you cannot see its sharing.",
         "operationId": "emails.mailboxes.sharing.get",
         "parameters": [
           {
@@ -300567,7 +301241,7 @@
             "name": "mailboxId",
             "required": true,
             "schema": {
-              "description": "Mailbox ID from emails_mailboxes_list (workspace admins can pass scope=shared to find verified team/shared mailboxes they do not have read access to yet).",
+              "description": "Mailbox ID from emails_mailboxes_list (workspace admins can pass scope=shared to find mailboxes in Shared Mailboxes that they do not have read access to yet).",
               "maxLength": 512,
               "minLength": 1,
               "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
@@ -300897,7 +301571,7 @@
     },
     "/api/v1/synatra/mailboxes/{mailboxId}/sharing/people/{userId}": {
       "delete": {
-        "description": "Take away one person's whole-mailbox access, as the Email Control Centre Remove action does. They keep any separate access (a shared thread, or a company they can read). Allowed for the person who shared it, or — for a verified team/shared mailbox's single-mailbox group — the connector or a workspace admin holding synatra:config:write or synatra:config:admin on both membership and credential, including when the mailbox is disconnected or in a personal workspace. Removing access that does not exist changes nothing. Returns the mailbox's sharing after the change.",
+        "description": "Take away one person's whole-mailbox access, as the Email Control Centre Remove action does. They keep any separate access (a shared thread, or a company they can read). Allowed for the person who shared it, or — for the single-mailbox group of a mailbox in Shared Mailboxes — the connector or a workspace admin holding synatra:config:write or synatra:config:admin on both membership and credential, including when the mailbox is disconnected or in a personal workspace. Removing access that does not exist changes nothing. Returns the mailbox's sharing after the change.",
         "operationId": "emails.mailboxes.sharing.revoke",
         "parameters": [
           {
@@ -300906,7 +301580,7 @@
             "name": "mailboxId",
             "required": true,
             "schema": {
-              "description": "Mailbox ID from emails_mailboxes_list (workspace admins can pass scope=shared to find verified team/shared mailboxes they do not have read access to yet).",
+              "description": "Mailbox ID from emails_mailboxes_list (workspace admins can pass scope=shared to find mailboxes in Shared Mailboxes that they do not have read access to yet).",
               "maxLength": 512,
               "minLength": 1,
               "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
@@ -301258,7 +301932,7 @@
         ]
       },
       "put": {
-        "description": "Let one workspace member (userId, from directory_users_list) read and reply from a whole mailbox, as the Email Control Centre Share action does. They cannot change its sign-in, disconnect it, link mail to CRM records or assign threads. Allowed for the person who connected the mailbox, or — for a verified team/shared mailbox — a workspace admin holding synatra:config:write or synatra:config:admin on both membership and credential (including granting themselves access if someone else connected it). Requires a connected mailbox in a business workspace; a mailbox in a group covering other mailboxes is changed in the web app instead. Granting again is safe. Returns the mailbox's sharing after the change.",
+        "description": "Let one workspace member (userId, from directory_users_list) read and reply from a whole mailbox, as the Email Control Centre Share action does. They cannot change its sign-in, disconnect it, link mail to CRM records or assign threads. Allowed for the person who connected the mailbox, or — for a mailbox in Shared Mailboxes — a workspace admin holding synatra:config:write or synatra:config:admin on both membership and credential (including granting themselves access if someone else connected it). Requires a connected mailbox in a business workspace; a mailbox in a group covering other mailboxes is changed in the web app instead. Granting again is safe. Returns the mailbox's sharing after the change.",
         "operationId": "emails.mailboxes.sharing.grant",
         "parameters": [
           {
@@ -301267,7 +301941,7 @@
             "name": "mailboxId",
             "required": true,
             "schema": {
-              "description": "Mailbox ID from emails_mailboxes_list (workspace admins can pass scope=shared to find verified team/shared mailboxes they do not have read access to yet).",
+              "description": "Mailbox ID from emails_mailboxes_list (workspace admins can pass scope=shared to find mailboxes in Shared Mailboxes that they do not have read access to yet).",
               "maxLength": 512,
               "minLength": 1,
               "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
@@ -427892,6 +428566,124 @@
                               "minimum": 0,
                               "type": "integer"
                             },
+                            "customCodeSnippets": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "code": {
+                                    "maxLength": 65536,
+                                    "type": "string"
+                                  },
+                                  "enabled": {
+                                    "type": "boolean"
+                                  },
+                                  "id": {
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                    "type": "string"
+                                  },
+                                  "loading": {
+                                    "enum": [
+                                      "blocking",
+                                      "defer"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "maxLength": 120,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "placement": {
+                                    "enum": [
+                                      "bodyEnd",
+                                      "head"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "scope": {
+                                    "oneOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "all",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "pages",
+                                            "type": "string"
+                                          },
+                                          "pageIds": {
+                                            "items": {
+                                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                              "type": "string"
+                                            },
+                                            "maxItems": 100,
+                                            "minItems": 1,
+                                            "type": "array"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "pageIds"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "routeArea",
+                                            "type": "string"
+                                          },
+                                          "routeAreaId": {
+                                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "routeAreaId"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "blogArticles",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "type": "object"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "id",
+                                  "name",
+                                  "placement",
+                                  "scope"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 50,
+                              "type": "array"
+                            },
                             "defaultTemplateKey": {
                               "description": "Classic sites only; a V2 site has no default template.",
                               "maxLength": 16384,
@@ -427946,6 +428738,16 @@
                                   },
                                   "maxItems": 50,
                                   "type": "array"
+                                },
+                                "llmsIntro": {
+                                  "type": "string"
+                                },
+                                "llmsMode": {
+                                  "enum": [
+                                    "custom",
+                                    "generated"
+                                  ],
+                                  "type": "string"
                                 },
                                 "llmsTxt": {
                                   "type": "string"
@@ -430408,5 +431210,5 @@
   "x-synatra-http-endpoint-count": 725,
   "x-synatra-logical-operation-count": 793,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-bb531693bcf18f21"
+  "x-synatra-registry-version": "synatra-capabilities-v1-aa9d385593b04579"
 }

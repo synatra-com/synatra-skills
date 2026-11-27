@@ -415,11 +415,39 @@ reduced motion.
 
 Analytics and site code for V2 sites: set `brandSettings.googleAnalyticsId` /
 `googleTagManagerId` with `cms.sites.update` and the snippets are generated;
-do not paste Google snippets as custom code. Other code goes in
+do not paste Google snippets as custom code. Other site-wide code goes in
 `customHeadCode` / `customBodyEndCode` on `cms.sites.update` (needs
 cms:themes:write; `""` clears). A `<script src>` must be an absolute
 `https://` URL and every element, tag and comment must be closed, or the update is refused
 with `CMS_CUSTOM_CODE_INVALID`.
+
+- For page-scoped custom code (and deferred head scripts), use
+  `customCodeSnippets` on `cms.sites.update` (same `cms:themes:write`
+  permission; `[]` clears; up to 50 snippets, 64 KiB each, 256 KiB total).
+  Each snippet has `{ id, name, placement: "head" | "bodyEnd", loading?:
+  "blocking" | "defer", scope, code, enabled? }`. `scope` is `{ kind: "all" }`,
+  `{ kind: "pages", pageIds: [...] }`, `{ kind: "routeArea", routeAreaId }`, or
+  `{ kind: "blogArticles" }`. `loading: "defer"` is supported on `head`
+  snippets and keeps `defer` on extracted scripts; consent bootstrap always
+  stays synchronous. Snippets matching no published page in a release are not
+  uploaded, and page-scoped snippets never leak onto `404.html`.
+
+`llms.txt` for V2 sites: set `discovery.llmsMode` to `"generated"` or
+`"custom"` on `cms.sites.update` (existing sites with a non-empty `llmsTxt`
+default to `"custom"` until switched). In `"generated"` mode, the release
+prepends optional `discovery.llmsIntro` (Markdown introduction and key pages)
+above the live index of published pages (grouped by top-level nav section or
+route area) and Blog articles (grouped under the Blog index label, newest
+first, using clean titles without SEO suffixes; `noindex` and paginated
+`/page/2+` routes are omitted from `llms.txt`).
+
+Semantic Blog articles: set `tag: "article"` on a component container (the
+standard `blogArticle` component sets this on its root). Use `Text` with
+`tag: "time"` and a `"date"` binding (e.g. `dateIso`, `publishedDate`, or
+`modifiedDate`) to server-render `<time datetime="YYYY-MM-DD">` formatted in
+the site locale; `blogArticle` also provides `readingTimeLabel`,
+`hasReadingTime`, `hasModifiedDate`, `hasAuthor`, and `authorLink`.
+`BlogPosting.headline` automatically uses the clean article/page title.
 
 A checkpoint is not a release. Do not call `cms.sites.publish` for a V2 site:
 publish it with a release (step 8). Until a release is `published`, tell the

@@ -14,6 +14,12 @@ The workspace has one SLA setup, the same one Settings → Inbox SLA shows:
   all of its conditions; rules are tried in order and the first match wins;
 - **business hours** — the weekly schedule, time zone and holidays the SLA clock
   counts against. A rule may carry separate business-hours targets.
+- **breach alerts** — who is told when an email waits for a reply past its target:
+  `notifyAssignee` (the assigned person; on unless set off) and `escalationUserIds`
+  (up to 20 active workspace members, alerted for every overdue reply). Each person
+  is alerted once per overdue reply, and only if they can open that conversation.
+  Late-reply alerts use the default targets and business hours, not override rules.
+  Set them with `inbox_sla.settings.update`, which keeps any field you leave out.
 
 Only workspace admins can read or change any of it, including the read. If the
 credential is refused, say that the SLA settings need a workspace admin — do not
