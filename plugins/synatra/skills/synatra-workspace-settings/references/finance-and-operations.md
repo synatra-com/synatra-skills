@@ -34,7 +34,7 @@ page is only how to use them well.
 
 - You can read both, including which mailbox customer emails are sent from, workspace
   default terms text and links for quotes, sales orders and invoices, and whether quote
-  acceptance creates a draft order and pro forma invoice.
+  acceptance creates a draft order and draft invoice.
 - You can update `sendingEnabled` and invoice/sales order default terms
   (`defaultTermsText`, `defaultTermsUrl`, `defaultOrderTermsText`,
   `defaultOrderTermsUrl`) via `invoice_settings.update`, and quote default terms

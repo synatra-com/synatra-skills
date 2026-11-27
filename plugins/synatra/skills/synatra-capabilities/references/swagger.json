@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+aa9d385593b0"
+    "version": "1.0.0+8f58754bbf45"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -365272,7 +365272,7 @@
     },
     "/api/v1/synatra/quote-settings": {
       "get": {
-        "description": "Read the post-signature customer quote email mailbox, workspace default quote terms text and URL, and whether quote acceptance creates a draft order and pro forma invoice.",
+        "description": "Read the post-signature customer quote email mailbox, workspace default quote terms text and URL, and whether quote acceptance creates a draft order and draft invoice.",
         "operationId": "quote_settings.get",
         "parameters": [],
         "responses": {
@@ -365582,7 +365582,7 @@
         ]
       },
       "patch": {
-        "description": "Update workspace default quote terms text and URL (pass null to clear) and/or whether quote acceptance creates a draft order and pro forma invoice. The sending mailbox and acceptance recipient list are chosen in the app.",
+        "description": "Update workspace default quote terms text and URL (pass null to clear) and/or whether quote acceptance creates a draft order and draft invoice. The sending mailbox and acceptance recipient list are chosen in the app.",
         "operationId": "quote_settings.update",
         "parameters": [],
         "requestBody": {
@@ -431210,5 +431210,5 @@
   "x-synatra-http-endpoint-count": 725,
   "x-synatra-logical-operation-count": 793,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-aa9d385593b04579"
+  "x-synatra-registry-version": "synatra-capabilities-v1-8f58754bbf450097"
 }
