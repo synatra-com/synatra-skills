@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+caf86b99b7e3"
+    "version": "1.0.0+51b9751944c4"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -12188,7 +12188,7 @@
                           },
                           "sizeBytes": {
                             "exclusiveMinimum": 0,
-                            "maximum": 26214400,
+                            "maximum": 21474836480,
                             "type": "integer"
                           },
                           "updatedAt": {
@@ -242375,7 +242375,7 @@
                               },
                               "sizeBytes": {
                                 "exclusiveMinimum": 0,
-                                "maximum": 26214400,
+                                "maximum": 21474836480,
                                 "type": "integer"
                               },
                               "updatedAt": {
@@ -242933,7 +242933,7 @@
                               },
                               "sizeBytes": {
                                 "exclusiveMinimum": 0,
-                                "maximum": 26214400,
+                                "maximum": 21474836480,
                                 "type": "integer"
                               },
                               "updatedAt": {
@@ -391793,7 +391793,7 @@
                               },
                               "sizeBytes": {
                                 "exclusiveMinimum": 0,
-                                "maximum": 26214400,
+                                "maximum": 21474836480,
                                 "type": "integer"
                               },
                               "updatedAt": {
@@ -431493,5 +431493,5 @@
   "x-synatra-http-endpoint-count": 725,
   "x-synatra-logical-operation-count": 793,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-caf86b99b7e33a5e"
+  "x-synatra-registry-version": "synatra-capabilities-v1-51b9751944c489ce"
 }
