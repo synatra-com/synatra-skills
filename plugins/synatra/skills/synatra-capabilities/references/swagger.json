@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+301c8118a747"
+    "version": "1.0.0+caf86b99b7e3"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -263374,18 +263374,50 @@
                               "firstResponseMinutes": {
                                 "type": "number"
                               },
+                              "firstResponseUnit": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "days",
+                                      "hours",
+                                      "minutes"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "mailboxId": {
                                 "type": "string"
                               },
                               "nextResponseMinutes": {
                                 "type": "number"
+                              },
+                              "nextResponseUnit": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "days",
+                                      "hours",
+                                      "minutes"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
                               "fallback",
                               "firstResponseMinutes",
+                              "firstResponseUnit",
                               "mailboxId",
-                              "nextResponseMinutes"
+                              "nextResponseMinutes",
+                              "nextResponseUnit"
                             ],
                             "type": "object"
                           },
@@ -263406,11 +263438,48 @@
                                     }
                                   ]
                                 },
+                                "clock": {
+                                  "enum": [
+                                    "all_hours",
+                                    "business_hours"
+                                  ],
+                                  "type": "string"
+                                },
                                 "defaultFirstResponseMinutes": {
                                   "type": "number"
                                 },
+                                "defaultFirstResponseUnit": {
+                                  "anyOf": [
+                                    {
+                                      "enum": [
+                                        "days",
+                                        "hours",
+                                        "minutes"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "defaultNextResponseMinutes": {
                                   "type": "number"
+                                },
+                                "defaultNextResponseUnit": {
+                                  "anyOf": [
+                                    {
+                                      "enum": [
+                                        "days",
+                                        "hours",
+                                        "minutes"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 },
                                 "id": {
                                   "type": "string"
@@ -263421,8 +263490,11 @@
                               },
                               "required": [
                                 "businessHoursId",
+                                "clock",
                                 "defaultFirstResponseMinutes",
+                                "defaultFirstResponseUnit",
                                 "defaultNextResponseMinutes",
+                                "defaultNextResponseUnit",
                                 "id",
                                 "updatedAt"
                               ],
@@ -263445,6 +263517,21 @@
                               },
                               "firstResponseMinutes": {
                                 "type": "number"
+                              },
+                              "firstResponseUnit": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "days",
+                                      "hours",
+                                      "minutes"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "id": {
                                 "type": "string"
@@ -263507,6 +263594,21 @@
                               "nextResponseMinutes": {
                                 "type": "number"
                               },
+                              "nextResponseUnit": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "days",
+                                      "hours",
+                                      "minutes"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "order": {
                                 "type": "number"
                               },
@@ -263528,10 +263630,12 @@
                               "createdAt",
                               "enabled",
                               "firstResponseMinutes",
+                              "firstResponseUnit",
                               "id",
                               "mailboxId",
                               "matchers",
                               "nextResponseMinutes",
+                              "nextResponseUnit",
                               "order",
                               "outcome",
                               "policyId",
@@ -264309,15 +264413,38 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "clock": {
+                    "enum": [
+                      "all_hours",
+                      "business_hours"
+                    ],
+                    "type": "string"
+                  },
                   "defaultFirstResponseMinutes": {
                     "maximum": 525600,
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "defaultFirstResponseUnit": {
+                    "enum": [
+                      "days",
+                      "hours",
+                      "minutes"
+                    ],
+                    "type": "string"
+                  },
                   "defaultNextResponseMinutes": {
                     "maximum": 525600,
                     "minimum": 1,
                     "type": "integer"
+                  },
+                  "defaultNextResponseUnit": {
+                    "enum": [
+                      "days",
+                      "hours",
+                      "minutes"
+                    ],
+                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -264348,11 +264475,48 @@
                             }
                           ]
                         },
+                        "clock": {
+                          "enum": [
+                            "all_hours",
+                            "business_hours"
+                          ],
+                          "type": "string"
+                        },
                         "defaultFirstResponseMinutes": {
                           "type": "number"
                         },
+                        "defaultFirstResponseUnit": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "days",
+                                "hours",
+                                "minutes"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "defaultNextResponseMinutes": {
                           "type": "number"
+                        },
+                        "defaultNextResponseUnit": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "days",
+                                "hours",
+                                "minutes"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "id": {
                           "type": "string"
@@ -264363,8 +264527,11 @@
                       },
                       "required": [
                         "businessHoursId",
+                        "clock",
                         "defaultFirstResponseMinutes",
+                        "defaultFirstResponseUnit",
                         "defaultNextResponseMinutes",
+                        "defaultNextResponseUnit",
                         "id",
                         "updatedAt"
                       ],
@@ -264614,6 +264781,14 @@
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "firstResponseUnit": {
+                    "enum": [
+                      "days",
+                      "hours",
+                      "minutes"
+                    ],
+                    "type": "string"
+                  },
                   "mailboxId": {
                     "description": "The mailbox address the rule belongs to.",
                     "maxLength": 320,
@@ -264673,6 +264848,14 @@
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "nextResponseUnit": {
+                    "enum": [
+                      "days",
+                      "hours",
+                      "minutes"
+                    ],
+                    "type": "string"
+                  },
                   "outcome": {
                     "description": "targets: the rule sets firstResponseMinutes / nextResponseMinutes. none: matching threads get no SLA.",
                     "enum": [
@@ -264714,6 +264897,21 @@
                         },
                         "firstResponseMinutes": {
                           "type": "number"
+                        },
+                        "firstResponseUnit": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "days",
+                                "hours",
+                                "minutes"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "id": {
                           "type": "string"
@@ -264776,6 +264974,21 @@
                         "nextResponseMinutes": {
                           "type": "number"
                         },
+                        "nextResponseUnit": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "days",
+                                "hours",
+                                "minutes"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "order": {
                           "type": "number"
                         },
@@ -264797,10 +265010,12 @@
                         "createdAt",
                         "enabled",
                         "firstResponseMinutes",
+                        "firstResponseUnit",
                         "id",
                         "mailboxId",
                         "matchers",
                         "nextResponseMinutes",
+                        "nextResponseUnit",
                         "order",
                         "outcome",
                         "policyId",
@@ -265199,6 +265414,14 @@
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "firstResponseUnit": {
+                    "enum": [
+                      "days",
+                      "hours",
+                      "minutes"
+                    ],
+                    "type": "string"
+                  },
                   "matchers": {
                     "items": {
                       "additionalProperties": false,
@@ -265252,6 +265475,14 @@
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "nextResponseUnit": {
+                    "enum": [
+                      "days",
+                      "hours",
+                      "minutes"
+                    ],
+                    "type": "string"
+                  },
                   "outcome": {
                     "description": "targets: the rule sets firstResponseMinutes / nextResponseMinutes. none: matching threads get no SLA.",
                     "enum": [
@@ -265287,6 +265518,21 @@
                         },
                         "firstResponseMinutes": {
                           "type": "number"
+                        },
+                        "firstResponseUnit": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "days",
+                                "hours",
+                                "minutes"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "id": {
                           "type": "string"
@@ -265349,6 +265595,21 @@
                         "nextResponseMinutes": {
                           "type": "number"
                         },
+                        "nextResponseUnit": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "days",
+                                "hours",
+                                "minutes"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "order": {
                           "type": "number"
                         },
@@ -265370,10 +265631,12 @@
                         "createdAt",
                         "enabled",
                         "firstResponseMinutes",
+                        "firstResponseUnit",
                         "id",
                         "mailboxId",
                         "matchers",
                         "nextResponseMinutes",
+                        "nextResponseUnit",
                         "order",
                         "outcome",
                         "policyId",
@@ -431230,5 +431493,5 @@
   "x-synatra-http-endpoint-count": 725,
   "x-synatra-logical-operation-count": 793,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-301c8118a74742f0"
+  "x-synatra-registry-version": "synatra-capabilities-v1-caf86b99b7e33a5e"
 }

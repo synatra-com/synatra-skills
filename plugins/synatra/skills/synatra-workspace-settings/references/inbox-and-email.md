@@ -6,14 +6,22 @@ this page.
 
 ## Inbox SLA
 
-The workspace has one SLA setup, the same one Settings → Inbox SLA shows:
+The workspace has one SLA setup, the same one Settings → Inbox response times shows:
 
 - an **on/off toggle** — while off, nothing is tracked, however the rest is set up;
-- **default targets** — first response and next response, in whole minutes;
+- **default targets** — first response and next response, in whole minutes, each with
+  the unit it was entered in (`minutes`, `hours` or `days`; null means minutes). A day
+  is stored as 1,440 minutes but means one working day: with the business-hours clock
+  it counts one average open day of the business hours, not 24 hours. Rules and
+  mailbox settings carry units the same way;
 - **override rules** — each has its own targets and applies to threads that match
   all of its conditions; rules are tried in order and the first match wins;
-- **business hours** — the weekly schedule, time zone and holidays the SLA clock
-  counts against. A rule may carry separate business-hours targets.
+- **the clock** — what the targets count: the workspace business hours
+  (`business_hours`) or every hour (`all_hours`). Set it with `clock` on
+  `inbox_sla.policy.update`; business hours need at least one open day first.
+- **business hours** — a workspace setting (Settings → General → Business hours): the
+  weekly schedule, time zone and closed days. Saving them never changes the clock.
+  People's own working hours are a separate setting and do not affect response times.
 - **breach alerts** — who is told when an email waits for a reply past its target:
   `notifyAssignee` (the assigned person; on unless set off) and `escalationUserIds`
   (up to 20 active workspace members, alerted for every overdue reply). Each person
@@ -29,9 +37,11 @@ report them as empty.
 
 1. Read the whole setup with `inbox_sla.get` before changing anything. Describe it
    back in plain terms: toggle state, default targets, each rule's conditions and
-   targets in order, and the business-hours schedule.
+   targets in order, the clock, and the business-hours schedule.
 2. Agree the change with the admin. Convert what they say ("reply within 4 working
-   hours") into minutes and say which figure you will write.
+   hours") into minutes and say which figure you will write. Send the unit with
+   every target you write: a target sent without one becomes plain minutes, so
+   writing back `1440` for a one-day target without `days` changes its meaning.
 3. Prefer editing an existing rule over adding a near-duplicate. New rules go to the
    end of the order; reordering stays in the app.
 4. A rule create needs a stable `clientOperationId` built from what the rule means,
@@ -57,11 +67,12 @@ value and `in` takes a list; `eq` against tags means "has this tag".
 ### Business hours
 
 Setting business hours replaces the whole schedule: send every interval and every
-holiday you want to keep. Days run 0 (Sunday) to 6 (Saturday), times are minutes from
+closed day (`holidays`, `YYYY-MM-DD`) you want to keep. At least one day must be open. Days run 0 (Sunday) to 6 (Saturday), times are minutes from
 midnight in the schedule's time zone, and the time zone is an IANA name such as
 `Europe/London`. Intervals on the same day must not overlap — merge them (a split
-day such as 9:00–12:00 and 13:00–17:00 is two intervals). Removing business hours makes every target count around the clock —
-confirm that is intended.
+day such as 9:00–12:00 and 13:00–17:00 is two intervals). Saving business hours does not make the targets count them: also send `clock:
+"business_hours"` with `inbox_sla.policy.update` when the admin wants that.
+Removing business hours sets the clock to all hours — confirm that is intended.
 
 ## Email signatures
 
