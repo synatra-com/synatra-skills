@@ -68,7 +68,7 @@ invent a resolver, infer identity from a title, or create a replacement wrapper.
 Use the shared preflight for credentials and workspace selection. Do not
 inspect or edit credential stores directly.
 
-Use `--route production` to select the canonical production actions host, or `--base-url <url>` for a non-production API. Keep the host value in the CLI rather than duplicating it in skill prose.
+To connect a folder, list matching notebook pages in the chosen workspace. Show names and links and confirm the exact page before linking through `synatra-memory`. No tag is required.
 
 ## Workspace Discovery
 

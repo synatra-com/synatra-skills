@@ -25,14 +25,18 @@ agent memory, repo instructions or skill text).
 
 ## Prefer the Synatra MCP tools when connected
 
+For automatic plugin startup, use the bundled CLI sign-in below even if the
+host has an MCP connection. The hook cannot use the host's OAuth session.
+For ordinary MCP work use the person's chosen connection. Never retry a
+failure on another server or use a different account as a fallback.
+
 If the Synatra MCP tools are connected (a personal or compact connection lists
 `synatra_workspaces_list`; a workspace connection lists the operation tools
 directly), use them instead of the CLI and skip the rest of this preflight. Each tool takes
 the same flat input as the CLI, plus `workspaceId` chosen from
 `synatra_workspaces_list` on a personal connection. Workflow rules still apply:
 confirm writes with the user first. If a write returns an approval URL, show it
-to the user and retry the same call once they have approved. Otherwise continue
-with the CLI below.
+to the user and retry the same call once they have approved. Use the CLI below when working without MCP.
 
 - **Tool names.** Most tools are the operation key with `.` replaced by `_`
   (`tasks.complete` is `tasks_complete`). Per-record operations are folded into
@@ -97,10 +101,10 @@ $SYNATRA_CLI = @(
 ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
 if (-not $SYNATRA_CLI) { throw 'Synatra CLI launcher not found in this skill distribution' }
 & $SYNATRA_CLI --check-launcher
-& $SYNATRA_CLI doctor --env personal --json
+& $SYNATRA_CLI doctor --json
 ```
 
-Use the intended existing alias in place of `personal`. `--check-launcher` only
+`--check-launcher` only
 checks Node and bundle resolution; it reads no credentials, contacts no service
 and selects no workspace. Doctor is the existing read-only access diagnostic;
 run it once for trouble and follow its evidence without repairing credentials or
@@ -112,7 +116,7 @@ support path directly (the install path may contain spaces/Unicode):
 
 ```bat
 "C:\path to plugin\skills\.shared\synatra-cli.cmd" --check-launcher
-"C:\path to plugin\skills\.shared\synatra-cli.cmd" doctor --env personal --json
+"C:\path to plugin\skills\.shared\synatra-cli.cmd" doctor --json
 ```
 
 Missing `node.exe` means it is not visible to **that process**, not necessarily
@@ -131,7 +135,7 @@ BOM and PowerShell 7 accepts `-Encoding utf8NoBOM`. For example, save a private
 credentials or network:
 
 ```powershell
-& $SYNATRA_CLI request --env personal --operation companies.list --input-file '.\input.json' --dry-run --json
+& $SYNATRA_CLI request --env "$SYNATRA_WORKSPACE" --operation companies.list --input-file '.\input.json' --dry-run --json
 ```
 
 To verify a candidate distribution on Windows, repeat resolution and this dry-run
@@ -142,73 +146,52 @@ the CLI package on a Windows development checkout. Linux/static checks cannot
 establish Windows shell or ACL acceptance; source, merge, publication, installation
 and demonstrated runtime behaviour are separate milestones.
 
-## Credentials and diagnostics
+## Connect the plugin and choose a workspace
 
-On macOS use the native Keychain; Windows uses its native store. On Linux the
-CLI uses the calling process's Synatra key first. If the process has no key, it
-reads only `SYNATRA_PERSONAL_KEY` and the optional `SYNATRA_PERSONAL_KEY_BASE_URL`
-as dotenv data from `SYNATRA_CREDENTIAL_ENV_FILE`, defaulting to `~/.env`. The key
-alone is sufficient — it targets the default (production) host. Set
-`SYNATRA_PERSONAL_KEY_BASE_URL` only to pin the key to a non-default host such as
-staging or development; a pin that disagrees with the requested host is rejected.
-Profiles are retired, so `SYNATRA_PERSONAL_KEY_PROFILE` is no longer read. The file
-must be owned by this user, regular, not a symlink, private (0600 or stricter), and
-at most 64 KiB. Other variables are never exported. Do not source the file or print
-it. A process key is never combined with a base-URL pin from another source.
-
-For access trouble run one diagnostic:
+On an explicit request to sign in, use the resolved launcher. First check
+`"$SYNATRA_CLI" doctor --json` and reuse a working sign-in. For first setup
+or a requested reconnection, run `"$SYNATRA_CLI" auth connect`. Relay the
+approval link and code privately. Only the person signs in, checks the code,
+chooses access and accepts terms. Never request a token in chat.
 
 ```bash
-"$SYNATRA_CLI" doctor --env "$SYNATRA_WORKSPACE" --json
+"$SYNATRA_CLI" workspace discover --json
+"$SYNATRA_CLI" workspace use "Acme"
 ```
 
-Add `--operation <key>` to check current permission availability; this does not
-prove item eligibility. `--offline` checks local routing and credentials only.
-The result names the binary, launcher, provider, completed checks and exact
-failure. Linux credential storage is read-only: `auth login` cannot repair it.
-With no credential, stop and ask the person to configure their own personal key
-(Synatra → Personal API access) in the documented source. Do not start
-`auth connect` to work around a missing, unreadable or wrong-host key: it is the
-sign-up path for a person who has no Synatra account or key yet, used only when
-they ask to sign up.
-Correct the configured source's binding only after verifying the intended host.
-A long-running service with an explicit process key retains that override until
-its environment is updated; a new CLI invocation reads a configured file afresh.
-Environment slots remain `production`, `staging`, `development`, shared across
-workspaces. Do not create a slot named after a workspace or agent.
+Show the available names and slugs. Replace Acme with the person's choice.
+Use a unique exact match only. A sole grant is selected automatically at sign-in.
+Change the default only when requested. If the person needs a specific existing
+alias, use that alias throughout and never try a different server on failure.
+
+## Discover authoritative grants
+
+Treat the discovery response as authoritative for current workspace and product access.
+Match the requested target against `workspaceId`, `workspaceSlug` or `workspaceName`
+and the required product. Stop if a grant is missing or ambiguous.
+Local workspace configuration is only a routing and selection cache. Only
+`workspace discover` proves that the active credential currently has a remote grant.
+For the explicit helper examples below, read `"$SYNATRA_CLI" workspace current --json`
+and verify the returned workspace and product against discovery. Set
+`SYNATRA_WORKSPACE` to the verified `data.environment` alias. For an explicitly
+requested existing alias pass it to both reads with `--env`. Never guess an alias.
+
+## Diagnostics and managed access
+
+On trouble, run `"$SYNATRA_CLI" doctor --json` once. Add `--operation <key>`
+to check current permission availability. This does not prove item eligibility.
+`--offline` checks local configuration only. Never change credentials or selection
+during diagnosis. A managed key can take precedence over a browser connection.
+On Linux, `auth login` cannot change that key. For managed setups the process
+key takes precedence over the protected file selected by `SYNATRA_CREDENTIAL_ENV_FILE`.
+Let the CLI read it. Never source or print credential
+files, search for keys, bypass a host pin or start a browser login to repair a
+managed sign-in. For intentional one-off discovery use `workspace discover --key-stdin`
+with protected input. Never put credentials in arguments.
 
 For failures, load `synatra-recovery.md` beside this preflight. For writes or
 resuming interrupted work, load `synatra-task-state.md` beside this preflight.
 Old stored setup notes are advice, not authoritative runtime configuration.
-
-## Discover authoritative grants
-
-Set `SYNATRA_WORKSPACE` to the intended local routing alias. Select exactly one API route: use `--route production` for the canonical production API, or `--base-url <url>` for a non-production API. Credential slots are per environment (`production`, `staging`, `development`), shared across workspaces. The legacy option name `--credential-profile` selects that slot; it does not mean a separate credential per workspace. New aliases using `--route production` default to `production`; existing aliases retain their saved binding until explicitly migrated. Do not invent slots named after tenants or agents.
-
-```bash
-"$SYNATRA_CLI" workspace discover \
-  --env "$SYNATRA_WORKSPACE" \
-  --route production \
-  --json
-```
-
-When a credential is intentionally supplied for this one read-only request, pass it through stdin without storing it:
-
-```bash
-printf '%s' "$SYNATRA_PERSONAL_KEY" | "$SYNATRA_CLI" workspace discover \
-  --env "$SYNATRA_WORKSPACE" \
-  --route production \
-  --key-stdin \
-  --json
-```
-
-Never print or place the credential value in an argument. Treat the discovery response as authoritative for current workspace and product access. Match the requested target against `workspaceId`, `workspaceSlug`, or `workspaceName`, and use the product required by the active skill. If no matching grant is returned, stop and report that the credential is not currently granted access.
-
-Local workspace configuration is only a routing and selection cache. Only
-`workspace discover` proves that the active credential currently has a remote
-grant. When a returned grant is not selected under the routing alias,
-authenticate the same credential into the intended profile if necessary, then
-select it with `workspace use` before making operation requests.
 
 ## Verify the live capability registry
 

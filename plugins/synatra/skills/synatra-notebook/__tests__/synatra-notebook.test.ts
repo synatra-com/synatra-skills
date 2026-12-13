@@ -40,7 +40,8 @@ describe("synatra-notebook hierarchy surface", () => {
     expect(documentation).toContain("synatra-preflight.md");
     expect(documentation).toContain("require a returned grant with `productSlug: synatra`");
     expect(preflight).toContain("workspace discover");
-    expect(preflight).toContain("--route production");
+    expect(preflight).not.toContain("--route production");
+    expect(preflight).toContain('workspace use "Acme"');
     expect(preflight).toContain("--key-stdin");
     expect(preflight).toContain("workspaceName");
     expect(preflight).toContain("workspaceSlug");

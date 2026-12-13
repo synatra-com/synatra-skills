@@ -17,10 +17,9 @@ personality traits or weaknesses from the conversation.
    pages in the person's chosen workspace. Reuse suitable existing pages. Read them
    back and verify privacy through `notebook.get`. Root pages avoid ambiguous inherited
    privacy; the bootstrap deliberately requires `privacyMode: private` on each page.
-5. Discover/select the workspace through the shared preflight. Bind its alias and the
-   three exact page IDs with `context configure` (or select them with MCP
-   `auth_brief_update`). Project memory is separate; the personal pages need no
-   project setup.
+5. In **Settings → Profile → Aria → Agent memory**, choose the workspace and
+   select the pages by title, then save. See the [setup guide](setup.md) for
+   optional team and folder context. The local device binding below is optional.
 6. Start a new conversation and run the acceptance check below. Then use the brief
    to help with the chosen outcome immediately.
 
@@ -91,7 +90,7 @@ Reviewed: YYYY-MM-DD. Open when: [the trigger, as written on the USER page].
 ```
 
 Do not copy writing, email or scheduling rules that Synatra's assistant preferences
-already hold (Settings → AI Assistant). Startup injects those preferences already.
+already hold (Settings → Profile → Aria). Startup injects those preferences already.
 
 ## Current programmes template
 
@@ -110,20 +109,13 @@ resuming. Update this overview when direction or priorities change.
 
 ## Bind and load
 
-Resolve `SYNATRA_CLI` through the owning skill's shared preflight, then:
+Open **Settings → Profile → Aria → Agent memory → Personal brief**. Choose the
+workspace, select the pages by title and save. Start a new private session.
+Ask which pages loaded, or use `synatra memory status` to check without page
+bodies. `synatra memory bootstrap` loads the private text. Keep it out of logs.
+Existing device bindings still work when no server selection has been made.
 
-```bash
-"$SYNATRA_CLI" context configure --env <personal-alias> \
-  --soul <SOUL-page-id> --user <USER-page-id> --programmes <overview-page-id> --confirm yes
-"$SYNATRA_CLI" memory bootstrap
-```
-
-Put this short instruction in the client's existing startup instructions:
-
-> Load my Synatra personal agent brief and project memory before substantive
-> work, unless already injected in this session. On resuming a programme, retrieve
-> its governing plan and latest checkpoint. My goals provide context; my request
-> and your remit determine authorised work.
+For hookless clients use the [portable startup instruction](setup.md#5-check-a-fresh-session).
 
 The plugin's `SessionStart` hook calls `memory bootstrap --hook`. Where the client
 does not execute that hook, its startup instruction calls the same command directly.
@@ -147,7 +139,7 @@ do not load a personal brief into shared or unattended agents without the person
 explicit agreement about that destination.
 
 `context clear --confirm yes` deletes only this device's binding (and any brief cache an older build left).
-It does not delete notebook pages, change project memory or clear a server selection
+It does not delete notebook pages, change context memory or clear a server selection
 (`auth_brief_update` with `brief: null` does that). Each device needs its own binding; notebook content remains canonical across devices.
 
 ## Fresh-session acceptance check
