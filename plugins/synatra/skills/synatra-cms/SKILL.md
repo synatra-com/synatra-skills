@@ -160,6 +160,14 @@ Enable the blog with `cms.blog.settings.update`, then create articles with
 enabling the blog alone does not create those pages. A website release is still
 required to publish the output.
 
+When you import or migrate an article that was already published somewhere else,
+set `blog.originalPublishedAt` to its original publication time (epoch
+milliseconds, from the source page's date). A production publish then shows that
+date. Without it, the article is dated the day it first goes live on this site,
+which also counts it as new marketing output for that month. To correct an
+article that already went live with the wrong date, import it again with the same
+`importId`, `originalPublishedAt` and `publishToCms: true` for production.
+
 Use `cms.blog.articles.get` to read canonical content, including the latest saved
 collaborative body and `bodyVersion`. Use `cms.blog.articles.update` to edit an
 article by `contentItemId`, including UI-created articles. Supply that version as

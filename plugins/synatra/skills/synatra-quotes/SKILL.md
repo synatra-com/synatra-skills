@@ -17,6 +17,10 @@ Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --s
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request.
 
+## A quote request authorizes quote work only
+
+A request to read, prepare, draft, edit or publish a quote never authorizes a write to another record. Do not create or update a company, contact or deal, add or change deal line items, move a deal stage, or create an order, purchase order or invoice as a step towards a quote. Use `synatra-deals` and `synatra-companies` in read mode to resolve what the quote needs. If the deal or company is missing, ambiguous, or its lines are wrong, stop and tell the user what is missing; make that change only after the user approves that specific write, through the owning skill. The CLI refuses those writes unless the confirmation names the operation.
+
 ## Scope
 
 - Read a quote with `quotes.get` when the user supplies or resolves a canonical quote ID. Its `webUrl` is the internal workspace link; `publicUrl` is the customer-facing bearer link, or `null` when no usable publication exists. Copy the returned `publicUrl` exactly; never construct one from a quote ID or use `webUrl` as a customer link. Reading never publishes.
@@ -29,7 +33,7 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 ## Required workflow
 
 1. Select the exact workspace and inspect the live `synatra-quotes` capabilities.
-2. For creation, use `synatra-deals` to resolve the deal unambiguously and read its current authoritative state. Do not invent or substitute a deal ID.
+2. For creation, use `synatra-deals` to resolve the deal unambiguously and read its current authoritative state. Do not invent or substitute a deal ID, and do not create or edit the deal or its company to make the quote possible.
 3. Choose one line source from the user's instructions:
    - `deal_snapshot` copies the deal's current line items into the new draft at execution time. If the available deal response does not expose its lines, say that plainly and do not invent or preview line contents.
    - `explicit` supplies 1–100 line snapshots. Each line needs a product name, quantity, and unit price; optional product IDs must be canonical Synatra IDs. Preserve the user's currency and numerical intent, and do not invent prices, quantities, discounts, tax rates, or terms.

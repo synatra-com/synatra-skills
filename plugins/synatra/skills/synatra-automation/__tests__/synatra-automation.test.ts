@@ -23,6 +23,13 @@ describe("synatra-automation scope contract", () => {
       "automation.runs.get",
       "automation.runs.cancel",
       "automation.runs.recover",
+      "automation.workflows.update",
+      "automation.workflows.publish",
+      "automation.workflows.revisions.list",
+      "automation.workflows.revisions.get",
+      "automation.workflows.revisions.restore",
+      "automation.workflows.draft.discard",
+      "automation.workflows.draft.rebase",
     ]) expect(skill).toContain(operation);
   });
 
@@ -48,7 +55,7 @@ describe("synatra-automation effect discipline", () => {
   });
 
   it("never turns a workflow on or runs it without the person's explicit request", () => {
-    expect(skill).toMatch(/always created \*\*off\*\*/);
+    expect(skill).toMatch(/created \*\*off\*\*/);
     expect(skill).toMatch(/`automation.workflows.activate` — \*\*only when the person explicitly asks\*\*/);
     expect(skill).toMatch(/`automation.workflows.run` — \*\*only when the person explicitly asks\*\*/);
     expect(skill).toMatch(/does not enrol existing records/i);
@@ -58,6 +65,32 @@ describe("synatra-automation effect discipline", () => {
     expect(skill).toMatch(/409 `WORKFLOW_VERSION_CONFLICT`.*read it again, reapply/i);
     expect(skill).toMatch(/Build it \*\*deterministically\*\*/);
     expect(skill).toMatch(/do not invent a new id to force the write through/i);
+  });
+});
+
+describe("synatra-automation drafts and versions", () => {
+  it("edits a draft, checks the draft, and makes it live only by an explicitly requested publish", () => {
+    expect(skill).toMatch(/published version keeps running[^\n]*until you publish/);
+    expect(skill).toMatch(/`source: "draft"`/);
+    expect(skill).toMatch(/`automation.workflows.publish` — \*\*only when the person explicitly asks\*\*[^\n]*approval of that exact request/);
+  });
+
+  it("explains that existing runs stay unchanged on their old version, names what stops on publish with no count, and acknowledges only on acceptance", () => {
+    expect(skill).toMatch(/existing runs in progress stay on the version they started on and \*\*do not change\*\*/);
+    expect(skill).toMatch(/loop, email-matching, email-forwarding or campaign-preparation step stop/);
+    expect(skill).toMatch(/WORKFLOW_PUBLISH_ACK_REQUIRED[^\n]*no count, so never give or guess one[^\n]*acknowledgedSupersession: true/);
+  });
+
+  it("runs the published version past a pending draft only on the person's explicit choice", () => {
+    expect(skill).toMatch(/`runPublishedVersion: true` only when the person explicitly chooses/);
+    expect(skill).toMatch(/WORKFLOW_DRAFT_PENDING/);
+    expect(skill).toMatch(/CLIENT_OUT_OF_DATE/);
+  });
+
+  it("never publishes a restored version by itself, and warns that discarding a never-published workflow archives it", () => {
+    expect(skill).toMatch(/revisions.restore`[^\n]*It never publishes/);
+    expect(skill).toMatch(/draft.discard`[^\n]*archives the workflow/);
+    expect(skill).toMatch(/executionUserReselect[^\n]*workflow owner[^\n]*Synatra builder/);
   });
 });
 

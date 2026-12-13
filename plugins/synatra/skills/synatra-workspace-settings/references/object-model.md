@@ -21,6 +21,7 @@ that object, so read first and confirm the exact change with the admin.
 | Rename an object ("Deals" to "Opportunities") | `object_settings.get` | `object_labels.update` with singular and plural |
 | Record numbering (enabled, prefix, starting number) | `object_settings.get` | `object_settings.update` |
 | Project delivery role roster defaults | `object_settings.get` for `project` and `synatra-directory` | `object_settings.update` with the complete `projectRoleRoster` |
+| Default close date for new deals | `object_settings.get` for `deal` | `object_settings.update` with `defaultCloseDateDays` |
 | Lead conversion field mappings | `object_settings.get` for `lead` | `object_settings.conversion_mappings.update` |
 
 ## Custom fields
@@ -105,6 +106,20 @@ preserve other values when changing one. Company values use the existing
   starting number re-seeds the next number, and lowering it below numbers
   already issued will issue those numbers again. Treat both as consequential
   and confirm them explicitly.
+
+## Default close date for new deals
+
+Read `object_settings.get` with `objectType: "deal"` to see `defaultCloseDateDays`.
+A whole number from 1 to 3650 sets the close date that many calendar days after
+creation, counted in the workspace time zone, when a new deal has no close date.
+`null` means the default is off. To set it to 30 days, run:
+
+```bash
+"$SYNATRA_CLI" request --operation object_settings.update --env "$SYNATRA_WORKSPACE" --input '{"objectType":"deal","defaultCloseDateDays":30}' --confirm yes --json
+```
+
+Use `"defaultCloseDateDays":null` in the same command to turn it off. Omitting the
+field preserves the current value.
 
 ## Lead conversion mappings
 

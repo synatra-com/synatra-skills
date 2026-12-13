@@ -1,6 +1,6 @@
 ---
 name: synatra-calendar
-description: "Check my calendar, find meetings in my diary, check teammate availability, or look up a teammate’s shared calendar details in Synatra. Use for synced calendar events; use synatra-meetings for recorder transcripts and CRM meeting open loops."
+description: "Check my calendar, find meetings in my diary, check teammate availability, or look up a teammate’s shared calendar details in Synatra. Use for synced events and live calendar history; use synatra-meetings for recorder transcripts and CRM meeting open loops."
 metadata:
   {
     "openclaw":
@@ -77,6 +77,43 @@ Each workspace has its own API key in the shared assistant workspace config.
 - Use the explicitly selected production workspace only for approved real-data operations.
 - Use the explicitly selected development workspace for testing and verification.
 
+## Find an event by keyword or date
+
+Use `calendar.events.search` when looking for a known subject, location,
+organiser, attendee or term in the synced diary. The default resource selection
+follows My day. Pass `resourceIds` for a colleague's or shared calendar when the
+user asks for it. Optional date bounds match overlapping events. The synced
+search excludes cancelled events, series masters and other people's private
+appointments. A false `complete` means the bounded search or source selection
+limited coverage. Narrow the query, dates or resources before concluding that
+an event is missing.
+
+Use `calendar.provider.search` for older events, dates further ahead than the
+sync window, or cancelled events still available at the provider. Pass keywords,
+both date bounds, or both. Use `calendar.targets.list` to find the resource and
+calendar IDs. The provider search uses the default calendar unless you select a
+calendar. If more than one resource is viewable, select one explicitly. Set
+`includeCancelled` for cancelled events. Deleted entries without event details
+are skipped. Follow `nextCursor` with the same inputs even when a page is empty.
+If the cursor expires, restart from the first page.
+
+Use `calendar.provider.events.get` with the `resourceId`, `calendarId` and
+`providerEventId` from a live search result to read the invite body, attendees
+and meeting link. The provider operations read live without importing events.
+They withhold private appointments from non-owners. View-as sessions can use
+calendar availability for free/busy.
+
+```bash
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --operation calendar.events.search \
+  --input '{"query":"quarterly budget"}' --json
+
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --operation calendar.provider.search \
+  --input '{"resourceId":"<resource>","query":"quarterly budget","startDateTime":"2025-01-01T00:00:00Z","endDateTime":"2025-04-01T00:00:00Z"}' --json
+
+"$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --operation calendar.provider.events.get \
+  --input '{"resourceId":"<resource>","calendarId":"<calendar>","providerEventId":"<event>"}' --json
+```
+
 ## Helper Script
 
 Use the bundled script for common operations:
@@ -111,6 +148,9 @@ skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" -
 
 # Update a provider-backed calendar appointment
 skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes update CAL-123 --location "Conference room"
+
+# Respond (RSVP) to an invitation (accept | tentative | decline)
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes respond CAL-123 --response decline --comment "Cannot attend"
 
 # Delete a provider-backed calendar appointment
 skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes delete CAL-123 --send-updates
@@ -180,6 +220,9 @@ skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" -
 
 # Update a canonical Synatra calendar event
 skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes update CAL-123 --location "Board room" --send-updates
+
+# Respond (RSVP) to a calendar invitation without deleting the organiser's event
+skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes respond CAL-123 --response tentative --comment "Might be 5 minutes late"
 
 # Delete a canonical Synatra calendar event
 skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" --confirm yes delete CAL-123 --send-updates
@@ -305,11 +348,18 @@ Error responses have format:
 
 ## Write Behaviour
 
-This skill can now create, update, and delete provider-backed calendar events through the assistant calendar API. CRM meetings remain a separate surface under `/meetings`.
+This skill can create, update, respond (RSVP) to, and delete provider-backed calendar events through the assistant calendar API. Use `calendar.events.respond` (`accept`, `tentative`, or `decline`) to RSVP to invitations organised by someone else — never use `calendar.events.delete` to decline an organiser's meeting. CRM meetings remain a separate surface under `/meetings`.
 
 For the canonical CLI path, call the operation directly and preserve the same run ID on every retry:
 
 ```bash
+"$SYNATRA_CLI" request \
+  --operation calendar.events.respond \
+  --env "$SYNATRA_WORKSPACE" \
+  --input '{"eventId":"CAL-123","$body":{"response":"decline","comment":"Conflict on my calendar","sendResponse":true}}' \
+  --run-id calendar-respond-42 \
+  --confirm yes
+
 "$SYNATRA_CLI" request \
   --operation calendar.events.delete \
   --env "$SYNATRA_WORKSPACE" \

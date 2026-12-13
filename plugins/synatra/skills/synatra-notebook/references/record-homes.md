@@ -89,6 +89,14 @@ existing homes and their contents where they are.
    move, home reassignment or policy change needs its own authorised scope;
    a notebook organisation request does not imply permission to rewrite access.
 
+**Project agent memory.** `memory.configure` with `project` (CLI `synatra memory
+configure --project <projectId>`, see `synatra-memory`) is the one supported way to
+create a project's agent memory page. It uses the same linked create, so the page
+files in the project's home. The page carries a typed `agentMemory` marker
+(`{entityType: "project", entityId}`), one active page per project. Only configure
+sets the marker: an ordinary page with the same title or link is not a memory page.
+Moving the page keeps the marker; its access then follows its new placement.
+
 If the home cannot be verified through available tools, say so. For existing
 material, ask the person to open the record's Notebook home link and supply the
 page URL; retain candidates as unverified and prepare the content locally in

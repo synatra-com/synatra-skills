@@ -11,7 +11,9 @@ description: "Look up suppliers; list, read and create draft purchase orders, sa
 
 At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
 
-Before any line write, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+Before any create, header edit or line write, show the exact workspace and payload, obtain explicit user approval of that write, and only then add the confirmation. A credential grant or server approval policy never substitutes for that approval.
+
+Creating a purchase order, sales order or invoice is never implied by another request. A request to look up a supplier, price a job, prepare a quote or review a deal does not approve a new document; propose it and wait. The CLI refuses `--confirm yes` for `purchase_orders.create`, `orders.create` and `invoices.create`: pass the operation key, for example `--confirm purchase_orders.create`, and only for the document the user approved. Other writes in this skill keep `--confirm yes`.
 
 Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-orders --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint inventory in this skill.
 
@@ -23,19 +25,28 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 
 - List orders with `orders.list` or invoices with `invoices.list`, filtered by status, company, and the relationships each record has (`contactId`/`dealId` for orders, `orderId` and `overdueOnly` for invoices), or by a free-text `search`.
 - Read one order with `orders.get` or one invoice with `invoices.get`, each by canonical Synatra ID. Both responses carry the record's line items.
-- Create a **draft** order with `orders.create` (optionally with its line items in the same call) or a **draft** invoice header with `invoices.create`. Either can carry its own VAT profile (`taxProfileId`).
-- Change a draft's header with `orders.update` or `invoices.update`: customer, dates, reference, VAT profile, and owner (plus contact, deal and comments on an order).
+- Create a **draft** order with `orders.create` (optionally with its line items, delivery address, delivery instructions, and VAT profile `taxProfileId`) or a **draft** invoice header with `invoices.create`.
+  - **Check the Deal-first commercial flow before creating a standalone sales order:** the standard Synatra lifecycle is **Deal → Quote → Accepted → Deal stage advances → Order → Shipment → Invoice**. Ask or verify whether creating/updating a **Deal** (`synatra-deals`) makes more sense before calling `orders.create`. Standalone orders stay local in Synatra and never push to connected ERPs such as Unleashed — when Unleashed is connected, moving a Deal into a mapped stage is what creates the Unleashed sales order and links the local Synatra order.
+- Change a draft's header with `orders.update` or `invoices.update`: customer, dates, reference, VAT profile, and owner (plus contact, deal, comments, delivery address, and delivery instructions on an order).
 - Add, change, remove, or re-sequence a line on a **draft** order or invoice.
 - This skill does **not** change status, send, void, record a payment, or push anything to Xero, Unleashed, or any other provider. If the user asks for one of those, say so plainly instead of approximating it with a line edit. Orders and invoices are also still minted by deal or quote conversion and by ERP sync; creating one here does not replace those flows, and it never reaches a provider.
 - A created record is always a **draft**. There is no way to set a status on create and no status transition on this surface.
 
 ## Numbering is the workspace's, not yours
 
-Purchase orders allocate through the workspace's existing asynchronous PO sequence on creation. Omit `poNumber` when numbering is automatic. When `numberPending` is true, re-read with `purchase_orders.get` until the stored `poNumber` is assigned, or report that allocation is still pending. Never invent a number, send the PO, or push it to an accounting provider to obtain one. Manual-number workspaces require the user's exact number.
+Purchase orders use the workspace's PO sequence. Omit `poNumber` when numbering is automatic. Read `numberStatus` on every create, get and list result to know which PO number to report:
+
+- `assigned`: report `poNumber` (for example `PO-0013`). This is the number people see in Synatra.
+- `pending`: a number is being allocated. Re-read with `purchase_orders.get` until `poNumber` is set, or report that allocation is still pending.
+- `awaiting_approval`: the workspace has PO approvals on and allocates numbers only when a PO is approved. The PO has no number yet; Synatra shows it as "Number pending". Report that it gets a number on approval, and identify it by supplier and total. Do not re-read in a loop.
+
+Never invent a number, report the `id` as the PO number, send the PO, or push it to an accounting provider to obtain one. Manual-number workspaces require the user's exact number.
+
+Before a purchase order can go for approval it needs everything listed in `approvalMissingFields` (on create, get, update and line-item results). The keys are `lineItems`, `paymentMethod`, `paymentUrl`, `costType`, `customerCompanyId`, `costExplanation` and `subscriptionTerms`; which ones apply depends on the workspace's settings. Set them in the create or update body when the user has given the values, or ask the user for them; never guess a cost type, customer or explanation. An empty list means nothing is missing, approvals are off, or the PO has left draft. This skill never submits, approves or sends a purchase order: tell the user it is ready and that they submit it in Synatra.
 
 ## Purchase-order drafts and VAT
 
-Use `purchase_orders.create` with a required stable `clientOperationId`, supplier ID, currency and optional custom `lineItems` (`description`, `quantity`, `unitCost`). `purchase_orders.update` edits the draft header; `purchase_orders.line_items.create`, `.update`, `.delete` and `.reorder` edit its lines. Line creation also requires a stable `clientOperationId`; reuse it only for the identical request when retrying. All these edits require a draft (`status: draft`); use returned canonical line IDs.
+After the user approves the exact supplier, lines and totals, use `purchase_orders.create` (confirmed with `--confirm purchase_orders.create`) with a required stable `clientOperationId`, supplier ID, currency and optional custom `lineItems` (`description`, `quantity`, `unitCost`). `purchase_orders.update` edits the draft header; `purchase_orders.line_items.create`, `.update`, `.delete` and `.reorder` edit its lines. Line creation also requires a stable `clientOperationId`; reuse it only for the identical request when retrying. All these edits require a draft (`status: draft`); use returned canonical line IDs.
 
 Set `priceMode` explicitly to `exclusive` or `inclusive` according to the user's prices. The server stores unit costs as entered, rounds each discounted line and its tax to currency pennies, and rolls up net subtotal, tax and gross total. Changing price mode reinterprets existing entered costs and changes totals; explain this before changing it.
 
@@ -65,7 +76,7 @@ Two further server rules you should surface rather than discover:
 
 ## Header edits and the VAT profile
 
-`orders.update` and `invoices.update` change only the fields you send; `null` clears a field. Customer, contact, deal, dates and the VAT profile change only while the record is a draft; the owner (and an order's reference and comments) change at any status. An invoice that is being sent at that moment refuses the edit with a 409; wait and read it again.
+`orders.update` and `invoices.update` change only the fields you send; `null` clears a field. Customer, contact, deal, dates and the VAT profile change only while the record is a draft; the owner (and an order's reference, comments, delivery address, and delivery instructions) change at any status. An invoice that is being sent at that moment refuses the edit with a 409; wait and read it again.
 
 The VAT profile (`taxProfileId`) is the document's own VAT. Lines that follow the defaults take it, so setting or clearing it can change every such line's tax and the totals; lines with a tax profile of their own keep it. `null` returns the record to the customer's VAT. Take the profile ID from the user or the workspace's tax profiles; never invent one. On an invoice already pushed to Xero, the workspace's sync carries a header edit to its Xero draft; say so before the approval.
 
@@ -91,7 +102,7 @@ Each Unleashed connection can map an order status to a deal stage. When the orde
 3. Read the record with `orders.get` / `invoices.get`. Confirm it is a draft, note its currency, its current totals, and the exact line you intend to touch by its line item ID.
 4. Build the smallest change that expresses the request. Never invent a quantity, unit price, tax rate, product, or tax profile. Use canonical Synatra product IDs only.
 5. Show the workspace, record, its draft status, the before/after line, the budget link if the line has one, and the expected consequence: the server recomputes subtotal, tax, and total. Ask for explicit approval immediately before the write.
-6. Execute with `--confirm yes`. Preserve and surface any approval challenge instead of retrying around it.
+6. Execute with the confirmation for that operation (`--confirm yes`, or the operation key for a create). Preserve and surface any approval challenge instead of retrying around it.
 7. Re-read the record and verify the line and the recomputed totals. Report them in tenant-aware formatting. State any mismatch or partial outcome plainly; do not claim success from `ok: false`.
 
 ## Canonical execution
@@ -100,7 +111,7 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 
 ```bash
 "$SYNATRA_CLI" request --operation orders.list --env "$SYNATRA_WORKSPACE" --input '{"status":"draft","limit":25}' --json
-"$SYNATRA_CLI" request --operation orders.create --env "$SYNATRA_WORKSPACE" --input '{"currency":"GBP","companyId":"COMPANY-ID","lineItems":[{"description":"Installation","quantity":2,"unitPrice":150}]}' --confirm yes --json
+"$SYNATRA_CLI" request --operation orders.create --env "$SYNATRA_WORKSPACE" --input '{"currency":"GBP","companyId":"COMPANY-ID","lineItems":[{"description":"Installation","quantity":2,"unitPrice":150}]}' --confirm orders.create --json
 "$SYNATRA_CLI" request --operation orders.get --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID"}' --json
 "$SYNATRA_CLI" request --operation orders.update --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID","taxProfileId":"TAX-PROFILE-ID","comments":"Deliver Monday"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation orders.line_items.create --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID","description":"Installation","quantity":2,"unitPrice":150}' --confirm yes --json
@@ -108,7 +119,7 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation orders.line_items.delete --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID","lineItemId":"LINE-ID"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation orders.line_items.reorder --env "$SYNATRA_WORKSPACE" --input '{"orderId":"ORDER-ID","orderedLineItemIds":["LINE-B","LINE-A"]}' --confirm yes --json
 "$SYNATRA_CLI" request --operation invoices.list --env "$SYNATRA_WORKSPACE" --input '{"overdueOnly":true,"limit":25}' --json
-"$SYNATRA_CLI" request --operation invoices.create --env "$SYNATRA_WORKSPACE" --input '{"currency":"GBP","companyId":"COMPANY-ID","total":0}' --confirm yes --json
+"$SYNATRA_CLI" request --operation invoices.create --env "$SYNATRA_WORKSPACE" --input '{"currency":"GBP","companyId":"COMPANY-ID","total":0}' --confirm invoices.create --json
 "$SYNATRA_CLI" request --operation invoices.get --env "$SYNATRA_WORKSPACE" --input '{"invoiceId":"INVOICE-ID"}' --json
 "$SYNATRA_CLI" request --operation invoices.update --env "$SYNATRA_WORKSPACE" --input '{"invoiceId":"INVOICE-ID","referenceNumber":"PO-7","taxProfileId":null}' --confirm yes --json
 "$SYNATRA_CLI" request --operation invoices.line_items.create --env "$SYNATRA_WORKSPACE" --input '{"invoiceId":"INVOICE-ID","description":"Support hours","quantity":4,"unitPrice":95}' --confirm yes --json

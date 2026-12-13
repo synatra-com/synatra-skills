@@ -49,7 +49,7 @@ describe("synatra-laforge execution selection", () => {
     expect(skill).toContain("laforge.brief.planPath");
     expect(skill).toMatch(/repository-relative Markdown path/i);
     expect(skill).toMatch(/When this assistant has a resolved checkout.*check that the file exists/is);
-    expect(skill).toMatch(/Vega remains the authoritative check.*missing or escaping file/is);
+    expect(skill).toMatch(/the selected coding worker checks it and refuses a missing or escaping file/i);
     expect(skill).toMatch(/Absolute paths, URLs, and traversal are always refused/i);
   });
 
@@ -59,7 +59,7 @@ describe("synatra-laforge execution selection", () => {
     expect(skill).toContain("supportedModels");
     expect(skill).toContain("supportedRunners");
     expect(skill).toMatch(/Coding workers are `daemon`/i);
-    expect(skill).toMatch(/general Vega workers are `bot_host`/i);
+    expect(skill).toMatch(/general workers are `bot_host`/i);
     expect(skill).toMatch(/Treat a stale heartbeat as offline/i);
     expect(skill).toMatch(/never silently becomes a different one/i);
   });
@@ -90,7 +90,7 @@ describe("synatra-laforge dispatch and status", () => {
     expect(skill).toMatch(/Never conclude from a truncated listing that a run does not exist/i);
     expect(skill).toMatch(/Artifacts on a run carry a stable identity and type/i);
     expect(skill).toMatch(/short-lived and minted on read/i);
-    expect(skill).toMatch(/never a Vega filesystem path/i);
+    expect(skill).toMatch(/A null `url` means the artifact has no downloadable URL in the receipt/i);
   });
 
   it("bounds watch mode", () => {

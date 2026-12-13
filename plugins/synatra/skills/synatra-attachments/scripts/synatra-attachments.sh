@@ -55,26 +55,29 @@ Synatra Attachments CLI
 Usage: synatra-attachments.sh [--env <workspace>] <command> [options]
 
 Commands:
-  list                            List attachments for an entity
-  upload                          Upload and confirm an attachment for an entity
+  list                            List attachments for My uploads (default) or a named entity
+  upload                          Upload and confirm a file to My uploads (default) or a named entity
   download-url <attachmentId>     Get a signed download URL for an attachment
   link <attachmentId>             Link an existing attachment to an entity
   unlink <attachmentId>           Unlink attachment from an entity
   shares                          List public file share links (sntr.uk)
   attachment-shares <attachmentId> List active public share links & eligibility for one file
-  share-create <attachmentId>     Create a public share link (or overwrite an existing slug)
+  share-create <attachmentId>     Create a public share link (defaults to My uploads if no entity given)
   share-update <shareId>          Update a share's slug/expiry/HTML render or replace its target file
   share-revoke <shareId>          Revoke an active public share link immediately
 
 Global Options:
-  --env <env>                     Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
+  --env <env>                     Target workspace/credential profile (e.g., personal, spider-production, spider-staging, dev)
 
 Common Entity Options:
-  --entity-type <type>            Entity type (task, contact, company, deal, etc.)
-  --entity-id <id>                Entity ID
+  --entity-type <type>            Entity type (task, contact, company, deal, content_item, etc.). Omit with --entity-id on list/upload/share-create to use My uploads.
+  --entity-id <id>                Entity ID (required when --entity-type is a workspace record)
 
 list Options:
   --include-pending               Include pending uploads
+  --limit <1-50>                  Page size when listing My uploads (default: 30)
+  --cursor <cursor>               nextCursor from previous My uploads page
+  --view <standard|expanded>      Optional view projection when listing My uploads
 
 upload Options:
   --file <path>                   Local file path (required)
@@ -99,8 +102,8 @@ shares Options:
   --view <standard|expanded>      Optional view projection
 
 share-create Options:
-  --entity-type <type>            Entity type holding this attachment (required)
-  --entity-id <id>                Entity ID (required)
+  --entity-type <type>            Optional entity type holding this attachment (omit with --entity-id to default to My uploads)
+  --entity-id <id>                Optional entity ID (required when --entity-type is a workspace record)
   --slug <slug>                   Optional workspace-scoped slug (1-64 chars)
   --overwrite-existing-slug       Repoint an existing active slug in place, keeping its opaque URL
   --expires-at <epochMs>          Optional future expiry timestamp in Unix epoch ms
@@ -112,19 +115,23 @@ share-update Options:
   --expires-at <epochMs>          Set a new future expiry timestamp in Unix epoch ms
   --clear-expiry                  Remove expiry
   --allow-html-render <bool>      true|false
-  --replace-attachment-id <id>    Repoint share to a new attachment (requires --replace-entity-type and --replace-entity-id)
-  --replace-entity-type <type>    Entity type of replacement attachment
-  --replace-entity-id <id>        Entity ID of replacement attachment
+  --replace-attachment-id <id>    Repoint share to a new attachment (omit --replace-entity-* to default to My uploads)
+  --replace-entity-type <type>    Optional entity type of replacement attachment
+  --replace-entity-id <id>        Optional entity ID of replacement attachment
 
 Examples:
+  synatra-attachments.sh list
   synatra-attachments.sh list --entity-type task --entity-id TASK_UUID
+  synatra-attachments.sh upload --file ./spec.pdf
   synatra-attachments.sh upload --entity-type task --entity-id TASK_UUID --file ./spec.pdf
   synatra-attachments.sh download-url att-123 --entity-type task --entity-id TASK_UUID
   synatra-attachments.sh link att-123 --entity-type deal --entity-id DEAL-42 --relationship reference
   synatra-attachments.sh unlink att-123 --entity-type task --entity-id TASK_UUID
   synatra-attachments.sh shares --scope workspace --status active
   synatra-attachments.sh attachment-shares att-123
+  synatra-attachments.sh share-create att-123 --slug launch-brief
   synatra-attachments.sh share-create att-123 --entity-type task --entity-id TASK_UUID --slug launch-brief
+  synatra-attachments.sh share-update share-456 --replace-attachment-id att-789
   synatra-attachments.sh share-update share-456 --replace-attachment-id att-789 --replace-entity-type task --replace-entity-id TASK_UUID
   synatra-attachments.sh share-revoke share-456
 USAGE
@@ -226,15 +233,39 @@ command_list() {
   local entity_type=""
   local entity_id=""
   local include_pending="false"
+  local limit=""
+  local cursor=""
+  local view=""
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --entity-type) entity_type="$2"; shift 2 ;;
       --entity-id) entity_id="$2"; shift 2 ;;
       --include-pending) include_pending="true"; shift ;;
+      --limit) limit="$2"; shift 2 ;;
+      --cursor) cursor="$2"; shift 2 ;;
+      --view) view="$2"; shift 2 ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
   done
+
+  if [[ -z "$entity_type" && -z "$entity_id" ]]; then
+    local qs=""
+    local sep="?"
+    if [[ "$include_pending" == "true" ]]; then qs+="${sep}includePending=true"; sep="&"; fi
+    if [[ -n "$limit" ]]; then qs+="${sep}limit=$(jq -rn --arg v "$limit" '$v|@uri')"; sep="&"; fi
+    if [[ -n "$cursor" ]]; then qs+="${sep}cursor=$(jq -rn --arg v "$cursor" '$v|@uri')"; sep="&"; fi
+    if [[ -n "$view" ]]; then qs+="${sep}view=$(jq -rn --arg v "$view" '$v|@uri')"; sep="&"; fi
+
+    request_json "GET" "${BASE_URL}/api/v1/synatra/attachments/my-uploads${qs}" "" "attachments.my_uploads.list"
+    if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+      echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+      exit 1
+    fi
+
+    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+    return
+  fi
 
   require_entity "$entity_type" "$entity_id"
 
@@ -270,7 +301,14 @@ command_upload() {
     esac
   done
 
-  require_entity "$entity_type" "$entity_id"
+  local use_my_uploads="false"
+  if [[ -z "$entity_type" && -z "$entity_id" ]]; then
+    use_my_uploads="true"
+  elif [[ "$entity_type" == "desktop_drop" && -z "$entity_id" ]]; then
+    use_my_uploads="true"
+  else
+    require_entity "$entity_type" "$entity_id"
+  fi
   if [[ -z "$file_path" ]]; then
     echo "Error: --file is required" >&2
     exit 1
@@ -294,18 +332,31 @@ command_upload() {
   fi
 
   local payload
-  payload=$(jq -n \
-    --arg entityType "$entity_type" \
-    --arg entityId "$entity_id" \
-    --arg fileName "$file_name" \
-    --arg contentType "$content_type" \
-    --argjson sizeBytes "$size_bytes" \
-    --arg checksum "$checksum" \
-    '{entityType:$entityType, entityId:$entityId, fileName:$fileName, contentType:$contentType, sizeBytes:$sizeBytes} + (if $checksum != "" then {checksumSha256:$checksum} else {} end)')
+  if [[ "$use_my_uploads" == "true" ]]; then
+    payload=$(jq -n \
+      --arg fileName "$file_name" \
+      --arg contentType "$content_type" \
+      --argjson sizeBytes "$size_bytes" \
+      --arg checksum "$checksum" \
+      '{fileName:$fileName, contentType:$contentType, sizeBytes:$sizeBytes} + (if $checksum != "" then {checksumSha256:$checksum} else {} end)')
 
-  echo "${ENV_PREFIX}Requesting upload URL..."
-  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/upload-url" "$payload" \
-    "attachments.${entity_type}.upload_url.create"
+    echo "${ENV_PREFIX}Requesting My uploads upload URL..."
+    request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/my-uploads/upload-url" "$payload" \
+      "attachments.my_uploads.create"
+  else
+    payload=$(jq -n \
+      --arg entityType "$entity_type" \
+      --arg entityId "$entity_id" \
+      --arg fileName "$file_name" \
+      --arg contentType "$content_type" \
+      --argjson sizeBytes "$size_bytes" \
+      --arg checksum "$checksum" \
+      '{entityType:$entityType, entityId:$entityId, fileName:$fileName, contentType:$contentType, sizeBytes:$sizeBytes} + (if $checksum != "" then {checksumSha256:$checksum} else {} end)')
+
+    echo "${ENV_PREFIX}Requesting upload URL..."
+    request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/upload-url" "$payload" \
+      "attachments.${entity_type}.upload_url.create"
+  fi
 
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "upload" "$BODY"
@@ -348,15 +399,26 @@ command_upload() {
   fi
 
   local confirm_payload
-  confirm_payload=$(jq -n \
-    --arg entityType "$entity_type" \
-    --arg entityId "$entity_id" \
-    --arg confirmToken "$confirm_token" \
-    '{entityType:$entityType, entityId:$entityId, confirmToken:$confirmToken}')
+  if [[ "$use_my_uploads" == "true" ]]; then
+    confirm_payload=$(jq -n \
+      --arg attachmentId "$attachment_id" \
+      --arg confirmToken "$confirm_token" \
+      '{attachmentId:$attachmentId, confirmToken:$confirmToken}')
 
-  echo "Confirming upload..."
-  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/confirm" "$confirm_payload" \
-    "attachments.${entity_type}.confirm"
+    echo "Confirming My uploads upload..."
+    request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/my-uploads/confirm" "$confirm_payload" \
+      "attachments.my_uploads.confirm"
+  else
+    confirm_payload=$(jq -n \
+      --arg entityType "$entity_type" \
+      --arg entityId "$entity_id" \
+      --arg confirmToken "$confirm_token" \
+      '{entityType:$entityType, entityId:$entityId, confirmToken:$confirmToken}')
+
+    echo "Confirming upload..."
+    request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/${attachment_id}/confirm" "$confirm_payload" \
+      "attachments.${entity_type}.confirm"
+  fi
 
   if is_approval_response "$HTTP_CODE" "$BODY"; then
     record_approval "upload-confirm" "$BODY"
@@ -568,7 +630,14 @@ command_share_create() {
     esac
   done
 
-  require_entity "$entity_type" "$entity_id"
+  if [[ -n "$entity_id" && -z "$entity_type" ]]; then
+    echo "Error: --entity-type is required when --entity-id is provided" >&2
+    exit 1
+  fi
+  if [[ -n "$entity_type" && "$entity_type" != "desktop_drop" && -z "$entity_id" ]]; then
+    echo "Error: --entity-id is required for entity type '$entity_type'" >&2
+    exit 1
+  fi
   if [[ -n "$allow_html_render" && "$allow_html_render" != "true" && "$allow_html_render" != "false" ]]; then
     echo "Error: --allow-html-render must be true or false" >&2
     exit 1
@@ -583,7 +652,9 @@ command_share_create() {
     --arg overwrite "$overwrite_existing_slug" \
     --arg expiresAt "$expires_at" \
     --arg allowHtml "$allow_html_render" \
-    '{attachmentId:$attachmentId, entityType:$entityType, entityId:$entityId}
+    '{attachmentId:$attachmentId}
+      + (if $entityType != "" then {entityType:$entityType} else {} end)
+      + (if $entityId != "" then {entityId:$entityId} else {} end)
       + (if $slug != "" then {slug:$slug} else {} end)
       + (if $overwrite == "true" then {overwriteExistingSlug:true} else {} end)
       + (if $expiresAt != "" then {expiresAt:($expiresAt|tonumber)} else {} end)
@@ -633,9 +704,17 @@ command_share_update() {
     echo "Error: --allow-html-render must be true or false" >&2
     exit 1
   fi
-  if [[ -n "$replace_attachment_id" || -n "$replace_entity_type" || -n "$replace_entity_id" ]]; then
-    if [[ -z "$replace_attachment_id" || -z "$replace_entity_type" || -z "$replace_entity_id" ]]; then
-      echo "Error: --replace-attachment-id, --replace-entity-type, and --replace-entity-id must all be provided together" >&2
+  if [[ -n "$replace_entity_type" || -n "$replace_entity_id" ]]; then
+    if [[ -z "$replace_attachment_id" ]]; then
+      echo "Error: --replace-attachment-id is required when --replace-entity-type or --replace-entity-id is provided" >&2
+      exit 1
+    fi
+    if [[ -n "$replace_entity_id" && -z "$replace_entity_type" ]]; then
+      echo "Error: --replace-entity-type is required when --replace-entity-id is provided" >&2
+      exit 1
+    fi
+    if [[ -n "$replace_entity_type" && "$replace_entity_type" != "desktop_drop" && -z "$replace_entity_id" ]]; then
+      echo "Error: --replace-entity-id is required for entity type '$replace_entity_type'" >&2
       exit 1
     fi
   fi
@@ -654,7 +733,11 @@ command_share_update() {
       + (if $clearSlug == "true" then {slug:null} elif $slug != "" then {slug:$slug} else {} end)
       + (if $clearExpiry == "true" then {expiresAt:null} elif $expiresAt != "" then {expiresAt:($expiresAt|tonumber)} else {} end)
       + (if $allowHtml != "" then {allowHtmlRender:($allowHtml == "true")} else {} end)
-      + (if $replaceAttachmentId != "" then {replaceTarget:{attachmentId:$replaceAttachmentId, entityType:$replaceEntityType, entityId:$replaceEntityId}} else {} end)')
+      + (if $replaceAttachmentId != "" then {
+          replaceTarget: ({attachmentId:$replaceAttachmentId}
+            + (if $replaceEntityType != "" then {entityType:$replaceEntityType} else {} end)
+            + (if $replaceEntityId != "" then {entityId:$replaceEntityId} else {} end))
+        } else {} end)')
 
   if [[ "$payload" == "{}" ]]; then
     echo "Error: provide at least one update flag (--slug, --clear-slug, --expires-at, --clear-expiry, --allow-html-render, or --replace-*)" >&2

@@ -38,7 +38,7 @@ Read the reference for the area you are changing:
 
 <!-- wcfg-areas: one line per area, kept in slice order -->
 - [Workspace tag catalogue and archiving obsolete tags](references/tags.md)
-- [Object model: custom fields, field options, labels, numbering](references/object-model.md)
+- [Object model: custom fields, field options, labels, numbering and deal close date defaults](references/object-model.md)
 - [Record surfaces: field placement, create templates, list views](references/surfaces.md)
 - [Teams and team experiences](references/teams-and-experiences.md)
 - [Bots and bot API keys](references/bots.md)

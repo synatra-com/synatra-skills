@@ -190,6 +190,10 @@ Options:
 | `channels` | string | Comma-separated channel types or "all" (default: "all") |
 | `includeDetails` | boolean | Include full item lists vs counts only (default: false) |
 | `includeMarketing` | boolean | Include the actor-authorized weekly publishing summary (requires content-read; default false). Preserve partial/unavailable status and an unknown gap. |
+| `layers` | string | Add `onMe`, `toCheck`, `owedToMe` or `doneToday` as a comma-separated list, or use `all` for all four. Each uses the digest date and time zone. |
+
+Report a requested Attention list as unavailable when its `unavailableSources`
+is nonempty. Its `totalCount` is unknown in that case.
 
 The marketing section counts original assets, not variants. Its source is the
 same weekly planner read used by the app. Purpose is explicit (`deposit`/`cta`),

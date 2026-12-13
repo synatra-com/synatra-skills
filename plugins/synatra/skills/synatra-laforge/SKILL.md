@@ -1,6 +1,6 @@
 ---
 name: synatra-laforge
-description: "Dispatch, monitor, and control LaForge agent runs for Synatra tasks through synatra-cli. Use when a user wants to send coding, research, document, or social-drafting work to Vega, check or watch a run, retrieve its native Synatra outputs or PR, answer a blocking question, or explicitly retry, park, or cancel it. Compose with synatra-projects and synatra-tasks to resolve the destination workspace, project, task, and typed job brief."
+description: "Dispatch, monitor, and control LaForge agent runs for Synatra tasks through synatra-cli. Use when a user wants to send coding, research, document, or social-drafting work through LaForge, check or watch a run, retrieve its native Synatra outputs or PR, answer a blocking question, or explicitly retry, park, or cancel it. Compose with synatra-projects and synatra-tasks to resolve the destination workspace, project, task, and typed job brief."
 ---
 
 # Synatra LaForge
@@ -38,7 +38,7 @@ Dispatch transmits the task, an optional dispatch stage, and optional worker and
 
 For coding only, repository and base branch remain server-owned: the repository comes from the task's canonical Synatra project and the branch from the project/task configuration. Never accept a host path or repository override in prompt text. General jobs have no repository or worktree destination. The response returns the actual model, runner, and worker plus coding repository/plan values when applicable; report those values rather than inferring them.
 
-Anything else the agent needs goes into the task's closed typed LaForge brief through `synatra-tasks` before dispatch. For coding work, store the repository-relative plan path in `laforge.brief.planPath` and also link it normally in the task text, for example `[Implementation plan](docs/products/laforge/example-plan.md)`. When this assistant has a resolved checkout of the selected repository, check that the file exists there before asking for confirmation. A client without that checkout may still dispatch the repository-relative path; Vega remains the authoritative check and refuses a missing or escaping file after preparing the correct worktree. Absolute paths, URLs, and traversal are always refused.
+Anything else the agent needs goes into the task's closed typed LaForge brief through `synatra-tasks` before dispatch. For coding work, store the repository-relative plan path in `laforge.brief.planPath` and also link it normally in the task text, for example `[Implementation plan](docs/products/laforge/example-plan.md)`. When this assistant has a resolved checkout of the selected repository, check that the file exists there before asking for confirmation. A client without that checkout may still dispatch the repository-relative path; the selected coding worker checks it and refuses a missing or escaping file after preparing the correct worktree. Absolute paths, URLs, and traversal are always refused.
 
 ## Destination contract
 
@@ -50,13 +50,13 @@ Dispatch fails closed unless each field below resolves to exactly one value. Whe
 - **Dispatch stage** — the stage the run dispatches through. Left unset, the server resolves it from the task. A stage may also be supplied explicitly, but it must be a dispatch stage in the task's own pipeline; a stage from an unrelated pipeline is refused. It may differ from the stage the task currently sits in, so when you supply one, name it in the receipt and confirm it rather than inferring the user's intent from where the task happens to sit.
 - **Job type and brief** — the stage/task resolves to one registered job type and its brief passes that template's closed validator. Research, document, and social briefs never carry credentials or user identity. Goal orchestration is not dispatchable yet: its atomic task-graph materialisation foundation exists, but lifecycle reconciliation is intentionally unadvertised until complete.
 - **Repository** — coding only. The canonical repository on the selected Synatra project must match a repository identity advertised by the worker; there is no fallback to the worker's default checkout. General jobs do not require a repository-backed project.
-- **Plan** — coding only. An optional repository-relative Markdown path is stored in the task brief and validated locally when the selected repository checkout is available. Vega always refuses a missing or escaping path before agent launch.
+- **Plan** — coding only. An optional repository-relative Markdown path is stored in the task brief and validated locally when the selected repository checkout is available. The coding worker refuses a missing or escaping path before agent launch.
 - **Worker** — an exact healthy `nodeId` returned by `laforge.workers.list`. Never turn an offline or ambiguous destination into a pool dispatch.
 - **Model** — either a user-selected friendly alias/canonical model from the worker's `supportedModels`, or the worker's single advertised default. The server resolves its native runner and refuses unsupported or ambiguous values. Do not silently substitute Sonnet when Opus was selected or defaulted.
 
 ## Worker health
 
-`laforge.workers.list` reports runtime class, worker capability strings, `supportedRepositories`, `supportedModels`, `supportedRunners`, the advertised default model, heartbeat and health, and the derived grant health of the tenant's agents. Offer only the exact models the selected healthy worker reports. Coding workers are `daemon` workers with `coding`; general Vega workers are `bot_host` workers carrying the relevant research/document/social capabilities. Never route between those lanes by guesswork.
+`laforge.workers.list` reports runtime class, worker capability strings, `supportedRepositories`, `supportedModels`, `supportedRunners`, the advertised default model, heartbeat and health, and the derived grant health of the tenant's agents. Offer only the exact models the selected healthy worker reports. Coding workers are `daemon` workers with `coding`; general workers are `bot_host` workers carrying the relevant research/document/social capabilities. Never route between those lanes by guesswork.
 
 Use it to answer two questions before or around a dispatch: is anything healthy able to pick this work up, and is the acting agent's grant usable. Treat a stale heartbeat as offline. If nothing healthy is available, say so — an offline worker never silently becomes a different one, and a run that stays unclaimed is better than a run that quietly went somewhere else.
 
@@ -90,7 +90,7 @@ Use `laforge.runs.list` to find recent, active, or blocked runs, and `laforge.ru
 
 The listing scans a bounded recency window and returns `truncated` and `scanned`. When `truncated` is true, say the listing window is bounded and older runs may not appear — then narrow the query or work from a known run identifier. Never conclude from a truncated listing that a run does not exist.
 
-Artifacts on a run carry a stable identity and type. Native Notebook/attachment artifacts are resolved through their canonical Synatra entity and permission checks; any downloadable URL is short-lived and minted on read. A null `url` is never a Vega filesystem path. Report the native identifier/type and use the owning Notebook or attachment capability to open/download it. Do not treat a stored URL or SAS token as durable identity.
+Artifacts on a run carry a stable identity and type. Native Notebook/attachment artifacts are resolved through their canonical Synatra entity and permission checks; any downloadable URL is short-lived and minted on read. A null `url` means the artifact has no downloadable URL in the receipt. Report the native identifier/type and use the owning Notebook or attachment capability to open/download it. Do not treat a stored URL or SAS token as durable identity.
 
 Watch is bounded polling, not a background job:
 

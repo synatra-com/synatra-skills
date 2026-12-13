@@ -91,10 +91,10 @@ node <skill-dir>/scripts/test-t3-launch.cjs
 
 ## 5. Share and collaborate
 
-When the user requests Synatra Share, load the available `synatra-share` skill or
-plugin and upload the HTML through its helper. It is optional and distributed
-separately from the public Synatra skills bundle. If unavailable, return the local
-artifact and explain the sharing limitation. A public share publishes task titles,
+When the user requests Synatra Share, use `synatra-attachments`: attach the HTML
+to the reviewed task (or a Notebook page the user names) and create a
+`file_shares` link with HTML rendering on. If that is unavailable, return the
+local artifact and explain the sharing limitation. A public share publishes task titles,
 assessments, source links and any investigation details: exclude secrets and raw
 private transcripts, and minimize personal/customer data. Authorization for an
 HTML review alone does not imply public publication.

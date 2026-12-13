@@ -154,17 +154,18 @@ CATEGORIES / MAIL ORGANISATION
   routing-policies update <policyId> --json '{...}'
   routing-policies delete <policyId>
   lines get [--mailbox X]            # Your lines: where mail goes, feeders, volume, recent changes
-  lines stop add --line KEY --moment now|morning [--when COND] [--as status|highlights]
+  lines stop add --line KEY --moment now|morning|end-of-day|weekend [--when COND] [--as status|highlights]
                  [--resolve-pattern REGEX] [--feeder-rule ID | --feeder-sender ID | --feeder-company ID]
-                 [--mailbox X] --confirm yes
+                 [--mailbox X] [--request-id ID] --confirm yes
                  # When a line's mail reaches you. COND: always (default),
                  # unresolved:5|10|30|60, waiting-on-me, over:AMOUNT:CUR, unsure,
                  # zone:inner|team|clients (from that zone or closer).
-                 # "morning" is the person's morning brief (always or waiting-on-me,
-                 # --as for always; whole line, own lines only). End of day and
-                 # weekend are refused (MOMENT_NOT_SUPPORTED).
-  lines stop update <stopId> --when COND [--as status|highlights] [--resolve-pattern REGEX] --confirm yes
-  lines stop remove <stopId> --confirm yes
+                 # "morning", "end-of-day" and "weekend" are brief stops (always or
+                 # waiting-on-me; --as for morning always; whole line, own lines only,
+                 # personal credential). A --request-id is generated automatically when
+                 # omitted; reuse the same id to retry safely.
+  lines stop update <stopId> --when COND [--as status|highlights] [--resolve-pattern REGEX] [--request-id ID] --confirm yes
+  lines stop remove <stopId> [--request-id ID] --confirm yes
   lines question answer <questionId> --line KEY [--scope domain|sender] [--mailbox X] --confirm yes
                  # Put the sender behind a "Not sure yet" question on a line
                  # (its whole domain by default). Question ids come from
@@ -692,6 +693,15 @@ lines_brief_mode() {
   esac
 }
 
+# Generate a fresh idempotency key for stop writes when the caller omits --request-id.
+lines_request_id() {
+  if command -v uuidgen >/dev/null 2>&1; then
+    uuidgen | tr '[:upper:]' '[:lower:]'
+  else
+    python3 -c 'import uuid; print(uuid.uuid4())'
+  fi
+}
+
 # MOMENT word -> wire moment.
 lines_moment() {
   case "$1" in
@@ -943,7 +953,7 @@ case "$SUB" in
         STOP_ACTION="${1:-}"; shift || true
         case "$STOP_ACTION" in
           add)
-            LINE_KEY="" MOMENT="" WHEN="always" PATTERN="" FEEDER_JSON="" LINES_MAILBOX="" BRIEF_MODE=""
+            LINE_KEY="" MOMENT="" WHEN="always" PATTERN="" FEEDER_JSON="" LINES_MAILBOX="" BRIEF_MODE="" REQUEST_ID=""
             while [[ $# -gt 0 ]]; do
               case "$1" in
                 --line) LINE_KEY="${2:-}"; shift 2 ;;
@@ -955,15 +965,18 @@ case "$SUB" in
                 --feeder-sender) FEEDER_JSON="$(jq -nc --arg id "${2:-}" '{kind:"senderPolicy", policyId:$id}')"; shift 2 ;;
                 --feeder-company) FEEDER_JSON="$(jq -nc --arg id "${2:-}" '{kind:"companyRule", companyId:$id}')"; shift 2 ;;
                 --mailbox) LINES_MAILBOX="${2:-}"; shift 2 ;;
+                --request-id) REQUEST_ID="${2:-}"; shift 2 ;;
                 *) echo "ERROR: Unknown lines stop add option: $1" >&2; exit 1 ;;
               esac
             done
             [[ -n "$LINE_KEY" && -n "$MOMENT" ]] || { echo "ERROR: lines stop add requires --line and --moment" >&2; exit 1; }
+            [[ -n "$REQUEST_ID" ]] || REQUEST_ID="$(lines_request_id)"
             CONDITION_JSON="$(lines_condition "$WHEN" "$PATTERN")"
             canonical_write emails.lines.stop.add "$(jq -nc \
               --arg lineKey "$LINE_KEY" --arg moment "$MOMENT" --argjson condition "$CONDITION_JSON" \
               --arg feeder "$FEEDER_JSON" --arg mailboxAddress "$LINES_MAILBOX" --arg briefMode "$BRIEF_MODE" \
-              '{lineKey:$lineKey, moment:$moment, condition:$condition,
+              --arg requestId "$REQUEST_ID" \
+              '{lineKey:$lineKey, moment:$moment, condition:$condition, requestId:$requestId,
                 scope:(if $feeder == "" then "line" else {feeder:($feeder | fromjson)} end)}
                + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)
                + (if $briefMode == "" then {} else {briefMode:$briefMode} end)')"
@@ -972,27 +985,36 @@ case "$SUB" in
             STOP_ID="${1:-}"
             [[ -n "$STOP_ID" && "$STOP_ID" != --* ]] || { echo "ERROR: lines stop update requires <stopId>" >&2; exit 1; }
             shift
-            WHEN="" PATTERN="" BRIEF_MODE=""
+            WHEN="" PATTERN="" BRIEF_MODE="" REQUEST_ID=""
             while [[ $# -gt 0 ]]; do
               case "$1" in
                 --when) WHEN="${2:-}"; shift 2 ;;
                 --as) BRIEF_MODE="$(lines_brief_mode "${2:-}")"; shift 2 ;;
                 --resolve-pattern) PATTERN="${2:-}"; shift 2 ;;
+                --request-id) REQUEST_ID="${2:-}"; shift 2 ;;
                 *) echo "ERROR: Unknown lines stop update option: $1" >&2; exit 1 ;;
               esac
             done
             [[ -n "$WHEN" ]] || { echo "ERROR: lines stop update requires --when" >&2; exit 1; }
+            [[ -n "$REQUEST_ID" ]] || REQUEST_ID="$(lines_request_id)"
             CONDITION_JSON="$(lines_condition "$WHEN" "$PATTERN")"
             canonical_write emails.lines.stop.update "$(jq -nc --arg stopId "$STOP_ID" \
-              --argjson condition "$CONDITION_JSON" --arg briefMode "$BRIEF_MODE" \
-              '{stopId:$stopId, condition:$condition} + (if $briefMode == "" then {} else {briefMode:$briefMode} end)')"
+              --argjson condition "$CONDITION_JSON" --arg briefMode "$BRIEF_MODE" --arg requestId "$REQUEST_ID" \
+              '{stopId:$stopId, condition:$condition, requestId:$requestId} + (if $briefMode == "" then {} else {briefMode:$briefMode} end)')"
             ;;
           remove)
             STOP_ID="${1:-}"
             [[ -n "$STOP_ID" && "$STOP_ID" != --* ]] || { echo "ERROR: lines stop remove requires <stopId>" >&2; exit 1; }
             shift
-            [[ $# -eq 0 ]] || { echo "ERROR: Unknown lines stop remove option: $1" >&2; exit 1; }
-            canonical_write emails.lines.stop.remove "$(jq -nc --arg stopId "$STOP_ID" '{stopId:$stopId}')"
+            REQUEST_ID=""
+            while [[ $# -gt 0 ]]; do
+              case "$1" in
+                --request-id) REQUEST_ID="${2:-}"; shift 2 ;;
+                *) echo "ERROR: Unknown lines stop remove option: $1" >&2; exit 1 ;;
+              esac
+            done
+            [[ -n "$REQUEST_ID" ]] || REQUEST_ID="$(lines_request_id)"
+            canonical_write emails.lines.stop.remove "$(jq -nc --arg stopId "$STOP_ID" --arg requestId "$REQUEST_ID" '{stopId:$stopId, requestId:$requestId}')"
             ;;
           *) echo "ERROR: lines stop supports: add | update <stopId> | remove <stopId>" >&2; exit 1 ;;
         esac

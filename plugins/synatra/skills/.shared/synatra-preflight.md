@@ -11,6 +11,13 @@ Run this preflight once at the beginning of every Synatra capability task, befor
 - **Degrade honestly.** When a grant, operation or workspace is missing, name it,
   do the part that is still possible, hand the rest over as concrete steps, and
   never imply a write happened.
+- **Mark messages you send for the user.** Before you send an email, Teams or
+  WhatsApp message (or any other message) for the user, apply their
+  agent-sent marker: the "Agent-sent marker" block in their personal brief, or
+  the `agentMarker` module from `auth.preferences.get`. It names the text and
+  placement per channel (email: own line above the signature; chat: end of the
+  message). No saved marker means none. Never mark a draft the user will send,
+  or a message the user wrote and sends.
 
 `synatra-operating-rules.md` beside this preflight has the evidence table and the
 guide to where a rule or fact belongs (configuration, notebook, task, capture,

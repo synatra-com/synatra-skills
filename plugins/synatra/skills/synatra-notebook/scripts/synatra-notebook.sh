@@ -118,6 +118,7 @@ set-markdown Options:
   --markdown <text>               Inline markdown text
   --expected-version <n>
   --conflict-strategy <mode>      overwrite|reject
+  --allow-content-loss            Replace the page after a CONTENT_LOSS refusal
 
 link-entity Options:
   --entity-type <type>            contact|company|deal|lead
@@ -580,6 +581,7 @@ command_set_markdown() {
   local markdown_text=""
   local expected_version=""
   local conflict_strategy=""
+  local allow_content_loss=""
   local payload='{}'
 
   while [[ $# -gt 0 ]]; do
@@ -588,6 +590,7 @@ command_set_markdown() {
       --markdown) markdown_text="$2"; shift 2 ;;
       --expected-version) expected_version="$2"; shift 2 ;;
       --conflict-strategy) conflict_strategy="$2"; shift 2 ;;
+      --allow-content-loss) allow_content_loss="true"; shift ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
   done
@@ -607,6 +610,8 @@ command_set_markdown() {
   payload=$(add_string_field "$payload" "markdown" "$markdown_text")
   payload=$(add_number_field "$payload" "expectedVersion" "$expected_version")
   payload=$(add_string_field "$payload" "conflictStrategy" "$conflict_strategy")
+  # The number helper passes raw JSON, so "true" becomes a boolean.
+  payload=$(add_number_field "$payload" "allowContentLoss" "$allow_content_loss")
 
   request_json "PUT" "${BASE_URL}/api/v1/synatra/notebook/items/${notebook_id}/markdown" "$payload" "true"
   print_or_fail "set-markdown"

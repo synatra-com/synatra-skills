@@ -54,6 +54,12 @@ For every write: show the workspace and exact payload, get approval, then run wi
 - `needsYou` is required work regardless of bundle; lead with it.
 - Items the user cannot see are simply absent. Never infer hidden mail from gaps or counts.
 
+## End of day and Weekend
+
+The schedule read shows which editions are enabled and when each next runs. End of day follows the owner's working-hours end and the schedule's cadence. Weekend is Saturday at 09:00 in the schedule's time zone. To change editions on an existing schedule, pass `editions` with only the switches you want to change (`morning`, `endOfDay`, `weekend`) and the latest `expectedRevision`. You can omit `settings` to keep timing and selection. Turning off an edition leaves its Message rules in place.
+
+Read live rule mail with `briefing.rule_mail.get`. Pass `edition` (`endOfDay` or `weekend`) and the edition's local `date`, or omit the date for the pending view over the past seven days. An expired date has no available edition. Label incomplete counts as lower bounds and report unavailable workspace mail separately.
+
 ## Catch me up on a thread
 
 `briefing.thread.catchUp.get` takes the `threadId` from a status line (or the mail skill). It returns the current state, key moves and `waitingOn` (`you`, `them` or `nobody`). `state: null` means no summary exists yet; `pending: true` means one is being generated; `stale: true` means newer mail arrived since it was written; `coverage: "partial"` means older messages were not read. A thread the caller cannot see answers not found; say it is not available to them, never that it does not exist.

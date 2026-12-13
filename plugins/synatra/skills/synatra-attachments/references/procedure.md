@@ -1,5 +1,5 @@
 ---
-description: "Rules for Synatra entity attachments and native public sntr.uk file shares: private attach vs temporary download URL vs public link, in-place share replacement, safe unlink defaults, HTML sandbox, privacy boundaries, and upload gaps."
+description: "Rules for Synatra entity attachments, personal My uploads, and native public sntr.uk file shares: private attach vs temporary download URL vs public link, My uploads default, in-place share replacement, safe unlink defaults, HTML sandbox, and privacy boundaries."
 ---
 
 # Working with Synatra attachments and public file shares
@@ -8,12 +8,13 @@ These rules apply across every runtime (native tool-calling, MCP, and CLI). Oper
 
 ## Choosing the right surface
 
-- **[INV-ATT-01] Private attach stays private:** Attaching or uploading a file to a Synatra record (`attachments.<type>.upload_url.create` → byte PUT → `attachments.<type>.confirm`) keeps the file private to workspace members with record access. Never create a public `sntr.uk` share unless the user explicitly asks to share publicly.
+- **[INV-ATT-01] Private attach stays private:** Attaching or uploading a file (`attachments.my_uploads.create` → byte PUT → `attachments.my_uploads.confirm`, or `attachments.<type>.upload_url.create` → byte PUT → `attachments.<type>.confirm`) keeps the file private (only the owner for My uploads; workspace members with record access for records). Never create a public `sntr.uk` share unless the user explicitly asks to share publicly.
 - **[INV-ATT-02] Private download URL vs public share:** `attachments.<type>.download_url.get` returns a short-lived private bearer SAS `url` for the caller to download locally. Never pass a signed upload/download SAS URL off as a public share link, never persist it in notes, and never expose SAS URLs unrequested.
-- **[INV-ATT-09] Domain boundaries, unsupported record types, and standalone upload gap:**
+- **[INV-ATT-09] Domain boundaries, default My uploads placement, and unsupported record types:**
   - Website, email campaign, and social hosted assets belong in Studio Media (`media.*`), not record attachments (`attachments.*`) or `file_shares.*`.
-  - **Unsupported record types (e.g. notebook pages, quotes, orders, invoices):** `attachments.*` only supports its enumerated record types (`call`, `company`, `contact`, `deal`, `lead`, `mailbox_message`, `meeting`, `note`, `project`, `social_post`, `task`, `whatsapp_message`). Notebook pages are **not** a direct `attachments.*` target — if a user asks to attach a file directly onto a notebook page, stop with **zero writes**, explain the gap clearly, and ask whether they want to attach it to a supported record (such as a project or task) instead. Never silently work around it by uploading onto a project or task without asking.
-  - The external API has **no** standalone non-email `My uploads` (`desktop_drop`) upload endpoint for public file sharing. If a user asks to upload and publicly share a file that belongs to no record, do **not** invent a record ID, do **not** call `attachments.*.upload_url.create` with `desktop_drop`, and do **not** dump the file into `media.*` as a workaround. Explain the limitation and ask which Synatra record to attach it to (or point to web `My uploads` / dev-only `synatra-share`).
+  - **Default for files with no named record (`My uploads`):** When a user asks to upload or publicly share a standalone file that belongs to no record, default to **My uploads** (`attachments.my_uploads.create` → PUT → `attachments.my_uploads.confirm`) in their **personal workspace** unless they name another workspace (such as Spider Group) or a specific record. `file_shares.create` and `file_shares.update` (`replaceTarget`) default server-side to `My uploads` (`desktop_drop`) when `entityType` and `entityId` are omitted. `My uploads` requires a personal credential (scoped API keys are refused with `403` / `404`); if the caller only has a scoped key or `attachments.my_uploads.*` is unavailable on the connection, explain the limitation and ask which supported Synatra record to attach it to. Never dump standalone files into `media.*` as a workaround.
+  - **Unsupported record types (e.g. quotes, orders, invoices):** When a user explicitly asks to attach a file to an unsupported record type outside `attachments.*`'s enumerated types (`call`, `company`, `contact`, `content_item`, `deal`, `lead`, `mailbox_message`, `meeting`, `note`, `project`, `social_post`, `task`, `whatsapp_message`), stop with **zero writes**, explain the gap clearly, and ask whether they want to attach it to a supported record or put it in My uploads instead. Never silently redirect an unsupported record request without asking.
+  - **Notebook pages are `content_item`:** use `attachments.content_item.*` with the page id. The file follows the page's privacy: a page the caller cannot see returns not found, and a write needs edit access to the page. The file appears in the page's Files tab. These operations do not place the file inline in the page body; do not promise an inline image or file card, and do not write a signed SAS URL into the page markdown.
 
 ## Resolution and approval
 
@@ -24,10 +25,10 @@ These rules apply across every runtime (native tool-calling, MCP, and CLI). Oper
 ## Upload lifecycle and partial-failure recovery
 
 - **[INV-ATT-04] Complete and verify the upload chain:**
-  1. Call `attachments.<type>.upload_url.create` with the **actual** filename, exact byte size (never clamp or fabricate `sizeBytes` to bypass the 25 MB / 26,214,400-byte limit — if a file exceeds 25 MB, report the limit and stop), and content type.
+  1. Call `attachments.my_uploads.create` (for My uploads) or `attachments.<type>.upload_url.create` (for a named record) with the **actual** filename, exact byte size (never clamp or fabricate `sizeBytes` to bypass limits), and content type.
   2. Upload bytes to the returned signed URL using all returned headers before expiry.
-  3. Call `attachments.<type>.confirm` with the returned `attachmentId` and `confirmToken`. The `confirm` response returns the confirmed attachment record under `id` — use that `id` as `attachmentId` for any follow-up `file_shares.create` call.
-  4. Verify via `attachments.<type>.list` after writes when confirming final state or recovering from errors.
+  3. Call `attachments.my_uploads.confirm` or `attachments.<type>.confirm` with the returned `attachmentId` and `confirmToken`. The `confirm` response returns the confirmed attachment record under `id` — use that `id` as `attachmentId` for any follow-up `file_shares.create` call.
+  4. Verify via `attachments.my_uploads.list` or `attachments.<type>.list` after writes when confirming final state or recovering from errors.
   - If byte transfer succeeds but `confirm` fails, do **not** claim the file is attached and do **not** blindly start a duplicate upload. Re-list attachments (including pending items), report the exact partial state, and surface the returned identifiers for recovery.
 
 ## Unlink versus permanent deletion

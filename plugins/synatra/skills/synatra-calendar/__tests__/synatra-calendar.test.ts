@@ -181,4 +181,82 @@ fi
       fs.rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it("forwards a confirmed respond (RSVP) through the canonical CLI with the exact retry token", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "synatra-calendar-respond-"));
+    try {
+      const fakeCli = path.join(root, "synatra-fake");
+      const capture = path.join(root, "cli-args.txt");
+      const config = path.join(root, "assistant-workspaces.json");
+      fs.writeFileSync(config, JSON.stringify({
+        workspaces: {
+          test: {
+            workspaceId: "workspace-test",
+            baseUrl: "https://synatra.invalid",
+            credentialProfile: "test-profile",
+            productSlug: "synatra",
+          },
+        },
+      }));
+      fs.writeFileSync(fakeCli, `#!/usr/bin/env bash
+printf '%s\n' '---' "$@" >> "$SYNATRA_TEST_CLI_CAPTURE"
+if [[ "\${1:-}" == "operation" ]]; then
+  printf '%s\n' '{"version":1,"command":"operation.resolve","ok":true,"data":{"resolved":{"operation":{"key":"tasks.list"}}}}'
+else
+  printf '%s\n' '{"data":{"status":200,"body":{"success":true,"data":{"responseStatus":"declined","eventRemoved":true}}}}'
+fi
+`);
+      fs.chmodSync(fakeCli, 0o755);
+
+      const output = execFileSync(
+        "bash",
+        [
+          SCRIPT_PATH,
+          "--env",
+          "test",
+          "--run-id",
+          "calendar-respond-retry-7",
+          "--confirm",
+          "yes",
+          "respond",
+          "event-456",
+          "--response",
+          "decline",
+          "--comment",
+          "Conflict, let's move to Friday",
+          "--no-send-response",
+        ],
+        {
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            HOME: root,
+            CI: "1",
+            SYNATRA_SKILLS_NO_UPDATE_CHECK: "1",
+            SYNATRA_ASSISTANT_CONFIG_FILE: config,
+            SYNATRA_CLI: fakeCli,
+            SYNATRA_CLI_BIN: "",
+            SYNATRA_TEST_CLI_CAPTURE: capture,
+          },
+        },
+      );
+      const calls = fs.readFileSync(capture, "utf8");
+      expect(calls).toContain("request\n--operation\ncalendar.events.respond\n");
+      expect(calls).toContain("--run-id\ncalendar-respond-retry-7\n");
+      expect(calls).toContain("--confirm\nyes\n");
+      const input = calls.match(/--input\n([\s\S]*?)\n--run-id\n/)?.[1];
+      expect(input).toBeDefined();
+      expect(JSON.parse(input!)).toEqual({
+        eventId: "event-456",
+        $body: {
+          response: "decline",
+          comment: "Conflict, let's move to Friday",
+          sendResponse: false,
+        },
+      });
+      expect(output).toContain('"responseStatus": "declined"');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

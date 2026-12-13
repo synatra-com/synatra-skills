@@ -277,6 +277,7 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" thread 
 # Stops: when a line's mail reaches the person (writes need approval, then --confirm yes).
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines stop add --line alerts --moment now --when unresolved:10 --confirm yes
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines stop add --line clients --moment morning --as status --confirm yes
+skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines stop add --line clients --moment end-of-day --when waiting-on-me --confirm yes
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines stop update <stopId> --when waiting-on-me --confirm yes
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines stop remove <stopId> --confirm yes
 # "Not sure yet": answer a question (put the sender on a line) or dismiss it
@@ -320,7 +321,7 @@ When asked why a message was classified, moved, or archived, first read the cano
 
 Use `lines get` to answer "where does mail from X go?" or "what reaches me straight away?". The map lists each line with its feeders (sender domains and sender rules), this week's volume (a `volumeCapped` count is a floor, not exact), whether it reaches the person straight away, and where it ends up. Use `thread handling <threadId>` to explain one conversation: its line, the feeder that put it there, where it ends up, whether the person's own move is protecting it, and a one-sentence reason. A thread the credential cannot see answers not-found; do not retry with another id.
 
-Stops say when a line's mail reaches the person. `lines get` lists each line's stops (with ids); a stop has a moment (`now` = straight away, `morning` = their morning brief; `end-of-day` and `weekend` are not available yet and are refused) and an optional condition: `unresolved:10` (only if no later message says it resolved within 10 minutes), `waiting-on-me`, `over:5000:GBP`, or `unsure` (Aria isn't sure about it). A straight-away stop puts the conversation in the Inbox and notifies the person on the bell and their phone, never by email; once they read it in Synatra it moves on to where the line ends up. A conditional stop waits first and only reaches them if the condition holds. Stops are never retroactive: adding one does not move mail already filed. Scope a stop to one feeder with `--feeder-rule`, `--feeder-sender` or `--feeder-company` (ids from `lines get`). `thread handling` shows where one conversation stands against its stops (`stopState`); no `stopState` means it met no stop. Before adding or changing a stop, show the person the sentence from `lines sentence` and get their approval; the same sentence is what their history records. A second stop at the same moment on the same scope is refused (change the existing one instead).
+Stops say when a line's mail reaches the person. `lines get` lists each line's stops (with ids); a stop has a moment (`now` = straight away, `morning` = their morning brief, `end-of-day` = their end-of-day brief, `weekend` = their weekend brief) and an optional condition: `unresolved:10` (only if no later message says it resolved within 10 minutes), `waiting-on-me`, `over:5000:GBP`, or `unsure` (Aria isn't sure about it). A straight-away stop puts the conversation in the Inbox and notifies the person on the bell and their phone, never by email; once they read it in Synatra it moves on to where the line ends up. A conditional stop waits first and only reaches them if the condition holds. Stops are never retroactive: adding one does not move mail already filed. Scope a stop to one feeder with `--feeder-rule`, `--feeder-sender` or `--feeder-company` (ids from `lines get`). `thread handling` shows where one conversation stands against its stops (`stopState`); no `stopState` means it met no stop. Before adding or changing a stop, show the person the sentence from `lines sentence` and get their approval; the same sentence is what their history records. A second stop at the same moment on the same scope is refused (change the existing one instead). End-of-day and weekend stops belong to the person's own whole rule (never a feeder, shared mailbox, or handed rule), require their personal credential (`PERSONAL_CREDENTIAL_REQUIRED` otherwise), support only `always` or `waiting-on-me` (no `--as`), and require a caller `requestId` (`--request-id`, generated automatically per CLI invocation; reuse the same id within one hour to replay an interrupted write safely, while reusing it with a different payload returns `REQUEST_CONFLICT` 409). Adding an end-of-day or weekend stop automatically turns on that brief edition if it is off (recording a history line) and `lines undo` turns it back off only when that add turned it on, no other active stop uses that edition, and the briefing schedule has not changed since.
 
 A morning brief stop is the same fact as that line's mode in the person's briefing (see the `synatra-briefing` skill): `--when always` with `--as status` or `--as highlights` (default highlights) puts the line in the brief as status lines or highlights, `--when waiting-on-me` only when something needs them, and removing the stop takes the line out of the brief. Changing it here changes the briefing and changing the briefing changes the stop; each change is recorded once in their history. Its id is `morning:<lineKey>`. The brief shows only lines in one of the person's sections, so adding or changing a stop puts a line that is in none into their first section (or a new private "Message rules" section) and the history sentence says so; removing a stop never changes sections. Each line on the person's map carries `briefing` (`mode`, `source` `override` or `default`, and `inBundle`); a line that follows the workspace default shows a stop (`createdFrom: "seed"`) only when it is in one of their sections, so `inBundle: false` means "not in your brief sections yet". `briefing` and morning stops appear, and morning stops can be changed, only with the person's own personal credential (otherwise `PERSONAL_CREDENTIAL_REQUIRED`). Morning brief stops cover the whole line on the person's own lines only (not a feeder, not a shared mailbox). Adding one creates their brief at 08:00 on weekdays if they have none, or turns it back on if they switched it off; if their brief covers a different selection of workspaces the change is refused with `BRIEFING_SCHEDULE_OTHER_SELECTION` — tell them to change it in Briefing settings. Other conditions are refused with `MOMENT_CONDITION_NOT_SUPPORTED`. `lines undo` reverses a brief change made since 20 November 2026: it puts their previous setting back (following the workspace default again if they had none), and takes out the section or turns off the brief the change created while those are still as it left them. Only the newest brief change for that line can be undone, and only while their briefing still says what that change set (otherwise `STALE`); older brief changes cannot be undone (`UNDO_NOT_SUPPORTED`), so set the stop again instead.
 
@@ -334,7 +335,7 @@ Zones are how close a sender is to the person: `inner` (someone or some company 
 
 Starting lines (`starting-lines get|set`, workspace admins) are the Straight away stops a new member's lines start with; they are copied once, the first time that person's lines are put together, and never applied again or enforced. Where a line ends up is the workspace's routing, shown beside each line.
 
-Changing lines is a write: moving a feeder (`emails.lines.feeder.move`), putting a new sender on a line (`emails.lines.feeder.add`), setting where a line ends up (`emails.lines.endsUp.set`), moving a feeder's recent mail (`emails.lines.feeder.applyRecent`, Archive or Trash lines only) and undoing a change (`emails.lines.undo`). Use the canonical CLI with explicit authorization. A move is never retroactive; offer the recent-mail move separately. Describe changes in line terms ("mail.axiom.co now rides the Alerts line"), not as categories or policies.
+Changing lines is a write: moving a feeder (`emails.lines.feeder.move`), putting a new sender on a line (`emails.lines.feeder.add`), setting where a line ends up (`emails.lines.endsUp.set`), moving a feeder's recent mail (`emails.lines.feeder.applyRecent`, Archive or Trash lines only) and undoing a change (`emails.lines.undo`). Use the canonical CLI with explicit authorization. A move is never retroactive; offer the recent-mail move separately. Describe changes in line terms ("mail.axiom.co now rides the Alerts line"), not as categories or policies. Folders created through Synatra appear in the folder catalogue straight away; folders created directly in Outlook appear within 30 to 60 minutes via background catch-up sync, and setting a line's destination to `reading` refreshes a mailbox's live folder inventory on demand when Reading is missing (at most once every two minutes per mailbox).
 
 ## Historical mailbox cleanup
 
@@ -375,6 +376,32 @@ say whether the change would be accepted.
 "$SYNATRA_CLI" request --operation emails.mailboxes.sharing.grant --env "$SYNATRA_WORKSPACE" --input '{"mailboxId":"<mailboxId>","userId":"<userId>"}' --confirm yes --json
 ```
 
+## Sync window
+
+Each connected Exchange or Gmail mailbox keeps a number of months of mail in
+sync with Synatra: 3 by default, or 6, 12, 24 or 48. `emails.mailboxes.list`
+shows it on each mailbox as `syncWindow` (`months`, `isDefault`, and
+`backfill` for the last widening). `emails.mailboxes.sync_window.set` changes it.
+
+- Only someone who may change the mailbox's sync settings in the Email Control
+  Centre can change it, and only while the mailbox is connected. Widening also
+  needs mail sync to be on. IMAP mailboxes have no window.
+- Widening starts a backfill of the older months in bounded, resumable batches.
+  Follow `syncWindow.backfill.status` on `emails.mailboxes.list`: `queued`,
+  `running`, then `completed`, `partial` (some Exchange folders did not
+  reconcile) or `failed` (see `error`; saving the same window again retries).
+  Report the status you read, never an assumed outcome.
+- Narrowing stops syncing older mail from the next sync on. Mail already in
+  Synatra stays; nothing is deleted in Synatra or at the provider.
+- A wider window brings years of someone's mail into the workspace, where
+  everyone the mailbox is shared with can read it. Name the mailbox and the
+  window, and get explicit approval.
+
+```bash
+"$SYNATRA_CLI" request --operation emails.mailboxes.list --env "$SYNATRA_WORKSPACE" --input '{}' --json
+"$SYNATRA_CLI" request --operation emails.mailboxes.sync_window.set --env "$SYNATRA_WORKSPACE" --input '{"mailboxId":"<mailboxId>","months":12}' --confirm yes --json
+```
+
 ## Message deletion
 
 Treat `delete` and `delete-thread` as normal, recoverable provider deletion. After approval, Synatra moves the message to Outlook Deleted Items or Gmail Trash first, then records the local tombstone so it disappears from Synatra's active mailbox views. Return an error instead of hiding the message locally when the provider move fails.
@@ -399,6 +426,8 @@ All writes require the skill-level explicit approval described above. The API ma
 ## Send semantics
 
 Send, reply, forward, and draft-send are asynchronous. Report a successful `202` as queued, not delivered; confirm delivery separately when required. See [references/drafts-and-delivery.md](references/drafts-and-delivery.md).
+
+Before you send, reply or forward, or send a draft yourself, add the user's agent-sent marker for email on its own line at the end of the body, above the signature (see the preflight). A draft the user will send gets no marker.
 
 ## Attach a local file to a new email
 
@@ -426,7 +455,7 @@ Use the structured error code and details rather than guessing. For `MAILBOX_NOT
 
 ## How search works
 
-Search reads the mail synced to Synatra (about the last three months for Exchange and Gmail), across every folder of the mailboxes you can read and the threads shared with you, newest first, with paging. Read [references/search.md](references/search.md) for the word and sender rules, paging, refusals, and the live search of one mailbox (`emails.provider.list` with `query`: full history, whole bodies, unsynced mail) for mail that search does not find.
+Search reads the mail synced to Synatra (for Exchange and Gmail, the mailbox's sync window: 3 months unless it was widened; see `syncWindow` on `emails.mailboxes.list`), across every folder of the mailboxes you can read and the threads shared with you, newest first, with paging. Read [references/search.md](references/search.md) for the word and sender rules, paging, refusals, and the live search of one mailbox (`emails.provider.list` with `query`: full history, whole bodies, unsynced mail) for mail that search does not find.
 
 ## Limitations
 

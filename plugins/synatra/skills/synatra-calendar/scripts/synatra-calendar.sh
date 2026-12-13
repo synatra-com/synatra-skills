@@ -100,6 +100,7 @@ Commands:
   targets           List accessible calendar mailboxes and calendars
   create            Create a provider-backed calendar event
   update <eventId>  Update a provider-backed calendar event
+  respond <eventId> Respond (RSVP) to a calendar invitation (accept | tentative | decline)
   delete <eventId>  Delete a provider-backed calendar event
   today             Shortcut for `events --today`
   upcoming          Get upcoming events (calendar + CRM meetings combined)
@@ -154,6 +155,11 @@ Create/Update Options:
   --send-updates        Send provider updates/cancellations using mode "all"
   --send-updates-mode   all | none | externalOnly
 
+Respond Options:
+  --response <choice>   RSVP choice: accept | tentative | decline (required)
+  --comment <text>      Optional response note sent to the organiser
+  --no-send-response    Update RSVP without notifying the organiser (default sends response)
+
 Availability Options:
   --date <date>         Find availability for this date (required)
   --duration <minutes>  Minimum free-slot duration (default: 30)
@@ -180,6 +186,9 @@ Examples:
 
   # Update a calendar event
   synatra-calendar.sh update CAL-123 --location "Teams" --online
+
+  # Respond (RSVP) to a calendar invitation
+  synatra-calendar.sh --confirm yes respond CAL-123 --response decline --comment "Conflict, let's reschedule"
 
   # Delete a calendar event while preserving a retry/correlation ID
   synatra-calendar.sh --run-id calendar-delete-42 --confirm yes delete CAL-123 --send-updates
@@ -615,6 +624,57 @@ update_event() {
   print_or_fail "calendar.update"
 }
 
+respond_event() {
+  local event_id="${1:-}"
+  shift || true
+  local rsvp_response=""
+  local comment=""
+  local has_comment=0
+  local send_response="true"
+
+  if [[ -z "$event_id" ]]; then
+    echo "Error: eventId is required" >&2
+    exit 1
+  fi
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --response) rsvp_response="$2"; shift 2 ;;
+      --comment) comment="$2"; has_comment=1; shift 2 ;;
+      --send-response) send_response="true"; shift ;;
+      --no-send-response) send_response="false"; shift ;;
+      *) echo "Error: Unknown respond option '$1'" >&2; exit 1 ;;
+    esac
+  done
+
+  if [[ "$rsvp_response" != "accept" && "$rsvp_response" != "tentative" && "$rsvp_response" != "decline" ]]; then
+    echo "Error: --response must be one of: accept, tentative, decline" >&2
+    exit 1
+  fi
+
+  local payload
+  payload=$(jq -n \
+    --arg response "$rsvp_response" \
+    --arg comment "$comment" \
+    --argjson hasComment "$has_comment" \
+    --argjson sendResponse "$send_response" \
+    '{response: $response, sendResponse: $sendResponse}
+     + (if $hasComment == 1 then {comment: $comment} else {} end)')
+
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Responding (${rsvp_response}) to calendar event ${event_id} via ${BASE_URL}" >&2
+  if [[ "${SYNATRA_USE_DEDICATED_CLI:-0}" -eq 1 ]]; then
+    local operation_input
+    operation_input=$(jq -n \
+      --arg eventId "$event_id" \
+      --argjson body "$payload" \
+      '{eventId: $eventId, "$body": $body}')
+    request_canonical_operation "calendar.events.respond" "$operation_input"
+  else
+    request_json POST "/api/v1/synatra/calendar/events/${event_id}/respond" "$payload" "true"
+  fi
+  print_or_fail "calendar.respond"
+}
+
 delete_event() {
   local event_id="${1:-}"
   shift || true
@@ -768,6 +828,10 @@ case "${1:-}" in
   update)
     shift
     update_event "$@"
+    ;;
+  respond)
+    shift
+    respond_event "$@"
     ;;
   delete)
     shift

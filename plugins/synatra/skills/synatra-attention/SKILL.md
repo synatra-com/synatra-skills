@@ -1,6 +1,6 @@
 ---
 name: synatra-attention
-description: "Read and manage the Synatra Attention Hub across channels, and the daily plan on the Team page. Use when a user asks what to focus on, what is most important now, why an item is prioritised, or wants to pin, unpin, snooze, add, or remove an item from the active sprint; or wants to read, draft, submit or reopen their daily plan, or read a submitted plan of someone they manage. Use synatra-email instead for mailbox triage and Inbox Intelligence actions."
+description: "Read and manage the Synatra Attention Hub across channels, plus daily plans and Weekly LION reports on the Team page. Use when a user asks what to focus on, what is most important now, why an item is prioritised, or wants to pin, unpin, snooze, add, or remove an item from the active sprint; or wants to read, draft, submit or reopen their daily plan or Weekly LION, or read a submitted daily plan or Weekly LION of someone they manage. Use synatra-email instead for mailbox triage and Inbox Intelligence actions."
 metadata:
   {
     "openclaw":
@@ -36,12 +36,14 @@ Read [references/operations.generated.md](references/operations.generated.md) wh
 
 ## Intent routing
 
+- Use the composed lists for what is on the caller, what they need to check, what is owed to them, what was done on a local day, and what Aria handled. Keep each list's `unavailableSources` visible when reporting its results.
 - For a broad request such as “what needs my attention?”, read `attention.summary.get`, then inspect the relevant items with `attention.focus.get`.
 - For a filtered queue, use `attention.focus.get` with the user's energy, bucket, channel, status, priority, response, or search constraints.
 - For “why is this here?” or “why is this important?”, resolve the canonical `threadId` from focus and use `attention.explain.get`.
 - For pin, unpin, snooze, or sprint membership, use the matching live Attention operation after reading the current state and obtaining approval.
 - For mailbox-wide triage, Reply/Do, Defer, Delegate, Done, or Delete, use `synatra-email` Inbox Intelligence. Attention is the cross-channel priority queue and focus-state surface.
 - For the daily plan (Team page, Daily tab), use the `daily_plans.*` operations. See "Daily plans" below.
+- For the Weekly LION report (Team Hub, Weekly LION tab), use the `weekly_lions.*` operations. See "Weekly LIONs" below.
 
 ## Required workflow
 
@@ -107,6 +109,22 @@ Plans follow the person's working days: their roster, work calendar and working-
 ```bash
 "$SYNATRA_CLI" request --operation daily_plans.get --env "$SYNATRA_WORKSPACE" --input '{"date":"2026-11-04"}' --json
 "$SYNATRA_CLI" request --operation daily_plans.update --env "$SYNATRA_WORKSPACE" --input '{"date":"2026-11-04","tomorrowItems":[{"id":"call-acme","text":"Call Acme about renewal"}]}' --confirm yes --json
+```
+
+## Weekly LIONs
+
+A Weekly LION (Last week, Issues, Opportunities, Next week) is one person's weekly check-in keyed by its ISO-week Monday (`weekStartDate`, `YYYY-MM-DD`; any `YYYY-MM-DD` date or `YYYY-Www` ISO week resolves to that Monday). These operations require the person's own personal credential; scoped assistants, service accounts and legacy keys are refused.
+
+- Read one week with `weekly_lions.get` (`weekStartDate`, optional `userId`). Read a range of up to 14 weeks with `weekly_lions.list` (`fromWeekStartDate`, `toWeekStartDate`, optional `userId`), oldest first.
+- `access` says whose report it is. `own` reports can be changed and also return `isExpected`, active LION `settings`, live `weekContext` (daily reflection ratings, tracked vs expected minutes, `timeLoggedPercent`), and `previousPlan` (the previous submitted/reviewed LION's `nextWeekItems` for carry-over checks). `managed` reports belong to someone the caller line-manages or deputises for: they are read only, and their content shows only once submitted (`draft` and `exempt` return `report: null`). A not-found answer can mean "no report" or "not yours to read"; do not tell the user which.
+- Update the caller's own draft with `weekly_lions.update`. Send only the fields that change; `null` clears a field. Write the structured item arrays (`lastWeekItems`, `issuesItems`, `opportunitiesItems`, `nextWeekItems`), keeping existing item `id`s stable when editing (omit `id` on new items to let the server mint one), plus `optionalComments`, `nextWeekOfficeDays` (dates in the following week), and `previousPlanItems` (ticking, moving to next week, or dropping items from `previousPlan`). Link a task with `taskId`.
+- `weekly_lions.submit` freezes the week's daily-plan context, records the weekly time baseline, and notifies the person's line manager and delegate. Submit only when the user explicitly asks to. Draft updates do not need that extra step.
+- A submitted LION must be reopened with `weekly_lions.reopen` before editing. A reviewed or exempt LION cannot be reopened.
+- Never write to another person's LION. Reviews and review comments stay in the Synatra app.
+
+```bash
+"$SYNATRA_CLI" request --operation weekly_lions.get --env "$SYNATRA_WORKSPACE" --input '{"weekStartDate":"2026-11-02"}' --json
+"$SYNATRA_CLI" request --operation weekly_lions.update --env "$SYNATRA_WORKSPACE" --input '{"weekStartDate":"2026-11-02","lastWeekItems":[{"id":"lw-1","text":"Shipped Q4 onboarding flow"}],"nextWeekItems":[{"id":"nw-1","text":"Finalise renewal proposals"}]}' --confirm yes --json
 ```
 
 ## Mutation consequences

@@ -1,6 +1,6 @@
 ---
 name: synatra-projects
-description: "Read and manage Synatra projects, project phases and project templates over the external REST API. Use when a user wants to list, create, update, or archive projects; create a project from a template; add, edit or remove a template's tasks and phases; manage ordered phases and closing milestones; assign template delivery roles, or inspect project types and custom fields."
+description: "Read and manage Synatra projects, project phases and project templates over the external REST API. Use when a user wants to list, create, update, or archive projects; make a project Private or Everyone and manage who can access it; create a project from a template; add, edit or remove a template's tasks and phases; manage ordered phases and closing milestones; assign template delivery roles, or inspect project types and custom fields."
 metadata:
   {
     "openclaw":
@@ -223,6 +223,51 @@ Both `create` and `update` forward the following body fields to the internal mut
 - `--contact-id`, `--company-id`, `--deal-id` (nullable on update — pass an empty string to clear the link)
 
 `--key` is required at create time. It is the prefix of the project's task numbers (`ONB-1`, `ONB-2`, …): it is normalised to 2–10 upper-case letters or digits starting with a letter (so `content-backlog` becomes a shorter generated key), and if it is taken the project gets the next free variant (`ONB2`) — read the created project back and report the key it actually got. This script does not rename keys. A rename (UI, or the `projects.update` operation's `key` field) renumbers the project's tasks with the same numbers and the new prefix (`ONB-5` → `OB-5`); old numbers keep resolving, and a rename to a key another project holds or held is rejected with a suggested alternative. Raw `metadata` is intentionally not exposed; manage it via the UI or internal tooling.
+
+## Project access (Everyone / Private)
+
+A project is **Everyone** (`mode: "workspace"`: anyone who can normally see
+projects in this workspace) or **Private** (its owner plus invited people).
+Members have a role: `viewer` (can view), `editor` (can edit) or `manager` (can
+manage access). Only a person's own personal credential can read or change
+access; a workspace or machine key is refused (403). If the credential is not
+personal, stop and tell the user to do it in the app (project header → Manage
+access).
+
+1. Read first: `projects.access.get` with `{"projectId":"PROJECT-ID"}`. It
+   returns `mode`, `ownerId`, `members`, `revision` and `capabilities` (what
+   this person may change). When `managedOn` is set, access is managed on that
+   root project: change it there. Resolve people with `synatra-directory`.
+2. Every change sends the `revision` you just read as `expectedRevision` and
+   returns the new `revision`. A 409 means access changed meanwhile: read again,
+   check the change still makes sense, then retry with the new revision.
+
+```bash
+# Read access
+"$SYNATRA_CLI" request --operation projects.access.get --env "$SYNATRA_WORKSPACE" --input '{"projectId":"PROJECT-ID"}' --json
+# Make Private with its first members (owner only). Unlisted people, including assignees, lose access.
+"$SYNATRA_CLI" request --operation projects.access.mode.set --env "$SYNATRA_WORKSPACE" --input '{"projectId":"PROJECT-ID","mode":"private","members":[{"userId":"USER-ID","role":"editor"}],"expectedRevision":0}' --confirm yes --json
+# Add a person, or change their role (owner or a manager; only the owner appoints managers)
+"$SYNATRA_CLI" request --operation projects.access.members.add --env "$SYNATRA_WORKSPACE" --input '{"projectId":"PROJECT-ID","userId":"USER-ID","role":"viewer","expectedRevision":1}' --confirm yes --json
+# Remove a person: they lose access at once, even with tasks still assigned
+"$SYNATRA_CLI" request --operation projects.access.members.remove --env "$SYNATRA_WORKSPACE" --input '{"projectId":"PROJECT-ID","userId":"USER-ID","expectedRevision":2}' --confirm yes --json
+# Transfer ownership (owner only); formerOwnerRole keeps the old owner as a member
+"$SYNATRA_CLI" request --operation projects.access.owner.transfer --env "$SYNATRA_WORKSPACE" --input '{"projectId":"PROJECT-ID","ownerId":"USER-ID","formerOwnerRole":"editor","expectedRevision":3}' --confirm yes --json
+# Return to Everyone (owner only): removes the whole member list
+"$SYNATRA_CLI" request --operation projects.access.mode.set --env "$SYNATRA_WORKSPACE" --input '{"projectId":"PROJECT-ID","mode":"workspace","members":[],"confirmDisclosure":true,"expectedRevision":4}' --confirm yes --json
+```
+
+- To create a project Private from the start, pass
+  `"privacy":{"mode":"private","members":[{"userId":"USER-ID","role":"editor"}]}`
+  to `projects.create`. It is never Everyone in between.
+- Before making a project Private, tell the user who will lose access (task
+  assignees not in the list). Before returning to Everyone, say plainly that
+  everyone in the workspace will be able to see it and the member list is
+  removed; send `confirmDisclosure: true` only after the user agrees.
+- Subprojects follow their Private root. Removing someone does not reassign
+  their tasks; offer to reassign them separately.
+- For an Everyone project, change the owner with `projects.update`; the
+  transfer operation is for Private projects.
 
 ## Custom-field values
 

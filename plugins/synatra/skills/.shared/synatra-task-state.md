@@ -13,6 +13,18 @@ change (recipient, destination, content or consequence) or an enforced boundary;
 name the boundary and why it applies. Access alone does not authorize sending.
 Use --confirm yes only when the concrete mutation is authorized.
 
+Authorization does not spread to neighbouring records. A request to read,
+prepare, draft or quote one record never authorizes creating or changing a
+company, contact, deal, order, purchase order or invoice beside it. If the task
+seems to need such a write, stop, show the exact record and payload, and wait
+for the person to approve that write by itself. A missing or wrong neighbouring
+record is a finding to report, not a gap to fill.
+
+The CLI enforces this for company and deal writes and for creating an order,
+purchase order or invoice: `--confirm yes` is refused, and the confirmation
+value must be the operation key (for example `--confirm deals.update`). Pass it
+only for the write the person approved; never copy it from another command.
+
 Keep a private task checkpoint with source/catalog version, resolved IDs,
 authorized action, prepared payload location, completed steps, receipt IDs and
 remaining work. Do not copy credentials or raw sensitive source material into it.

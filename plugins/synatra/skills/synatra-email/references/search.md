@@ -11,8 +11,9 @@ What it covers:
 - With `mailboxAddress`, only that mailbox (and the threads shared with you
   from it).
 - Every folder, including mail from a mailbox that is now disconnected.
-- Not: Exchange and Gmail mail older than the sync window (about three
-  months), mail not synced yet, folders a mailbox does not sync, or
+- Not: Exchange and Gmail mail older than the mailbox's sync window (3
+  months unless widened; `syncWindow.months` on `emails.mailboxes.list`),
+  mail not synced yet, folders a mailbox does not sync, or
   attachment file names and contents. For those, search one mailbox live
   (below).
 
@@ -21,7 +22,7 @@ What it covers:
 `emails.provider.list` with `query` asks Exchange, Gmail or IMAP to search one
 mailbox now, over its whole history: whole bodies, and mail Synatra has not
 synced. Use it when `emails.search` does not find the message, or the user
-asks about mail older than about three months.
+asks about mail older than the mailbox's sync window.
 
 - One mailbox per call: pass its `mailboxId` from `emails.mailboxes.list`.
   Do not run it across every mailbox: each call uses that mailbox's provider

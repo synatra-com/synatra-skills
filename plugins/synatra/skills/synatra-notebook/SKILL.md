@@ -1,6 +1,6 @@
 ---
 name: synatra-notebook
-description: "Save to my notebook, find my notes, read a Synatra notebook link, update a saved page, or write a Standard Operating Procedure (SOP), governed procedure or checklist. Use for durable documents, nested pages, company/project notebook homes and SOPs; use synatra-capture for shared assistant learning."
+description: "Save to my notebook, find my notes, read a Synatra notebook link, update or highlight a saved page, or write a Standard Operating Procedure (SOP), governed procedure or checklist. Use for durable documents, nested pages, company/project notebook homes and SOPs; use synatra-capture for shared assistant learning."
 metadata:
   {
     "openclaw":
@@ -145,6 +145,24 @@ becomes `markdown` on `notebook_markdown_put`, and `--pages-file` becomes the
 
 To find a page by title, tag or topic when you have no id, use `"$SYNATRA_CLI" request --operation notebook.search --env "$SYNATRA_WORKSPACE" --input '{"query":"renewal"}' --json` (also `contentType`, `status` and `limit` up to 25). Each item's `contentItemId` is the id the other Notebook operations take; operations such as `notebook.markdown.get` name that input `notebookId`. There is no cursor: when `complete` is false, narrow the search before saying nothing else matches.
 
+## Reading large pages and keeping them useful
+
+On MCP, use `notebook_markdown_get` with `_section: "outline"` to find headings.
+Pass a returned `headings[].section` as `_section` for that heading and its
+subsections. Use the ID even when titles repeat. Omit `_section` for the whole
+page, including introductory text. When `meta.mcpPage.nextCursor` is present,
+repeat the same call with that value as `_pageCursor` until it is null. Join
+markdown chunks exactly, without inserting separators. If the page changes,
+discard the partial read and start again. Never replace a whole page with a
+section or incomplete read. The CLI and HTTP markdown read return the full page
+without these MCP parameters.
+
+Keep the current decision or working summary near the top. Revise the relevant
+section in place instead of appending a dated update on each visit. Keep
+handoffs on the task and link to separate records for history that matters.
+When reorganising existing material, preserve its access and links and obtain
+permission before moving or deleting anything.
+
 ## Markdown Formatting
 
 When creating or replacing markdown for document-backed notebook items, send display-ready markdown. The API preserves the markdown you provide; it does not reflow or split dense paragraphs for you.
@@ -152,6 +170,10 @@ When creating or replacing markdown for document-backed notebook items, send dis
 - Put numbered legal clauses such as `1.1`, `1.2`, and `1.3` on separate paragraphs, with a blank line between clauses.
 - Use separate paragraphs or bullets for `(a)`, `(b)`, `(c)` lists when readability matters.
 - Keep headings as real markdown headings (`## 5. Active Participation & Performance`) rather than bold inline text.
+- To highlight text yellow, wrap it in double equals signs: `==this line changed==`. Use it to show which lines you changed in a revised page. A single `=` and spaced comparisons such as `a == b` stay plain text.
+- The other highlight colours carry their name: `=={green}text==`, with `blue`, `pink`, `purple` or `orange`. A colour outside the menu reads as its hex, as in `=={#aabbcc}text==`.
+- Existing highlights read with these markers in `markdown <id>`. Keep the markers when you send the page back with `set-markdown`, or you remove the owner's highlights.
+- `set-markdown` replaces the whole page. It fails with `CONTENT_LOSS` (HTTP 409), and changes nothing, when that would delete content markdown cannot hold: @mentions, checklists, callouts, toggle sections, columns, embedded files and comment threads. It also fails when your markdown leaves out an image line of the page. Then change one part of the page with `notebook.markdown.replace_section`, `notebook.markdown.replace_paragraph` or `notebook.markdown.append`. Add `--allow-content-loss` only when the owner agrees to delete the content the error names.
 - After `set-markdown`, read the item back with `markdown <id>` and spot-check the relevant section before handing back.
 
 ## Nested Pages
