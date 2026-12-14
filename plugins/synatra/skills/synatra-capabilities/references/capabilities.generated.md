@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-78643f85a8f41744`
-- Logical operations: 856
-- HTTP paths: 600
-- HTTP method/path endpoints: 782
+- Registry version: `synatra-capabilities-v1-bc8c1787cb416942`
+- Logical operations: 857
+- HTTP paths: 601
+- HTTP method/path endpoints: 783
 - Permission definitions: 239
-- Owned operations: 856
+- Owned operations: 857
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 854
-- Live CLI operations: 853
+- Live HTTP operations: 855
+- Live CLI operations: 854
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 856/856
-- Runtime-bound operations: 854/854 live HTTP operations
-- Runtime-bound physical routes: 569
-- Canonical request tuples: 854/854 live HTTP operations
+- Structural request/response/status contracts: 857/857
+- Runtime-bound operations: 855/855 live HTTP operations
+- Runtime-bound physical routes: 570
+- Canonical request tuples: 855/855 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 480/856
-- Field-level response DTOs: 800/856
+- Field-level request DTOs: 480/857
+- Field-level response DTOs: 801/857
 - Canonical no-content response variants: 54
-- Canonical query contracts: 222/856
-- Canonical header contracts: 9/856
-- run_id auto-supply contracts: 9/856
-- Exact request-body mode contracts: 854/856
-- Conservative request-body mode contracts: 2/856
-- No request body: 357/856
-- Exact required request body: 430/856
-- Exact optional request body: 50/856
-- Unknown body requiredness: 19/856
-- Exact success-status contracts: 855/856
-- Conservative multi-status contracts: 1/856
+- Canonical query contracts: 223/857
+- Canonical header contracts: 9/857
+- run_id auto-supply contracts: 9/857
+- Exact request-body mode contracts: 855/857
+- Conservative request-body mode contracts: 2/857
+- No request body: 358/857
+- Exact required request body: 430/857
+- Exact optional request body: 50/857
+- Unknown body requiredness: 19/857
+- Exact success-status contracts: 856/857
+- Conservative multi-status contracts: 1/857
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -45,7 +45,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-activity-notes | 3 | 3 |
 | synatra-agents | 24 | 24 |
 | synatra-attachments | 86 | 86 |
-| synatra-attention | 26 | 26 |
+| synatra-attention | 27 | 27 |
 | synatra-automation | 23 | 23 |
 | synatra-briefing | 11 | 11 |
 | synatra-budgets | 18 | 18 |
@@ -206,6 +206,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `attachments.whatsapp_message.list` | read | GET | `/api/v1/synatra/attachments` | `synatra:whatsapp:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-attachments |
 | `attachments.whatsapp_message.unlink` | delete | DELETE | `/api/v1/synatra/attachments/:attachmentId/link` | `synatra:whatsapp:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-attachments |
 | `attachments.whatsapp_message.upload_url.create` | write | POST | `/api/v1/synatra/attachments/upload-url` | `synatra:whatsapp:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-attachments |
+| `attention.briefing.get` | read | GET | `/api/v1/synatra/attention/briefing` | `synatra:attention:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-attention |
 | `attention.day.get` | read | GET | `/api/v1/synatra/attention/day` | `synatra:attention:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-attention |
 | `attention.explain.get` | read | GET | `/api/v1/synatra/attention/explain/:threadId` | `synatra:attention:explain` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; elevated | synatra-attention |
 | `attention.focus.get` | read | GET | `/api/v1/synatra/attention/focus` | `synatra:attention:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-attention |

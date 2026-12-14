@@ -39,8 +39,16 @@ Create new sites with `cms_v2_sites_create`.
    `channel: "preview"`, then poll `cms_v2_releases_get` until `status` is
    `published` or `failed`. Open the preview URL and check the change, on a
    phone-width screen as well as a desktop.
-4. **Release to production.** Call `cms_v2_releases_request` with
-   `channel: "production"` only when a person has approved the change. The
+4. **Release to production.** Before asking for approval, explain that a
+   production release is site-wide and pins every website document, so all
+   pending drafts go live together. Read `cms_v2_pointer_get` (or
+   `cms_sites_get`) and use `cms_documents_list` for each website kind plus
+   `cms_pages_list` to check for pages or documents updated since the
+   confirmed production release. List every other pending draft in the
+   approval request. If these read-only operations cannot determine which
+   drafts will be included, say so in the request and ask whether to proceed
+   with that uncertainty. Call `cms_v2_releases_request` with
+   `channel: "production"` only when a person has approved that scope. The
    whole site goes live together; a V2 page has no per-page publish state.
 
 Drafts are never public. Only a release changes what visitors see.

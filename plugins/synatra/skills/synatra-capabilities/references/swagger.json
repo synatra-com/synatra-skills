@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+78643f85a8f4"
+    "version": "1.0.0+bc8c1787cb41"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -30431,6 +30431,500 @@
           "attachments.social_post.link",
           "attachments.task.link",
           "attachments.whatsapp_message.link"
+        ]
+      }
+    },
+    "/api/v1/synatra/attention/briefing": {
+      "get": {
+        "description": "Read every open row behind your briefing for this workspace in one call: what is on you, what to check and what is owed to you. Nothing is cut: the delivered briefing prints a short selection, and this returns each row, the most important first. Each row gives who waits (a CRM contact or a colleague), what you owe (direct_request, promise, decision or check_failed), the due day, waitingDays, the reasons for its rank, mustShow, and inBriefing (whether a briefing built now for this workspace prints it). A section with available false could not be read in full and holds no rows; report it as unread, never as empty. Pass day (YYYY-MM-DD) and timeZone (IANA) to override the viewer's local day; the response names the day and the time zone that it used.",
+        "operationId": "attention.briefing.get",
+        "parameters": [
+          {
+            "description": "Canonical Synatra day query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra timeZone query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "timeZone",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "day": {
+                          "type": "string"
+                        },
+                        "sections": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "available": {
+                                "type": "boolean"
+                              },
+                              "key": {
+                                "enum": [
+                                  "onMe",
+                                  "owedToMe",
+                                  "toCheck"
+                                ],
+                                "type": "string"
+                              },
+                              "rows": {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "at": {
+                                      "type": "number"
+                                    },
+                                    "commitment": {
+                                      "anyOf": [
+                                        {
+                                          "enum": [
+                                            "check_failed",
+                                            "decision",
+                                            "direct_request",
+                                            "promise"
+                                          ],
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "dueDay": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "excerpt": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "href": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "inBriefing": {
+                                      "type": "boolean"
+                                    },
+                                    "mustShow": {
+                                      "type": "boolean"
+                                    },
+                                    "personKind": {
+                                      "anyOf": [
+                                        {
+                                          "enum": [
+                                            "colleague",
+                                            "contact"
+                                          ],
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "personName": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "reasons": {
+                                      "items": {
+                                        "enum": [
+                                          "check_failed",
+                                          "contact",
+                                          "decision",
+                                          "direct_request",
+                                          "due_today",
+                                          "overdue",
+                                          "promise",
+                                          "waiting_long"
+                                        ],
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "since": {
+                                      "type": "number"
+                                    },
+                                    "source": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "number"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "waitingDays": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "at",
+                                    "commitment",
+                                    "dueDay",
+                                    "excerpt",
+                                    "href",
+                                    "id",
+                                    "inBriefing",
+                                    "mustShow",
+                                    "personKind",
+                                    "personName",
+                                    "reasons",
+                                    "since",
+                                    "source",
+                                    "tier",
+                                    "title",
+                                    "waitingDays"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "shownInBriefing": {
+                                "type": "number"
+                              },
+                              "totalCount": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "available",
+                              "key",
+                              "rows",
+                              "shownInBriefing",
+                              "totalCount"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "timeZone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "sections",
+                        "timeZone"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Read every row behind my briefing",
+        "tags": [
+          "synatra-attention"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "entity_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:attention:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "attention.briefing.get",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "attention.briefing.get"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "entity_read",
+            "httpStatus": "live",
+            "operationKey": "attention.briefing.get",
+            "ownerSkill": "synatra-attention",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:attention:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:attention:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/attention/briefing",
+            "statusFidelity": "exact",
+            "wireContract": "attention.briefing.get"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-attention"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "attention.briefing.get",
+            "requirement": {
+              "allOf": [
+                "synatra:attention:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "attention.briefing.get",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "day": {
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "type": "string"
+                },
+                "timeZone": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "day": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "timeZone": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:attention:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "attention.briefing.get"
         ]
       }
     },
@@ -486001,25 +486495,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 9,
     "canonicalNoContentResponses": 54,
-    "canonicalQueryContracts": 222,
-    "canonicalRequestTuples": 854,
+    "canonicalQueryContracts": 223,
+    "canonicalRequestTuples": 855,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 50,
-    "exactRequestBodyContracts": 854,
+    "exactRequestBodyContracts": 855,
     "exactRequiredRequestBodyContracts": 430,
-    "exactSuccessStatusContracts": 855,
+    "exactSuccessStatusContracts": 856,
     "fieldLevelRequestDtos": 480,
-    "fieldLevelResponseDtos": 800,
-    "liveHttpOperations": 854,
-    "logicalOperations": 856,
-    "noRequestBodyContracts": 357,
+    "fieldLevelResponseDtos": 801,
+    "liveHttpOperations": 855,
+    "logicalOperations": 857,
+    "noRequestBodyContracts": 358,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 9,
-    "runtimeBoundOperations": 854,
-    "runtimeBoundPhysicalRoutes": 569,
+    "runtimeBoundOperations": 855,
+    "runtimeBoundPhysicalRoutes": 570,
     "schemaFidelity": "mixed",
-    "structuralContracts": 856,
+    "structuralContracts": 857,
     "unknownRequestBodyRequirednessContracts": 19
   },
   "x-synatra-contract-profile-definitions": {
@@ -486140,9 +486634,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 854,
-  "x-synatra-http-endpoint-count": 782,
-  "x-synatra-logical-operation-count": 856,
+  "x-synatra-documented-live-http-operation-count": 855,
+  "x-synatra-http-endpoint-count": 783,
+  "x-synatra-logical-operation-count": 857,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-78643f85a8f41744"
+  "x-synatra-registry-version": "synatra-capabilities-v1-bc8c1787cb416942"
 }

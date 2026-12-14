@@ -301,7 +301,18 @@ being migrated; wait until the move finishes.
    `cms.documents.listRevisions` and read one with `cms.documents.getRevision`.
 8. **Render, then release.** A V2 site does not use `cms.sites.publish` or a
    page `status`; it publishes a **release** that pins every document at one
-   revision. The CLI wraps the request and the wait in one command:
+   revision. Before asking for approval for a `production` release, tell the
+   user that it is site-wide and pins every website document, so all pending
+   drafts go live together. Read `cms.v2.pointer.get` (or `cms.sites.get`) for
+   the confirmed production release, then use `cms.pages.list` and
+   `cms.documents.list` (for each website kind) to check `updatedAt` and
+   revision fields for changes since that release. List every other pending
+   page or document in the approval request. If these read-only operations
+   cannot establish which drafts the release will include, say so clearly in
+   the approval request and ask whether to proceed with that uncertainty.
+   Never disclose this scope only after publishing.
+
+   The CLI wraps the request and the wait in one command:
 
    ```bash
    "$SYNATRA_CLI" workflow cms-release --env "$SYNATRA_WORKSPACE" --site-id <siteId> --channel preview --confirm yes --json

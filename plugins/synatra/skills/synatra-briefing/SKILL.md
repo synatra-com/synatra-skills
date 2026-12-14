@@ -53,6 +53,7 @@ For every write: show the workspace and exact payload, get approval, then run wi
 - A status line with `stale: true` predates the thread's newest mail; say the summary may be behind. `movedSince` and `newMessages` describe change since the previous edition (`since`).
 - `needsYou` is required work regardless of bundle; lead with it.
 - Items the user cannot see are simply absent. Never infer hidden mail from gaps or counts.
+- The edition is the mail part of the briefing. For the open rows (on the caller, to check, owed to the caller), use `attention.briefing.get` in `synatra-attention`: it returns every row, where the delivered message prints a short selection and summarises the rest.
 
 ## End of day and Weekend
 
