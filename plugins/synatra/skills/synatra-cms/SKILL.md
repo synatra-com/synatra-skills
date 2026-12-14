@@ -26,17 +26,17 @@ metadata:
 ## Canonical capabilities
 
 <!-- synatra-capability-source -->
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-cms --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-cms --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
 Read [references/website-guide.md](references/website-guide.md) for the V2 workflow and the design and layout body formats. It is published with the plugin, and the operation descriptions link to its public copy for agents without this skill.
 
-Use the canonical CLI operations to create and maintain CMS websites end to end.
+Use the available CMS operations to create and maintain CMS websites end to end.
 
 ## Builders
 
@@ -110,7 +110,7 @@ skills/synatra-cms/scripts/synatra-cms.sh --env "$SYNATRA_WORKSPACE" --confirm y
 ```
 
 Run `skills/synatra-cms/scripts/synatra-cms.sh help` for the full command list.
-Create V2 pages and publish releases with the canonical CLI as described in
+Create V2 pages and publish releases through MCP or the canonical CLI as described in
 "Website builder V2 documents"; the helper has no page-create or publish
 command.
 
@@ -201,8 +201,7 @@ design, email) edited through `cms.documents.*`. Document operations refuse a
 site that is not `"v2"` (403 `CMS_SITE_BUILDER_NOT_V2`). A `"frozen"` site is
 being migrated; wait until the move finishes.
 
-1. **Discover.** `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-cms --json`
-   shows which `cms.documents.*` operations this credential can call. Building
+1. **Discover.** Check the preflight results for available `cms.documents.*` operations. Building
    pages needs cms:write; seeding components and design changes also need
    cms:themes:write.
 2. **Check the site.** Read it with `cms.sites.get` and confirm `builder` is `"v2"`.

@@ -5,9 +5,11 @@ Registry version: `synatra-capabilities-v1-78643f85a8f41744`
 
 This is the generated factual capability index for this skill. Use `SKILL.md` for workflow, inputs, safety, and interpretation. Do not copy these facts back into skill prose.
 
-## Canonical request shape
+For operations available on connected MCP, verify the workspace and use the live tool schema or compact `synatra_search`. Skip CLI setup and discovery. Keep the owning skill’s approval rules.
 
-At the beginning of every task, canonicalize the active skill directory with `pwd -P`, then resolve and follow the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout). The preflight resolves and exports `SYNATRA_CLI`; do not assume a global `synatra` command exists.
+## CLI request shape
+
+For CLI access, canonicalize the active skill directory with `pwd -P`, then resolve and follow the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout). The preflight resolves and exports `SYNATRA_CLI`; do not assume a global `synatra` command exists.
 
 After authoritative discovery, select the intended local routing alias explicitly and set `SYNATRA_WORKSPACE` to its exact name before running a request. Never rely on a default workspace or an unverified cached alias.
 

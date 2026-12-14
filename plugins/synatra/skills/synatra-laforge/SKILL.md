@@ -1,6 +1,6 @@
 ---
 name: synatra-laforge
-description: "Dispatch, monitor, and control LaForge agent runs for Synatra tasks through synatra-cli. Use when a user wants to send coding, research, document, or social-drafting work through LaForge, check or watch a run, retrieve its native Synatra outputs or PR, answer a blocking question, or explicitly retry, park, or cancel it. Compose with synatra-projects and synatra-tasks to resolve the destination workspace, project, task, and typed job brief."
+description: "Dispatch, monitor, and control LaForge agent runs for Synatra tasks. Use when a user wants to send coding, research, document, or social-drafting work through LaForge, check or watch a run, retrieve its native Synatra outputs or PR, answer a blocking question, or explicitly retry, park, or cancel it. Compose with synatra-projects and synatra-tasks to resolve the destination workspace, project, task, and typed job brief."
 ---
 
 # Synatra LaForge
@@ -10,13 +10,13 @@ Synatra owns work intent; LaForge owns execution truth. A Synatra task is the du
 ## Canonical capabilities
 
 <!-- synatra-capability-source -->
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-laforge --json` before treating operation support, required permissions, ownership, approval policy, or transport maturity as factual. Do not maintain a parallel endpoint or permission inventory here.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-laforge --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) for exact operation keys and request shapes.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes. Do not maintain a parallel endpoint or permission inventory here.
 
 LaForge permissions can only be granted to a named credential, so a personal sign-in never carries them. The `laforge_*` MCP tools are therefore hidden on the personal `/mcp` and compact connections. This is a deliberate security rule. To use LaForge, connect a workspace MCP endpoint (`/mcp/workspaces/<workspaceId>`) backed by a scoped assistant credential that an operator has granted the LaForge permissions, or use the CLI with such a credential. If neither is available, say so and stop.
 

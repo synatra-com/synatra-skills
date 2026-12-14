@@ -7,9 +7,13 @@ description: "Create, inspect and steer persistent Synatra coworkers through can
 
 <!-- synatra-capability-source -->
 
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`. For writes and resumed work, follow `synatra-task-state.md` beside the preflight; explicit existing authorization covers the same concrete action, and authorized writes use `--confirm yes`. Resolve the workspace from discovery. Endpoint, permission, ownership and maturity facts are subordinate to `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-agents --json`; these operations require the current API contract to be deployed. A coworker is an owner's persistent responsibility, with a private conversation. A run is one bounded attempt. Idle coworkers remain responsible; paused ones hold messages without running.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery. For writes and resumed work, follow `synatra-task-state.md` beside the preflight; explicit existing authorization covers the same concrete action, and authorized writes use `--confirm yes`. Resolve the workspace from discovery. These operations require the current API contract to be deployed.
 
-Use `request --env <workspace> --operation <operation> --input '<flat JSON>' --json`. Discover the current flat inputs with `capabilities explain <operation> --input-only --json`; validate locally with `request --dry-run`. MCP exposes the same operation names with dots replaced by underscores and the selected workspaceId.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-agents --json` once during preflight.
+
+A coworker is an owner's persistent responsibility, with a private conversation. A run is one bounded attempt. Idle coworkers remain responsible; paused ones hold messages without running.
+
+For CLI access, use `request --env <workspace> --operation <operation> --input '<flat JSON>' --json`. Discover the current flat inputs with `capabilities explain <operation> --input-only --json`; validate locally with `request --dry-run`. MCP exposes the same operation names with dots replaced by underscores and the selected workspaceId.
 
 - `assistant.assignments.list` and `.get`: resolve an owned coworker and read its reviewed remit and revision.
 - `.setupDefaults`: read the model, credits per run and time zone for the owner before `.create` or `.update`. Copy modelId and creditsPerRun exactly; any other value is refused with REVIEW_REQUIRED. Ask the owner for monthlyCreditLimit; it is the only credit choice.

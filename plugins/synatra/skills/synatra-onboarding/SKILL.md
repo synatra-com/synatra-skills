@@ -16,12 +16,12 @@ first run you build it; on every later run you start from it (see **Returning**)
 ## Setup
 
 Run the shared preflight in `../shared/synatra-preflight.md` (repository layout) or
-`../.shared/synatra-preflight.md` (installed plugin layout); it resolves `SYNATRA_CLI`
-(or points you at the `synatra_*` MCP tools). Select the target workspace explicitly and
-set `SYNATRA_WORKSPACE`. Follow `synatra-task-state.md` beside the preflight for every
+`../.shared/synatra-preflight.md` (installed plugin layout). Verify the workspace explicitly.
+Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
+Follow `synatra-task-state.md` beside the preflight for every
 write, and `synatra-operating-rules.md` beside it for what counts as verified.
 
-Then check what this credential can do before promising anything:
+For CLI access, check the selected workspace’s grants.
 
 ```bash
 "$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --json

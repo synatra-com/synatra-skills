@@ -26,13 +26,13 @@ metadata:
 ## Canonical capabilities
 
 <!-- synatra-capability-source -->
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-digest --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-digest --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
 Get a comprehensive, layered workspace digest for AI assistants. This skill provides four views: Completed (what happened), Pending (what needs attention), Upcoming (what's coming), and Strategic (project context).
 
@@ -52,17 +52,14 @@ When presenting digest output, use `data.meta.timezone`, `data.meta.localTime`, 
 Use the shared preflight for credentials and workspace selection. Do not
 inspect or edit credential stores directly.
 
-After the shared preflight, use `--env <workspace>` to target the selected
+For CLI commands, use `--env <workspace>` to target the selected
 routing alias. Do not inspect local configuration to infer remote access.
 
 ## Workspace Targeting
 
-Every command requires `--env <workspace>`. Select the workspace from the
+Every CLI command requires `--env <workspace>`. Select the workspace from the
 user's request or ask before proceeding; never infer it from configured
-defaults. After authoritative discovery, set `SYNATRA_WORKSPACE` to the selected local routing alias for
-the examples below.
-
-Each workspace has its own API key, base URL, and webhook credentials configured in the `synatra-webhook` plugin config.
+defaults. For CLI examples, set `SYNATRA_WORKSPACE` to the verified local routing alias.
 
 ### When to Use Which Workspace
 
@@ -197,8 +194,7 @@ is nonempty. Its `totalCount` is unknown in that case.
 
 The marketing section counts original assets, not variants. Its source is the
 same weekly planner read used by the app. Purpose is explicit (`deposit`/`cta`),
-never inferred from link presence. Use canonical CLI requests from capability
-discovery for optional fields not supported by the convenience script.
+never inferred from link presence. Use MCP or canonical CLI requests for optional fields not supported by the convenience script.
 
 ### Get Due Items
 

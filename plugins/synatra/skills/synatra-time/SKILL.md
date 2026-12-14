@@ -1,6 +1,6 @@
 ---
 name: synatra-time
-description: "Draft and file the caller's own Synatra timesheet, and read or change their own time entries, through synatra-cli. Use when a user asks to fill in, log, or check their time for a day or week, log a meeting as time, fix or delete an entry, confirm desktop-tracked time, start/stop a timer, or see time logged on a project. Writes only the credential user's OWN time; it never edits a colleague's time, shows a project's team time only to callers with team-wide time visibility, and never shows rates or costs."
+description: "Draft and file the caller's own Synatra timesheet, and read or change their own time entries. Use when a user asks to fill in, log, or check their time for a day or week, log a meeting as time, fix or delete an entry, confirm desktop-tracked time, start/stop a timer, or see time logged on a project. Writes only the credential user's OWN time; it never edits a colleague's time, shows a project's team time only to callers with team-wide time visibility, and never shows rates or costs."
 ---
 
 # Synatra Time (timesheets)
@@ -9,13 +9,13 @@ description: "Draft and file the caller's own Synatra timesheet, and read or cha
 
 <!-- synatra-capability-source -->
 
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 Before any write, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-time --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint inventory in this skill.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-time --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
 ## Scope
 

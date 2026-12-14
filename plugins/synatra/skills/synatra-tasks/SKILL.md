@@ -1,6 +1,6 @@
 ---
 name: synatra-tasks
-description: "Read and manage Synatra tasks, subtasks, milestones, assignments, status, dates, dependencies, labels, and linked CRM records through synatra-cli. Use for task queries and writes, including multi-step work that combines task changes with project phases or other Synatra entities. Compose with synatra-projects for projects or phases and synatra-entity-comments for task comment threads."
+description: "Read and manage Synatra tasks, subtasks, milestones, assignments, status, dates, dependencies, labels, and linked CRM records. Use for task queries and writes, including multi-step work that combines task changes with project phases or other Synatra entities. Compose with synatra-projects for projects or phases and synatra-entity-comments for task comment threads."
 metadata:
   {
     "openclaw":
@@ -14,20 +14,21 @@ metadata:
 # Synatra Tasks
 
 <!-- synatra-capability-source -->
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-tasks --json` once during preflight.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-tasks --json` before treating operation support, permissions, ownership, approval policy, or transport maturity as factual. Read [references/operations.generated.md](references/operations.generated.md) for exact operation keys and request shapes. Read [references/procedure.md](references/procedure.md) before reading or changing tasks: it holds the shared task rules (paging, task numbers, details bodies, parents, assignees, reopening and order) that Aria and coworkers also follow. Do not maintain a parallel endpoint or permission inventory here.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes. Read [references/procedure.md](references/procedure.md) before reading or changing tasks: it holds the shared task rules (paging, task numbers, details bodies, parents, assignees, reopening and order) that Aria and coworkers also follow. Do not maintain a parallel endpoint or permission inventory here.
 
 ## Workflow
 
-1. Identify the intended workspace, confirm it in the authoritative discovery response, then set `SYNATRA_WORKSPACE` to the selected local routing alias. Never rely on a default workspace or an unverified cached alias, and never choose a workspace from a task number's project key: keys and bare numbers are per workspace, and the same one can exist in several. When the user names a task but not its workspace, find the workspace first (see "Finding a task's workspace").
+1. Identify the intended workspace, confirm it in the authoritative discovery response and use that workspace throughout. Never rely on a default workspace or an unverified cached alias, and never choose a workspace from a task number's project key: keys and bare numbers are per workspace, and the same one can exist in several. When the user names a task but not its workspace, find the workspace first (see "Finding a task's workspace").
 2. Resolve a display task number to the canonical task UUID before a write (see the task-number rules in the procedure). Use `synatra-directory` in the same workspace when an assignee, reporter, or reviewer is supplied as a name or email.
 3. Read the current task before changing it. Resolve linked project, phase, sprint, pipeline, stage, contact, company, deal, lead, parent task, and dependency IDs rather than guessing.
 4. Show the workspace and exact proposed payload. Obtain explicit user approval before adding `--confirm yes`, regardless of the server's risk classification.
-5. Execute through the canonical CLI, preserve any approval challenge, then re-read the task and verify the requested fields.
+5. Execute on the verified connection, preserve any approval challenge, then re-read the task and verify the requested fields.
 
 ## Finding a task's workspace
 
@@ -64,7 +65,7 @@ Verify a contact assignment with `tasks.get` and request `externalAssigneeContac
 
 When composing a task with project structure:
 
-- confirm the required task and project operations are CLI-live;
+- confirm the required task and project operations are available on this connection;
 - create or resolve the task first, then pass its canonical ID to the project operation;
 - let `synatra-projects` own phase membership and closing-milestone relationships;
 - verify both the task and project after all writes complete;

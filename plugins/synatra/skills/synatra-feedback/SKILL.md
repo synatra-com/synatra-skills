@@ -8,13 +8,13 @@ description: "Get support for Synatra or Aria bugs, errors, problems, failures o
 ## Canonical capabilities
 
 <!-- synatra-capability-source -->
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 Before any write, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
 
-For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-feedback --json` before treating operation support, required permissions, ownership, or transport maturity as factual. With MCP connected, follow the preflight's MCP branch instead: verify the tool and its advertised schema through tool discovery or compact search; no CLI resolution is required. Do not maintain a separate endpoint or permission inventory in this skill.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-feedback --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
 ## Report a bug
 

@@ -1,6 +1,6 @@
 ---
 name: synatra-briefing
-description: "Set up and read someone's Synatra daily briefing (Briefing v2) through synatra-cli: group mail categories into bundles, choose Status or Highlights per category, schedule the briefing, read or refresh today's edition, and catch up on one mail thread. Use when a user asks to set up or change their digest or briefing, stop or start including a kind of mail, put a client on status lines, change when the briefing arrives, read their briefing, or asks 'catch me up on this thread'. Personal credential only; use synatra-digest for the older workspace digest."
+description: "Set up and read someone's Synatra daily briefing (Briefing v2): group mail categories into bundles, choose Status or Highlights per category, schedule the briefing, read or refresh today's edition, and catch up on one mail thread. Use when a user asks to set up or change their digest or briefing, stop or start including a kind of mail, put a client on status lines, change when the briefing arrives, read their briefing, or asks 'catch me up on this thread'. Personal credential only; use synatra-digest for the older workspace digest."
 ---
 
 # Synatra Briefing
@@ -9,13 +9,13 @@ description: "Set up and read someone's Synatra daily briefing (Briefing v2) thr
 
 <!-- synatra-capability-source -->
 
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-briefing --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-briefing --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
 ## Whose briefing, which workspace
 

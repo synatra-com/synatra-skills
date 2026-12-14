@@ -26,13 +26,13 @@ metadata:
 ## Canonical capabilities
 
 <!-- synatra-capability-source -->
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-email --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-email --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 Read [references/inbox-intelligence.md](references/inbox-intelligence.md) before using the focus queue, inspecting intelligence, presenting recommendations, or applying a PPP decision. Prefer the bundled helper whenever it exposes the required operation; it enforces cross-field constraints that a generated field list may not make obvious.
 
 Full email feature parity with the Synatra web UI. Use this skill to:
@@ -86,7 +86,7 @@ automatic broad scans, test writes, reconnects or setup schedules.
 Use the shared preflight for credentials and workspace selection. Do not
 inspect or edit credential stores directly.
 
-After the shared preflight, use `--env <workspace>` to target the selected
+For CLI commands, use `--env <workspace>` to target the selected
 routing alias. `<workspace>` is a placeholder for a real configured workspace
 name discovered during preflight — never pass the literal string `WORKSPACE`
 as a routing alias; it does not exist and fails with `CREDENTIAL_NOT_FOUND`.
@@ -111,7 +111,7 @@ The accessible result preserves each source `workspaceId` and reports partial
 failures in `unavailableSources`; never flatten away that provenance. Only operations
 whose capability metadata declares accessible fanout may use `--scope accessible`.
 One accessible read supports up to 50 workspace grants. If discovery reports more,
-select the relevant discovered `workspaceId` and use the canonical CLI (the email
+select the relevant discovered `workspaceId` and use MCP or the canonical CLI (the email
 helper does not accept `--workspace-id`) for an exact read instead of treating the
 Personal workspace as an aggregate:
 
@@ -151,7 +151,7 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" routing
 ```
 
 Writes never fan out. After the user approves a write, target the exact discovered
-workspace with the canonical CLI:
+workspace on the verified connection. CLI example:
 
 ```bash
 "$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --workspace-id <workspaceId> \
@@ -170,7 +170,7 @@ unchanged failure. Preserve the operation and request/correlation ID if blocked.
 
 Before a PPP `delegate` decision, use `synatra-directory` in the same workspace when the assignee is given by name or email. Pass the unique active result's `userId` as `--assignee-user`. Do not guess between duplicate names. This lookup is for internal delegation only; normal `--to`, `--cc`, and `--bcc` recipients continue to use email addresses directly.
 
-Select the workspace explicitly for every command and set `SYNATRA_WORKSPACE` to that configured name.
+Select the workspace explicitly for every CLI command and set `SYNATRA_WORKSPACE` to that configured name.
 
 
 ## Quick Start
@@ -335,7 +335,7 @@ Zones are how close a sender is to the person: `inner` (someone or some company 
 
 Starting lines (`starting-lines get|set`, workspace admins) are the Straight away stops a new member's lines start with; they are copied once, the first time that person's lines are put together, and never applied again or enforced. Where a line ends up is the workspace's routing, shown beside each line.
 
-Changing lines is a write: moving a feeder (`emails.lines.feeder.move`), putting a new sender on a line (`emails.lines.feeder.add`), setting where a line ends up (`emails.lines.endsUp.set`), moving a feeder's recent mail (`emails.lines.feeder.applyRecent`, Archive or Trash lines only) and undoing a change (`emails.lines.undo`). Use the canonical CLI with explicit authorization. A move is never retroactive; offer the recent-mail move separately. Describe changes in line terms ("mail.axiom.co now rides the Alerts line"), not as categories or policies. Folders created through Synatra appear in the folder catalogue straight away; folders created directly in Outlook appear within 30 to 60 minutes via background catch-up sync, and setting a line's destination to `reading` refreshes a mailbox's live folder inventory on demand when Reading is missing (at most once every two minutes per mailbox).
+Changing lines is a write: moving a feeder (`emails.lines.feeder.move`), putting a new sender on a line (`emails.lines.feeder.add`), setting where a line ends up (`emails.lines.endsUp.set`), moving a feeder's recent mail (`emails.lines.feeder.applyRecent`, Archive or Trash lines only) and undoing a change (`emails.lines.undo`). Use MCP or the canonical CLI with explicit authorization. A move is never retroactive; offer the recent-mail move separately. Describe changes in line terms ("mail.axiom.co now rides the Alerts line"), not as categories or policies. Folders created through Synatra appear in the folder catalogue straight away; folders created directly in Outlook appear within 30 to 60 minutes via background catch-up sync, and setting a line's destination to `reading` refreshes a mailbox's live folder inventory on demand when Reading is missing (at most once every two minutes per mailbox).
 
 ## Historical mailbox cleanup
 

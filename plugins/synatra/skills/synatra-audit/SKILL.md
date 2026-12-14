@@ -14,13 +14,13 @@ afterwards by `synatra-onboarding` (setup gaps) or the skill that owns the area.
 ## Setup
 
 Run the shared preflight in `../shared/synatra-preflight.md` (repository layout) or
-`../.shared/synatra-preflight.md` (installed plugin layout); it resolves `SYNATRA_CLI`
-(or points you at the `synatra_*` MCP tools). Select the target workspace explicitly and
-set `SYNATRA_WORKSPACE`. Read `synatra-operating-rules.md` beside the preflight first:
+`../.shared/synatra-preflight.md` (installed plugin layout). Verify the workspace explicitly.
+Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
+Read `synatra-operating-rules.md` beside the preflight first:
 its evidence table and the four states (verified, configured but unproven, missing,
 can't verify) are the rating vocabulary of this skill.
 
-Check which reads this credential has:
+For CLI access, check the selected workspace’s grants.
 
 ```bash
 "$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --json

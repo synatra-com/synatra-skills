@@ -26,13 +26,13 @@ metadata:
 ## Canonical capabilities
 
 <!-- synatra-capability-source -->
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-projects --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-projects --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
 Use the Synatra projects REST API through the shared assistant capability layer.
 
@@ -41,7 +41,7 @@ Use the Synatra projects REST API through the shared assistant capability layer.
 Use the shared preflight for credentials and workspace selection. Do not
 inspect or edit credential stores directly.
 
-After the shared preflight, use `--env <workspace>` to target the selected
+For CLI commands, use `--env <workspace>` to target the selected
 routing alias. Do not inspect local configuration to infer remote access.
 
 ## Resolve Project Owners
@@ -154,7 +154,7 @@ and a phase's `ownerRoleKey` determines its owner. C/I labels do not grant acces
 or subscribe people to notifications. A reviewer is not automatically the gate
 signatory; the pipeline's phase-owner sign-off policy decides that.
 
-Use the canonical CLI `request` command and the generated reference for these
+For CLI access, use `request` and the generated reference for these
 fields; the legacy shell helper does not expose every new option. Instantiation
 uses roster defaults; optional `roleAssignments: {"role_key":"USER-ID"}` overrides
 individual roles for this project. Declared roles must resolve to active workspace

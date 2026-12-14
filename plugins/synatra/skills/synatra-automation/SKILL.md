@@ -9,13 +9,13 @@ description: "Build, check, try and control Synatra automation workflows through
 
 <!-- synatra-capability-source -->
 
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`. For writes and resumed work, follow `synatra-task-state.md` beside the preflight.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery. For writes and resumed work, follow `synatra-task-state.md` beside the preflight.
 
 Before any write, show the exact workspace and payload, obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval. Preserve and surface any approval challenge instead of retrying around it.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-automation --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint inventory in this skill.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-automation --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request. Use `request --env <workspace> --operation <operation> --input '<flat JSON>' --json`; discover inputs with `capabilities explain <operation> --input-only --json`. MCP exposes the same operations with dots replaced by underscores.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes. For CLI access, use `request --env <workspace> --operation <operation> --input '<flat JSON>' --json`; discover inputs with `capabilities explain <operation> --input-only --json`. MCP exposes the same operations with dots replaced by underscores.
 
 ## The order of work
 

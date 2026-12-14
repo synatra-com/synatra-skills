@@ -10,15 +10,15 @@ Use the generated capability registry for factual availability and permission an
 ## Canonical capabilities
 
 <!-- synatra-capability-source -->
-At the beginning of every task, canonicalize this skill directory with `pwd -P`, resolve the first existing preflight file from `../shared/synatra-preflight.md` (repository layout) or `../.shared/synatra-preflight.md` (installed plugin layout), and follow it completely before using local workspace state or making an API request. The preflight resolves and exports `SYNATRA_CLI`.
+Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action; pass `--confirm yes` only when that action is authorized. A credential grant alone is not write authorization.
 
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-capabilities --json` before treating this skill's owned operations as factual.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-capabilities --json` once during preflight.
 
 Read [references/operations.generated.md](references/operations.generated.md) when selecting one of those operations or constructing a canonical CLI request command.
 
-## Inspect capabilities
+## Inspect CLI capabilities
 
 List the local canonical registry without making a network request:
 
@@ -50,7 +50,7 @@ Keep these axes separate:
 
 Treat `preview` as incomplete and `unavailable` as non-executable even when an operation key is registered. Switch to the owning skill only after confirming the requested operation is live.
 
-## Diagnose access
+## Diagnose CLI access
 
 1. Run `capabilities explain` for the requested operation.
 2. Check transport availability before checking credentials.

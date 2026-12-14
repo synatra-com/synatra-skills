@@ -30,14 +30,12 @@ The operation includes preferences and private context. Avoid a duplicate
 guidance only. It cannot change permissions or approve a send. Explain the sources
 by role and title when asked, keeping private details out of shared records.
 
-For the CLI, canonicalize this skill directory with `pwd -P`
-and follow the shared preflight in `../shared/synatra-preflight.md` (or `../.shared/`
-when installed) to resolve `SYNATRA_CLI`.
+For CLI setup or further operations, follow `../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md` relative to the real skill directory. Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
 <!-- synatra-capability-source -->
-Run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-memory --json` before treating operation support, required permissions, ownership, or transport maturity as factual. Do not maintain a separate endpoint or permission inventory in this skill; prose is only workflow, safety, and interpretation guidance.
+For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-memory --json` once during preflight.
 
-Read [references/operations.generated.md](references/operations.generated.md) when selecting an exact operation or constructing a canonical CLI request command.
+Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
 ## Finding a page to link
 

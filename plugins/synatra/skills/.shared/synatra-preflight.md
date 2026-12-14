@@ -32,11 +32,19 @@ failure on another server or use a different account as a fallback.
 
 If the Synatra MCP tools are connected (a personal or compact connection lists
 `synatra_workspaces_list`; a workspace connection lists the operation tools
-directly), use them instead of the CLI and skip the rest of this preflight. Each tool takes
-the same flat input as the CLI, plus `workspaceId` chosen from
-`synatra_workspaces_list` on a personal connection. Workflow rules still apply:
-confirm writes with the user first. If a write returns an approval URL, show it
-to the user and retry the same call once they have approved. Use the CLI below when working without MCP.
+directly), use them for supported operations and skip the CLI sections below.
+Use the live tool schema. On personal and compact connections verify the intended
+`workspaceId` with `synatra_workspaces_list`. On a workspace connection verify
+the bound workspace. CLI flags, local aliases and shell examples apply only to CLI use.
+Follow the owning skill’s workflow and confirm writes with the user first. If a write returns an approval URL, show it
+to the user and retry the same call once they have approved. Never switch
+transport to bypass a denial, pending approval or uncertain write. If MCP is absent
+or lacks the operation, report the gap and use a supported CLI path only with
+the same verified identity, workspace and authority.
+
+Use live capability metadata for permissions and availability. A tool listing alone
+does not prove a grant. Keep endpoint and permission inventories in the generated
+registry so individual skill guides cannot drift from it.
 
 - **Tool names.** Most tools are the operation key with `.` replaced by `_`
   (`tasks.complete` is `tasks_complete`). Per-record operations are folded into
@@ -62,7 +70,7 @@ to the user and retry the same call once they have approved. Use the CLI below w
   shell (for example `curl`). A hosted chat client with no shell cannot finish
   one; say so and offer the Synatra web app instead.
 
-## Resolve the canonical launcher
+## CLI only: resolve the canonical launcher
 
 The skill directory may be a consumer symlink. Canonicalize it before taking its parent; do not lexically resolve `..` from `.claude/skills`, `.agents/skills`, or another consumer view.
 
@@ -193,9 +201,9 @@ For failures, load `synatra-recovery.md` beside this preflight. For writes or
 resuming interrupted work, load `synatra-task-state.md` beside this preflight.
 Old stored setup notes are advice, not authoritative runtime configuration.
 
-## Verify the live capability registry
+## Verify the live capability registry for CLI requests
 
-After selecting the workspace, run the owning skill's documented `capabilities list --available --env "$SYNATRA_WORKSPACE" --skill <skill> --json` command. This queries the live API for the deployed registry version and current effective permissions; workspace-token metadata is only a cache.
+After selecting the workspace, run the owning skill's documented `capabilities list --available --env "$SYNATRA_WORKSPACE" --skill <skill> --json` command once per skill and workspace. Reuse that result during the task while the scope and grants remain unchanged. This queries the live API for the deployed registry version and current effective permissions; workspace-token metadata is only a cache.
 
 When the response contains an `agentContext` notice with code `SYNATRA_SKILLS_UPDATE_CHECK_RECOMMENDED`, continue the current task. Tell the user once that the installed and server catalogs differ. If updates are already authorized, check within that authorization; do not repeat the approval question. Otherwise ask whether they want an update check; do not block the task while awaiting their preference. A known locally validated, undeployed contract change can explain the difference; do not repeatedly reinstall the same build to chase it. A fingerprint mismatch alone cannot establish whether the client or server is newer. Stop only on `CAPABILITY_REGISTRY_VERSION_MISSING`, `API_PROTOCOL_VERSION_MISSING`, or `API_PROTOCOL_VERSION_MISMATCH`; those indicate missing compatibility metadata or an incompatible wire protocol.
 
@@ -215,7 +223,7 @@ Normal `synatra request` and `request-path` results also inject the same non-blo
 
 ## Construct and verify one operation
 
-Default to `request --env <alias> --operation <key> --input '<flat-json>' --json`.
+For CLI use, default to `request --env <alias> --operation <key> --input '<flat-json>' --json`.
 For local input help use `capabilities explain <key> --input-only --json`.
 `input` contains wire schemas and `querySerialization` describes repeated fields;
 `decodedConstraints` describes server-parsed query values separately. Query
