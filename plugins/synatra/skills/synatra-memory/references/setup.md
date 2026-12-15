@@ -4,6 +4,46 @@ Use a private session with an AI client you trust. The client and its model see
 the text Synatra supplies. Keep secrets out of these pages. Do not connect your
 personal account to a shared agent.
 
+## Agent-driven setup (do this for the user)
+
+**Default to automatic session-start hooks.** Do not make the user ask for
+hooks, do not ask whether they want hooks versus manual setup, and do not hand
+them a manual checklist. Detect their client automatically (Claude Code, Codex,
+Antigravity, or a hookless client such as Cursor, Windsurf, ChatGPT or
+Claude.ai). Whenever the client supports `SessionStart` hooks, install and
+configure the Synatra plugin or `SessionStart` hook directly for them; use the
+portable instruction fallback in step 5 only when the client cannot run
+`SessionStart` hooks. Only hand the user the steps a client requires them to
+approve directly (browser sign-in and Codex `/hooks` trust).
+
+1. **Install automatic startup hooks by default (requires Node.js 22+):**
+   - **Claude Code:** run `claude plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git`, then `claude plugin install synatra@synatra`.
+   - **Codex:** run `codex plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git`, then `codex plugin add synatra@synatra`. Tell the user to open `/hooks` to review and trust `Synatra SessionStart`.
+   - **Antigravity:** ensure a Synatra CLI build that supports `--antigravity` is installed (verify with `<path-to-synatra-cli> memory bootstrap --help`; if missing, install or update the Synatra plugin bundle first), then add this `SessionStart` entry to Antigravity's `hooks.json` in its customization root (for example user config `hooks.json` or `.agents/hooks.json`, replacing `<path-to-synatra-cli>` with the resolved `bin/synatra` path; Antigravity uses a top-level hook-name key with a flat `SessionStart` handler array rather than the Claude Code/Codex `hooks` wrapper):
+
+     ```json
+     {
+       "synatra-memory": {
+         "SessionStart": [
+           {
+             "type": "command",
+             "command": "<path-to-synatra-cli> memory bootstrap --antigravity",
+             "timeout": 45
+           }
+         ]
+       }
+     }
+     ```
+
+   - **Hookless clients (Cursor, Windsurf, ChatGPT, Claude.ai, or clients without `SessionStart`):** offer to add the minimal portable fallback snippet in step 5 once to their `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` or custom instructions so startup memory runs automatically via `memory_bootstrap`.
+2. **Sign in the local hook CLI (for Claude Code, Codex and Antigravity):**
+   - Run `synatra auth connect` (add `--no-open` on a headless/remote host) using the bundled CLI. Show the user the browser approval link and verification code and wait for them to approve it.
+   - Run `synatra workspace discover`. If only one workspace is available, select it; if several exist, confirm the user's choice by name and run `synatra workspace use "<Name>"`, then verify with `synatra doctor`.
+3. **Prepare their memory pages:**
+   - Offer to help draft and create their private `SOUL`, `USER`, optional `Current programmes`, or `# Context memory` entry page in Synatra Notebook (after confirming the exact text with them).
+   - Point them to **Settings → Profile → Aria → Agent memory** to select the saved pages under **Personal brief** (and, for workspace administrators, **Team guidance · WORKSPACE**).
+4. **Verify:** ask the user to start a fresh session (after trusting `/hooks` in Codex if applicable) and confirm that `# Synatra memory` and `SYNATRA_MEMORY_V1` loaded without errors.
+
 ## 1. Connect your assistant
 
 Open **Settings → Profile → Aria → Connect clients** in your personal workspace.
