@@ -1,6 +1,6 @@
 ---
 name: synatra-social
-description: "Manage Synatra social posting through the assistant REST API. Use when a user wants to list connected social accounts, draft or edit posts, schedule or cancel posts, attach or generate media, or browse swipe files, templates, and snippets."
+description: "Manage Synatra social posting through the assistant REST API. Use when a user wants to list or read social posts (drafts, scheduled or published, with their text and live links), list connected social accounts, draft or edit posts, schedule or cancel posts, attach or generate media, or browse swipe files, templates, and snippets."
 metadata:
   {
     "openclaw":
@@ -48,7 +48,40 @@ routing alias. Do not inspect local configuration to infer remote access.
 
 Inspect the generated capability reference at runtime and use only operations whose CLI status is `live`. Never rely on remembered preview/unavailable claims or substitute direct internal-function calls.
 
+## Reading posts
+
+Use `social.posts.list` to find posts and `social.posts.get` to read one in
+full. Both are reads with the social read permission, so they need no write
+approval.
+They return only posts the credential user can see in Synatra Social.
+
+- Filter with `status` (`draft`, `scheduled`, `publishing`, `published`,
+  `failed`; comma-separated for several), `platform` (for example `linkedin`),
+  `accountId`, `tagIds` with `tagMatch`, and `from`/`to`. `from`/`to` are ISO
+  8601 date-times matched against the published time, else the scheduled time.
+- For "posts published this month", send `status=published`, `from` and `to`
+  for the month, and `sortBy=publishedAt`.
+- Follow `nextCursor` while `hasMore` is true. A filtered page can be short or
+  empty before the end; keep following the cursor.
+- The standard view gives a 280-character `excerpt`. When `textTruncated` is
+  true, read the full `text` with `fields=text`, `view=expanded` or
+  `social.posts.get`. Never present an excerpt as the full post.
+- Each row's `targets` lists one entry per account with `status`,
+  `platformPostId` and `platformUrl`. Use the URL as the live link. Report a
+  target with `status` `unknown` or `failed` as not confirmed live.
+
+Example (CLI):
+
+```bash
+"$SYNATRA_CLI" request --operation social.posts.list --env "$SYNATRA_WORKSPACE" \
+  --input '{"status":"published","platform":"linkedin","from":"2026-12-01T00:00:00Z","to":"2026-12-31T23:59:59Z","sortBy":"publishedAt","limit":50}' --json
+```
+
 ## Observation history
+
+Take `postId` (the row `id`), `accountId` and `platformPostId` for
+`social.metrics.history` from a published target in `social.posts.list` or
+`social.posts.get`.
 
 When reporting post performance, select an exact account and published target.
 History values are post-lifetime snapshots on UTC observation days, not daily
