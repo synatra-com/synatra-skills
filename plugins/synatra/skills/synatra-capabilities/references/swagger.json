@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+0bdc06236368"
+    "version": "1.0.0+8d846d8b7052"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -168714,6 +168714,40 @@
                                   {
                                     "additionalProperties": false,
                                     "properties": {
+                                      "ariaReview": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "completedAt": {
+                                            "type": "number"
+                                          },
+                                          "errorCode": {
+                                            "type": "string"
+                                          },
+                                          "requestedAt": {
+                                            "type": "number"
+                                          },
+                                          "revision": {
+                                            "type": "number"
+                                          },
+                                          "status": {
+                                            "enum": [
+                                              "completed",
+                                              "failed",
+                                              "pending"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          "threadId": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "requestedAt",
+                                          "revision",
+                                          "status"
+                                        ],
+                                        "type": "object"
+                                      },
                                       "createdAt": {
                                         "type": "number"
                                       },
@@ -168772,6 +168806,13 @@
                                             "at": {
                                               "type": "number"
                                             },
+                                            "authorKind": {
+                                              "enum": [
+                                                "aria",
+                                                "user"
+                                              ],
+                                              "type": "string"
+                                            },
                                             "name": {
                                               "type": "string"
                                             },
@@ -168785,8 +168826,7 @@
                                           "required": [
                                             "at",
                                             "name",
-                                            "text",
-                                            "userId"
+                                            "text"
                                           ],
                                           "type": "object"
                                         },
@@ -168797,6 +168837,14 @@
                                       },
                                       "reviewedAt": {
                                         "type": "number"
+                                      },
+                                      "reviewedByKind": {
+                                        "enum": [
+                                          "aria",
+                                          "self",
+                                          "user"
+                                        ],
+                                        "type": "string"
                                       },
                                       "statedMinutes": {
                                         "type": "number"
@@ -169330,6 +169378,40 @@
                             {
                               "additionalProperties": false,
                               "properties": {
+                                "ariaReview": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "completedAt": {
+                                      "type": "number"
+                                    },
+                                    "errorCode": {
+                                      "type": "string"
+                                    },
+                                    "requestedAt": {
+                                      "type": "number"
+                                    },
+                                    "revision": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "completed",
+                                        "failed",
+                                        "pending"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "threadId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "requestedAt",
+                                    "revision",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
                                 "createdAt": {
                                   "type": "number"
                                 },
@@ -169388,6 +169470,13 @@
                                       "at": {
                                         "type": "number"
                                       },
+                                      "authorKind": {
+                                        "enum": [
+                                          "aria",
+                                          "user"
+                                        ],
+                                        "type": "string"
+                                      },
                                       "name": {
                                         "type": "string"
                                       },
@@ -169401,8 +169490,7 @@
                                     "required": [
                                       "at",
                                       "name",
-                                      "text",
-                                      "userId"
+                                      "text"
                                     ],
                                     "type": "object"
                                   },
@@ -169413,6 +169501,14 @@
                                 },
                                 "reviewedAt": {
                                   "type": "number"
+                                },
+                                "reviewedByKind": {
+                                  "enum": [
+                                    "aria",
+                                    "self",
+                                    "user"
+                                  ],
+                                  "type": "string"
                                 },
                                 "statedMinutes": {
                                   "type": "number"
@@ -169539,6 +169635,14 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reviewMode": {
+                          "enum": [
+                            "aria",
+                            "human",
+                            "self"
+                          ],
+                          "type": "string"
                         },
                         "status": {
                           "enum": [
@@ -169899,6 +170003,40 @@
                             {
                               "additionalProperties": false,
                               "properties": {
+                                "ariaReview": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "completedAt": {
+                                      "type": "number"
+                                    },
+                                    "errorCode": {
+                                      "type": "string"
+                                    },
+                                    "requestedAt": {
+                                      "type": "number"
+                                    },
+                                    "revision": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "completed",
+                                        "failed",
+                                        "pending"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "threadId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "requestedAt",
+                                    "revision",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
                                 "createdAt": {
                                   "type": "number"
                                 },
@@ -169957,6 +170095,13 @@
                                       "at": {
                                         "type": "number"
                                       },
+                                      "authorKind": {
+                                        "enum": [
+                                          "aria",
+                                          "user"
+                                        ],
+                                        "type": "string"
+                                      },
                                       "name": {
                                         "type": "string"
                                       },
@@ -169970,8 +170115,7 @@
                                     "required": [
                                       "at",
                                       "name",
-                                      "text",
-                                      "userId"
+                                      "text"
                                     ],
                                     "type": "object"
                                   },
@@ -169982,6 +170126,14 @@
                                 },
                                 "reviewedAt": {
                                   "type": "number"
+                                },
+                                "reviewedByKind": {
+                                  "enum": [
+                                    "aria",
+                                    "self",
+                                    "user"
+                                  ],
+                                  "type": "string"
                                 },
                                 "statedMinutes": {
                                   "type": "number"
@@ -170108,6 +170260,14 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reviewMode": {
+                          "enum": [
+                            "aria",
+                            "human",
+                            "self"
+                          ],
+                          "type": "string"
                         },
                         "status": {
                           "enum": [
@@ -170470,6 +170630,40 @@
                             {
                               "additionalProperties": false,
                               "properties": {
+                                "ariaReview": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "completedAt": {
+                                      "type": "number"
+                                    },
+                                    "errorCode": {
+                                      "type": "string"
+                                    },
+                                    "requestedAt": {
+                                      "type": "number"
+                                    },
+                                    "revision": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "completed",
+                                        "failed",
+                                        "pending"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "threadId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "requestedAt",
+                                    "revision",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
                                 "createdAt": {
                                   "type": "number"
                                 },
@@ -170528,6 +170722,13 @@
                                       "at": {
                                         "type": "number"
                                       },
+                                      "authorKind": {
+                                        "enum": [
+                                          "aria",
+                                          "user"
+                                        ],
+                                        "type": "string"
+                                      },
                                       "name": {
                                         "type": "string"
                                       },
@@ -170541,8 +170742,7 @@
                                     "required": [
                                       "at",
                                       "name",
-                                      "text",
-                                      "userId"
+                                      "text"
                                     ],
                                     "type": "object"
                                   },
@@ -170553,6 +170753,14 @@
                                 },
                                 "reviewedAt": {
                                   "type": "number"
+                                },
+                                "reviewedByKind": {
+                                  "enum": [
+                                    "aria",
+                                    "self",
+                                    "user"
+                                  ],
+                                  "type": "string"
                                 },
                                 "statedMinutes": {
                                   "type": "number"
@@ -170679,6 +170887,14 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reviewMode": {
+                          "enum": [
+                            "aria",
+                            "human",
+                            "self"
+                          ],
+                          "type": "string"
                         },
                         "status": {
                           "enum": [
@@ -171207,6 +171423,40 @@
                             {
                               "additionalProperties": false,
                               "properties": {
+                                "ariaReview": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "completedAt": {
+                                      "type": "number"
+                                    },
+                                    "errorCode": {
+                                      "type": "string"
+                                    },
+                                    "requestedAt": {
+                                      "type": "number"
+                                    },
+                                    "revision": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "completed",
+                                        "failed",
+                                        "pending"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "threadId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "requestedAt",
+                                    "revision",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
                                 "createdAt": {
                                   "type": "number"
                                 },
@@ -171265,6 +171515,13 @@
                                       "at": {
                                         "type": "number"
                                       },
+                                      "authorKind": {
+                                        "enum": [
+                                          "aria",
+                                          "user"
+                                        ],
+                                        "type": "string"
+                                      },
                                       "name": {
                                         "type": "string"
                                       },
@@ -171278,8 +171535,7 @@
                                     "required": [
                                       "at",
                                       "name",
-                                      "text",
-                                      "userId"
+                                      "text"
                                     ],
                                     "type": "object"
                                   },
@@ -171290,6 +171546,14 @@
                                 },
                                 "reviewedAt": {
                                   "type": "number"
+                                },
+                                "reviewedByKind": {
+                                  "enum": [
+                                    "aria",
+                                    "self",
+                                    "user"
+                                  ],
+                                  "type": "string"
                                 },
                                 "statedMinutes": {
                                   "type": "number"
@@ -171416,6 +171680,14 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reviewMode": {
+                          "enum": [
+                            "aria",
+                            "human",
+                            "self"
+                          ],
+                          "type": "string"
                         },
                         "status": {
                           "enum": [
@@ -471733,6 +472005,40 @@
                                   {
                                     "additionalProperties": false,
                                     "properties": {
+                                      "ariaReview": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "completedAt": {
+                                            "type": "number"
+                                          },
+                                          "errorCode": {
+                                            "type": "string"
+                                          },
+                                          "requestedAt": {
+                                            "type": "number"
+                                          },
+                                          "revision": {
+                                            "type": "number"
+                                          },
+                                          "status": {
+                                            "enum": [
+                                              "completed",
+                                              "failed",
+                                              "pending"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          "threadId": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "requestedAt",
+                                          "revision",
+                                          "status"
+                                        ],
+                                        "type": "object"
+                                      },
                                       "createdAt": {
                                         "type": "number"
                                       },
@@ -471909,6 +472215,13 @@
                                             "at": {
                                               "type": "number"
                                             },
+                                            "authorKind": {
+                                              "enum": [
+                                                "aria",
+                                                "user"
+                                              ],
+                                              "type": "string"
+                                            },
                                             "name": {
                                               "type": "string"
                                             },
@@ -471922,8 +472235,7 @@
                                           "required": [
                                             "at",
                                             "name",
-                                            "text",
-                                            "userId"
+                                            "text"
                                           ],
                                           "type": "object"
                                         },
@@ -471936,6 +472248,14 @@
                                         "type": "number"
                                       },
                                       "reviewedBy": {
+                                        "type": "string"
+                                      },
+                                      "reviewedByKind": {
+                                        "enum": [
+                                          "aria",
+                                          "self",
+                                          "user"
+                                        ],
                                         "type": "string"
                                       },
                                       "reviewedByName": {
@@ -472538,6 +472858,40 @@
                             {
                               "additionalProperties": false,
                               "properties": {
+                                "ariaReview": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "completedAt": {
+                                      "type": "number"
+                                    },
+                                    "errorCode": {
+                                      "type": "string"
+                                    },
+                                    "requestedAt": {
+                                      "type": "number"
+                                    },
+                                    "revision": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "completed",
+                                        "failed",
+                                        "pending"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "threadId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "requestedAt",
+                                    "revision",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
                                 "createdAt": {
                                   "type": "number"
                                 },
@@ -472714,6 +473068,13 @@
                                       "at": {
                                         "type": "number"
                                       },
+                                      "authorKind": {
+                                        "enum": [
+                                          "aria",
+                                          "user"
+                                        ],
+                                        "type": "string"
+                                      },
                                       "name": {
                                         "type": "string"
                                       },
@@ -472727,8 +473088,7 @@
                                     "required": [
                                       "at",
                                       "name",
-                                      "text",
-                                      "userId"
+                                      "text"
                                     ],
                                     "type": "object"
                                   },
@@ -472741,6 +473101,14 @@
                                   "type": "number"
                                 },
                                 "reviewedBy": {
+                                  "type": "string"
+                                },
+                                "reviewedByKind": {
+                                  "enum": [
+                                    "aria",
+                                    "self",
+                                    "user"
+                                  ],
                                   "type": "string"
                                 },
                                 "reviewedByName": {
@@ -472924,6 +473292,14 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reviewMode": {
+                          "enum": [
+                            "aria",
+                            "human",
+                            "self"
+                          ],
+                          "type": "string"
                         },
                         "settings": {
                           "additionalProperties": false,
@@ -473512,6 +473888,40 @@
                             {
                               "additionalProperties": false,
                               "properties": {
+                                "ariaReview": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "completedAt": {
+                                      "type": "number"
+                                    },
+                                    "errorCode": {
+                                      "type": "string"
+                                    },
+                                    "requestedAt": {
+                                      "type": "number"
+                                    },
+                                    "revision": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "completed",
+                                        "failed",
+                                        "pending"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "threadId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "requestedAt",
+                                    "revision",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
                                 "createdAt": {
                                   "type": "number"
                                 },
@@ -473688,6 +474098,13 @@
                                       "at": {
                                         "type": "number"
                                       },
+                                      "authorKind": {
+                                        "enum": [
+                                          "aria",
+                                          "user"
+                                        ],
+                                        "type": "string"
+                                      },
                                       "name": {
                                         "type": "string"
                                       },
@@ -473701,8 +474118,7 @@
                                     "required": [
                                       "at",
                                       "name",
-                                      "text",
-                                      "userId"
+                                      "text"
                                     ],
                                     "type": "object"
                                   },
@@ -473715,6 +474131,14 @@
                                   "type": "number"
                                 },
                                 "reviewedBy": {
+                                  "type": "string"
+                                },
+                                "reviewedByKind": {
+                                  "enum": [
+                                    "aria",
+                                    "self",
+                                    "user"
+                                  ],
                                   "type": "string"
                                 },
                                 "reviewedByName": {
@@ -473898,6 +474322,14 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reviewMode": {
+                          "enum": [
+                            "aria",
+                            "human",
+                            "self"
+                          ],
+                          "type": "string"
                         },
                         "settings": {
                           "additionalProperties": false,
@@ -474488,6 +474920,40 @@
                             {
                               "additionalProperties": false,
                               "properties": {
+                                "ariaReview": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "completedAt": {
+                                      "type": "number"
+                                    },
+                                    "errorCode": {
+                                      "type": "string"
+                                    },
+                                    "requestedAt": {
+                                      "type": "number"
+                                    },
+                                    "revision": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "completed",
+                                        "failed",
+                                        "pending"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "threadId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "requestedAt",
+                                    "revision",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
                                 "createdAt": {
                                   "type": "number"
                                 },
@@ -474664,6 +475130,13 @@
                                       "at": {
                                         "type": "number"
                                       },
+                                      "authorKind": {
+                                        "enum": [
+                                          "aria",
+                                          "user"
+                                        ],
+                                        "type": "string"
+                                      },
                                       "name": {
                                         "type": "string"
                                       },
@@ -474677,8 +475150,7 @@
                                     "required": [
                                       "at",
                                       "name",
-                                      "text",
-                                      "userId"
+                                      "text"
                                     ],
                                     "type": "object"
                                   },
@@ -474691,6 +475163,14 @@
                                   "type": "number"
                                 },
                                 "reviewedBy": {
+                                  "type": "string"
+                                },
+                                "reviewedByKind": {
+                                  "enum": [
+                                    "aria",
+                                    "self",
+                                    "user"
+                                  ],
                                   "type": "string"
                                 },
                                 "reviewedByName": {
@@ -474874,6 +475354,14 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reviewMode": {
+                          "enum": [
+                            "aria",
+                            "human",
+                            "self"
+                          ],
+                          "type": "string"
                         },
                         "settings": {
                           "additionalProperties": false,
@@ -475705,6 +476193,40 @@
                             {
                               "additionalProperties": false,
                               "properties": {
+                                "ariaReview": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "completedAt": {
+                                      "type": "number"
+                                    },
+                                    "errorCode": {
+                                      "type": "string"
+                                    },
+                                    "requestedAt": {
+                                      "type": "number"
+                                    },
+                                    "revision": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "completed",
+                                        "failed",
+                                        "pending"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "threadId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "requestedAt",
+                                    "revision",
+                                    "status"
+                                  ],
+                                  "type": "object"
+                                },
                                 "createdAt": {
                                   "type": "number"
                                 },
@@ -475881,6 +476403,13 @@
                                       "at": {
                                         "type": "number"
                                       },
+                                      "authorKind": {
+                                        "enum": [
+                                          "aria",
+                                          "user"
+                                        ],
+                                        "type": "string"
+                                      },
                                       "name": {
                                         "type": "string"
                                       },
@@ -475894,8 +476423,7 @@
                                     "required": [
                                       "at",
                                       "name",
-                                      "text",
-                                      "userId"
+                                      "text"
                                     ],
                                     "type": "object"
                                   },
@@ -475908,6 +476436,14 @@
                                   "type": "number"
                                 },
                                 "reviewedBy": {
+                                  "type": "string"
+                                },
+                                "reviewedByKind": {
+                                  "enum": [
+                                    "aria",
+                                    "self",
+                                    "user"
+                                  ],
                                   "type": "string"
                                 },
                                 "reviewedByName": {
@@ -476091,6 +476627,14 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reviewMode": {
+                          "enum": [
+                            "aria",
+                            "human",
+                            "self"
+                          ],
+                          "type": "string"
                         },
                         "settings": {
                           "additionalProperties": false,
@@ -488146,5 +488690,5 @@
   "x-synatra-http-endpoint-count": 786,
   "x-synatra-logical-operation-count": 860,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-0bdc0623636890af"
+  "x-synatra-registry-version": "synatra-capabilities-v1-8d846d8b70527ba9"
 }
