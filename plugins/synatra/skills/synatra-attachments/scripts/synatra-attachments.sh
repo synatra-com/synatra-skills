@@ -107,6 +107,7 @@ share-create Options:
   --slug <slug>                   Optional workspace-scoped slug (1-64 chars)
   --overwrite-existing-slug       Repoint an existing active slug in place, keeping its opaque URL
   --expires-at <epochMs>          Optional future expiry timestamp in Unix epoch ms
+  --engagement <json>             Complete HTML feedback, response and consent settings
   --allow-html-render <bool>      true|false (opt in to sandboxed inline HTML rendering)
 
 share-update Options:
@@ -114,6 +115,7 @@ share-update Options:
   --clear-slug                    Remove the workspace slug
   --expires-at <epochMs>          Set a new future expiry timestamp in Unix epoch ms
   --clear-expiry                  Remove expiry
+  --engagement <json>             Complete HTML feedback, response and consent settings
   --allow-html-render <bool>      true|false
   --replace-attachment-id <id>    Repoint share to a new attachment (omit --replace-entity-* to default to My uploads)
   --replace-entity-type <type>    Optional entity type of replacement attachment
@@ -329,6 +331,13 @@ command_upload() {
     else
       content_type="application/octet-stream"
     fi
+  fi
+
+  # Check managed pages before creating any pending attachment. A generic
+  # HTML attachment may be an existing site or code sample, so leave it alone.
+  if [[ "$content_type" == text/html* || "$file_name" =~ \.[hH][tT][mM][lL]?$ ]] &&
+      LC_ALL=C grep -Eiq 'synatra-config|data-synatra-submit|Synatra\.(submit|feedback)' "$file_path"; then
+    bash "$(dirname "$RESOLVE_ENV_SH")/synatra-cli.sh" share validate "$file_path" --json >&2
   fi
 
   local payload
@@ -617,6 +626,7 @@ command_share_create() {
   local overwrite_existing_slug="false"
   local expires_at=""
   local allow_html_render=""
+  local engagement=""
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -625,6 +635,7 @@ command_share_create() {
       --slug) slug="$2"; shift 2 ;;
       --overwrite-existing-slug) overwrite_existing_slug="true"; shift ;;
       --expires-at) expires_at="$2"; shift 2 ;;
+      --engagement) engagement="$2"; shift 2 ;;
       --allow-html-render) allow_html_render="$2"; shift 2 ;;
       *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
@@ -651,6 +662,7 @@ command_share_create() {
     --arg slug "$slug" \
     --arg overwrite "$overwrite_existing_slug" \
     --arg expiresAt "$expires_at" \
+    --arg engagement "$engagement" \
     --arg allowHtml "$allow_html_render" \
     '{attachmentId:$attachmentId}
       + (if $entityType != "" then {entityType:$entityType} else {} end)
@@ -658,6 +670,7 @@ command_share_create() {
       + (if $slug != "" then {slug:$slug} else {} end)
       + (if $overwrite == "true" then {overwriteExistingSlug:true} else {} end)
       + (if $expiresAt != "" then {expiresAt:($expiresAt|tonumber)} else {} end)
+      + (if $engagement != "" then {engagement:($engagement|fromjson)} else {} end)
       + (if $allowHtml != "" then {allowHtmlRender:($allowHtml == "true")} else {} end)')
 
   request_json "POST" "${BASE_URL}/api/v1/synatra/file-shares" "$payload" "file_shares.create"
@@ -682,6 +695,7 @@ command_share_update() {
   local expires_at=""
   local clear_expiry="false"
   local allow_html_render=""
+  local engagement=""
   local replace_attachment_id=""
   local replace_entity_type=""
   local replace_entity_id=""
@@ -692,6 +706,7 @@ command_share_update() {
       --clear-slug) clear_slug="true"; shift ;;
       --expires-at) expires_at="$2"; shift 2 ;;
       --clear-expiry) clear_expiry="true"; shift ;;
+      --engagement) engagement="$2"; shift 2 ;;
       --allow-html-render) allow_html_render="$2"; shift 2 ;;
       --replace-attachment-id) replace_attachment_id="$2"; shift 2 ;;
       --replace-entity-type) replace_entity_type="$2"; shift 2 ;;
@@ -725,6 +740,7 @@ command_share_update() {
     --arg clearSlug "$clear_slug" \
     --arg expiresAt "$expires_at" \
     --arg clearExpiry "$clear_expiry" \
+    --arg engagement "$engagement" \
     --arg allowHtml "$allow_html_render" \
     --arg replaceAttachmentId "$replace_attachment_id" \
     --arg replaceEntityType "$replace_entity_type" \
@@ -732,6 +748,7 @@ command_share_update() {
     '{}
       + (if $clearSlug == "true" then {slug:null} elif $slug != "" then {slug:$slug} else {} end)
       + (if $clearExpiry == "true" then {expiresAt:null} elif $expiresAt != "" then {expiresAt:($expiresAt|tonumber)} else {} end)
+      + (if $engagement != "" then {engagement:($engagement|fromjson)} else {} end)
       + (if $allowHtml != "" then {allowHtmlRender:($allowHtml == "true")} else {} end)
       + (if $replaceAttachmentId != "" then {
           replaceTarget: ({attachmentId:$replaceAttachmentId}
@@ -740,7 +757,7 @@ command_share_update() {
         } else {} end)')
 
   if [[ "$payload" == "{}" ]]; then
-    echo "Error: provide at least one update flag (--slug, --clear-slug, --expires-at, --clear-expiry, --allow-html-render, or --replace-*)" >&2
+    echo "Error: provide at least one update flag (--slug, --clear-slug, --expires-at, --clear-expiry, --allow-html-render, --engagement, or --replace-*)" >&2
     exit 1
   fi
 
