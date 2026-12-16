@@ -1,6 +1,6 @@
 ---
 name: synatra-quotes
-description: "Read Synatra quotes and their customer-facing links, prepare or edit drafts, or publish an explicitly approved draft quote. Use for commercial quotations, not quoted text. This skill does not send, accept, or sync quotes."
+description: "List and read Synatra quotes, check quote-to-invoice attachment, get customer links, edit drafts, or publish an approved draft. Commercial quotations only; never sends, accepts, or syncs."
 ---
 
 # Synatra Quotes
@@ -23,6 +23,7 @@ A request to read, prepare, draft, edit or publish a quote never authorizes a wr
 
 ## Scope
 
+- List workspace quotes with `quotes.list` (most recently updated first), including quote number, customer, linked deal, status, dates, currency, total, internal `webUrl`, and authoritative linked invoices (direct or through the quote's resulting order). See **Listing quotes and checking invoice attachment** below for filter, pagination, and visibility rules.
 - Read a quote with `quotes.get` when the user supplies or resolves a canonical quote ID. Its `webUrl` is the internal workspace link; `publicUrl` is the customer-facing bearer link, or `null` when no usable publication exists. Copy the returned `publicUrl` exactly; never construct one from a quote ID or use `webUrl` as a customer link. Reading never publishes.
 - Create only a draft quote tied to an existing canonical deal with `quotes.create`, optionally on its own VAT profile (`taxProfileId`).
 - Change a draft quote's expiry, terms, customer message, internal notes, reference, contact or VAT profile with `quotes.update`.
@@ -42,11 +43,25 @@ A request to read, prepare, draft, edit or publish a quote never authorizes a wr
 6. Re-read the returned quote with `quotes.get`. Verify that it is `draft`, is linked to the intended deal, has the intended line snapshots, and that its server-computed totals match the returned lines.
 7. Report the verified draft number/status and totals in tenant-aware formatting. State any mismatch or partial outcome plainly; do not claim success from `ok: false`.
 
+## Listing quotes and checking invoice attachment
+
+Use `quotes.list` directly to answer questions such as "which quotes do not have an invoice attached?". Never fetch quotes and invoices separately to guess matches by customer name or total.
+
+- **Filter on the server:** pass `hasInvoice` (`false` for quotes without an active linked invoice, `true` for quotes with one) alongside optional `status`, `createdAfter`, and `createdBefore` (`YYYY-MM-DD`, inclusive UTC dates). Over HTTP/MCP query strings `hasInvoice` is `"false"`/`"true"`; in CLI JSON `--input` pass boolean `false`/`true`.
+- **Paginate to completion:** `limit` is 1–100 (default 25). When the user asks for a complete list, follow `nextCursor` until `hasMore` is `false` before summarising.
+- **How invoice statuses count:** links are followed through explicit quote-to-invoice and quote-to-order-to-invoice relationships (`linkSource` is `"quote"` or `"order"`). `draft` invoices count as attached; `void` and soft-deleted invoices do not. Non-deleted `void` invoices still appear in `invoices` on a matching `hasInvoice=false` quote so you can explain why it matched.
+- **Access and visibility (`invoiceVisibility` and `hasActiveInvoice`):**
+  - `hasInvoice` filtering requires finance access, invoice and order read permissions, and all-records read scope on both invoices and orders. If the call returns `403`, report that the current credential lacks workspace-wide invoice and order visibility to prove quotes are uninvoiced; do not fall back to manual name/amount matching.
+  - When listing without `hasInvoice`, check top-level `invoiceVisibility`: `"all"` means workspace-wide invoice/order visibility; `"scoped"` means partial visibility (`hasActiveInvoice` is `null` and `invoices: []` does not prove no invoice exists); `"none"` means no invoice access (`invoices` is `null`).
+  - Even when `invoiceVisibility` is `"all"`, an individual row can return `hasActiveInvoice: null` if linked-order/invoice hydration hit its scan cap without finding an active invoice; report that row as unknown rather than uninvoiced.
+- **Refusals are not empty lists:** a `400` that says the workspace has too many merged customers means Synatra cannot give a complete list; report that and do not retry or match by hand. A `503` (`RECORDS_COPY_NOT_READY`) means the list is being prepared; retry after a minute.
+
 ## Canonical execution
 
 Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Put path parameters at the top level and take the complete current input contract from the generated reference.
 
 ```bash
+"$SYNATRA_CLI" request --operation quotes.list --env "$SYNATRA_WORKSPACE" --input '{"hasInvoice":false,"limit":25}' --json
 "$SYNATRA_CLI" request --operation quotes.get --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID"}' --json
 "$SYNATRA_CLI" request --operation quotes.create --env "$SYNATRA_WORKSPACE" --input '{"dealId":"DEAL-ID","lineSource":"deal_snapshot"}' --confirm yes --json
 ```

@@ -1,5 +1,5 @@
 ---
-description: "Rules for Synatra quotes: distinguish internal webUrl from customer publicUrl, require explicit approval before creating/editing/publishing drafts, never invent prices or VAT profiles, and respect published-quote immutability."
+description: "Rules for Synatra quotes: list quotes and check quote-to-invoice attachment with quotes.list, distinguish internal webUrl from customer publicUrl, require explicit approval before creating/editing/publishing drafts, never invent prices or VAT profiles, and respect published-quote immutability."
 ---
 
 # Working with Synatra quotes
@@ -10,6 +10,7 @@ These rules hold across every runtime (native tool-calling, MCP, and CLI). Opera
 
 - **[INV-QUO-01] `webUrl` vs customer `publicUrl`:** `quotes.get` returns `webUrl` (the internal workspace link) and `publicUrl` (the customer-facing bearer link, or `null` when unpublished). Copy `publicUrl` verbatim; never construct a customer URL from a quote ID, never pass internal `webUrl` as a customer-facing link, and remember that reading never publishes a draft.
 - **[INV-QUO-04] Published immutability & no external send/sync:** Once a quote leaves `draft`, the backend refuses `quotes.update` and `quotes.line_items.*` edits — explain that a new draft/revision is needed rather than retrying mutations. This skill never sends, accepts, declines, converts, or syncs quotes to external accounting systems.
+- **[INV-QUO-05] Listing quotes and checking invoice attachment (`quotes.list`):** Use `quotes.list` with `hasInvoice=false` (plus optional `status`, `createdAfter`, `createdBefore` `YYYY-MM-DD` UTC dates) to find quotes without an active linked invoice; never cross-match quotes and invoices by customer name or total. Follow `nextCursor` until `hasMore` is `false` for a complete list. Links follow explicit quote-to-invoice and quote-to-order-to-invoice relationships (`linkSource` is `"quote"` or `"order"`): `draft` invoices count as attached, while `void` and soft-deleted invoices do not (non-deleted `void` invoices still appear in `invoices` on a `hasInvoice=false` match). `hasInvoice` filtering requires finance access, invoice and order read permissions, and all-records scope on both invoices and orders; if it returns `403`, or when `invoiceVisibility` is `"scoped"` or `"none"`, explain the missing visibility rather than treating `invoices: []` as uninvoiced. Even under `invoiceVisibility: "all"`, treat a row with `hasActiveInvoice: null` (scan cap hit) as unknown rather than uninvoiced. A `400` that says the workspace has too many merged customers means no complete list is possible: report it, never retry or match by hand.
 
 ## Drafting, pricing, and publication safety
 

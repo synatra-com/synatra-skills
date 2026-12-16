@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+2b2201465ad9"
+    "version": "1.0.0+088f28ac47c4"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -411687,6 +411687,745 @@
       }
     },
     "/api/v1/synatra/quotes": {
+      "get": {
+        "description": "List quotes, newest updated first, with customer, deal, totals, webUrl and linked invoices (direct or via order). hasInvoice=false returns quotes with no active invoice (draft counts; void/deleted do not) and needs finance access, synatra:invoices:read, synatra:orders:read and all-records invoice/order scope. Other filters: status, createdAfter/createdBefore (YYYY-MM-DD UTC). hasActiveInvoice is null unless invoiceVisibility is all. limit 1-100 (default 25); follow nextCursor.",
+        "operationId": "quotes.list",
+        "parameters": [
+          {
+            "description": "Canonical Synatra createdAfter query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "createdAfter",
+            "required": false,
+            "schema": {
+              "description": "Created on or after this UTC date (YYYY-MM-DD).",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra createdBefore query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "createdBefore",
+            "required": false,
+            "schema": {
+              "description": "Created on or before this UTC date (YYYY-MM-DD).",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra cursor query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 32799,
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra fields query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "schema": {
+              "items": {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              "maxItems": 64,
+              "type": "array"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "repeat"
+          },
+          {
+            "description": "Canonical Synatra hasInvoice query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "hasInvoice",
+            "required": false,
+            "schema": {
+              "description": "true: has an active linked invoice; false: has none.",
+              "enum": [
+                "false",
+                "true"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra limit query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:0{0,2}[1-9]|0?[1-9]\\d|100)$",
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra status query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "description": "Exact quote status.",
+              "enum": [
+                "accepted",
+                "cancelled",
+                "declined",
+                "draft",
+                "expired",
+                "published",
+                "sent",
+                "superseded",
+                "viewed"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          },
+          {
+            "description": "Canonical Synatra view query parameter.",
+            "explode": true,
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "enum": [
+                "expanded",
+                "standard"
+              ],
+              "type": "string"
+            },
+            "style": "form",
+            "x-synatra-query-multiplicity": "reject"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "hasMore": {
+                          "type": "boolean"
+                        },
+                        "invoiceVisibility": {
+                          "description": "Caller's workspace invoice/order visibility (never derived from per-row hidden records): \"all\" = complete workspace invoice and order read access; \"scoped\" = partial (owner/team) invoice or order access; \"none\" = caller lacks finance/invoice read access (invoices is null).",
+                          "enum": [
+                            "all",
+                            "none",
+                            "scoped"
+                          ],
+                          "type": "string"
+                        },
+                        "items": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "acceptedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "companyId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "contactId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "convertedOrderId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "number"
+                              },
+                              "currency": {
+                                "type": "string"
+                              },
+                              "customerName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "dealId": {
+                                "type": "string"
+                              },
+                              "dealTitle": {
+                                "type": "string"
+                              },
+                              "hasActiveInvoice": {
+                                "anyOf": [
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Whether at least one non-deleted, non-void invoice is linked (directly or via the quote's order). Draft invoices count as active; void and deleted do not. Null when invoiceVisibility is not \"all\" or if hydration hit its linked-order/invoice scan cap without finding an active invoice."
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "invoices": {
+                                "anyOf": [
+                                  {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "invoiceNumber": {
+                                          "type": "string"
+                                        },
+                                        "linkSource": {
+                                          "description": "\"quote\" when linked directly to the quote, \"order\" when linked via its resulting order.",
+                                          "enum": [
+                                            "order",
+                                            "quote"
+                                          ],
+                                          "type": "string"
+                                        },
+                                        "orderId": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "status": {
+                                          "type": "string"
+                                        },
+                                        "webUrl": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "invoiceNumber",
+                                        "linkSource",
+                                        "orderId",
+                                        "status",
+                                        "webUrl"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Caller-readable non-deleted linked invoices (including draft and void invoices), or null when invoiceVisibility is \"none\"."
+                              },
+                              "ownerId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "quoteNumber": {
+                                "type": "string"
+                              },
+                              "revision": {
+                                "type": "number"
+                              },
+                              "sentAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "status": {
+                                "enum": [
+                                  "accepted",
+                                  "cancelled",
+                                  "declined",
+                                  "draft",
+                                  "expired",
+                                  "published",
+                                  "sent",
+                                  "superseded",
+                                  "viewed"
+                                ],
+                                "type": "string"
+                              },
+                              "subTotal": {
+                                "type": "number"
+                              },
+                              "taxTotal": {
+                                "type": "number"
+                              },
+                              "total": {
+                                "type": "number"
+                              },
+                              "updatedAt": {
+                                "type": "number"
+                              },
+                              "validUntil": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "webUrl": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "acceptedAt",
+                              "companyId",
+                              "contactId",
+                              "convertedOrderId",
+                              "createdAt",
+                              "currency",
+                              "customerName",
+                              "dealId",
+                              "dealTitle",
+                              "hasActiveInvoice",
+                              "id",
+                              "invoices",
+                              "ownerId",
+                              "quoteNumber",
+                              "revision",
+                              "sentAt",
+                              "status",
+                              "subTotal",
+                              "taxTotal",
+                              "total",
+                              "updatedAt",
+                              "validUntil",
+                              "webUrl"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "nextCursor": {
+                          "maxLength": 32799,
+                          "type": "string"
+                        },
+                        "totalCount": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "hasMore",
+                        "invoiceVisibility",
+                        "items",
+                        "totalCount"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "List quotes",
+        "tags": [
+          "synatra-quotes"
+        ],
+        "x-synatra-action-type": "read",
+        "x-synatra-approval-policy": "allow_without_grant",
+        "x-synatra-contract-profiles": [
+          "collection_read"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:deals:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          },
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:quotes:read",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "quotes.list",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "quotes.list"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "read",
+            "approvalPolicy": "allow_without_grant",
+            "cliStatus": "live",
+            "contractProfile": "collection_read",
+            "httpStatus": "live",
+            "operationKey": "quotes.list",
+            "ownerSkill": "synatra-quotes",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:quotes:read",
+                "synatra:deals:read"
+              ]
+            },
+            "queryContract": "field_level",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:quotes:read",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/quotes",
+            "statusFidelity": "exact",
+            "wireContract": "quotes.list"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-quotes"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "quotes.list",
+            "requirement": {
+              "allOf": [
+                "synatra:quotes:read",
+                "synatra:deals:read"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "field_level",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "quotes.list",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "createdAfter": {
+                  "description": "Created on or after this UTC date (YYYY-MM-DD).",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "type": "string"
+                },
+                "createdBefore": {
+                  "description": "Created on or before this UTC date (YYYY-MM-DD).",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "type": "string"
+                },
+                "cursor": {
+                  "maxLength": 32799,
+                  "type": "string"
+                },
+                "fields": {
+                  "items": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "maxItems": 64,
+                  "type": "array"
+                },
+                "hasInvoice": {
+                  "description": "true: has an active linked invoice; false: has none.",
+                  "enum": [
+                    "false",
+                    "true"
+                  ],
+                  "type": "string"
+                },
+                "limit": {
+                  "pattern": "^(?:0{0,2}[1-9]|0?[1-9]\\d|100)$",
+                  "type": "string"
+                },
+                "status": {
+                  "description": "Exact quote status.",
+                  "enum": [
+                    "accepted",
+                    "cancelled",
+                    "declined",
+                    "draft",
+                    "expired",
+                    "published",
+                    "sent",
+                    "superseded",
+                    "viewed"
+                  ],
+                  "type": "string"
+                },
+                "view": {
+                  "enum": [
+                    "expanded",
+                    "standard"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "serialization": {
+              "fields": {
+                "createdAfter": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "createdBefore": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "cursor": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "fields": {
+                  "explode": true,
+                  "multiplicity": "repeat",
+                  "style": "form"
+                },
+                "hasInvoice": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "limit": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "status": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                },
+                "view": {
+                  "explode": true,
+                  "multiplicity": "reject",
+                  "style": "form"
+                }
+              },
+              "unknownFields": "reject"
+            }
+          }
+        ],
+        "x-synatra-request-body-requiredness": "none",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:quotes:read",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "quotes.list"
+        ]
+      },
       "post": {
         "description": "Create a draft quote for an existing deal from deal or explicit line snapshots, optionally with its own VAT profile.",
         "operationId": "quotes.create",
@@ -489937,7 +490676,7 @@
       "name": "synatra-projects"
     },
     {
-      "description": "Approval-gated Synatra draft quote creation, editing and publication, plus quote reading and customer-link retrieval through the canonical CLI capability layer.",
+      "description": "Synatra quote listing, quote-to-invoice attachment checks, quote reading and customer-link retrieval, plus approval-gated draft quote creation, editing and publication through the canonical CLI/MCP capability layer.",
       "name": "synatra-quotes"
     },
     {
@@ -489976,25 +490715,25 @@
   "x-synatra-contract-coverage": {
     "canonicalHeaderContracts": 9,
     "canonicalNoContentResponses": 54,
-    "canonicalQueryContracts": 227,
-    "canonicalRequestTuples": 860,
+    "canonicalQueryContracts": 228,
+    "canonicalRequestTuples": 861,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 50,
-    "exactRequestBodyContracts": 860,
+    "exactRequestBodyContracts": 861,
     "exactRequiredRequestBodyContracts": 430,
-    "exactSuccessStatusContracts": 861,
+    "exactSuccessStatusContracts": 862,
     "fieldLevelRequestDtos": 480,
-    "fieldLevelResponseDtos": 806,
-    "liveHttpOperations": 860,
-    "logicalOperations": 862,
-    "noRequestBodyContracts": 363,
+    "fieldLevelResponseDtos": 807,
+    "liveHttpOperations": 861,
+    "logicalOperations": 863,
+    "noRequestBodyContracts": 364,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 9,
-    "runtimeBoundOperations": 860,
-    "runtimeBoundPhysicalRoutes": 572,
+    "runtimeBoundOperations": 861,
+    "runtimeBoundPhysicalRoutes": 573,
     "schemaFidelity": "mixed",
-    "structuralContracts": 862,
+    "structuralContracts": 863,
     "unknownRequestBodyRequirednessContracts": 19
   },
   "x-synatra-contract-profile-definitions": {
@@ -490115,9 +490854,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 860,
-  "x-synatra-http-endpoint-count": 788,
-  "x-synatra-logical-operation-count": 862,
+  "x-synatra-documented-live-http-operation-count": 861,
+  "x-synatra-http-endpoint-count": 789,
+  "x-synatra-logical-operation-count": 863,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-2b2201465ad946c0"
+  "x-synatra-registry-version": "synatra-capabilities-v1-088f28ac47c4f2f0"
 }
