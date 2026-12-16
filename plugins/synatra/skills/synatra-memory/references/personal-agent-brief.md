@@ -17,7 +17,7 @@ personality traits or weaknesses from the conversation.
    pages in the person's chosen workspace. Reuse suitable existing pages. Read them
    back and verify privacy through `notebook.get`. Root pages avoid ambiguous inherited
    privacy; the bootstrap deliberately requires `privacyMode: private` on each page.
-5. In **Settings → Profile → Aria → Agent memory**, choose the workspace and
+5. In **Settings → Personal → Aria → Memory**, choose the workspace and
    select the pages by title, then save. See the [setup guide](setup.md) for
    optional team and folder context. The local device binding below is optional.
 6. Start a new conversation and run the acceptance check below. Then use the brief
@@ -90,7 +90,7 @@ Reviewed: YYYY-MM-DD. Open when: [the trigger, as written on the USER page].
 ```
 
 Do not copy writing, email or scheduling rules that Synatra's assistant preferences
-already hold (Settings → Profile → Aria). Startup injects those preferences already.
+already hold (Settings → Personal → Aria → Preferences). Startup injects those preferences already.
 
 ## Current programmes template
 
@@ -109,24 +109,18 @@ resuming. Update this overview when direction or priorities change.
 
 ## Bind and load
 
-Open **Settings → Profile → Aria → Agent memory → Personal brief**. Choose the
+Open **Settings → Personal → Aria → Memory → Personal brief**. Choose the
 workspace, select the pages by title and save. Start a new private session.
 Ask which pages loaded, or use `synatra memory status` to check without page
 bodies. `synatra memory bootstrap` loads the private text. Keep it out of logs.
 Existing device bindings still work when no server selection has been made.
 
-For hookless clients use the [portable startup instruction](setup.md#5-check-a-fresh-session).
-
-The plugin's `SessionStart` hook calls `memory bootstrap --hook`. Where the client
-does not execute that hook, its startup instruction calls the same command directly.
-Do not install a second hook or overwrite another client's instructions. Do not hardcode
-plugin cache version paths in a person's instructions. Check the installed command
-before claiming setup works; an older plugin needs updating through its normal installer.
-
-In Codex CLI, use `/hooks` to review and trust the installed Synatra SessionStart
-hook after installation or a hook definition change. Start a new conversation to
-verify injection before any model tool call. `context bootstrap` remains an alias
-for older instructions; new setup uses `memory bootstrap`.
+The brief source workspace can differ from the active connection workspace.
+Only the latter selects team guidance. Keep one automatic `SessionStart` hook
+where supported and the [portable instruction](setup.md#5-check-a-fresh-session)
+in every client. Follow the [setup checks](setup.md) before changing anything.
+Reuse authentication and bindings. Only the person can trust hooks or approve
+reconnection and changes to the default workspace.
 
 SOUL and USER are capped at 4,000 characters each; programmes at 6,000. A page over
 its limit is never cut: startup omits that page, names it with its size and limit,
@@ -140,18 +134,15 @@ explicit agreement about that destination.
 
 `context clear --confirm yes` deletes only this device's binding (and any brief cache an older build left).
 It does not delete notebook pages, change context memory or clear a server selection
-(`auth_brief_update` with `brief: null` does that). Each device needs its own binding; notebook content remains canonical across devices.
+(`auth_brief_update` with `brief: null` does that). A saved server selection works across devices.
 
 ## Fresh-session acceptance check
 
-Ask: "What am I working towards, how should you support me, and where would you
-resume this programme? Show the sources and separate current facts from dated claims."
-
-Verify the session actually received SOUL, USER and programmes with source versions.
-It should describe the selected outcome and support preferences, retrieve the relevant
-checkpoint within its granted access, and identify a concrete next action. It should
-neither invent priority ordering nor start unrelated work. Repeat in each supported
-client, then check one real resumed task. Configuration success alone is not proof.
+Run the [redacted startup check](setup.md#5-check-a-fresh-session) before
+any tool call. Verify the expected roles and statuses in each client. Keep
+page text, identifiers and versions private. After this check, try a real
+resumed task within granted access. Confirm that the agent distinguishes
+dated claims from current facts and opens only relevant linked pages.
 
 ## Keep the brief useful
 

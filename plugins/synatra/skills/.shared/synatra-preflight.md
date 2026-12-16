@@ -25,8 +25,10 @@ agent memory, repo instructions or skill text).
 
 ## Prefer the Synatra MCP tools when connected
 
-For automatic plugin startup, use the bundled CLI sign-in below even if the
-host has an MCP connection. The hook cannot use the host's OAuth session.
+For automatic plugin startup follow the synatra-memory setup guide. Reuse
+the bundled CLI's working sign-in. The hook cannot use the host's OAuth
+session. Check grants and current workspace against the intended MCP scope
+before changes. A missing hook result alone never authorises sign-in.
 For ordinary MCP work use the person's chosen connection. Never retry a
 failure on another server or use a different account as a fallback.
 

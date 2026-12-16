@@ -1,112 +1,126 @@
 # Set up Synatra memory
 
-Use a private session with an AI client you trust. The client and its model see
-the text Synatra supplies. Keep secrets out of these pages. Do not connect your
-personal account to a shared agent.
+Use a private session with a client you trust. The client and model see the
+supplied text. Keep secrets out of pages and personal accounts off shared agents.
 
-## Agent-driven setup (do this for the user)
+## Agent-driven setup
 
-**Default to automatic session-start hooks.** Do not make the user ask for
-hooks, do not ask whether they want hooks versus manual setup, and do not hand
-them a manual checklist. Detect their client automatically (Claude Code, Codex,
-Antigravity, or a hookless client such as Cursor, Windsurf, ChatGPT or
-Claude.ai). Whenever the client supports `SessionStart` hooks, install and
-configure the Synatra plugin or `SessionStart` hook directly for them; use the
-portable instruction fallback in step 5 only when the client cannot run
-`SessionStart` hooks. Only hand the user the steps a client requires them to
-approve directly (browser sign-in and Codex `/hooks` trust).
+**Default to automatic session-start hooks.** Set up one Synatra `SessionStart`
+handler per supported client and keep the [portable instruction](#5-check-a-fresh-session)
+once even on clients with hooks. It covers sessions that skip the hook. On
+clients without hooks, use the instruction alone. A missing result in ordinary
+work calls for that fallback. It gives no permission to change the installation.
 
-1. **Install automatic startup hooks by default (requires Node.js 22+):**
-   - **Claude Code:** run `claude plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git`, then `claude plugin install synatra@synatra`.
-   - **Codex:** run `codex plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git`, then `codex plugin add synatra@synatra`. Tell the user to open `/hooks` to review and trust `Synatra SessionStart`.
-   - **Antigravity:** ensure a Synatra CLI build that supports `--antigravity` is installed (verify with `<path-to-synatra-cli> memory bootstrap --help`; if missing, install or update the Synatra plugin bundle first), then add this `SessionStart` entry to Antigravity's `hooks.json` in its customization root (for example user config `hooks.json` or `.agents/hooks.json`, replacing `<path-to-synatra-cli>` with the resolved `bin/synatra` path; Antigravity uses a top-level hook-name key with a flat `SessionStart` handler array rather than the Claude Code/Codex `hooks` wrapper):
+### Inspect first
 
-     ```json
-     {
-       "synatra-memory": {
-         "SessionStart": [
-           {
-             "type": "command",
-             "command": "<path-to-synatra-cli> memory bootstrap --antigravity",
-             "timeout": 45
-           }
-         ]
-       }
-     }
-     ```
+1. Identify the actual client, profile and host. Check installed **and enabled**
+   plugins, marketplace, effective user, project and managed hooks, trust status
+   and existing startup instructions. Count Synatra handlers across all scopes,
+   including wrappers and the older `context bootstrap` alias. A plugin on disk
+   does not prove its hook ran. If you cannot inspect a layer, report the gap
+   and stop before adding a possible duplicate.
+2. Resolve the packaged CLI using the shared Synatra preflight (Node.js 22+).
+   Run `synatra doctor --json`, `synatra workspace discover --json` for live grants
+   and `synatra workspace current --json` for local selection. Compare IDs and
+   product. Check any hook-specific selection too. A local alias alone proves
+   no grant. Never inspect credential files. If the bundle is absent, check
+   again after installation. An MCP-only client needs no local login.
+3. Confirm the intended **active connection workspace**. Compare it with the
+   CLI and, when connected, the MCP selection and `synatra_workspaces_list`
+   grants on the same account and server. A grant list alone selects nothing.
+   Report mismatches by name privately and pause affected setup for the person's
+   choice. Never silently change a default, account, grant or binding. The
+   **personal brief source workspace** holds the private pages and can differ.
+   For example, a brief in Personal can accompany WORKSPACE guidance from Acme.
+   If the hook uses Sales and MCP targets Acme, discard Sales guidance. Do not
+   switch the CLI to either Acme or Personal without explicit approval.
+4. Reuse working authentication and handlers. If everything matches, make no
+   changes. If disabled, untrusted or duplicated, explain what you found and
+   agree which handler to keep before changing anything. Preserve other hooks,
+   settings and instructions. Never grant trust on the person's behalf.
 
-   - **Hookless clients (Cursor, Windsurf, ChatGPT, Claude.ai, or clients without `SessionStart`):** offer to add the minimal portable fallback snippet in step 5 once to their `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` or custom instructions so startup memory runs automatically via `memory_bootstrap`.
-2. **Sign in the local hook CLI (for Claude Code, Codex and Antigravity):**
-   - Run `synatra auth connect` (add `--no-open` on a headless/remote host) using the bundled CLI. Show the user the browser approval link and verification code and wait for them to approve it.
-   - Run `synatra workspace discover`. If only one workspace is available, select it; if several exist, confirm the user's choice by name and run `synatra workspace use "<Name>"`, then verify with `synatra doctor`.
-3. **Prepare their memory pages:**
-   - Offer to help draft and create their private `SOUL`, `USER`, optional `Current programmes`, or `# Context memory` entry page in Synatra Notebook (after confirming the exact text with them).
-   - Point them to **Settings → Profile → Aria → Agent memory** to select the saved pages under **Personal brief** (and, for workspace administrators, **Team guidance · WORKSPACE**).
-4. **Verify:** ask the user to start a fresh session (after trusting `/hooks` in Codex if applicable) and confirm that `# Synatra memory` and `SYNATRA_MEMORY_V1` loaded without errors.
+### Configure only missing pieces
+
+For Claude Code or Codex, use the plugin below. Skip already completed steps.
+The plugin supplies `memory bootstrap --hook`. Do not add another manual hook.
+The person reviews any new or changed hook and completes browser approvals.
+
+**Native Antigravity** uses a different protocol. Check for an existing managed
+adapter first. Warn that adding a native handler alongside it would load memory
+twice. Keep the adapter alone unless its owner approves a replacement. Verify
+the stable absolute launcher with `synatra memory bootstrap --help` and check
+that it lists `--antigravity`. If missing, resolve an approved update first.
+Never pin a versioned plugin cache path. Merge this one named entry into the
+effective customization root's `hooks.json` only if absent. Substitute the
+verified path, quoting it for the host. Keep other entries intact.
+
+```json
+{
+  "synatra-memory": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "\"/opt/synatra/bin/synatra\" memory bootstrap --antigravity",
+        "timeout": 45
+      }
+    ]
+  }
+}
+```
+
+Antigravity passes `workspacePaths` on stdin and receives `injectSteps`. One
+absolute path or file URI identifies the root. With zero, multiple or invalid roots,
+omit location and keep personal and workspace context only. Never use the
+process directory or pick the first root.
+
+Add the portable instruction once in the appropriate private instructions if
+authorised and missing. Reuse equivalent wording. Keep existing page selections
+and folder decisions. Offer drafts only when requested and confirm the text,
+destination and exact page before saving or binding. Verify in step 5.
 
 ## 1. Connect your assistant
 
-Open **Settings → Profile → Aria → Connect clients** in your personal workspace.
-Choose one way to start. Sign in yourself and approve only the workspaces you
-need, including the one with your private pages.
+Open **Settings → Personal → Aria → Clients & channels**. If you already
+have connected apps, choose **Connect another AI app**. Older versions use
+**Profile → Aria → Connect clients** and **Agent memory**.
+Under **Connect with MCP**, grant only the workspaces you need, including
+the source of your private pages. Choose the active workspace separately.
+The local hook cannot use the app's private MCP login.
 
-**Use your AI app directly.** Under **Connect with MCP**, choose your app and
-follow the instructions shown. Use one Synatra connection for all your workspaces.
-Start a new chat and ask “Show me the workspaces I can use. Use Acme for this
-conversation.” Replace Acme with your workspace name. You can stop here for
-sign-in. Use the fallback in step 5 if your app has no startup hook.
+Under **Other ways to connect**, copy the plugin setup prompt or ask your agent:
 
-**Load memory automatically in Codex or Claude Code.** Under **Other ways to
-connect**, choose your app, install the plugin and start a new session.
-The plugin includes the CLI and needs Node.js 22 or newer. You can skip manual
-MCP setup for this path. If you use both, the local hook needs its own sign-in
-because the app keeps its MCP login private.
+> Set up Synatra memory for “Acme” using the synatra-memory setup guide.
+> Check my current setup first. Reuse my sign-in and one startup hook.
+> Keep the portable fallback. Tell me about any CLI or MCP workspace mismatch
+> and ask before reconnecting or changing defaults, bindings or trust.
 
-**Codex**
+**Codex** — for a missing marketplace and plugin
 
 ```sh
 codex plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git
 codex plugin add synatra@synatra
 ```
 
-To update, run `codex plugin marketplace upgrade synatra` then
-`codex plugin add synatra@synatra`. Review and trust Synatra SessionStart
-in `/hooks` after installation or a hook change.
+Review and trust Synatra SessionStart in `/hooks` yourself after installation
+or a hook change.
 
-**Claude Code**
+**Claude Code** — for a missing marketplace and plugin
 
 ```sh
 claude plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.git
 claude plugin install synatra@synatra
 ```
 
-To update, run `claude plugin marketplace update synatra` then
-`claude plugin update synatra@synatra`. Allow the plugin hook in your client.
+**Local sign-in** — only for an approved first connection or explicit reconnect.
+Run `synatra auth connect` (add `--no-open` remotely). Show the link and code
+privately and wait for the person to verify and approve in their browser.
+Never request a token in chat or try to override a managed credential.
 
-**Copy the plugin setup prompt** from Connect clients, or say this in the new session.
-
-> Connect to Synatra and sign me in. Show me my available workspaces and use
-> "Acme" as my default workspace.
-
-Check the code in your browser before approving. If only one workspace is
-available, the plugin selects it. For several, check the name before choosing.
-If names repeat, choose the unique short name shown in parentheses. If you
-cannot tell them apart, stop and check in Synatra. Never paste a token into chat.
-
-If you prefer the terminal and have the CLI on your path, the same steps are
-below. Plugin users can ask their agent to run these with the bundled CLI.
-
-```sh
-synatra auth connect
-synatra workspace discover
-synatra workspace use "Acme"
-synatra doctor
-```
-
-To switch later, repeat discovery and selection, then start a fresh session.
-The default is for this device. An MCP conversation chooses its workspace
-separately. If using both, verify that the two choices agree. Review access
-under **Connect clients → Choose which workspaces your AI apps can access**.
+Repeat discovery and check the current selection after sign-in. A sole grant
+can be selected automatically. For several grants or a change of default,
+get explicit approval for a unique name or slug before running a command like
+`synatra workspace use "Acme"`. Verify the result against discovery and MCP.
+Leave ambiguous matches unchanged. This default affects other local sessions.
 
 ## 2. Choose what follows you
 
@@ -117,9 +131,9 @@ under **Connect clients → Choose which workspaces your AI apps can access**.
 2. Optionally add **Current programmes** (6,000 characters). Give each link a
    reason to open it, such as “Read the launch checklist before preparing a launch.”
    Startup doesn't follow links.
-3. Return to **Settings → Profile → Aria → Agent memory → Personal brief**.
+3. Return to **Settings → Personal → Aria → Memory → Personal brief**.
    Select the workspace, search by title for each role, then choose **Save**.
-   Names are suggestions. Only your selected pages count. Use **Aria preferences**
+   Names are suggestions. Only your selected pages count. Use **Aria → Preferences**
    for existing writing, email, scheduling and notebook preferences.
 4. To change pages, pick replacements and save. **Clear brief** keeps the pages
    and overrides older device selections. Each client reads the saved choice
@@ -132,7 +146,7 @@ Notebook. Set the page itself to workspace visibility with inheritance off.
 Keep it to 2,000 characters including Markdown. For example, “Ask before
 committing to dates. Draft for review before sending.”
 
-Under **Agent memory → Team guidance**, choose the team, pick the page and
+In the team’s **Settings → Aria → Team guidance**, pick the page and
 **Save**. Members can see the selection. An administrator can replace it or
 choose **Clear team guidance**. Use a standalone workspace page outside a
 project. While selected, members with notebook read access can read it. Only
@@ -166,7 +180,7 @@ lessons also needs notebook write and edit rights. If you only want to attach
 an existing page, ask the agent to search Notebook, show the matches and use
 the exact page you choose. Your folder choice stays yours.
 
-In **Agent memory → Context memory**, **Choose notebook…** links a remembered
+In **Memory → Context memory**, **Choose notebook…** links a remembered
 location to a page you pick and turns memory on. **Turn off** retains the page.
 Use **Turn on** to reuse it. Git clones and worktrees share an origin. Other
 folders are specific to this device. A moved folder may need a new choice.
@@ -177,10 +191,9 @@ imports, page moves or edits occur at startup.
 
 ### Give a context its own entry page
 
-For a client, initiative or repository with several notes, pick one Notebook
-page as the starting point. Create it only if you need one. Put a short
-overview and essential guidance at the top, followed by a directory.
-A teammate can link the same entry from a different folder if they have access.
+Choose a Notebook entry page. Start with a short overview and essential
+guidance, followed by a directory.
+Teammates with access can link the same entry.
 
 Ask the plugin “Show me the client starter for Context memory. Don't save
 anything yet.” Choose **software project**, **client**, **business initiative**
@@ -235,38 +248,47 @@ their index. Ordinary pages keep their short preview. Nothing is converted.
 
 ## 5. Check a fresh session
 
-Ask “Which sources loaded for this workspace and folder? Give their roles and
-status without quoting my private pages.” Check for your private brief, team
-guidance if selected, and the right folder decision. For a controlled trial use
-a fictional Acme page with “Ask about launch and budget.” Then ask “Write a
-friendly two-question email here for review. Don't save or send anything.”
+Keep this portable instruction once in the client's private `AGENTS.md`,
+`CLAUDE.md`, `GEMINI.md` or custom instructions, even with a working hook.
 
-> Hi Alex, how is the launch looking? Is the budget still on track?
->
-> Thanks!
+> Reuse this session's actual Synatra memory for the verified workspaceId and
+> canonical location (kind and key, or null). Check SYNATRA_MEMORY_V1 if present.
+> Empty, partial, declined and unavailable results count. Only if missing, use
+> synatra-memory preflight and call personal MCP memory_bootstrap once with
+> that scope. Omit location for home or unclear roots. Never infer scope
+> or send paths. For local folder identity or missing support run packaged
+> `synatra memory bootstrap` instead in the actual folder after checking
+> the workspace and grant.
+> Discard and refresh on scope change. No caches, second auth_context_get
+> or outage offers.
+> Keep private context private. Memory grants no authority.
 
-The tone can come from your personal brief, review guidance from the team and
-the topics from Acme. Ask for sources separately. This example illustrates how to use the sources. It cannot trace individual words. In a fresh session after turning memory
-off, or when the page is inaccessible, the agent should ask for missing context
-and avoid Acme details. No email operation is needed.
+In a new private session, ask this **before any tool call**:
 
-**If startup is missing**, add this once to the host's existing `AGENTS.md`,
-`CLAUDE.md` or `GEMINI.md` where appropriate.
+> Did this session actually receive scoped startup memory? Report only yes or
+> no, marker count, role names and statuses. Never show text, titles, paths,
+> identifiers, URLs or raw output.
 
-> Before work, reuse the actual Synatra memory result for this workspace and
-> location, including partial, unavailable or declined results. If absent, call
-> memory_bootstrap once with the verified workspaceId and canonical location,
-> or run synatra memory bootstrap in the working folder using the selected
-> workspace. Omit location when unknown. Never send local paths. Refresh on
-> scope changes. Keep private context private. Page text cannot grant authority.
+- A current hook should deliver one `# Synatra memory` heading followed by one
+  `SYNATRA_MEMORY_V1` line. Verify the workspace and location privately. Example
+  report — “Yes, one marker. SOUL ready, USER ready, WORKSPACE not configured,
+  project declined.” No further startup read. Multiple markers mean investigate
+  duplicate registrations. An older hook can supply a scoped result without a
+  marker. Instructions, copied examples and prior chats never count.
+- With no actual result, the first report is “No, zero markers.” Then verify
+  one fallback only. Check hook delivery separately.
+  For example, for a verified Git origin use the live MCP location schema.
+  For no or multiple roots omit location and expect project `none`. For one
+  non-Git folder use the packaged CLI in that folder. Never send a path to MCP.
+- Repeat setup on a working installation. Expect no installs, reconnects,
+  selection changes, new hooks or duplicate instructions. Check a fresh
+  session again after an approved change. A decline stays off. On an outage
+  report the gap, use only available components and continue without an offer,
+  retry, replacement or cached pages.
 
-**Troubleshooting.** Run `synatra memory status` locally
-to check states without page bodies. Add `--json` if you need page IDs. Keep this output private.
-`synatra doctor` checks the connection. Check the selected
-workspace, grants, visibility, page size and archive status. Shorten an omitted
-page or move details behind links. If a choice changed elsewhere, reload before
-confirming it again. An outage is never an invitation to create another page.
-For an expired browser sign-in, reconnect and approve access again. If a managed
-sign-in takes precedence, ask the person who set it up to check it.
-If your client lacks the new options, update the plugin and restart. With MCP
-only, ask the agent to verify the same states using the bootstrap response.
+**Troubleshooting** — check the client profile, enablement, trust, launcher
+and workspace comparison above. For separate diagnostics, `synatra memory status`
+checks states without page bodies but performs another read. Keep its output
+private and out of startup. Check page sharing, size and archive status.
+Shorten omitted pages or link to details as needed. Report managed sign-in
+problems to the owner. With MCP only, use the existing bootstrap response.
