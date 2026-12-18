@@ -1,7 +1,7 @@
 {
   "name": "synatra",
-  "version": "0.3.120",
-  "capabilityRegistryVersion": "synatra-capabilities-v1-c4bdaed40efd41d0",
+  "version": "0.3.121",
+  "capabilityRegistryVersion": "synatra-capabilities-v1-c81cf961c7b18e45",
   "apiProtocolVersion": 1,
   "description": "Synatra operational skills for CRM, workspace directory, tasks, calendar, email, contacts, projects, forms, context workflows, workspace onboarding and usage audits, and shared agent memory.",
   "author": {
