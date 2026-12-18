@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -x \"${CLAUDE_PLUGIN_ROOT}/bin/synatra\" ] || \"${CLAUDE_PLUGIN_ROOT}/bin/synatra\" memory bootstrap --hook",
+            "command": "[ ! -x \"${CLAUDE_PLUGIN_ROOT}/bin/synatra\" ] || \"${CLAUDE_PLUGIN_ROOT}/bin/synatra\" memory bootstrap --hook --max-chars 9500",
             "timeout": 45
           }
         ]

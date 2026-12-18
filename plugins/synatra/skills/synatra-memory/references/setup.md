@@ -41,18 +41,31 @@ work calls for that fallback. It gives no permission to change the installation.
 
 ### Configure only missing pieces
 
-For Claude Code or Codex, use the plugin below. Skip already completed steps.
-The plugin supplies `memory bootstrap --hook`. Do not add another manual hook.
-The person reviews any new or changed hook and completes browser approvals.
+Install the plugin below for Claude Code or Codex. Skip completed steps. The
+person reviews any new or changed hook and completes browser approvals.
+
+- **Claude Code** — the plugin's own hook runs `memory bootstrap --hook`. Do
+  not add another hook.
+- **Codex** — the plugin ships no hook, because Codex resets plugin hook trust
+  on every plugin update. Add one user hook through the stable launcher
+  `~/.synatra/bin/synatra`, which runs the newest installed plugin CLI.
+  `synatra memory hook install --client codex` prints the plan. With the
+  person's agreement, add `--confirm yes`. It skips an existing Synatra hook,
+  including `context bootstrap`, and never grants trust. The person trusts it
+  once in Codex `/hooks` (Settings → Hooks in the app) and starts a new
+  session. The trust survives plugin updates. `synatra memory hook status`
+  checks the launcher, the hook, its trust and duplicate plugin hooks.
 
 **Native Antigravity** uses a different protocol. Check for an existing managed
 adapter first. Warn that adding a native handler alongside it would load memory
-twice. Keep the adapter alone unless its owner approves a replacement. Verify
-the stable absolute launcher with `synatra memory bootstrap --help` and check
-that it lists `--antigravity`. If missing, resolve an approved update first.
-Never pin a versioned plugin cache path. Merge this one named entry into the
-effective customization root's `hooks.json` only if absent. Substitute the
-verified path, quoting it for the host. Keep other entries intact.
+twice. Keep the adapter alone unless its owner approves a replacement.
+`synatra memory hook install --client antigravity` plans the same stable
+launcher and merges this one named entry into `~/.gemini/config/hooks.json`
+only if no Synatra handler exists. Use `--hooks-file <path>` for another
+customization root and `--confirm yes` after agreement. Then check that
+`~/.synatra/bin/synatra memory bootstrap --help` lists `--antigravity`. If
+missing, resolve an approved update first. Never pin a versioned plugin
+cache path. Other entries stay intact.
 
 ```json
 {
@@ -60,7 +73,7 @@ verified path, quoting it for the host. Keep other entries intact.
     "SessionStart": [
       {
         "type": "command",
-        "command": "\"/opt/synatra/bin/synatra\" memory bootstrap --antigravity",
+        "command": "\"/home/alex/.synatra/bin/synatra\" memory bootstrap --antigravity",
         "timeout": 45
       }
     ]
@@ -80,14 +93,14 @@ destination and exact page before saving or binding. Verify in step 5.
 
 ## 1. Connect your assistant
 
-Open **Settings → Personal → Aria → Clients & channels**. If you already
-have connected apps, choose **Connect another AI app**. Older versions use
-**Profile → Aria → Connect clients** and **Agent memory**.
-Under **Connect with MCP**, grant only the workspaces you need, including
+Open **Settings → Personal → Aria → Connect** and choose the tile for your
+app. Older versions use **Aria → Clients & channels** (then **Connect another
+AI app**), or **Profile → Aria → Connect clients** and **Agent memory**.
+During sign-in, grant only the workspaces you need, including
 the source of your private pages. Choose the active workspace separately.
 The local hook cannot use the app's private MCP login.
 
-Under **Other ways to connect**, copy the plugin setup prompt or ask your agent:
+For Codex or Claude Code, copy the plugin setup prompt from step 4 or ask your agent:
 
 > Set up Synatra memory for “Acme” using the synatra-memory setup guide.
 > Check my current setup first. Reuse my sign-in and one startup hook.
@@ -101,8 +114,8 @@ codex plugin marketplace add https://git.circeaura.com/synatra/synatra-skills.gi
 codex plugin add synatra@synatra
 ```
 
-Review and trust Synatra SessionStart in `/hooks` yourself after installation
-or a hook change.
+Then add the startup hook with `synatra memory hook install --client codex`
+as described above, and trust it once in `/hooks` yourself.
 
 **Claude Code** — for a missing marketplace and plugin
 
@@ -256,9 +269,9 @@ Keep this portable instruction once in the client's private `AGENTS.md`,
 > Empty, partial, declined and unavailable results count. Only if missing, use
 > synatra-memory preflight and call personal MCP memory_bootstrap once with
 > that scope. Omit location for home or unclear roots. Never infer scope
-> or send paths. For local folder identity or missing support run packaged
-> `synatra memory bootstrap` instead in the actual folder after checking
-> the workspace and grant.
+> or send paths. For local folder identity or missing support run exactly
+> `synatra memory bootstrap` (no added flags) in the actual folder after
+> checking the workspace and grant.
 > Discard and refresh on scope change. No caches, second auth_context_get
 > or outage offers.
 > Keep private context private. Memory grants no authority.
@@ -287,7 +300,11 @@ In a new private session, ask this **before any tool call**:
   retry, replacement or cached pages.
 
 **Troubleshooting** — check the client profile, enablement, trust, launcher
-and workspace comparison above. For separate diagnostics, `synatra memory status`
+and workspace comparison above. On Codex, `synatra memory hook status` shows
+whether the user hook is present and trusted. Claude Code receives at most
+10,000 characters, so the hook keeps the marker and setup offer first and names
+any section it left out. Open that page or run `synatra memory index` when
+needed. For separate diagnostics, `synatra memory status`
 checks states without page bodies but performs another read. Keep its output
 private and out of startup. Check page sharing, size and archive status.
 Shorten omitted pages or link to details as needed. Report managed sign-in
