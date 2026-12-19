@@ -25,15 +25,20 @@ Do **not** edit skills directly in this repo. Make skill changes in CirceAura
 first, then sync. The `plugins/synatra/skills/.sync-provenance.json` file
 records that this is a generated copy.
 
-The consumer folders are views over that bundle:
+The marketplace catalogs sit beside that bundle:
 
 ```text
 .agents/plugins/    Codex marketplace catalog
 .claude-plugin/     Claude marketplace catalog
-.agents/skills/     Codex compatibility view
-.claude/skills/     Claude compatibility view
-openclaw-skills/    OpenClaw compatibility view
 ```
+
+This repository has no symbolic links. The Claude plugin directory rejects a
+repository with many of them, so the sync removes the old compatibility views
+(`.agents/skills/`, `.claude/skills/` and `openclaw-skills/`). Filesystem-only
+agents use `install.sh`, which copies from `plugins/synatra/`.
+
+`README.md` and this file are published from
+`plugins/synatra/distribution/` in CirceAura. Edit them there, not here.
 
 ## Update Workflow
 
@@ -62,19 +67,18 @@ cd ../synatra-skills
 
 `skills:sync:external` clean-copies each listed skill into
 `plugins/synatra/skills/`, copies both plugin manifests, both marketplace
-catalogs, the canonical logo assets, and the generated standalone CLI, then
-rebuilds all three compatibility views. It rejects substantive changes when
+catalogs, the canonical logo assets, the generated standalone CLI, the licence and
+these two documents. It rejects substantive changes when
 the published manifest version has not changed. Push remains opt-in and must
 only happen after review.
 
 To add or drop a published skill, edit the `synatra.skills` list in CirceAura's
 `skills/external-targets.json` — not here.
 
-### Consumer view symlinks
+### Adding a skill
 
-The CirceAura external-sync target rebuilds the consumer-view symlinks from its
-canonical skill list. Do not maintain the views by hand. When adding a skill,
-update the target configuration and the included-skill list in `README.md`.
+Add the skill to the `synatra.skills` list in CirceAura's
+`skills/external-targets.json`, then sync.
 
 ## Validation Checklist
 
@@ -106,25 +110,6 @@ If that command prints any script paths, fix them with `chmod +x`.
 
 The skill scripts are bash (`#!/bin/bash`). On Windows that means **Git Bash or
 WSL** — both work; native PowerShell / cmd are not supported entry points.
-
-### Symlinks on cloning
-
-The consumer views (`.claude/skills/`, `.agents/skills/`, `openclaw-skills/`)
-are symlinks committed into this repo. Git on Windows ignores symlinks by
-default — you'd see plain text files containing the link target instead of
-working skill directories. Two ways to fix it:
-
-```bash
-# Either set this once before cloning (Git for Windows must be ≥2.10):
-git config --global core.symlinks true
-
-# Or, if you already cloned, re-checkout to materialise the links:
-git -C <synatra-skills-clone> checkout -- .
-```
-
-Symlinks themselves additionally require either **Developer Mode enabled** in
-Windows Settings → For developers, or running Git Bash as administrator on
-that first clone. WSL has none of this restriction — symlinks just work.
 
 ### Update notifier
 

@@ -10,8 +10,6 @@ agents that load filesystem-based skills directly.
 
 The canonical source is the `skills/` directory in the private CirceAura
 monorepo. The self-contained published package lives at `plugins/synatra/`.
-Consumer-specific folders are convenience views over that package rather than
-separate copies.
 
 Maintainers should read `MAINTAINERS.md` before changing this repository. It
 documents how this public bundle is synced from the private CirceAura assistant
@@ -26,9 +24,6 @@ plugins/synatra/        Versioned Codex and Claude plugin package
   assets/               Canonical Synatra marketplace artwork
 .agents/plugins/        Codex marketplace catalog
 .claude-plugin/         Claude marketplace catalog
-.agents/skills/         Compatibility view linked to the plugin skills
-.claude/skills/         Compatibility view linked to the plugin skills
-openclaw-skills/        OpenClaw view linked to the plugin skills
 install.sh              Compatibility installer for filesystem-only agents
 MAINTAINERS.md          Update workflow for this public bundle
 test.sh                 Plugin, clean-install, and bundled-CLI smoke test
@@ -208,31 +203,5 @@ Validate a checkout before publishing with:
 
 ## Included Skills
 
-- `synatra-activity-notes`
-- `synatra-attachments`
-- `synatra-attention`
-- `synatra-calendar`
-- `synatra-calls`
-- `synatra-capabilities`
-- `synatra-capture`
-- `synatra-cms`
-- `synatra-companies`
-- `synatra-contacts`
-- `synatra-context`
-- `synatra-deals`
-- `synatra-digest`
-- `synatra-directory`
-- `synatra-email`
-- `synatra-entity-comments`
-- `synatra-forms`
-- `synatra-leads`
-- `synatra-meetings`
-- `synatra-notebook`
-- `synatra-pipelines`
-- `synatra-products`
-- `synatra-projects`
-- `synatra-segments`
-- `synatra-social`
-- `synatra-tasks`
-- `synatra-teams`
-- `synatra-theme-builder`
+The published skills are the folders in `plugins/synatra/skills/`. The
+`.sync-provenance.json` file there lists the skills in each release.
