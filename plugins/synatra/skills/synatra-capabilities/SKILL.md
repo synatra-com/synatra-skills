@@ -78,4 +78,4 @@ Read [references/capabilities.generated.md](references/capabilities.generated.md
 
 The generated Markdown is large. When inspecting it directly, search an exact operation key, owner skill, or permission first, for example `rg -n 'tasks\.complete|synatra:tasks:write' references/capabilities.generated.md`, and read only the matching section.
 
-Read [references/swagger.json](references/swagger.json) when a tool needs the generated OpenAPI 3.1 HTTP contract. Shared method/path endpoints preserve their logical permission variants in `x-synatra-operation-variants`. Treat generic request or response schemas as placeholders and use the owning skill for endpoint-specific payload guidance.
+For endpoint request and response shapes, read the owning skill's `references/operations.generated.md` or the MCP tool input schema. The plugin does not package the full OpenAPI document because it exceeds plugin directory file-size limits.

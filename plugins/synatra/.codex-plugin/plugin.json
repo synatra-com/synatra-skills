@@ -1,16 +1,16 @@
 {
   "name": "synatra",
-  "version": "0.3.124",
+  "version": "0.3.125",
   "capabilityRegistryVersion": "synatra-capabilities-v1-8372796acb26c5c7",
   "apiProtocolVersion": 1,
   "description": "Synatra operational skills for CRM, workspace directory, tasks, calendar, email, contacts, projects, forms, context workflows, workspace onboarding and usage audits, and shared agent memory.",
   "author": {
     "name": "CirceAura",
-    "url": "https://synatra.app"
+    "url": "https://www.synatra.com"
   },
-  "homepage": "https://synatra.app",
-  "repository": "https://git.circeaura.com/synatra/synatra-skills",
-  "license": "UNLICENSED",
+  "homepage": "https://www.synatra.com",
+  "repository": "https://github.com/synatra-com/synatra-skills",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "synatra",
     "crm",
@@ -20,7 +20,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Synatra",
-    "shortDescription": "CRM and operations skills for Synatra.",
+    "shortDescription": "Synatra CRM and operations",
     "longDescription": "Use Synatra skills to find workspace users and manage contacts, leads, projects, tasks, forms, content, email, Teams, calendar events, attachments, attention items, durable context, daily briefings, workspace setup and usage audits, and notebook-backed personal briefs and shared agent memory (loaded by synatra memory bootstrap at session start).",
     "developerName": "CirceAura",
     "category": "Productivity",
@@ -34,7 +34,10 @@
       "Context",
       "Memory"
     ],
-    "websiteURL": "https://synatra.app",
+    "websiteURL": "https://www.synatra.com",
+    "supportURL": "https://www.synatra.com/support",
+    "privacyPolicyURL": "https://www.synatra.com/privacy-policy",
+    "termsOfServiceURL": "https://www.synatra.com/terms-of-service",
     "defaultPrompt": [
       "Give me my Synatra briefing.",
       "Show what needs attention in Synatra.",

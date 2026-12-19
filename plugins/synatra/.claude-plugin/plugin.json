@@ -1,17 +1,17 @@
 {
   "name": "synatra",
-  "version": "0.3.124",
+  "version": "0.3.125",
   "capabilityRegistryVersion": "synatra-capabilities-v1-8372796acb26c5c7",
   "apiProtocolVersion": 1,
   "description": "Synatra operational skills for CRM, workspace directory, tasks, calendar, email, contacts, projects, forms, context workflows, workspace onboarding and usage audits, and shared agent memory.",
   "author": {
     "name": "CirceAura",
-    "email": "support@synatra.app",
-    "url": "https://synatra.app"
+    "email": "support@synatra.com",
+    "url": "https://www.synatra.com"
   },
-  "homepage": "https://synatra.app",
-  "repository": "https://git.circeaura.com/synatra/synatra-skills",
-  "license": "UNLICENSED",
+  "homepage": "https://www.synatra.com",
+  "repository": "https://github.com/synatra-com/synatra-skills",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "synatra",
     "crm",
