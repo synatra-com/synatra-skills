@@ -238,7 +238,7 @@
       "name": "Proprietary"
     },
     "title": "Synatra Assistant API",
-    "version": "1.0.0+c81cf961c7b1"
+    "version": "1.0.0+8372796acb26"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -103522,10 +103522,23 @@
                               "dedupeKey": {
                                 "type": "string"
                               },
+                              "deferredUntil": {
+                                "type": "number"
+                              },
+                              "delegatedTaskId": {
+                                "type": "string"
+                              },
+                              "delegatedToName": {
+                                "type": "string"
+                              },
+                              "delegatedToUserId": {
+                                "type": "string"
+                              },
                               "doneOutcome": {
                                 "enum": [
                                   "approved",
                                   "auto_resolved",
+                                  "delegated",
                                   "dropped",
                                   "no_action_needed",
                                   "not_relevant",
@@ -103551,10 +103564,21 @@
                                   "actionId": {
                                     "type": "string"
                                   },
+                                  "assigneeUserId": {
+                                    "type": "string"
+                                  },
+                                  "deferUntil": {
+                                    "type": "number"
+                                  },
+                                  "dueAt": {
+                                    "type": "number"
+                                  },
                                   "kind": {
                                     "enum": [
                                       "approve",
                                       "choose_option",
+                                      "defer",
+                                      "delegate",
                                       "draft_reply",
                                       "drop",
                                       "find_out_more",
@@ -103563,6 +103587,7 @@
                                       "not_relevant",
                                       "note",
                                       "request_change",
+                                      "retry_work",
                                       "send"
                                     ],
                                     "type": "string"
@@ -103696,7 +103721,8 @@
                                       "dispatching",
                                       "failed",
                                       "scheduled",
-                                      "sent"
+                                      "sent",
+                                      "uncertain"
                                     ],
                                     "type": "string"
                                   }
@@ -104028,6 +104054,11 @@
                                     "type": "string"
                                   },
                                   "assignmentId": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "loopId": {
                                     "maxLength": 200,
                                     "minLength": 1,
                                     "type": "string"
@@ -104826,6 +104857,11 @@
                         "minLength": 1,
                         "type": "string"
                       },
+                      "loopId": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      },
                       "mailboxAddress": {
                         "maxLength": 320,
                         "minLength": 1,
@@ -104916,10 +104952,23 @@
                             "dedupeKey": {
                               "type": "string"
                             },
+                            "deferredUntil": {
+                              "type": "number"
+                            },
+                            "delegatedTaskId": {
+                              "type": "string"
+                            },
+                            "delegatedToName": {
+                              "type": "string"
+                            },
+                            "delegatedToUserId": {
+                              "type": "string"
+                            },
                             "doneOutcome": {
                               "enum": [
                                 "approved",
                                 "auto_resolved",
+                                "delegated",
                                 "dropped",
                                 "no_action_needed",
                                 "not_relevant",
@@ -104945,10 +104994,21 @@
                                 "actionId": {
                                   "type": "string"
                                 },
+                                "assigneeUserId": {
+                                  "type": "string"
+                                },
+                                "deferUntil": {
+                                  "type": "number"
+                                },
+                                "dueAt": {
+                                  "type": "number"
+                                },
                                 "kind": {
                                   "enum": [
                                     "approve",
                                     "choose_option",
+                                    "defer",
+                                    "delegate",
                                     "draft_reply",
                                     "drop",
                                     "find_out_more",
@@ -104957,6 +105017,7 @@
                                     "not_relevant",
                                     "note",
                                     "request_change",
+                                    "retry_work",
                                     "send"
                                   ],
                                   "type": "string"
@@ -105090,7 +105151,8 @@
                                     "dispatching",
                                     "failed",
                                     "scheduled",
-                                    "sent"
+                                    "sent",
+                                    "uncertain"
                                   ],
                                   "type": "string"
                                 }
@@ -105422,6 +105484,11 @@
                                   "type": "string"
                                 },
                                 "assignmentId": {
+                                  "maxLength": 200,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "loopId": {
                                   "maxLength": 200,
                                   "minLength": 1,
                                   "type": "string"
@@ -105811,10 +105878,23 @@
                             "dedupeKey": {
                               "type": "string"
                             },
+                            "deferredUntil": {
+                              "type": "number"
+                            },
+                            "delegatedTaskId": {
+                              "type": "string"
+                            },
+                            "delegatedToName": {
+                              "type": "string"
+                            },
+                            "delegatedToUserId": {
+                              "type": "string"
+                            },
                             "doneOutcome": {
                               "enum": [
                                 "approved",
                                 "auto_resolved",
+                                "delegated",
                                 "dropped",
                                 "no_action_needed",
                                 "not_relevant",
@@ -105840,10 +105920,21 @@
                                 "actionId": {
                                   "type": "string"
                                 },
+                                "assigneeUserId": {
+                                  "type": "string"
+                                },
+                                "deferUntil": {
+                                  "type": "number"
+                                },
+                                "dueAt": {
+                                  "type": "number"
+                                },
                                 "kind": {
                                   "enum": [
                                     "approve",
                                     "choose_option",
+                                    "defer",
+                                    "delegate",
                                     "draft_reply",
                                     "drop",
                                     "find_out_more",
@@ -105852,6 +105943,7 @@
                                     "not_relevant",
                                     "note",
                                     "request_change",
+                                    "retry_work",
                                     "send"
                                   ],
                                   "type": "string"
@@ -105985,7 +106077,8 @@
                                     "dispatching",
                                     "failed",
                                     "scheduled",
-                                    "sent"
+                                    "sent",
+                                    "uncertain"
                                   ],
                                   "type": "string"
                                 }
@@ -106317,6 +106410,11 @@
                                   "type": "string"
                                 },
                                 "assignmentId": {
+                                  "maxLength": 200,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "loopId": {
                                   "maxLength": 200,
                                   "minLength": 1,
                                   "type": "string"
@@ -106677,6 +106775,8 @@
                     "enum": [
                       "approve",
                       "choose_option",
+                      "defer",
+                      "delegate",
                       "draft_reply",
                       "drop",
                       "find_out_more",
@@ -106685,9 +106785,21 @@
                       "not_relevant",
                       "note",
                       "request_change",
+                      "retry_work",
                       "send"
                     ],
                     "type": "string"
+                  },
+                  "assigneeUserId": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "deferUntil": {
+                    "type": "number"
+                  },
+                  "dueAt": {
+                    "type": "number"
                   },
                   "expectedContentHash": {
                     "maxLength": 64,
@@ -106738,10 +106850,23 @@
                             "dedupeKey": {
                               "type": "string"
                             },
+                            "deferredUntil": {
+                              "type": "number"
+                            },
+                            "delegatedTaskId": {
+                              "type": "string"
+                            },
+                            "delegatedToName": {
+                              "type": "string"
+                            },
+                            "delegatedToUserId": {
+                              "type": "string"
+                            },
                             "doneOutcome": {
                               "enum": [
                                 "approved",
                                 "auto_resolved",
+                                "delegated",
                                 "dropped",
                                 "no_action_needed",
                                 "not_relevant",
@@ -106767,10 +106892,21 @@
                                 "actionId": {
                                   "type": "string"
                                 },
+                                "assigneeUserId": {
+                                  "type": "string"
+                                },
+                                "deferUntil": {
+                                  "type": "number"
+                                },
+                                "dueAt": {
+                                  "type": "number"
+                                },
                                 "kind": {
                                   "enum": [
                                     "approve",
                                     "choose_option",
+                                    "defer",
+                                    "delegate",
                                     "draft_reply",
                                     "drop",
                                     "find_out_more",
@@ -106779,6 +106915,7 @@
                                     "not_relevant",
                                     "note",
                                     "request_change",
+                                    "retry_work",
                                     "send"
                                   ],
                                   "type": "string"
@@ -106912,7 +107049,8 @@
                                     "dispatching",
                                     "failed",
                                     "scheduled",
-                                    "sent"
+                                    "sent",
+                                    "uncertain"
                                   ],
                                   "type": "string"
                                 }
@@ -107248,6 +107386,11 @@
                                   "minLength": 1,
                                   "type": "string"
                                 },
+                                "loopId": {
+                                  "maxLength": 200,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
                                 "mailboxAddress": {
                                   "maxLength": 320,
                                   "minLength": 1,
@@ -107577,6 +107720,909 @@
         ]
       }
     },
+    "/api/v1/synatra/chief-of-staff/items/{itemId}/delegate": {
+      "post": {
+        "description": "Delegate a board card to one of the owner's linked specialists in the card's workspace, moving the card to Working and waking the specialist with a bounded handover brief. Hosted Chief of Staff runtime only.",
+        "operationId": "chief_of_staff.items.delegate",
+        "parameters": [
+          {
+            "description": "Canonical Synatra itemId identifier.",
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "question": {
+                    "maxLength": 4000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "specialistAssignmentId": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "targetTenantId": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "question",
+                  "specialistAssignmentId",
+                  "targetTenantId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 8192
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "handoverId": {
+                          "type": "string"
+                        },
+                        "specialistAssignmentId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "handoverId",
+                        "specialistAssignmentId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Hand a Chief of Staff card to a linked specialist",
+        "tags": [
+          "synatra-attention"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "chief_of_staff.items.delegate",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "chief_of_staff.items.delegate"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "chief_of_staff.items.delegate",
+            "ownerSkill": "synatra-attention",
+            "pathParameterAliases": {
+              "itemId": "itemId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/chief-of-staff/items/:itemId/delegate",
+            "statusFidelity": "exact",
+            "wireContract": "chief_of_staff.items.delegate"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-attention"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "chief_of_staff.items.delegate",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "chief_of_staff.items.delegate",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "chief_of_staff.items.delegate"
+        ]
+      }
+    },
+    "/api/v1/synatra/chief-of-staff/items/{itemId}/handover-result": {
+      "post": {
+        "description": "Write a delegated specialist's findings, recommendation and options (stage needs_decision) or prepared payload (stage ready) back onto its open Chief of Staff handover card and wake the Chief of Staff. Active delegated specialist runtime only.",
+        "operationId": "chief_of_staff.handovers.report",
+        "parameters": [
+          {
+            "description": "Canonical Synatra itemId identifier.",
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "findings": {
+                    "maxLength": 12000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "handoverId": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "options": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "actionKind": {
+                          "enum": [
+                            "custom",
+                            "delegate_coworker",
+                            "draft_reply",
+                            "external_callback",
+                            "investigate_more",
+                            "mark_done"
+                          ],
+                          "type": "string"
+                        },
+                        "description": {
+                          "maxLength": 1000,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "id": {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "label": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "recommended": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "actionKind",
+                        "description",
+                        "id",
+                        "label"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 6,
+                    "type": "array"
+                  },
+                  "readyPayload": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "attachments": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "sizeBytes": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "bcc": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "bodyHtml": {
+                            "type": "string"
+                          },
+                          "bodyText": {
+                            "type": "string"
+                          },
+                          "cc": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "draftId": {
+                            "type": "string"
+                          },
+                          "draftUrl": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "const": "email_draft",
+                            "type": "string"
+                          },
+                          "mailboxAddress": {
+                            "type": "string"
+                          },
+                          "missingAttachmentWarning": {
+                            "type": "string"
+                          },
+                          "sourceTenantId": {
+                            "type": "string"
+                          },
+                          "subject": {
+                            "type": "string"
+                          },
+                          "threadId": {
+                            "type": "string"
+                          },
+                          "to": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "attachments",
+                          "bodyText",
+                          "draftId",
+                          "kind",
+                          "mailboxAddress",
+                          "sourceTenantId",
+                          "subject",
+                          "to"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "bodyText": {
+                            "type": "string"
+                          },
+                          "chatId": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "const": "teams_reply",
+                            "type": "string"
+                          },
+                          "recipientLabel": {
+                            "type": "string"
+                          },
+                          "sourceTenantId": {
+                            "type": "string"
+                          },
+                          "threadId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "bodyText",
+                          "chatId",
+                          "kind",
+                          "recipientLabel",
+                          "sourceTenantId"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "bodyText": {
+                            "type": "string"
+                          },
+                          "conversationId": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "const": "whatsapp_reply",
+                            "type": "string"
+                          },
+                          "recipientLabel": {
+                            "type": "string"
+                          },
+                          "sourceTenantId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "bodyText",
+                          "conversationId",
+                          "kind",
+                          "recipientLabel",
+                          "sourceTenantId"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "allMailboxes": {
+                            "type": "boolean"
+                          },
+                          "creditsPerRun": {
+                            "type": "number"
+                          },
+                          "executionTargetKind": {
+                            "enum": [
+                              "byo_runner",
+                              "hosted_isolate"
+                            ],
+                            "type": "string"
+                          },
+                          "instruction": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "const": "coworker_proposal",
+                            "type": "string"
+                          },
+                          "mailboxIds": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "modelId": {
+                            "type": "string"
+                          },
+                          "monthlyCreditLimit": {
+                            "type": "number"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "operations": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "readOnly": {
+                            "type": "boolean"
+                          },
+                          "roleSummary": {
+                            "type": "string"
+                          },
+                          "targetTenantId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "executionTargetKind",
+                          "instruction",
+                          "kind",
+                          "mailboxIds",
+                          "name",
+                          "operations",
+                          "readOnly",
+                          "roleSummary",
+                          "targetTenantId"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "actionItemId": {
+                            "type": "string"
+                          },
+                          "approveLabel": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "type": "string"
+                          },
+                          "externalCallbackKey": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "const": "action_approval",
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "summary",
+                          "title"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "recommendation": {
+                    "maxLength": 4000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "stage": {
+                    "enum": [
+                      "needs_decision",
+                      "ready"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "handoverId",
+                  "stage"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 262144
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "itemId": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "type": "number"
+                        },
+                        "stage": {
+                          "enum": [
+                            "needs_decision",
+                            "ready"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "itemId",
+                        "revision",
+                        "stage"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Report a Chief of Staff specialist handover result",
+        "tags": [
+          "synatra-attention"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "chief_of_staff.handovers.report",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "chief_of_staff.handovers.report"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "chief_of_staff.handovers.report",
+            "ownerSkill": "synatra-attention",
+            "pathParameterAliases": {
+              "itemId": "itemId"
+            },
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/chief-of-staff/items/:itemId/handover-result",
+            "statusFidelity": "exact",
+            "wireContract": "chief_of_staff.handovers.report"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-attention"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "chief_of_staff.handovers.report",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "chief_of_staff.handovers.report",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "chief_of_staff.handovers.report"
+        ]
+      }
+    },
     "/api/v1/synatra/chief-of-staff/profile": {
       "get": {
         "description": "Read the caller's personal Chief of Staff profile: the name they chose (default \"Chief of Staff\"), whether it is configured, the sweep interval in minutes (30 or 60), working hours and the last sweep result. Requires the owning person's live personal credential for this workspace; scoped assistants, service accounts and legacy keys are refused.",
@@ -107597,6 +108643,24 @@
                         },
                         "configured": {
                           "type": "boolean"
+                        },
+                        "coworkerHref": {
+                          "type": "string"
+                        },
+                        "coworkerLastError": {
+                          "type": "string"
+                        },
+                        "coworkerLastRunAt": {
+                          "type": "number"
+                        },
+                        "coworkerStatus": {
+                          "enum": [
+                            "active",
+                            "blocked",
+                            "paused",
+                            "stopped"
+                          ],
+                          "type": "string"
                         },
                         "lastSweepAt": {
                           "type": "number"
@@ -107963,6 +109027,24 @@
                         "configured": {
                           "type": "boolean"
                         },
+                        "coworkerHref": {
+                          "type": "string"
+                        },
+                        "coworkerLastError": {
+                          "type": "string"
+                        },
+                        "coworkerLastRunAt": {
+                          "type": "number"
+                        },
+                        "coworkerStatus": {
+                          "enum": [
+                            "active",
+                            "blocked",
+                            "paused",
+                            "stopped"
+                          ],
+                          "type": "string"
+                        },
                         "lastSweepAt": {
                           "type": "number"
                         },
@@ -108239,6 +109321,359 @@
         },
         "x-synatra-wire-contracts": [
           "chief_of_staff.profile.update"
+        ]
+      }
+    },
+    "/api/v1/synatra/chief-of-staff/specialists": {
+      "post": {
+        "description": "Create a hosted, strictly read-only specialist coworker inside one of the owner's Attention-enabled workspaces within the Chief of Staff's credit ceiling. Hosted Chief of Staff runtime only.",
+        "operationId": "chief_of_staff.specialists.spawn",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "allMailboxes": {
+                    "type": "boolean"
+                  },
+                  "creditsPerRun": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "executionTargetKind": {
+                    "const": "hosted_isolate",
+                    "type": "string"
+                  },
+                  "instruction": {
+                    "maxLength": 24000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "mailboxIds": {
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "modelId": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "monthlyCreditLimit": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "name": {
+                    "maxLength": 120,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "operationId": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "operations": {
+                    "items": {
+                      "maxLength": 120,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "readOnly": {
+                    "const": true,
+                    "type": "boolean"
+                  },
+                  "targetTenantId": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "executionTargetKind",
+                  "instruction",
+                  "mailboxIds",
+                  "name",
+                  "operationId",
+                  "operations",
+                  "readOnly",
+                  "targetTenantId"
+                ],
+                "type": "object",
+                "x-synatra-max-encoded-body-bytes": 65536
+              }
+            }
+          },
+          "description": "Field-level request schema generated from the canonical runtime validator.",
+          "required": true,
+          "x-synatra-requiredness-fidelity": "exact"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "assignmentId": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "delegateLinked": {
+                          "type": "boolean"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "readOnly": {
+                          "type": "boolean"
+                        },
+                        "tenantId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "assignmentId",
+                        "createdAt",
+                        "delegateLinked",
+                        "name",
+                        "readOnly",
+                        "tenantId"
+                      ],
+                      "type": "object"
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "projection": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "more": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "availableFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "fieldsOmitted": {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                "how": {
+                                  "type": "string"
+                                },
+                                "pageClamped": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "applied": {
+                                      "type": "number"
+                                    },
+                                    "reason": {
+                                      "const": "field_width",
+                                      "type": "string"
+                                    },
+                                    "requested": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "applied",
+                                    "reason",
+                                    "requested"
+                                  ],
+                                  "type": "object"
+                                },
+                                "unknownFields": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "availableFields",
+                                "fieldsOmitted",
+                                "how"
+                              ],
+                              "type": "object"
+                            },
+                            "view": {
+                              "enum": [
+                                "expanded",
+                                "standard"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "view"
+                          ],
+                          "type": "object"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timestamp"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta",
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Synatra response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "summary": "Spawn a read-only Chief of Staff specialist",
+        "tags": [
+          "synatra-attention"
+        ],
+        "x-synatra-action-type": "write",
+        "x-synatra-approval-policy": "require_grant",
+        "x-synatra-contract-profiles": [
+          "mutation"
+        ],
+        "x-synatra-credential-permissions": [
+          {
+            "deprecated": false,
+            "legacyApiKey": "grantable",
+            "permission": "synatra:api:access",
+            "personalCredential": "inherit_membership",
+            "scopedAssistantCredential": "grantable",
+            "sensitivity": "standard"
+          }
+        ],
+        "x-synatra-flattened-query-parameter-fidelity": "exact",
+        "x-synatra-header-object-schemas": [
+          {
+            "operationKey": "chief_of_staff.specialists.spawn",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-operation-keys": [
+          "chief_of_staff.specialists.spawn"
+        ],
+        "x-synatra-operation-variants": [
+          {
+            "actionType": "write",
+            "approvalPolicy": "require_grant",
+            "cliStatus": "live",
+            "contractProfile": "mutation",
+            "httpStatus": "live",
+            "operationKey": "chief_of_staff.specialists.spawn",
+            "ownerSkill": "synatra-attention",
+            "pathParameterAliases": {},
+            "permissionRequirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            },
+            "queryContract": "not_canonical",
+            "requestFidelity": "exact",
+            "requiredPermission": "synatra:api:access",
+            "schemaFidelity": "field_level",
+            "sourcePathPattern": "/api/v1/synatra/chief-of-staff/specialists",
+            "statusFidelity": "exact",
+            "wireContract": "chief_of_staff.specialists.spawn"
+          }
+        ],
+        "x-synatra-owner-skills": [
+          "synatra-attention"
+        ],
+        "x-synatra-permission-requirements": [
+          {
+            "operationKey": "chief_of_staff.specialists.spawn",
+            "requirement": {
+              "allOf": [
+                "synatra:api:access"
+              ]
+            }
+          }
+        ],
+        "x-synatra-query-contract": "not_canonical",
+        "x-synatra-query-object-schemas": [
+          {
+            "operationKey": "chief_of_staff.specialists.spawn",
+            "schema": null,
+            "serialization": null
+          }
+        ],
+        "x-synatra-request-body-requiredness": "required",
+        "x-synatra-request-fidelity": "exact",
+        "x-synatra-required-permission": "synatra:api:access",
+        "x-synatra-schema-fidelity": "field_level",
+        "x-synatra-status-fidelity": "exact",
+        "x-synatra-transport": {
+          "cli": "live",
+          "http": "live"
+        },
+        "x-synatra-wire-contracts": [
+          "chief_of_staff.specialists.spawn"
         ]
       }
     },
@@ -495523,24 +496958,24 @@
     "canonicalHeaderContracts": 9,
     "canonicalNoContentResponses": 54,
     "canonicalQueryContracts": 230,
-    "canonicalRequestTuples": 867,
+    "canonicalRequestTuples": 870,
     "conservativeRequestBodyContracts": 2,
     "conservativeSuccessStatusContracts": 1,
     "exactOptionalRequestBodyContracts": 50,
-    "exactRequestBodyContracts": 867,
-    "exactRequiredRequestBodyContracts": 434,
-    "exactSuccessStatusContracts": 868,
-    "fieldLevelRequestDtos": 484,
-    "fieldLevelResponseDtos": 813,
-    "liveHttpOperations": 867,
-    "logicalOperations": 869,
+    "exactRequestBodyContracts": 870,
+    "exactRequiredRequestBodyContracts": 437,
+    "exactSuccessStatusContracts": 871,
+    "fieldLevelRequestDtos": 487,
+    "fieldLevelResponseDtos": 816,
+    "liveHttpOperations": 870,
+    "logicalOperations": 872,
     "noRequestBodyContracts": 366,
     "remainingLiveRuntimeBindings": 0,
     "runIdAutoSupplyContracts": 9,
-    "runtimeBoundOperations": 867,
-    "runtimeBoundPhysicalRoutes": 578,
+    "runtimeBoundOperations": 870,
+    "runtimeBoundPhysicalRoutes": 579,
     "schemaFidelity": "mixed",
-    "structuralContracts": 869,
+    "structuralContracts": 872,
     "unknownRequestBodyRequirednessContracts": 19
   },
   "x-synatra-contract-profile-definitions": {
@@ -495661,9 +497096,9 @@
       ]
     }
   },
-  "x-synatra-documented-live-http-operation-count": 867,
-  "x-synatra-http-endpoint-count": 795,
-  "x-synatra-logical-operation-count": 869,
+  "x-synatra-documented-live-http-operation-count": 870,
+  "x-synatra-http-endpoint-count": 798,
+  "x-synatra-logical-operation-count": 872,
   "x-synatra-omitted-non-live-http-operation-count": 2,
-  "x-synatra-registry-version": "synatra-capabilities-v1-c81cf961c7b18e45"
+  "x-synatra-registry-version": "synatra-capabilities-v1-8372796acb26c5c7"
 }
