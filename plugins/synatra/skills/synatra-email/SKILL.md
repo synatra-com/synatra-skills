@@ -307,7 +307,7 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
 On MCP, the helper-only reads map to tools as follows:
 
 - `unread`: call `emails_unread_get`. With no arguments the server sums every folder of every mailbox you can read; add `wellKnownFolder` (for example `inbox`) or a `folderId`, and `mailboxAddress` for one mailbox. No client-side sum is needed.
-- `attachment-download`: call `emails_attachments_downloadUrl` with `emailId`, `attachmentId` and `_body: {"disposition": "attachment"}`, then fetch the returned `url` straight away from a shell (for example `curl -fsSL -o ./brief.docx '<url>'`) and delete a partial file on failure. A client with no shell can only report the attachment's name and size from `emails_attachments_list`.
+- `attachment-download`: call `emails_attachments_downloadUrl` with `emailId`, `attachmentId` and `disposition: "attachment"`, then fetch the returned `url` straight away from a shell (for example `curl -fsSL -o ./brief.docx '<url>'`) and delete a partial file on failure. A client with no shell can only report the attachment's name and size from `emails_attachments_list`.
 
 ## Inbox triage and intelligence
 
