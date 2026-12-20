@@ -78,12 +78,17 @@ defaults. For CLI examples, set `SYNATRA_WORKSPACE` to the verified local routin
 
 Use `calendar.events.search` when looking for a known subject, location,
 organiser, attendee or term in the synced diary. The default resource selection
-follows My day. Pass `resourceIds` for a colleague's or shared calendar when the
-user asks for it. Optional date bounds match overlapping events. The synced
-search excludes cancelled events, series masters and other people's private
-appointments. A false `complete` means the bounded search or source selection
-limited coverage. Narrow the query, dates or resources before concluding that
-an event is missing.
+follows My day. Passing one of the user's own personal mailboxes in `resourceIds`
+without `calendarIds` still searches only its My day calendars, so `show_only`
+and `hidden` reference sub-calendars are never included by accident. Pass
+`resourceIds` for a colleague's or shared calendar when the user asks for it
+(returns `my_day` and `show_only` calendars, excluding `hidden`). To search a
+specific `show_only` or `hidden` sub-calendar deliberately, pass both
+`resourceIds` and `calendarIds` from `calendar.targets.list`. Optional date
+bounds match overlapping events. The synced search excludes cancelled events,
+series masters and other people's private appointments. A false `complete` means
+the bounded search or source selection limited coverage. Narrow the query, dates
+or resources before concluding that an event is missing.
 
 Use `calendar.provider.search` for older events, dates further ahead than the
 sync window, or cancelled events still available at the provider. Pass keywords,
@@ -155,7 +160,7 @@ skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" -
 
 **IMPORTANT**: For "what's on my calendar today?" use `events --today` or `upcoming`, NOT `list --today`. The `list` command only shows CRM-created meetings, NOT synced Exchange/Google calendar events. The user's actual calendar is in `events`.
 
-**Whose calendar an event is on**: with no calendar named, `events` returns only the calendars that count toward the user's own day (their own mailboxes, plus any colleague's calendar they chose to count). An event with `calendarOwnerName` is on someone else's calendar: never present it as the user's own commitment, and name the owner ("Owner's 10:00 board prep"). Read a colleague's calendar only when the user asks about that person.
+**Whose calendar an event is on**: with no calendar named, `events` and `availability` return only the calendars that count toward the user's own day (`viewerMode: "my_day"`). Naming one of the user's own personal mailboxes (`resourceId`/`resourceIds`) without `calendarId`/`calendarIds` still reads only its `my_day` calendars, so `show_only` and `hidden` reference sub-calendars (such as choir, club or family schedules) are never mixed into the user's diary or availability. Naming a colleague's or shared mailbox reads its visible (`my_day` and `show_only`) calendars while excluding `hidden`. To check a specific `show_only` or `hidden` sub-calendar when the user explicitly asks about it, inspect `calendar.targets.list` (which exposes each calendar's `viewerMode` and each mailbox's `countsTowardMyDay`) and pass both `resourceId` and `calendarId`. An event with `calendarOwnerName` is on someone else's calendar: never present it as the user's own commitment, and name the owner ("Owner's 10:00 board prep"). Read a colleague's calendar only when the user asks about that person.
 
 **For full CRM meeting management** (transcripts, action items, open loops, promote-to-task) use the **`synatra-meetings` skill** — that surface owns the CRM meeting lifecycle. This skill is for the calendar diary and provider-backed appointments only.
 
@@ -190,8 +195,8 @@ skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" t
 ```
 
 This calls `/api/v1/synatra/calendar/targets` and returns:
-- Accessible mailbox resources
-- Writable calendars under each mailbox
+- Accessible mailbox resources, including `countsTowardMyDay`
+- Calendars under each mailbox, including `viewerMode` (`my_day`, `show_only`, `hidden`) and write access
 - Saved default target validity
 
 ### Create / Update / Delete Calendar Events
