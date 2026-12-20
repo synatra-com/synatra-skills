@@ -103,8 +103,10 @@ another identity, or bypass a refusal with a provider/raw endpoint. Keep the
 native reader's not-found/denial semantics. Fallback never creates company/contact
 links, graph edges, grants or captures; a later write needs its own instruction.
 
+<!-- mcp-directory:omit -->
 See [synthetic acceptance cases](references/sparse-context-validation.md) for a
 bounded worked example and privacy/coverage counterexamples.
+<!-- /mcp-directory:omit -->
 
 ## Helper Script
 

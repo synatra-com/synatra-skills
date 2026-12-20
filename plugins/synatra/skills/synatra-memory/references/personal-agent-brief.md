@@ -18,8 +18,11 @@ personality traits or weaknesses from the conversation.
    back and verify privacy through `notebook.get`. Root pages avoid ambiguous inherited
    privacy; the bootstrap deliberately requires `privacyMode: private` on each page.
 5. In **Settings → Personal → Aria → Memory**, choose the workspace and
-   select the pages by title, then save. See the [setup guide](setup.md) for
+   select the pages by title, then save.
+<!-- mcp-directory:omit -->
+   See the [setup guide](setup.md) for
    optional team and folder context. The local device binding below is optional.
+<!-- /mcp-directory:omit -->
 6. Start a new conversation and run the acceptance check below. Then use the brief
    to help with the chosen outcome immediately.
 
@@ -111,16 +114,22 @@ resuming. Update this overview when direction or priorities change.
 
 Open **Settings → Personal → Aria → Memory → Personal brief**. Choose the
 workspace, select the pages by title and save. Start a new private session.
-Ask which pages loaded, or use `synatra memory status` to check without page
+Ask which pages loaded.
+<!-- mcp-directory:omit -->
+Or use `synatra memory status` to check without page
 bodies. `synatra memory bootstrap` loads the private text. Keep it out of logs.
 Existing device bindings still work when no server selection has been made.
+<!-- /mcp-directory:omit -->
 
 The brief source workspace can differ from the active connection workspace.
-Only the latter selects team guidance. Keep one automatic `SessionStart` hook
+Only the latter selects team guidance.
+<!-- mcp-directory:omit -->
+Keep one automatic `SessionStart` hook
 where supported and the [portable instruction](setup.md#5-check-a-fresh-session)
 in every client. Follow the [setup checks](setup.md) before changing anything.
 Reuse authentication and bindings. Only the person can trust hooks or approve
 reconnection and changes to the default workspace.
+<!-- /mcp-directory:omit -->
 
 SOUL and USER are capped at 4,000 characters each; programmes at 6,000. A page over
 its limit is never cut: startup omits that page, names it with its size and limit,
@@ -132,14 +141,21 @@ Never place secrets in these pages. Context is visible to the model/client hosti
 do not load a personal brief into shared or unattended agents without the person's
 explicit agreement about that destination.
 
+<!-- mcp-directory:omit -->
 `context clear --confirm yes` deletes only this device's binding (and any brief cache an older build left).
 It does not delete notebook pages, change context memory or clear a server selection
 (`auth_brief_update` with `brief: null` does that). A saved server selection works across devices.
+<!-- /mcp-directory:omit -->
 
 ## Fresh-session acceptance check
 
+Start a new conversation and ask which brief pages loaded, before any other
+request.
+<!-- mcp-directory:omit -->
 Run the [redacted startup check](setup.md#5-check-a-fresh-session) before
-any tool call. Verify the expected roles and statuses in each client. Keep
+any tool call.
+<!-- /mcp-directory:omit -->
+Verify the expected roles and statuses in each client. Keep
 page text, identifiers and versions private. After this check, try a real
 resumed task within granted access. Confirm that the agent distinguishes
 dated claims from current facts and opens only relevant linked pages.
