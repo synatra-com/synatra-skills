@@ -9,7 +9,7 @@
     {
       "name": "synatra",
       "source": "./plugins/synatra",
-      "description": "Manage Synatra CRM, tasks, projects, communications, content, and operational context.",
+      "description": "Work in your Synatra CRM: contacts, deals, tasks, projects, email, calendar and notebook, with your permissions and approvals.",
       "category": "Productivity"
     }
   ]

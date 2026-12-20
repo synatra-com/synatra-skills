@@ -39,6 +39,32 @@ connection can reach. Never paste a token into the chat.
   hook does nothing if `bin/synatra` is missing. The Codex manifest declares no
   hooks.
 
+## What the plugin can do in your name
+
+The plugin has no MCP server of its own. Its skills run `bin/synatra`, which
+calls the Synatra API at `https://convex-actions.synatra.com` as you. The
+Synatra API can do everything that your Synatra role allows, including these
+actions that reach other people or cannot be undone:
+
+- **Send.** Send email, email replies and invoices from your connected
+  mailbox. Launch or schedule email campaigns and send campaign tests. Send
+  Microsoft Teams messages and personal WhatsApp messages as you. Send
+  messages to Synatra agents.
+- **Publish.** Publish or schedule social media posts. Publish websites,
+  forms, quotes and automation workflows. Create public share links for files.
+- **Delete.** Delete CRM records (contacts, companies, leads, deals, tasks,
+  notes, calls, meetings), projects, notebook pages, forms, media, files and
+  other workspace records.
+- **Pay.** Record a payment against an invoice. The plugin never moves money
+  or charges a card.
+- **Change access.** Add people to projects, change a project's visibility or
+  owner, share notebook pages, share a mailbox with a colleague, add members to
+  workspace teams and change the permissions of Synatra agents.
+
+The skills tell the agent to ask for your confirmation before any of these
+actions. Synatra itself checks your permissions on every call, and some
+actions also need approval in Synatra before they run.
+
 ## Network and data
 
 The client sends requests only to Synatra:
