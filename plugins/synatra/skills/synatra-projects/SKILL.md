@@ -346,3 +346,7 @@ the cause, never an empty list.
 ## Write Behavior
 
 Write operations can trigger approval if the workspace uses assistant keys with approval gates enabled. The script sends `X-Run-Id` and records approval challenges so webhook correlation still works.
+
+## Change history
+
+To answer who changed a field on a project and when, use `change_history.record.list` with `objectType: "project"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

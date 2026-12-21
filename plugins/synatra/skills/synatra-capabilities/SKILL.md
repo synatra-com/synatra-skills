@@ -1,6 +1,6 @@
 ---
 name: synatra-capabilities
-description: "Inspect which Synatra skill or API/MCP operation owns an action, what operations exist, and what permissions or credential grants are required. Use for skill-ownership questions, capability discovery, missing MCP tools, or permission errors."
+description: "Find which Synatra skill or API/MCP operation owns an action, its permissions and credential grants, and read field change history. Use for skill-ownership questions, capability discovery, missing MCP tools, permission errors, or audit questions such as 'who changed this price, and when?'."
 ---
 
 # Synatra Capabilities
@@ -71,6 +71,20 @@ Almost every live HTTP operation in the registry is also an MCP tool on the Syna
 There is no `capabilities` operation on MCP. `capabilities list` and `capabilities explain` are CLI-only. Over MCP, the connected tool list is the capability list: a tool that is absent is not available on that connection. On the compact connection (`/mcp/compact`), call `synatra_search` with the operation key or the task; each match carries its live `inputSchema` and says whether to run it with `synatra_read` or `synatra_write`. A permission refusal comes back in the tool error, so report the missing permission it names.
 
 When an MCP tool call returns `input_required` with an approval link, show that link to the user, wait for them to approve in Synatra, then retry the same call unchanged. Never route around a pending approval through the CLI or another tool.
+
+## Change history (who changed a field, and when)
+
+Use these reads for audit questions such as "who changed the price of this product?" or "what did Sam change last week?". Do not read Settings → Change history in the web app or the audit table directly.
+
+- `change_history.record.list` (MCP `change_history_record_list`): one record's field changes, newest first. Pass `objectType` and `entityId`, and optionally `fieldName` (for example `unitPrice`), `changedBy` (a user id), `from` and `to` (ISO). Supported types: contact, company, deal, lead, product, order, invoice, task, project, project_phase, meeting and social_post. The credential needs that type's read permission (for example `synatra:products:read`) and the user must be able to read the record. Otherwise the call answers 403 or 404. Quote, budget, line-item and sales-account history is not available here.
+- `change_history.workspace.list` (MCP `change_history_workspace_list`): workspace admins only. Every change in the workspace, newest first, one UTC month at a time. Filter by `month` (YYYY-MM), `objectType`, `changedBy`, `from` and `to`. When `from` is earlier than the month, `nextCursor` continues into older months. Record rows have `valuesRestricted: true` and no values, so read their values with the record read.
+
+Each item gives `fieldName`, `previousValue`, `newValue`, `changedBy` (user id), `changedByName`, `actorKind` (workspace_user, circeaura_staff or system), `channel` (web, api, assistant, system or unknown, from the recorded principal), `context` and `changedAt`. Follow `nextCursor` while `hasMore` is true; a page can be short. Report `channel: unknown` as "not recorded", not as a web edit. Bulk changes from the Xero item sync are not in the audit, so a product price that Xero changed shows no entry.
+
+```bash
+"$SYNATRA_CLI" request change_history.record.list --env "$SYNATRA_WORKSPACE" \
+  --input '{"objectType":"product","entityId":"<productId>","fieldName":"unitPrice","from":"2026-12-01T00:00:00Z"}' --json
+```
 
 ## Full generated reference
 

@@ -37,3 +37,7 @@ Never merge two plausible contacts or overwrite a strong identifier to resolve a
 ```
 
 Add `--confirm yes` only after approval. The bundled `scripts/synatra-contacts.sh` is a compatibility launcher for the same CLI syntax; it has no separate contact contract.
+
+## Change history
+
+To answer who changed a field on a contact and when, use `change_history.record.list` with `objectType: "contact"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

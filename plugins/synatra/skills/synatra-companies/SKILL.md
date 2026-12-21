@@ -89,3 +89,7 @@ fields. Use the bare key, not `cf:<key>`.
 The count is unknown (`totalCount: -1`); follow `nextCursor` while `hasMore` is
 true. An unknown or non-filterable field is a 400 naming the cause, never an
 empty list.
+
+## Change history
+
+To answer who changed a field on a company and when, use `change_history.record.list` with `objectType: "company"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

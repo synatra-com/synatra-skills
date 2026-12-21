@@ -100,3 +100,7 @@ edit them on the deal before creating a quote rather than after.
 ```
 
 Use tenant-aware or user-aware formatting for dates, times, numbers, percentages, and currencies. In normal responses, prefer the deal title and related company/contact names; include canonical IDs only when they disambiguate records or aid troubleshooting.
+
+## Change history
+
+To answer who changed a field on a deal and when, use `change_history.record.list` with `objectType: "deal"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

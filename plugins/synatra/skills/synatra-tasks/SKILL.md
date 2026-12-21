@@ -72,3 +72,7 @@ When composing a task with project structure:
 - never put credentials, customer secrets, or production data into task bodies or workflow evidence.
 
 If the generated operation reference does not expose a required field or operation, report the capability gap. Do not fall back to raw `curl` or infer an undocumented endpoint.
+
+## Change history
+
+To answer who changed a field on a task and when, use `change_history.record.list` with `objectType: "task"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

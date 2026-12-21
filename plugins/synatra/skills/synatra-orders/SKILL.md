@@ -135,3 +135,7 @@ Report currency and money in tenant-aware formatting, never a hard-coded locale 
 A list can be refused with a 400 saying the visibility shape is not served: that means this credential's record scope is narrower than the whole workspace, not that there are no records. Say so and fall back to resolving a specific record by ID.
 
 After any create, report the number exactly as the server returned it — including "pending" or "Xero will allocate it". Never fill in a blank number yourself.
+
+## Change history
+
+To answer who changed a field on an order or invoice and when, use `change_history.record.list` with `objectType: "order"` or `"invoice"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

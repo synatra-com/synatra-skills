@@ -115,3 +115,7 @@ the Xero or QuickBooks organisation it came from.
 - Use `qtyOnHand` for physical stock.
 - Use `allocatedQty` and `reservedQty` for committed stock.
 - Check `stockUpdatedAt` or `stockAgeMins` before implying live inventory freshness.
+
+## Change history
+
+To answer who changed a field on a product (for example its price) and when, use `change_history.record.list` with `objectType: "product"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
