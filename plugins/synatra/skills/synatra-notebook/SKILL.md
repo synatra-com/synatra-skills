@@ -50,6 +50,20 @@ Routing rules:
 - Do not use `notebook.markdown.put`, `.append`, `.replace_section` or `.replace_paragraph` on an SOP. They return 403. Use `notebook.sop.draft.save` and `notebook.sop.proposal.submit`.
 - Read an SOP with `notebook.sop.get`, not `notebook.markdown.get`: it returns the structured fields, your draft and the pending proposals.
 
+## Reusable Templates
+
+Notebook stores reusable workspace templates (`quote_letter`, `quote_terms`, and `general`) as dedicated template pages.
+
+Routing rules:
+
+- To create a template, ALWAYS use `notebook.templates.create` (MCP: `notebook_templates_create`). Never use plain `notebook.create`: it refuses `contentType: "notebook_template"`.
+- List templates with `notebook.templates.list` (optionally filtered by `kind` or `includeArchived`) and inspect metadata with `notebook.templates.get`.
+- Update title, category (`kind`), or description with `notebook.templates.update`, clone with `notebook.templates.duplicate`, and archive with `notebook.templates.archive`.
+- Read and edit a template's Markdown body using its `id` with `notebook.markdown.get`, `notebook.markdown.put`, `notebook.markdown.replace_section`, `notebook.markdown.replace_paragraph`, or `notebook.markdown.append`.
+- `quote_letter` and `quote_terms` templates support `{{...}}` merge-field tokens (discover the full workspace catalogue with `quotes.merge_fields.list` in `synatra-quotes`).
+- Editing templates requires workspace configuration write authority (workspace admin), or finance-admin quote/invoice write access for `quote_letter` and `quote_terms` templates. Scoped credentials must also grant content write access.
+- Archiving a template currently referenced as a default in Quote Settings fails with `409 TEMPLATE_IN_USE`; clear or change the workspace default first in `synatra-workspace-settings`.
+
 ## Company and project material
 
 Before finding, creating or reorganising client/project pages, read

@@ -25,10 +25,12 @@ A request to read, prepare, draft, edit or publish a quote never authorizes a wr
 
 - List workspace quotes with `quotes.list` (most recently updated first), including quote number, customer, linked deal, status, dates, currency, total, internal `webUrl`, and authoritative linked invoices (direct or through the quote's resulting order). See **Listing quotes and checking invoice attachment** below for filter, pagination, and visibility rules.
 - Read a quote with `quotes.get` when the user supplies or resolves a canonical quote ID. Its `webUrl` is the internal workspace link; `publicUrl` is the customer-facing bearer link, or `null` when no usable publication exists. Copy the returned `publicUrl` exactly; never construct one from a quote ID or use `webUrl` as a customer link. Reading never publishes.
-- Create only a draft quote tied to an existing canonical deal with `quotes.create`, optionally on its own VAT profile (`taxProfileId`).
-- Change a draft quote's expiry, terms, customer message, internal notes, reference, contact or VAT profile with `quotes.update`.
+- Create only a draft quote tied to an existing canonical deal with `quotes.create`, optionally choosing its VAT profile (`taxProfileId`), terms source (`termsSource`: `text`, `notebook`, or `pdf` with `termsText` or `termsContentItemId`), and cover letter template (`letterTemplateContentItemId` or `skipDefaultLetter`).
+- Change a draft quote's expiry, terms (`termsText`, `termsSource`, `termsContentItemId`), cover letter link (`letterContentItemId`), customer message, internal notes, reference, contact or VAT profile with `quotes.update`.
+- Create, refresh merge fields on, or unlink a draft quote's Notebook cover letter with `quotes.letter.create`, `quotes.letter.refresh_merge_fields`, and `quotes.letter.unlink`. Edit the cover letter page body via `synatra-notebook` (`notebook.markdown.*`), and manage reusable `quote_letter` / `quote_terms` templates via `synatra-notebook` (`notebook.templates.*`).
+- Discover supported `{{...}}` merge fields (including active company custom fields) with `quotes.merge_fields.list`, and run pre-publish checks with `quotes.validate_publish`.
 - Edit the lines of a quote that is still a `draft` with `quotes.line_items.create`, `quotes.line_items.update`, and `quotes.line_items.delete`. The backend refuses any line edit on a quote that has left `draft`.
-- Publish an explicitly approved draft with `quotes.publish`. Publication freezes its customer snapshot and returns the quote and `publicUrl`; it does not send email.
+- Publish an explicitly approved draft with `quotes.publish`. Publication freezes its customer snapshot (including cover letter and terms) and returns the quote and `publicUrl`; it does not send email.
 - Never send, accept, decline, convert, or sync a quote, and never trigger an external accounting or commerce integration. Creating a draft does not authorise publication; publication does not authorise sending.
 
 ## Required workflow
@@ -94,7 +96,7 @@ Removes one line and renumbers the remaining lines contiguously. This is destruc
 "$SYNATRA_CLI" request --operation quotes.line_items.delete --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","lineItemId":"LINE-ID"}' --confirm yes --json
 ```
 
-## Editing a draft quote's details — `quotes.update`
+## Editing a draft quote's details: `quotes.update`
 
 Changes only the fields you send; `null` clears a field. The backend refuses it once the quote has left `draft`. The VAT profile (`taxProfileId`) is the quote's own VAT: lines that follow the defaults take it, so changing it can change their tax and the totals, while a line with a tax profile of its own keeps it. `null` returns the quote to the customer's VAT. Never invent a profile ID. It needs the same explicit approval as a line edit and returns the whole recalculated quote.
 
@@ -102,16 +104,34 @@ Changes only the fields you send; `null` clears a field. The backend refuses it 
 "$SYNATRA_CLI" request --operation quotes.update --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","taxProfileId":"TAX-PROFILE-ID","termsText":"Net 30"}' --confirm yes --json
 ```
 
+## Cover letters, terms and merge fields
+
+- **Discover merge fields (`quotes.merge_fields.list`):** returns the grouped `{{...}}` token catalogue for cover letters and Notebook terms, including active mergeable company custom fields (`{{company.custom.<fieldKey>}}`).
+- **Terms modes (`termsSource`):** set `termsSource` to `"text"` (plain text via `termsText`), `"notebook"` (linked Notebook page or `quote_terms` template via `termsContentItemId`), or `"pdf"` (workspace default PDF uploaded in Settings -> Quotes). Binary PDF uploads stay in the web app; `quotes.get` returns read-only `termsPdfAsset` metadata. Setting `termsSource: "pdf"` fails if no workspace default PDF is uploaded.
+- **Create a cover letter (`quotes.letter.create`):** creates a cover letter Notebook page inside the deal's Notebook home and links it to the draft quote. Pass `templateContentItemId` (clone a template) OR `markdown` (author directly with `{{...}}` merge tokens), or omit both for a blank page; never pass both together. Merge fields resolve immediately. Pass a stable `requestId` for safe retries. Edit the returned `contentItemId` afterwards with `synatra-notebook` (`notebook.markdown.*`). Refuses if the workspace has `coverLettersEnabled: false` in Quote Settings or if the quote already has a linked cover letter.
+- **Refresh merge fields (`quotes.letter.refresh_merge_fields`):** re-resolves remaining `{{...}}` tokens in the linked cover letter against current quote, deal, company, contact, and sender values.
+- **Unlink a cover letter (`quotes.letter.unlink`):** detaches the cover letter from the draft quote without deleting the Notebook page. Pass `clearTemplate: true` to also clear `letterTemplateContentItemId`.
+- **Reusable templates:** manage `quote_letter` and `quote_terms` templates via `synatra-notebook` (`notebook.templates.*`), and workspace quote defaults via `synatra-workspace-settings` (`quote_settings.*`).
+
+```bash
+"$SYNATRA_CLI" request --operation quotes.merge_fields.list --env "$SYNATRA_WORKSPACE" --input '{}' --json
+"$SYNATRA_CLI" request --operation quotes.letter.create --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","templateContentItemId":"TEMPLATE-ID","requestId":"letter-v1"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation quotes.letter.refresh_merge_fields --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation quotes.validate_publish --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID"}' --json
+```
+
 ## Publishing and retrieving the customer link
 
 For an existing link, call `quotes.get` and read `publicUrl`. No write or publication approval is needed for that read. A draft, revoked/expired publication or quote without a usable publication returns `null`; report that no usable link is available. A published status alone does not prove a link exists. Do not publish to repair a missing link unless the user explicitly asks and approves publication.
 
-For publication, read the exact quote first, verify it is a draft, show its workspace, number, revision, lines and totals, and explain that publication freezes the offer for customer access. Obtain explicit approval immediately before executing:
+For publication, read the exact quote first, verify it is a draft, and run `quotes.validate_publish` to check blocking errors, unresolved `{{...}}` merge-field tokens, omitted-media warnings, and cover letter / terms summaries. Show the workspace, number, revision, lines, totals, and any validation findings, and explain that publication freezes the offer for customer access. Obtain explicit approval immediately before executing:
 
 ```bash
 "$SYNATRA_CLI" request --operation quotes.publish --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID"}' --confirm yes --json
 ```
 
-The operation accepts only `quoteId`, with no HTTP body. It uses the editor's draft-only lifecycle: repeating publication fails without creating a revision or rotating the existing link. Use `quotes.get` to retrieve an already published link. Unpublishing and revision creation remain outside this skill; never use them to work around a refusal.
+If `quotes.publish` fails with `400 UNRESOLVED_MERGE_FIELDS`, show the exact `unresolvedTokens` to the user and fix the cover letter / terms or call `quotes.letter.refresh_merge_fields`. NEVER pass `allowUnresolvedTokens: true` unless the user has reviewed the exact unresolved tokens and explicitly approved publishing with literal `{{...}}` placeholders left in the customer-facing quote.
+
+`quotes.publish` uses the editor's draft-only lifecycle: repeating publication fails without creating a revision or rotating the existing link. Use `quotes.get` to retrieve an already published link. Unpublishing and revision creation remain outside this skill; never use them to work around a refusal.
 
 Preserve any server approval challenge and wait for approval rather than retrying around it. Re-read with `quotes.get` after success and verify the published status, unchanged revision and returned customer URL. After an interrupted request, read first to establish whether publication succeeded; do not blindly repeat the write. A separate email draft/send workflow requires its own authorisation.

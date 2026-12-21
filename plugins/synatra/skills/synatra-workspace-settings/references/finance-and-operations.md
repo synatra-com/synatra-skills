@@ -33,15 +33,27 @@ page is only how to use them well.
 ## Invoice and quote settings
 
 - You can read both, including which mailbox customer emails are sent from, workspace
-  default terms text and links for quotes, sales orders and invoices, and whether quote
-  acceptance creates a draft order and draft invoice.
+  default terms text and links for quotes, sales orders and invoices, whether quote
+  acceptance creates a draft order and draft invoice, and quote builder defaults
+  (`coverLettersEnabled`, `defaultLetterTemplateContentItemId`, `defaultTermsSource`,
+  `defaultTermsContentItemId`, and read-only `defaultTermsPdfAsset` metadata).
 - You can update `sendingEnabled` and invoice/sales order default terms
   (`defaultTermsText`, `defaultTermsUrl`, `defaultOrderTermsText`,
-  `defaultOrderTermsUrl`) via `invoice_settings.update`, and quote default terms
-  (`defaultTermsText`, `defaultTermsUrl`) and `createOrderOnAcceptance` via
-  `quote_settings.update`. Omitted fields stay untouched; pass `null` to clear a
-  default terms field. Links must be public HTTP/HTTPS URLs without credentials, and
-  combined terms text + link per document type must stay within 50,000 characters.
+  `defaultOrderTermsUrl`) via `invoice_settings.update`, and quote defaults
+  (`defaultTermsText`, `defaultTermsUrl`, `createOrderOnAcceptance`,
+  `coverLettersEnabled`, `defaultLetterTemplateContentItemId`, `defaultTermsSource`,
+  `defaultTermsContentItemId`) via `quote_settings.update`. Omitted fields stay
+  untouched; pass `null` to clear a nullable field. Links must be public HTTP/HTTPS
+  URLs without credentials, and combined terms text + link per document type must stay
+  within 50,000 characters.
+- When setting `defaultLetterTemplateContentItemId`, reference an active `quote_letter`
+  Notebook template (`notebook.templates.list` in `synatra-notebook`). When setting
+  `defaultTermsSource` to `"notebook"`, also provide an active `quote_terms` template
+  or active workspace Notebook page in `defaultTermsContentItemId`.
+- Uploading or replacing the binary workspace default terms PDF stays in the web app
+  (Settings -> Quotes). Once a PDF is uploaded there, `quote_settings.update` can
+  select `defaultTermsSource: "pdf"`; selecting `"pdf"` when no PDF is uploaded fails
+  validation.
 - Defaults apply only to newly created quotes, sales orders and invoices; changing them
   never rewrites existing documents.
 - Turning customer invoice email on sends nothing by itself, but once on, people can
