@@ -1,6 +1,6 @@
 ---
 name: synatra-quotes
-description: "List and read Synatra quotes, check quote-to-invoice attachment, get customer links, edit drafts, or publish an approved draft. Commercial quotations only; never sends, accepts, or syncs."
+description: "List and read Synatra quotes, check quote-to-invoice attachment, get customer links, edit drafts, revise a published quote, or publish an approved draft. Commercial quotations only; never sends, accepts, or syncs."
 ---
 
 # Synatra Quotes
@@ -11,7 +11,7 @@ description: "List and read Synatra quotes, check quote-to-invoice attachment, g
 
 Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
-Before creating or publishing a quote, show the exact workspace and payload (for publishing, the quote number, revision and totals), obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
+Before creating, revising or publishing a quote, show the exact workspace and payload (for publishing, the quote number, revision and totals), obtain explicit user approval, and only then add `--confirm yes`. A credential grant or server approval policy never substitutes for that approval.
 
 For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-quotes --json` once during preflight.
 
@@ -29,7 +29,8 @@ A request to read, prepare, draft, edit or publish a quote never authorizes a wr
 - Change a draft quote's expiry, terms (`termsText`, `termsSource`, `termsContentItemId`), cover letter link (`letterContentItemId`), customer message, internal notes, reference, contact or VAT profile with `quotes.update`.
 - Create, refresh merge fields on, or unlink a draft quote's Notebook cover letter with `quotes.letter.create`, `quotes.letter.refresh_merge_fields`, and `quotes.letter.unlink`. Edit the cover letter page body via `synatra-notebook` (`notebook.markdown.*`), and manage reusable `quote_letter` / `quote_terms` templates via `synatra-notebook` (`notebook.templates.*`).
 - Discover supported `{{...}}` merge fields (including active company custom fields) with `quotes.merge_fields.list`, and run pre-publish checks with `quotes.validate_publish`.
-- Edit the lines of a quote that is still a `draft` with `quotes.line_items.create`, `quotes.line_items.update`, and `quotes.line_items.delete`. The backend refuses any line edit on a quote that has left `draft`.
+- Edit the lines of a quote that is still a `draft` with `quotes.line_items.create`, `quotes.line_items.update`, and `quotes.line_items.delete`. The backend refuses any line edit on a quote that has left `draft`; to change one, create a revision first (see **Revising a quote that has left draft**).
+- Create a new draft revision of a quote that has left `draft` with `quotes.revisions.create`, as the editor's **New revision** does.
 - Publish an explicitly approved draft with `quotes.publish`. Publication freezes its customer snapshot (including cover letter and terms) and returns the quote and `publicUrl`; it does not send email.
 - Never send, accept, decline, convert, or sync a quote, and never trigger an external accounting or commerce integration. Creating a draft does not authorise publication; publication does not authorise sending.
 
@@ -132,6 +133,20 @@ For publication, read the exact quote first, verify it is a draft, and run `quot
 
 If `quotes.publish` fails with `400 UNRESOLVED_MERGE_FIELDS`, show the exact `unresolvedTokens` to the user and fix the cover letter / terms or call `quotes.letter.refresh_merge_fields`. NEVER pass `allowUnresolvedTokens: true` unless the user has reviewed the exact unresolved tokens and explicitly approved publishing with literal `{{...}}` placeholders left in the customer-facing quote.
 
-`quotes.publish` uses the editor's draft-only lifecycle: repeating publication fails without creating a revision or rotating the existing link. Use `quotes.get` to retrieve an already published link. Unpublishing and revision creation remain outside this skill; never use them to work around a refusal.
+`quotes.publish` uses the editor's draft-only lifecycle: repeating publication fails without creating a revision or rotating the existing link. Use `quotes.get` to retrieve an already published link. Unpublishing remains outside this skill. Create a revision only when the user wants to change the offer, never to work around a refusal.
 
 Preserve any server approval challenge and wait for approval rather than retrying around it. Re-read with `quotes.get` after success and verify the published status, unchanged revision and returned customer URL. After an interrupted request, read first to establish whether publication succeeded; do not blindly repeat the write. A separate email draft/send workflow requires its own authorisation.
+
+## Revising a quote that has left draft
+
+Use this flow when the user wants to change a quote that is `published`, `sent`, `viewed`, `declined`, `expired`, `cancelled` or `superseded` (for example a new price after a catalogue change). The backend refuses drafts (edit them directly) and accepted quotes (signed, and possibly already an order). Each step is a separate write and needs its own explicit approval:
+
+1. **Revise.** Read the quote with `quotes.get`. Show its number, revision, status, lines and totals, and explain the consequence: a new draft copy with the next revision number and its own quote number; the customer still sees the old revision and its link. Obtain approval, then run `quotes.revisions.create` with a stable `clientOperationId` so a retry returns the same revision. After an interrupted request, retry with the same key; never retry without it.
+2. **Edit.** Use the returned `quote.id` (not the old ID) with `quotes.line_items.*` or `quotes.update`, with approval for each change as above.
+3. **Publish.** Follow **Publishing and retrieving the customer link** for the new draft. Before approval, explain that when `previousRevision.supersededOnPublish` is `true`, publishing revokes the old `publicUrl` and marks the old quote `superseded`; the customer then needs the new `publicUrl`.
+
+```bash
+"$SYNATRA_CLI" request --operation quotes.revisions.create --env "$SYNATRA_WORKSPACE" --input '{"quoteId":"QUOTE-ID","clientOperationId":"revise-QUOTE-ID-1"}' --confirm yes --json
+```
+
+The response has `quote` (the new draft with lines and totals) and `previousRevision` (`id`, `quoteNumber`, `revision`, unchanged `status`, its still-live `publicUrl`, and `supersededOnPublish`). A `409 QUOTE_NOT_REVISABLE` means the quote's status does not allow a revision; report it and stop. A `409 DRAFT_EXISTS` means a draft revision of this quote already exists; its ID is in `details.id`, so read it with `quotes.get` and continue with that draft instead of creating another. Creating or publishing a revision never sends, accepts or syncs the quote.
