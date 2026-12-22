@@ -3,7 +3,7 @@
 # Synatra Attachments CLI Helper
 #
 # Supports generic attachment & native public file-share operations:
-#   upload, list, download-url, link, unlink
+#   upload, list, download-url, link, unlink, delete (My uploads -> Bin)
 #   shares, attachment-shares, share-create, share-update, share-revoke
 #
 # Write calls send X-Run-Id and log approval challenges for webhook correlation.
@@ -60,6 +60,7 @@ Commands:
   download-url <attachmentId>     Get a signed download URL for an attachment
   link <attachmentId>             Link an existing attachment to an entity
   unlink <attachmentId>           Unlink attachment from an entity
+  delete <attachmentId>           Move a My uploads file to your Bin (restorable in the web app for 30 days)
   shares                          List public file share links (sntr.uk)
   attachment-shares <attachmentId> List active public share links & eligibility for one file
   share-create <attachmentId>     Create a public share link (defaults to My uploads if no entity given)
@@ -94,6 +95,9 @@ link Options:
 unlink Options:
   --hard-delete-if-orphan <bool>  true|false (default: false; true may permanently delete the stored file)
 
+delete Options:
+  --revoke-shares                 Also revoke the file's active public share links (without it a shared file is refused)
+
 shares Options:
   --scope <scope>                 workspace|mine (default: workspace)
   --status <status>               active|revoked (default: active)
@@ -120,6 +124,7 @@ share-update Options:
   --replace-attachment-id <id>    Repoint share to a new attachment (omit --replace-entity-* to default to My uploads)
   --replace-entity-type <type>    Optional entity type of replacement attachment
   --replace-entity-id <id>        Optional entity ID of replacement attachment
+  --keep-replaced                 With --replace-attachment-id: keep the replaced file. By default it moves to your Bin when it is only in your My uploads
 
 Examples:
   synatra-attachments.sh list
@@ -129,6 +134,7 @@ Examples:
   synatra-attachments.sh download-url att-123 --entity-type task --entity-id TASK_UUID
   synatra-attachments.sh link att-123 --entity-type deal --entity-id DEAL-42 --relationship reference
   synatra-attachments.sh unlink att-123 --entity-type task --entity-id TASK_UUID
+  synatra-attachments.sh delete att-123
   synatra-attachments.sh shares --scope workspace --status active
   synatra-attachments.sh attachment-shares att-123
   synatra-attachments.sh share-create att-123 --slug launch-brief
@@ -686,6 +692,42 @@ command_share_create() {
   echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
 }
 
+command_delete() {
+  local attachment_id="$1"
+  shift
+
+  local revoke_shares="false"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --revoke-shares) revoke_shares="true"; shift ;;
+      --entity-type|--entity-id)
+        echo "Error: delete removes a file from My uploads only. Use unlink for a file on a record." >&2
+        exit 1
+        ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+
+  local payload
+  payload=$(jq -n \
+    --arg attachmentId "$attachment_id" \
+    --arg revokeShares "$revoke_shares" \
+    '{attachmentId:$attachmentId} + (if $revokeShares == "true" then {revokeShares:true} else {} end)')
+
+  request_json "POST" "${BASE_URL}/api/v1/synatra/attachments/my-uploads/delete" "$payload" \
+    "attachments.my_uploads.delete"
+  if is_approval_response "$HTTP_CODE" "$BODY"; then
+    record_approval "delete" "$BODY"
+    return
+  fi
+  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+    echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+    exit 1
+  fi
+
+  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+}
+
 command_share_update() {
   local share_id="$1"
   shift
@@ -699,10 +741,12 @@ command_share_update() {
   local replace_attachment_id=""
   local replace_entity_type=""
   local replace_entity_id=""
+  local keep_replaced="false"
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --slug) slug="$2"; shift 2 ;;
+      --keep-replaced) keep_replaced="true"; shift ;;
       --clear-slug) clear_slug="true"; shift ;;
       --expires-at) expires_at="$2"; shift 2 ;;
       --clear-expiry) clear_expiry="true"; shift ;;
@@ -734,8 +778,14 @@ command_share_update() {
     fi
   fi
 
+  if [[ "$keep_replaced" == "true" && -z "$replace_attachment_id" ]]; then
+    echo "Error: --keep-replaced needs --replace-attachment-id" >&2
+    exit 1
+  fi
+
   local payload
   payload=$(jq -n \
+    --arg keepReplaced "$keep_replaced" \
     --arg slug "$slug" \
     --arg clearSlug "$clear_slug" \
     --arg expiresAt "$expires_at" \
@@ -754,7 +804,8 @@ command_share_update() {
           replaceTarget: ({attachmentId:$replaceAttachmentId}
             + (if $replaceEntityType != "" then {entityType:$replaceEntityType} else {} end)
             + (if $replaceEntityId != "" then {entityId:$replaceEntityId} else {} end))
-        } else {} end)')
+        } else {} end)
+      + (if $keepReplaced == "true" then {removeReplaced:false} else {} end)')
 
   if [[ "$payload" == "{}" ]]; then
     echo "Error: provide at least one update flag (--slug, --clear-slug, --expires-at, --clear-expiry, --allow-html-render, --engagement, or --replace-*)" >&2
@@ -830,6 +881,13 @@ case "$CMD" in
       exit 1
     fi
     command_unlink "$@"
+    ;;
+  delete)
+    if [[ $# -lt 1 ]]; then
+      echo "Error: attachmentId is required" >&2
+      exit 1
+    fi
+    command_delete "$@"
     ;;
   shares)
     command_shares "$@"

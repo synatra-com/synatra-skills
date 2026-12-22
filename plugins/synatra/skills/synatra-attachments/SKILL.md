@@ -81,6 +81,15 @@ Signed upload and download URLs are temporary bearer credentials. Do not expose 
 - Use `hardDeleteIfOrphan: true` only when the user explicitly approves both unlinking from the named entity and permanently deleting the underlying file if no links remain.
 - After unlink, report the server's `unlinked`, `orphaned`, and `deletedAttachment` results. Never describe an unlink as a deletion unless `deletedAttachment` is true.
 
+## Delete from My uploads
+
+My uploads holds at most 500 files. When it is full, uploads fail with `409` and the message names the limit.
+
+- `attachments_my_uploads_delete` (helper: `delete <attachmentId>`) moves one My uploads file to the owner's Bin. The owner can restore it in the web app (Files -> Bin) for 30 days. Personal credentials only.
+- Delete only files the user approved, or files you uploaded in this task that a newer version replaced. List first and show the file names.
+- A file behind an active public share link is refused (`409`). Repoint or revoke the link first. Pass `revokeShares: true` (`--revoke-shares`) only when the user approved stopping those links.
+- A file that is also in a folder or on a record is refused (`409`). Tell the user to delete it in the web app.
+
 ## Internal file links (default)
 
 To give a file to someone in the same workspace, use the `webUrl` on the attachment list item. It opens the file in Synatra Files, with Open, Edit in Office and Download, for signed-in members who can already see the file. It grants no access and needs no approval, expiry or revocation. Uploaded files on email or WhatsApp records have no `webUrl`.
@@ -97,6 +106,7 @@ Native public file sharing (`file_shares.*`) creates opaque public links (`https
 - **Return the URL unchanged:** Give the user the exact `publicUrl` returned by the API. Do not rewrite the host and do not call an `sntr.uk` URL "staging" or temporary when it came from production.
 - **Stable link replacement (`--slug` / `--replace-*`):**
   - Pass `--slug <name>` (1-64 lowercase letters, digits, hyphens) to give a share a workspace-scoped stable handle. Later, upload the new attachment version and either pass `--slug <name> --overwrite-existing-slug` to `share-create` or call `share-update <shareId> --replace-attachment-id <newId>` (add `--replace-entity-type` and `--replace-entity-id` when targeting a workspace record; omit them for My uploads) — the opaque `/s/<token>` URL stays identical while serving the new file.
+  - **A replacement removes the old file:** when `share-update --replace-attachment-id` changes the file, the server moves the replaced file to the owner's Bin (restorable in the web app for 30 days), so one link stays one document and My uploads does not fill. This happens only if the caller uploaded the file, it is only in their My uploads, and no other public link serves it. Tell the user before approval that the previous version goes to the Bin. Read `replacedAttachment` in the result: report `removed`, and `keptReason` when it is `false`. Pass `removeReplaced: false` (`--keep-replaced`) only when the user wants to keep the old file in My uploads.
 - **Sandboxed HTML rendering (`--allow-html-render`):** HTML files default to attachment download (`allowHtmlRender: false`). Opt in (`--allow-html-render true`) only when the user wants interactive in-browser viewing (served under an opaque-origin CSP sandbox on `sntr.uk`).
 - **Privacy boundaries (fail-closed):** Private Project files, HR documents, mailbox/WhatsApp attachments, 1:1 records, daily plans, and system-staged files cannot be shared publicly (`409`). Scoped API keys cannot access, upload to, or share the user's private `My uploads` (`desktop_drop`) files — only personal credentials can.
 - **Inspect first:** Call `attachment-shares <attachmentId>` or `shares` before creating a new link so you can reuse or update an existing share instead of minting duplicates.
@@ -117,6 +127,9 @@ skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSP
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes upload --file ./proposal.pdf
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes share-create ATTACHMENT-ID --slug launch-brief
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes share-update SHARE-ID --replace-attachment-id NEW-ATTACHMENT-ID
+
+# Move a My uploads file to the Bin (frees space; restorable in the web app for 30 days)
+skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" --confirm yes delete ATTACHMENT-ID
 
 # Named record: list, upload, download, link, unlink
 skills/synatra-attachments/scripts/synatra-attachments.sh --env "$SYNATRA_WORKSPACE" list --entity-type task --entity-id TASK_UUID
