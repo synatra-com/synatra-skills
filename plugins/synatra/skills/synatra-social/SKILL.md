@@ -1,6 +1,6 @@
 ---
 name: synatra-social
-description: "Manage Synatra social posting through the assistant REST API. Use when a user wants to list or read social posts (drafts, scheduled or published, with their text and live links), list connected social accounts, draft or edit posts, schedule or cancel posts, attach or generate media, or browse swipe files, templates, and snippets."
+description: "Manage Synatra social posting through the assistant REST API. Use when a user wants to list or read social posts (drafts, scheduled or published, with their text and live links), list connected social accounts, draft or edit posts, schedule or cancel posts, attach or generate media, or browse swipe files and templates."
 metadata:
   {
     "openclaw":

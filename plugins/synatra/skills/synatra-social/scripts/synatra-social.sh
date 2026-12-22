@@ -64,7 +64,6 @@ Commands (read — currently functional when REST routes are deployed):
   platform-specs                        List supported platforms
   swipe-file                            Search the swipe-file library
   templates                             List post templates
-  snippets                              List caption snippets
   assets                                List workspace social assets
 
 Commands (write — registered, awaiting Azure REST routes):
@@ -98,11 +97,6 @@ swipe-file Options:
 templates Options:
   --category <category>
   --platform <facebook|instagram|linkedin>
-  --search <text>
-  --limit <n>
-
-snippets Options:
-  --category <category>
   --search <text>
   --limit <n>
 
@@ -376,20 +370,6 @@ case "$CMD" in
     done
     request_json GET "${BASE_URL}/api/v1/synatra/social/templates$(build_query "${QPARAMS[@]:-}")"
     print_or_fail "social.templates.list"
-    ;;
-
-  snippets)
-    QPARAMS=()
-    while [[ $# -gt 0 ]]; do
-      case "$1" in
-        --category) QPARAMS+=("category=$2"); shift 2;;
-        --search) QPARAMS+=("search=$2"); shift 2;;
-        --limit) QPARAMS+=("limit=$2"); shift 2;;
-        *) echo "Unknown flag: $1" >&2; exit 1;;
-      esac
-    done
-    request_json GET "${BASE_URL}/api/v1/synatra/social/snippets$(build_query "${QPARAMS[@]:-}")"
-    print_or_fail "social.snippets.list"
     ;;
 
   assets)

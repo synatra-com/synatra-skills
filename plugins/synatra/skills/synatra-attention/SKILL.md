@@ -1,6 +1,6 @@
 ---
 name: synatra-attention
-description: "Read and manage the Synatra Attention Hub across channels, plus daily plans and Weekly LION reports on the Team page. Use when a user asks what to focus on, what is most important now, why an item is prioritised, or wants to pin, unpin, snooze, add, or remove an item from the active sprint; or wants to read, draft, submit or reopen their daily plan or Weekly LION, or read a submitted daily plan or Weekly LION of someone they manage. Use synatra-email instead for mailbox triage and Inbox Intelligence actions."
+description: "Read and manage the Synatra Attention Hub across channels, plus daily plans and Weekly LION reports on the Team page. Use when a user asks what to focus on, what is most important now, why an item is prioritised, or wants to pin, unpin, or snooze an item; or wants to read, draft, submit or reopen their daily plan or Weekly LION, or read a submitted daily plan or Weekly LION of someone they manage. Use synatra-email instead for mailbox triage and Inbox Intelligence actions."
 metadata:
   {
     "openclaw":
@@ -41,7 +41,7 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 - For a broad request such as “what needs my attention?”, read `attention.summary.get`, then inspect the relevant items with `attention.focus.get`.
 - For a filtered queue, use `attention.focus.get` with the user's energy, bucket, channel, status, priority, response, or search constraints.
 - For “why is this here?” or “why is this important?”, resolve the canonical `threadId` from focus and use `attention.explain.get`.
-- For pin, unpin, snooze, or sprint membership, use the matching live Attention operation after reading the current state and obtaining approval.
+- For pin, unpin, or snooze changes, use the matching live Attention operation after reading the current state and obtaining approval.
 - For mailbox-wide triage, Reply/Do, Defer, Delegate, Done, or Delete, use `synatra-email` Inbox Intelligence. Attention is the cross-channel priority queue and focus-state surface.
 - For the daily plan (Team page, Daily tab), use the `daily_plans.*` operations. See "Daily plans" below.
 - For the Weekly LION report (Team Hub, Weekly LION tab), use the `weekly_lions.*` operations. See "Weekly LIONs" below.
@@ -52,13 +52,13 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 2. Read summary for orientation, unless the user already supplied a narrow filter or canonical `threadId`.
 3. Read focus to resolve the authoritative item and current state. If multiple items match, present the smallest distinguishing set and ask the user to choose before a write.
 4. Use explain when the user asks for reasoning or when the score alone does not make the priority understandable.
-5. Before a mutation, show the item title and `threadId`, current state, exact new state, and workspace. For snooze, include the absolute wake time in the user's timezone; for sprint changes, name the active sprint when available.
+5. Before a mutation, show the item title and `threadId`, current state, exact new state, and workspace. For snooze, include the absolute wake time in the user's timezone.
 6. Execute the canonical operation only after explicit approval, then re-read focus or explain to verify the resulting state.
 7. Lead with the user's answer or verified outcome. Keep operation keys, score versions, and raw payloads out of the response unless they help diagnose a problem or the user asks for them.
 
 ## Interpreting priority
 
-Treat the returned bucket, score, score version, reason codes, and score breakdown as live server output. Do not hard-code a factor count, point values, or bucket thresholds: the model can evolve. Explain priority using the largest relevant returned drivers, deadlines, response need, pinned/sprint state, and business context. Never infer that a high score authorises an action.
+Treat the returned bucket, score, score version, reason codes, and score breakdown as live server output. Do not hard-code a factor count, point values, or bucket thresholds: the model can evolve. Explain priority using the largest relevant returned drivers, deadlines, response need, pinned state, and business context. Never infer that a high score authorises an action.
 
 When presenting a queue, prefer a short ranked list containing:
 
@@ -146,7 +146,6 @@ lead events need explicit exception decisions, never sender-wide suppression.
 
 - Pin/unpin changes persistent visibility preference for the item.
 - Snooze hides or defers the item until the supplied time; do not translate a relative time without confirming timezone when it is ambiguous.
-- Sprint add/remove changes active sprint membership and may affect ordering and focus priority.
 - A successful write response is not final verification. Re-read and report the observed state; if verification differs, report the mismatch rather than claiming success.
 
 If an operation is unavailable, permission-gated, or returns `ok: false`, state what could not be completed and preserve any approval challenge or actionable server reason.
