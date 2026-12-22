@@ -1,8 +1,8 @@
 interface:
   display_name: "Teams"
-  short_description: "Read and safely queue Teams replies."
+  short_description: "Read Teams and safely queue replies and channel posts."
   brand_color: "#1EBBBE"
-  default_prompt: "Use $synatra-teams to resolve Microsoft Teams chats, inspect recent context, and safely queue a reply to the exact audience or channel thread."
+  default_prompt: "Use $synatra-teams to resolve Microsoft Teams chats, inspect recent context, and safely queue a reply to the exact audience or channel thread, or a new channel post."
 
 policy:
   allow_implicit_invocation: true

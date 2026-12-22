@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-0680704cc42328bc`
-- Logical operations: 891
-- HTTP paths: 627
-- HTTP method/path endpoints: 817
+- Registry version: `synatra-capabilities-v1-b8626f319cc0ea1c`
+- Logical operations: 892
+- HTTP paths: 628
+- HTTP method/path endpoints: 818
 - Permission definitions: 239
-- Owned operations: 891
+- Owned operations: 892
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 889
-- Live CLI operations: 888
+- Live HTTP operations: 890
+- Live CLI operations: 889
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 891/891
-- Runtime-bound operations: 889/889 live HTTP operations
-- Runtime-bound physical routes: 590
-- Canonical request tuples: 889/889 live HTTP operations
+- Structural request/response/status contracts: 892/892
+- Runtime-bound operations: 890/890 live HTTP operations
+- Runtime-bound physical routes: 591
+- Canonical request tuples: 890/890 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 497/891
-- Field-level response DTOs: 834/891
+- Field-level request DTOs: 498/892
+- Field-level response DTOs: 835/892
 - Canonical no-content response variants: 55
-- Canonical query contracts: 235/891
-- Canonical header contracts: 9/891
-- run_id auto-supply contracts: 9/891
-- Exact request-body mode contracts: 889/891
-- Conservative request-body mode contracts: 2/891
-- No request body: 374/891
-- Exact required request body: 440/891
-- Exact optional request body: 57/891
-- Unknown body requiredness: 20/891
-- Exact success-status contracts: 890/891
-- Conservative multi-status contracts: 1/891
+- Canonical query contracts: 235/892
+- Canonical header contracts: 9/892
+- run_id auto-supply contracts: 9/892
+- Exact request-body mode contracts: 890/892
+- Conservative request-body mode contracts: 2/892
+- No request body: 374/892
+- Exact required request body: 441/892
+- Exact optional request body: 57/892
+- Unknown body requiredness: 20/892
+- Exact success-status contracts: 891/892
+- Conservative multi-status contracts: 1/892
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -80,7 +80,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-segments | 5 | 5 |
 | synatra-social | 14 | 13 |
 | synatra-tasks | 19 | 19 |
-| synatra-teams | 15 | 15 |
+| synatra-teams | 16 | 16 |
 | synatra-time | 12 | 12 |
 | synatra-video-reviews | 18 | 18 |
 | synatra-whatsapp | 10 | 10 |
@@ -912,6 +912,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `teams.accounts.readiness` | read | GET | `/api/v1/synatra/teams/accounts/:credentialId/readiness` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `teams.attachments.download_url.get` | read | GET | `/api/v1/synatra/teams/chats/:chatId/messages/:messageId/attachments/:attachmentId/download-url` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `teams.attachments.list` | read | GET | `/api/v1/synatra/teams/chats/:chatId/messages/:messageId/attachments` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
+| `teams.channels.post` | write | POST | `/api/v1/synatra/teams/channels/:chatId/posts` | `synatra:teams:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `teams.chats.get` | read | GET | `/api/v1/synatra/teams/chats/:chatId` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `teams.chats.list` | read | GET | `/api/v1/synatra/teams/chats` | `synatra:teams:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |
 | `teams.chats.start` | write | POST | `/api/v1/synatra/teams/chats/start` | `synatra:teams:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-teams |

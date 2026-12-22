@@ -1,6 +1,6 @@
 ---
 name: synatra-teams
-description: "Read Teams conversations and retrieve chat/channel documents, resolve people, start or reuse 1:1/group chats with an initial message, and queue replies through Synatra. Use for Microsoft Teams messaging and attachments. New channel posts are not supported."
+description: "Read Teams conversations and retrieve chat/channel documents, resolve people, start or reuse 1:1/group chats with an initial message, start new channel posts with an optional subject, and queue replies through Synatra. Use for Microsoft Teams messaging and attachments."
 metadata:
   {
     "openclaw":
@@ -39,13 +39,43 @@ This skill is user-scoped and exposes only conversations connected to the authen
 ## Required workflow
 
 1. Select the exact workspace, inspect live capabilities, and check Teams connection status when availability is uncertain. A listed operation does not prove that the connected account has its Microsoft consent. Use `teams.accounts.readiness` with the selected `credentialId` to distinguish connection, stored scope prerequisites and unverified live entitlement. Missing scopes describe stored metadata; do not request broader grants or reconnect without explicit authorization.
-2. For an existing conversation, list chats and resolve its audience, context and recent activity. Chat reads include the owning `credentialId`, provider `teamsChatId` and a cached `membersSummary` of up to 25 basic identities. The snapshot can be incomplete or stale; it is not proof of the current audience. Use provider `teamsChatId` (not local `chatId`) as start's `existingChatId`; start checks live membership. Read recent messages before replying. For channels, channel replies require `replyToMessageId`; resolve the exact parent.
+2. For an existing conversation, list chats and resolve its audience, context and recent activity. Chat reads include the owning `credentialId`, provider `teamsChatId` and a cached `membersSummary` of up to 25 basic identities. The snapshot can be incomplete or stale; it is not proof of the current audience. Use provider `teamsChatId` (not local `chatId`) as start's `existingChatId`; start checks live membership. Read recent messages before replying. For a channel, first decide whether the user wants a reply or a new post (see [Channel replies and new posts](#channel-replies-and-new-posts)); a channel reply requires `replyToMessageId`, so resolve the exact parent.
 3. For a new audience, use `teams.recipients.list` to resolve each name to an Entra ID and email/UPN in the connected account's directory. It returns the selected `credentialId`; keep that account for the start. Ask the user to resolve ambiguous people or accounts. Truncated results are incomplete: narrow the search, preferably to an exact email/UPN. Never infer an Entra ID from a CRM contact or Synatra user ID. Do not include yourself in `recipientIds`.
 4. Add the user's agent-sent marker for Teams to the end of the message (see the preflight), then establish authorization for the exact audience or channel, workspace, sending account, message, links and rendered content. Reuse explicit authorization already given for that action; ask only when a material detail remains unresolved. A notebook link does not grant access: never create a public share or change notebook permissions implicitly.
 5. Use `teams.chats.start` for create-or-reuse plus the initial queued message. It reuses an exact audience from fresh Graph, including chats absent from sync. If multiple groups match, present the returned candidates and obtain the intended `existingChatId`. An explicit chat is still checked for an exact audience. Topic names do not identify an audience and do not rename a reused group. This path supports at most nine other people, in the connected tenant.
 6. Generate one stable `clientOperationId` before calling start and preserve it with unchanged input across retries, including MCP. Header run IDs are correlation only. Automatic group starts return `TEAMS_START_IN_PROGRESS` while Synatra checks the live chats in the background. Use `teams.starts.inspect` with the original ID until it reports a completed result, a rejection, or an unknown outcome. If inspection reports `TEAMS_CHAT_AMBIGUOUS`, replay the identical start with the same ID to retrieve the saved candidates. A completed replay returns the original receipt. On `TEAMS_START_UNKNOWN` or `TEAMS_START_IN_PROGRESS_OR_UNKNOWN`, inspect the original receipt and seek operator reconciliation before any new write. Correct a definite rejection with a new request ID. Inspection is read-only and cannot unlock or prove absence at Microsoft. A null reservation is unverified legacy evidence. A null delivery leaves delivery unverified.
-7. Use `teams.messages.reply` for subsequent messages or an existing channel thread. Treat `202`/`queued:true` as accepted for delivery, not delivered. Read `teams.deliveries.get` using `queueId`: `sent` plus `providerMessageId` proves Teams accepted the message, not that recipients read it. Pending/processing/failed/unknown must be reported accurately; unknown must not be resent automatically. Re-reading synced messages can supply additional evidence but sync absence does not prove delivery failed.
+7. Use `teams.messages.reply` for subsequent messages or an existing channel thread, and `teams.channels.post` for a new channel post. Treat `202`/`queued:true` as accepted for delivery, not delivered. Read `teams.deliveries.get` using `queueId`: `sent` plus `providerMessageId` proves Teams accepted the message, not that recipients read it. Pending/processing/failed/unknown must be reported accurately; unknown must not be resent automatically. Re-reading synced messages can supply additional evidence but sync absence does not prove delivery failed.
 8. Lead with the human result and audience. Keep raw IDs out of the answer unless needed for ambiguity, verification or troubleshooting.
+
+## Channel replies and new posts
+
+These are two different operations. Never substitute one for the other.
+
+| The user wants to | Use | Target |
+| --- | --- | --- |
+| Answer or continue a channel thread | `teams.messages.reply` | `chatId` and `replyToMessageId` (required) |
+| Start a new conversation in a channel | `teams.channels.post` | `chatId` only, with an optional `subject` |
+
+- A new post is visible to everyone in the channel and starts a new thread. If the
+  request could mean either ("post an update in #ops"), look for a matching recent
+  thread, then ask. `TEAMS_REPLY_TARGET_REQUIRED` from a reply means that you must
+  find the parent message. It is not a reason to start a new post.
+- Resolve the channel with `teams.chats.list` and `chatType=channel`. Use its local
+  `chatId`. Only a synced channel of the user's own connected account works. A chat
+  returns `TEAMS_CHANNEL_REQUIRED`.
+- Before the first post from an account, read `channelPost` in
+  `teams.accounts.readiness`. `missingScopes: ["ChannelMessage.Send"]` means that the
+  account was connected without that permission. The post is refused with
+  `TEAMS_CHANNEL_SEND_CONSENT_REQUIRED`. Ask the user to reconnect Microsoft Teams in
+  Synatra; do not reconnect for them or use another account. An absent `channelPost`
+  comes from an older server and proves nothing.
+- `subject` is one line of plain text, at most 255 characters. Omit it when the user
+  did not ask for one. A reply never has a subject.
+- Add the agent-sent marker at the end of `body`, never in `subject`. Confirm the
+  team, channel, subject and body with the user as for any other send.
+- There is no idempotency key. Each accepted call queues a separate post. After a
+  timeout or an unclear response, list the channel's recent messages before you post
+  again. With a `queueId`, use `teams.deliveries.get`, and never resend an `unknown`.
 
 ## Calls and meetings
 
@@ -147,7 +177,7 @@ OCR. A successful download does not prove text extraction or comprehension.
 
 ## Message formatting
 
-Replies and initial chat messages default to HTML. Plain text is escaped safely:
+Replies, new channel posts and initial chat messages default to HTML. Plain text is escaped safely:
 blank lines become `<p>` paragraphs and single newlines become `<br>` (LF and
 CRLF work alike). Basic HTML fragments retain paragraphs, lists, emphasis and
 safe links; unsupported tags/attributes are filtered or shown literally. Do not
@@ -179,6 +209,9 @@ skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" --confi
 
 # Queue a reply beneath a channel parent message
 skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" --confirm yes reply TC-456 --reply-to TM-789 --body "Looks good to me."
+
+# Start a new post in a channel
+skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" --confirm yes post TC-456 --subject "Friday release" --body "The release starts at 3pm."
 ```
 
 When a reply fails or returns an approval challenge, preserve the exact body and target in the report so the user can distinguish “not queued” from “queued but not yet observed”.

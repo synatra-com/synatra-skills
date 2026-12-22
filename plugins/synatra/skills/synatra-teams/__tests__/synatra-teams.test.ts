@@ -54,3 +54,37 @@ process.exit(${state === 'expired' ? 22 : 0});
     } finally { rmSync(directory, { recursive: true, force: true }); }
   });
 });
+
+describe('Teams channel post helper', () => {
+  it('refuses a reply flag, so an intended reply never starts a new thread', () => {
+    const directory = mkdtempSync(path.join(tmpdir(), 'teams-post-'));
+    try {
+      const cli = path.join(directory, 'synatra');
+      const config = path.join(directory, 'workspaces.json');
+      const requests = path.join(directory, 'request.json');
+      writeFileSync(config, JSON.stringify({ workspaces: { test: { workspaceId: 'synthetic', baseUrl: 'https://api.example.test', credentialProfile: 'production', productSlug: 'synatra' } } }));
+      writeFileSync(cli, `#!/usr/bin/env node
+const args = process.argv.slice(2);
+if (args[0] === 'operation') {
+  console.log(JSON.stringify({version:1,command:'operation.resolve',ok:true,data:{resolved:{operation:args.includes('POST') ? {key:'teams.channels.post',actionType:'write'} : {key:'tasks.list',actionType:'read'}}}}));
+} else {
+  const fs = require('node:fs'); fs.writeFileSync(${JSON.stringify(requests)},JSON.stringify({args,body:fs.readFileSync(0,'utf8')}));
+  console.log(JSON.stringify({version:1,ok:true,data:{status:202,body:{success:true,data:{queued:true}}}}));
+}
+`, { mode: 0o700 });
+      const post = (...args: string[]) => spawnSync('bash', [helper, '--env', 'test', '--confirm', 'yes', 'post', 'TC-1', '--body', 'Starts at 3pm', ...args], {
+        encoding: 'utf8', env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, SYNATRA_CLI_BIN: cli,
+          SYNATRA_ASSISTANT_CONFIG_FILE: config, SYNATRA_SKILLS_NO_UPDATE_CHECK: '1' },
+      });
+      const refused = post('--reply-to', 'TM-1');
+      expect(refused.status).not.toBe(0);
+      expect(refused.stderr).toContain('use reply to answer a message');
+      expect(readdirSync(directory)).not.toContain('request.json');
+      const sent = post('--subject', 'Friday release');
+      expect(sent.status, sent.stderr).toBe(0);
+      const request = readFileSync(requests, 'utf8');
+      expect(request).toContain('/api/v1/synatra/teams/channels/TC-1/posts');
+      expect(request).toContain('Friday release');
+    } finally { rmSync(directory, { recursive: true, force: true }); }
+  });
+});

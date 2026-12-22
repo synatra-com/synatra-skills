@@ -63,6 +63,7 @@ Commands:
   attachment-download <chatId> <messageId> <attachmentId> --out <path>
                                    Download file bytes (up to 25 MiB)
   reply <chatId>                   Reply in an existing Teams chat/thread
+  post <chatId>                    Start a new top-level post in a channel
 
 Global Options:
   --env <env>                      Target workspace/credential profile (e.g., spider-production, spider-staging, dev)
@@ -83,6 +84,12 @@ reply Options:
   --body-content-type <type>       text (literal) | html (default; preserves lines)
   --importance <value>             normal | high | urgent
 
+post Options:
+  --body <text>                    Post text (required)
+  --subject <text>                 Optional subject line
+  --body-content-type <type>       text (literal) | html (default; preserves lines)
+  --importance <value>             normal | high | urgent
+
 Examples:
   synatra-teams.sh status
   synatra-teams.sh chats --chat-type meeting --limit 20
@@ -90,6 +97,7 @@ Examples:
   synatra-teams.sh messages TC-123 --limit 25
   synatra-teams.sh reply TC-123 --body "I can do 3pm."
   synatra-teams.sh reply TC-456 --reply-to TM-789 --body "Looks good to me."
+  synatra-teams.sh post TC-456 --subject "Friday release" --body "Starts at 3pm."
 USAGE
 }
 
@@ -365,6 +373,48 @@ reply() {
   print_or_fail "teams.reply"
 }
 
+post() {
+  local chat_id="${1:-}"
+  shift || true
+  local body="" subject="" body_content_type="" importance=""
+
+  if [[ -z "$chat_id" ]]; then
+    echo "Error: chatId is required" >&2
+    exit 1
+  fi
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --body) body="$2"; shift 2 ;;
+      --subject) subject="$2"; shift 2 ;;
+      --body-content-type) body_content_type="$2"; shift 2 ;;
+      --html) body_content_type="html"; shift ;;
+      --importance) importance="$2"; shift 2 ;;
+      # A reply flag here would otherwise start a new thread by mistake.
+      --reply-to*) echo "Error: post starts a new thread; use reply to answer a message" >&2; exit 1 ;;
+      *) shift ;;
+    esac
+  done
+
+  if [[ -z "$body" ]]; then
+    echo "Error: --body is required" >&2
+    exit 1
+  fi
+
+  local payload
+  payload=$(jq -n \
+    --arg body "$body" \
+    --arg subject "$subject" \
+    --arg bodyContentType "$body_content_type" \
+    --arg importance "$importance" \
+    '{body: $body, subject: $subject, bodyContentType: $bodyContentType, importance: $importance}
+    | with_entries(select(.value != ""))')
+
+  [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Posting in Teams channel ${chat_id} via ${BASE_URL}" >&2
+  request_json POST "/api/v1/synatra/teams/channels/$(uri "$chat_id")/posts" "$payload" "true"
+  print_or_fail "teams.channels.post"
+}
+
 # Reuse the signed-URL download flow used by synatra-email. Never send the
 # Synatra/Microsoft bearer header to storage, or treat an HTTP error as a file.
 attachment_read() {
@@ -426,6 +476,10 @@ case "${1:-}" in
   reply)
     shift
     reply "$@"
+    ;;
+  post)
+    shift
+    post "$@"
     ;;
   *)
     echo "Error: Unknown command '${1:-}'" >&2
