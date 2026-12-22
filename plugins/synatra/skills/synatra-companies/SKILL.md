@@ -73,6 +73,21 @@ approval for it, then run one `companies.update` per company and report any
 that failed. Company writes are rate-limited per workspace; on a 429, wait and
 continue.
 
+## Addresses
+
+The main address is `streetAddress`, `city`, `stateRegion`, `postalCode` and
+`country`. `companies.get` also returns named `addresses`, each with an `id` and
+its billing and delivery default flags. Change one at a time with `addressWrite`
+on `companies.update`: omit `id` to add one (`label` and `address` are required),
+or pass the `id` to change it. `address` replaces the whole address, so send every
+line. Setting a default moves it from the previous address. Archive with
+`isArchived: true`; there is no delete. Quotes and invoices do not use the billing
+default yet.
+
+```bash
+"$SYNATRA_CLI" request --operation companies.update --env "$SYNATRA_WORKSPACE" --input '{"companyId":"<companyId>","addressWrite":{"label":"Accounts office","address":{"streetAddress":"40 Queen Square","city":"Bristol"},"isDefaultBilling":true}}' --confirm companies.update --json
+```
+
 ## Filter by custom field
 
 Get field keys and types from `custom_fields.list` (`{"objectType":"company"}`).
