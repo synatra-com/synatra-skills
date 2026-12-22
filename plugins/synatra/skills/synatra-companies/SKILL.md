@@ -93,3 +93,7 @@ empty list.
 ## Change history
 
 To answer who changed a field on a company and when, use `change_history.record.list` with `objectType: "company"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
+
+## Merging duplicate companies and resolving sync problems
+
+To preview or merge duplicate companies (including settling Xero, Unleashed, or other external integration links), use `record_merges.preview` and `record_merges.execute` with `objectType: "company"`. To inspect or resolve integration sync problems or post-merge `MERGED_DUPLICATE_EXTERNAL_ID` reminders on a company, use `sync_problems.list`, `sync_problems.ignore`, `sync_problems.restore`, and `sync_problems.allow_reimport`. Always preview first and get explicit approval before merging or changing sync problems; `synatra-capabilities` documents the full inputs and permissions.

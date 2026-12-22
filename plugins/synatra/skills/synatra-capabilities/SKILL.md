@@ -86,6 +86,15 @@ Each item gives `fieldName`, `previousValue`, `newValue`, `changedBy` (user id),
   --input '{"objectType":"product","entityId":"<productId>","fieldName":"unitPrice","from":"2026-12-01T00:00:00Z"}' --json
 ```
 
+## Record merges and integration sync problems
+
+Use these operations to preview and execute duplicate CRM merges (including external integration link settlement) and to inspect or resolve integration sync problems:
+
+- `record_merges.preview` (MCP `record_merges_preview`): read-only preview of field differences, relationship rewrite counts, commit mode, and external integration link dispositions (`keep_target`, `transfer`, `conflict`). Pass `objectType`, `recordIds` (2+), and optional `targetId` (defaults to `recordIds[0]`). Needs the object type's read permission and access to every listed record.
+- `record_merges.execute` (MCP `record_merges_execute`, approval-gated write): merge `sourceIds` into `targetId` with optional `fieldSelections`, `relationshipPolicy`, and `externalIdentitySelections` (required to override the default winner on conflicting connections). Needs the object type's write permission (plus `synatra:products:delete` for products) and explicit user approval.
+- `sync_problems.list` (MCP `sync_problems_list`): list open, ignored, or resolved integration sync problems (including post-merge `MERGED_DUPLICATE_EXTERNAL_ID` reminders) for companies and contacts. Filter by `status`, `integrationConfigId`, `entityType` + `entityId`, `reasonCode`, or `source`. Requires `synatra:integration:read`.
+- `sync_problems.ignore`, `sync_problems.restore`, and `sync_problems.allow_reimport` (approval-gated writes, `synatra:integration:write`): dismiss an open sync problem, reopen an ignored problem, or clear the re-import suppression for a `MERGED_DUPLICATE_EXTERNAL_ID` problem so inbound sync can import that external record again.
+
 ## Full generated reference
 
 Read [references/capabilities.generated.md](references/capabilities.generated.md) only when a complete cross-domain inventory, permission matrix, coverage report, or explicit gap list is required. Prefer the filtered CLI commands for ordinary requests.
