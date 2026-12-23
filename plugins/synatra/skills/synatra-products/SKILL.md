@@ -36,6 +36,7 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 
 Use the product catalogue in the verified workspace.
 
+<!-- mcp:omit -->
 ## Configuration
 
 Use the shared preflight for credentials and workspace selection. Do not
@@ -43,7 +44,10 @@ inspect or edit credential stores directly.
 
 For CLI commands, use `--env <workspace>` to target the selected
 routing alias. Do not inspect local configuration to infer remote access.
+<!-- /mcp:omit -->
 
+
+<!-- mcp:omit -->
 ## Helper Script
 
 Run from the repository root:
@@ -64,11 +68,24 @@ skills/synatra-products/scripts/synatra-products.sh --env "$SYNATRA_WORKSPACE" g
 - `price`: Same lookup surface, trimmed to price-relevant fields.
 - `list`: List catalogue entries. Options: `--search`, `--category`, `--limit`, `--cursor`, `--sort-by`, `--sort-order`.
 - `get <productId>`: Fetch one product by canonical Synatra product id.
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Reads
+
+`products_lookup` finds a product by name, description, SKU or ID, for stock and price questions. `products_list` pages through the catalogue.
+
+```text
+products_lookup({"query":"printer cartridge"})
+products_lookup({"sku":"SKU-123"})
+products_list({"search":"support","limit":20})
+products_get({"productId":"PRODUCT-ID"})
+```
+-->
 
 ## Catalogue writes
 
-Use MCP or the canonical CLI to create, update or delete a catalogue entry.
-The helper script lacks these operations. Before any of them, search the
+Before you create, update or delete a catalogue entry (CLI: use the canonical
+request, because the helper script lacks these operations), search the
 catalogue first — a near-duplicate SKU or name usually means the product
 already exists.
 
@@ -77,7 +94,7 @@ already exists.
 - Omit `currency` on create unless the user named one; the workspace currency is
   used. Never substitute a currency or a price the user did not give.
 - Delete is a soft delete gated by the products delete permission, which is
-  separate from write (`capabilities list` shows the exact scope). Do not
+  separate from write (CLI: `capabilities list` shows the exact scope). Do not
   delete a product to "hide" it or to correct a price — update it instead.
 - A product referenced by existing deal, quote, order, or invoice lines stays
   referenced after deletion; say so before deleting.

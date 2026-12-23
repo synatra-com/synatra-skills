@@ -59,7 +59,7 @@ An upload is complete only after all four steps succeed:
 3. PUT the raw file bytes to `uploadUrl` and send every header in `uploadHeaders`.
 4. `media.confirmUpload` with the same `assetId`. The server checks that the stored file has the declared size and type, and returns the item with `status: "ready"` and its `publicUrl`.
 
-The bundled `upload` command runs all four steps. Through the MCP, call the same operations in order; step 3 needs an HTTP client that can PUT a file (for example a shell with `curl`). If confirm reports that the upload is not verified, PUT the exact file again before a second confirm. Do not create a second item for the same file.
+Call the operations in order (CLI: the bundled `upload` command runs all four steps). Step 3 needs an HTTP client that can PUT a file (for example a shell with `curl`). If confirm reports that the upload is not verified, PUT the exact file again before a second confirm. Do not create a second item for the same file.
 
 The upload link is a temporary write credential. Do not show it to the user, put it in notes, or reuse it after it expires. The `publicUrl` is the link to share.
 
@@ -68,6 +68,7 @@ The upload link is a temporary write credential. Do not show it to the user, put
 - `media.update` changes the title, alt text, description or tags. The file and its link do not change. To replace a file, upload the new file as a new item.
 - `media.delete` removes the file. Its public link stops working, also in emails and pages that already use it. Confirm with the user before a delete, and mention any place you know uses the file.
 
+<!-- mcp:omit -->
 ## Helper examples
 
 ```bash
@@ -86,5 +87,17 @@ skills/synatra-media/scripts/synatra-media.sh --env "$SYNATRA_WORKSPACE" --confi
 # Delete (the public link stops working)
 skills/synatra-media/scripts/synatra-media.sh --env "$SYNATRA_WORKSPACE" --confirm yes delete MEDIA-ID
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Calls
+
+```text
+media_create({"fileName":"fly-icon.png","mimeType":"image/png","size":48213,"altText":"Cluster fly icon"})
+media_uploadUrl({"assetId":"MEDIA-ID"})
+media_confirmUpload({"assetId":"MEDIA-ID"})
+media_list({"type":"image","search":"fly"})
+media_update({"assetId":"MEDIA-ID","altText":"Close-up of a cluster fly"})
+```
+-->
 
 Common actionable server errors include `VALIDATION_ERROR` (unsupported type, size over the limit for the file's type, missing fields), `NOT_FOUND`, `ALREADY_UPLOADED`, `UPLOAD_NOT_VERIFIED` and `APPROVAL_REQUIRED`.

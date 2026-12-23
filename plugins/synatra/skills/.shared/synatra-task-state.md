@@ -11,7 +11,9 @@ explicit user request can already authorize it. Retain that authorization across
 read retries, credential refreshes and continuation. Ask again only for a material
 change (recipient, destination, content or consequence) or an enforced boundary;
 name the boundary and why it applies. Access alone does not authorize sending.
+<!-- mcp:omit -->
 Use --confirm yes only when the concrete mutation is authorized.
+<!-- /mcp:omit -->
 
 Authorization does not spread to neighbouring records. A request to read,
 prepare, draft or quote one record never authorizes creating or changing a
@@ -20,10 +22,12 @@ seems to need such a write, stop, show the exact record and payload, and wait
 for the person to approve that write by itself. A missing or wrong neighbouring
 record is a finding to report, not a gap to fill.
 
+<!-- mcp:omit -->
 The CLI enforces this for company and deal writes and for creating an order,
 purchase order or invoice: `--confirm yes` is refused, and the confirmation
 value must be the operation key (for example `--confirm deals.update`). Pass it
 only for the write the person approved; never copy it from another command.
+<!-- /mcp:omit -->
 
 Keep a private task checkpoint with source/catalog version, resolved IDs,
 authorized action, prepared payload location, completed steps, receipt IDs and
@@ -46,6 +50,7 @@ Durable corrections should record source version/date, scope, evidence and what
 older advice they replace. Runtime credentials, grants and contracts outrank old
 memory. Promote repeated corrections into code or shared guidance.
 
+<!-- mcp:omit -->
 ## Local write receipt
 
 For a mutation whose response may be lost, add
@@ -60,3 +65,4 @@ This local guard does not make --run-id a server idempotency key.
 Use `request --dry-run` to validate/serialize prepared input without credentials
 or network. The preview explicitly reports executed=false and
 authorizationVerified=false. It is not a receipt for a completed write.
+<!-- /mcp:omit -->

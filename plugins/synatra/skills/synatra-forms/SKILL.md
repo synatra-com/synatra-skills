@@ -36,6 +36,7 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 
 Create, manage, publish, and query forms and submissions in Synatra through the HTTP API.
 
+<!-- mcp:omit -->
 ## Configuration
 
 Use the shared preflight for credentials and workspace selection. Do not
@@ -43,7 +44,10 @@ inspect or edit credential stores directly.
 
 For CLI commands, use `--env <workspace>` to target the selected
 routing alias. Do not inspect local configuration to infer remote access.
+<!-- /mcp:omit -->
 
+
+<!-- mcp:omit -->
 ## Workspace Targeting
 
 Every CLI command requires `--env <workspace>`. Select the workspace from the
@@ -92,6 +96,24 @@ skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" respons
 skills/synatra-forms/scripts/synatra-forms.sh --env dev list
 skills/synatra-forms/scripts/synatra-forms.sh --env dev --confirm yes create --name "Test Form" --steps-file ./steps.json
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Calls
+
+Publishing makes a form public. A delete is a soft delete.
+
+```text
+forms_list({"isPublished":true})
+forms_get({"formId":"FORM-ID"})
+forms_create({"name":"Feedback form","steps":[{"id":"step1","title":"Your feedback","position":0,"fields":[{"id":"name","type":"text","label":"Your name","required":true},{"id":"email","type":"email","label":"Email","required":true},{"id":"message","type":"textarea","label":"Message","required":true}]}]})
+forms_update({"formId":"FORM-ID","name":"Updated form name"})
+forms_publish({"formId":"FORM-ID"})
+forms_unpublish({"formId":"FORM-ID"})
+forms_delete({"formId":"FORM-ID"})
+forms_responses_list({"formId":"FORM-ID"})
+forms_responses_get({"formId":"FORM-ID","responseId":"RESPONSE-ID"})
+```
+-->
 
 ## Operations
 
@@ -114,7 +136,7 @@ Query forms with optional filters:
 Retrieve a single form with full configuration and backend-owned delivery metadata:
 
 
-Key blocks returned by `get <form-uuid>`:
+Key blocks returned by a form read:
 
 - `publication`
   - `isPublished`
@@ -142,8 +164,9 @@ Legacy aliases are still present for compatibility:
 - `publicUrl` = `delivery.livePath`
 - `embedCode` = `delivery.iframeEmbedCode`
 
-Use these API-owned blocks instead of reconstructing live URLs, embed code, submit endpoints, or field storage semantics in prompts or follow-up shell commands.
+Use these API-owned blocks instead of reconstructing live URLs, embed code, submit endpoints, or field storage semantics yourself.
 
+<!-- mcp:omit -->
 Examples:
 
 ```bash
@@ -152,6 +175,7 @@ skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" get <fo
 skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" get <form-uuid> | jq '.publication'
 skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" get <form-uuid> | jq '.schema.steps[].fields[] | {id, label, storageMode}'
 ```
+<!-- /mcp:omit -->
 
 ### Create Form
 
@@ -302,8 +326,8 @@ Query submissions for a form:
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `fromDate` | string | Filter from date (ISO format) |
-| `toDate` | string | Filter to date (ISO format) |
+| `from` | string | Filter from date (ISO format) |
+| `to` | string | Filter to date (ISO format) |
 | `limit` | number | Max results (default: 50) |
 | `cursor` | string | Pagination cursor |
 
@@ -317,9 +341,10 @@ Returns: responseData, responseBreakdown, stepResponses, UTM data, referrer, con
 ## Approval Workflow
 
 Read the generated reference for each operation's current approval policy.
-Regardless of server policy, obtain user approval and pass `--confirm yes` for
-every write or delete. Preserve any server-side approval challenge.
+Regardless of server policy, obtain user approval for every
+write or delete (CLI: then pass `--confirm yes`). Preserve any server-side approval challenge.
 
+<!-- mcp:omit -->
 ## Common Use Cases
 
 ### "Build me a feedback form"
@@ -364,6 +389,14 @@ skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" --confi
   ]}
 ]'
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Common use cases
+
+- "Build me a feedback form": create the form with the fields, show it to the user, then publish it with the returned form ID.
+- "What forms do we have?": list the forms, with `isPublished: true` for published forms only.
+- "How many submissions did the contact form get?": list the form's responses and follow the cursor.
+-->
 
 ## Error Handling
 

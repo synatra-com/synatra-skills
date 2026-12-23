@@ -21,12 +21,16 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 1. Select the intended workspace explicitly and distinguish an activity note from a Notebook page or threaded entity comment. Never rely on a default workspace.
 2. Resolve the target to a canonical Synatra entity ID. Prefer the target-specific ID field when available; otherwise provide both `entityType` and `entityId`.
 3. Show the note content, target, visibility, mentions, and pin/resolution changes before writing.
-4. Obtain user approval before adding `--confirm yes`, then preserve any assistant approval challenge returned by the API.
+4. Obtain user approval before the write (CLI: then add `--confirm yes`), and preserve any assistant approval challenge returned by the API.
 5. Report the returned note ID and server result.
 
-## CLI pattern
+## Request pattern
 
-All current activity-note operations are writes. Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --confirm yes --json` only after approval.
+All current activity-note operations are writes. Make a call only after approval.
+
+<!-- mcp:omit -->
+Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --confirm yes --json` only after approval.
+<!-- /mcp:omit -->
 
 ```bash
 "$SYNATRA_CLI" request --operation notes.create --env "$SYNATRA_WORKSPACE" --input '{"body":"Customer approved the revised scope.","dealId":"DEAL-ID","visibility":"team"}' --confirm yes --json

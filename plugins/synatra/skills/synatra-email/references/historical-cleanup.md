@@ -1,8 +1,8 @@
 # Historical mailbox cleanup
 
-Discover capabilities and the exact connected mailbox first. Use the canonical
-CLI `request` serializer from operations.generated.md; these provider operations
-do not use the email helper's canonical Synatra message IDs. Mailbox ownership
+Discover capabilities and the exact connected mailbox first. These provider
+operations take provider message IDs, not canonical Synatra message IDs.
+(CLI: use the canonical `request` command, not the email helper.) Mailbox ownership
 or whole-mailbox sharing is required. A thread hand-off grants no historical
 mailbox browsing. Content depth is rechecked before and after every provider call.
 
@@ -25,10 +25,17 @@ and nothing ran; wait for `Retry-After`, then repeat the same request.
 
 Example after selecting the actual mailbox resource:
 
+<!-- mcp:omit -->
 ```bash
 "$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --operation emails.provider.list \
   --input '{"body":{"mailboxId":"<discovered-resource>","after":"2020-01-01T00:00:00Z","before":"2021-01-01T00:00:00Z","limit":50}}' --json
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+```text
+emails_provider_list({"mailboxId":"MAILBOX-ID","after":"2020-01-01T00:00:00Z","before":"2021-01-01T00:00:00Z","limit":50})
+```
+-->
 
 Inspect selected messages on demand with provider.get. Bodies are capped at
 262140 UTF-8 bytes; `contentTruncated` reports the cap. Metadata-only connections

@@ -13,18 +13,25 @@ afterwards by `synatra-onboarding` (setup gaps) or the skill that owns the area.
 
 ## Setup
 
+<!-- mcp:omit -->
 Run the shared preflight in `../shared/synatra-preflight.md` (repository layout) or
 `../.shared/synatra-preflight.md` (installed plugin layout). Verify the workspace explicitly.
 Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
+<!-- /mcp:omit -->
+<!-- mcp:only
+Verify the workspace explicitly with `synatra_workspaces_list`, and use the live tool schema.
+-->
 Read `synatra-operating-rules.md` beside the preflight first:
 its evidence table and the four states (verified, configured but unproven, missing,
 can't verify) are the rating vocabulary of this skill.
 
+<!-- mcp:omit -->
 For CLI access, check the selected workspace’s grants.
 
 ```bash
 "$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --json
 ```
+<!-- /mcp:omit -->
 
 A missing read is a "can't verify" line in the report, not a reason to stop.
 

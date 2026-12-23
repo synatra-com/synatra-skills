@@ -15,17 +15,24 @@ first run you build it; on every later run you start from it (see **Returning**)
 
 ## Setup
 
+<!-- mcp:omit -->
 Run the shared preflight in `../shared/synatra-preflight.md` (repository layout) or
 `../.shared/synatra-preflight.md` (installed plugin layout). Verify the workspace explicitly.
 Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
+<!-- /mcp:omit -->
+<!-- mcp:only
+Verify the workspace explicitly with `synatra_workspaces_list`, and use the live tool schema.
+-->
 Follow `synatra-task-state.md` beside the preflight for every
-write, and `synatra-operating-rules.md` beside it for what counts as verified.
+write, and `synatra-operating-rules.md` beside the preflight for what counts as verified.
 
+<!-- mcp:omit -->
 For CLI access, check the selected workspace’s grants.
 
 ```bash
 "$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --json
 ```
+<!-- /mcp:omit -->
 
 Setup writes need an admin's credential with the configuration, pipeline, team,
 workspace, brand, email, product, form and workflow write grants. If a grant is missing, keep

@@ -50,19 +50,19 @@ Each hit has the contact name or group subject in `name` and the chat number in 
 
 ## Managing personal chats
 
-Use the owner's personal credential with WhatsApp write access. Resolve `conversationId` from `whatsapp.personal.chats.list` and get approval for the exact change under the shared task-state guidance.
+Use the owner's personal credential with WhatsApp write access. Resolve `conversationId` from `whatsapp.personal.chats.list` and get approval for the exact change under `synatra-task-state.md` beside the shared preflight.
 
 - `whatsapp.personal.chats.markRead` clears the Synatra unread count for the chat or group.
 - `whatsapp.personal.chats.setPriority` sets `priority` to `vip`, `normal` or `muted`.
 - `whatsapp.personal.chats.linkContact` takes `contactId` for a CRM contact you can read whose phone matches the one-to-one chat.
 
-Each action returns `result: "applied"` or `result: "unchanged"` with the `conversationId`. The generated operation reference has the MCP names and CLI input for each action.
+Each action returns `result: "applied"` or `result: "unchanged"` with the `conversationId`. (CLI: the generated operation reference has the input for each action.)
 
 ## Replying
 
 - `whatsapp.personal.messages.send` sends one text message into an **existing** chat or group from `whatsapp.personal.chats.list`. It cannot start a new chat.
 - Show the exact chat (name and number or group name) and the exact text, and get the user's approval before you send. Do not send on your own initiative.
-- Add the user's agent-sent marker for WhatsApp to the end of the text before you show it for approval (see the preflight). The approved text is what is sent.
+- Add the user's agent-sent marker for WhatsApp to the end of the text before you show it for approval (see `synatra-operating-rules.md` beside the shared preflight). The approved text is what is sent.
 - Limits per account: at most 5 sends a minute and 100 a day. On `WHATSAPP_PERSONAL_RATE_LIMITED`, stop and tell the user; do not retry in a loop.
 - Personal use only. Never send bulk, marketing or repeated messages to many chats: WhatsApp can ban the number of an account that uses an unofficial client for automated messages.
 - `queued: true` is not proof of delivery. Read the chat again later: the message shows as sent or failed.

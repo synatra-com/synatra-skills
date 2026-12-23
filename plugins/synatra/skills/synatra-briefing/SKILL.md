@@ -37,7 +37,7 @@ A person's own mode for a category is also their **morning brief stop** on that 
 6. Save the schedule with `briefing.schedule.save` (time zone, `concise` or `expanded`, `weekdays` or `daily`, minute of the day), passing the revision from `briefing.schedule.get`. `settings: null` turns it off. Only a schedule whose `selection` is `this_workspace` (or no schedule) can be saved or turned off here.
 7. Show the result: `briefing.edition.refresh` then `briefing.edition.get` in the user's time zone.
 
-For every write: show the workspace and exact payload, get approval, then run with `--confirm yes`. Generate one `requestId` per intended change and reuse it only to retry that same change. A retry of the most recent change to that row or bundle returns its receipt with `duplicate: true`; an older `requestId` after a later write returns a stale-revision error — re-read and retry, do not treat it as a conflict to confirm. The same id with a different payload is refused.
+For every write: show the workspace and exact payload, get approval, then make the call (CLI: with `--confirm yes`). Generate one `requestId` per intended change and reuse it only to retry that same change. A retry of the most recent change to that row or bundle returns its receipt with `duplicate: true`; an older `requestId` after a later write returns a stale-revision error — re-read and retry, do not treat it as a conflict to confirm. The same id with a different payload is refused.
 
 ## Safety
 

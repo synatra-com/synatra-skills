@@ -64,11 +64,13 @@ before a separately authorised production release. See
 [the website guide](references/website-guide.md#page-settings-and-structured-data)
 for the request example and validation steps.
 
+<!-- mcp:omit -->
 ## Authentication
 
 The CLI launcher resolves the explicitly selected workspace and credential. Use
 the generated reference for the exact permission attached to each operation;
 never construct authorization headers or call a legacy CMS surface directly.
+<!-- /mcp:omit -->
 
 ## Domain transfers
 
@@ -78,6 +80,7 @@ the status and current ownership of an existing transfer, use
 `cms.domains.transfer.get` with its source site and job binding. Report
 `needs_attention` and its evidence honestly, and ask a person what to do.
 
+<!-- mcp:omit -->
 ## CLI Helper
 
 Prefer the bundled helper for routine CMS work:
@@ -113,6 +116,17 @@ Run `skills/synatra-cms/scripts/synatra-cms.sh help` for the full command list.
 Create V2 pages and publish releases through MCP or the canonical CLI as described in
 "Website builder V2 documents"; the helper has no page-create or publish
 command.
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Calls
+
+```text
+cms_sites_list({})
+cms_routeAreas_create({"siteId":"SITE-ID","name":"Landing pages","slug":"landing-pages"})
+cms_pages_update({"siteId":"SITE-ID","pageId":"PAGE-ID","routeAreaId":"ROUTE-AREA-ID","isLandingPage":true})
+cms_pages_update({"siteId":"SITE-ID","pageId":"PAGE-ID","routeAreaId":null})
+```
+-->
 
 For campaign landing pages, set `isLandingPage: true` on the page. Landing
 pages are excluded from homepage eligibility and site navigation trees.
@@ -123,7 +137,7 @@ A **route area** is a typed top-level URL prefix for CMS pages. Use it for conte
 
 Routes (all scoped to a site; the API key's tenant always wins over any `tenantId` in the body):
 
-Use the generated route-area operations for method, path, permission, and body support. The helper provides list/create/update/archive commands; treat its validation and the server response as authoritative until these operations receive field-level runtime contracts.
+Use the `cms.routeAreas.*` operations. Treat the live schema and the server response as authoritative.
 
 Assigning pages to route areas:
 
@@ -201,7 +215,7 @@ design, email) edited through `cms.documents.*`. Document operations refuse a
 site that is not `"v2"` (403 `CMS_SITE_BUILDER_NOT_V2`). A `"frozen"` site is
 being migrated; wait until the move finishes.
 
-1. **Discover.** Check the preflight results for available `cms.documents.*` operations. Building
+1. **Discover.** Check that the `cms.documents.*` operations are available. Building
    pages needs cms:write; seeding components and design changes also need
    cms:themes:write.
 2. **Check the site.** Read it with `cms.sites.get` and confirm `builder` is `"v2"`.
@@ -318,6 +332,7 @@ being migrated; wait until the move finishes.
    the approval request and ask whether to proceed with that uncertainty.
    Never disclose this scope only after publishing.
 
+<!-- mcp:omit -->
    The CLI wraps the request and the wait in one command:
 
    ```bash
@@ -331,6 +346,12 @@ being migrated; wait until the move finishes.
    workflow is CLI-only; on MCP make the calls yourself (`cms_v2_pages_render`,
    `cms_v2_releases_request`, then `cms_v2_releases_get` every 5 seconds until
    `status` is `published` or `failed`, for at most 20 minutes). The calls are:
+<!-- /mcp:omit -->
+<!-- mcp:only
+   Call `cms_v2_pages_render`, `cms_v2_releases_request`, then
+   `cms_v2_releases_get` every 5 seconds until `status` is `published` or
+   `failed`, for at most 20 minutes:
+-->
    - Check a page first with `cms.v2.pages.render` (`siteId`, `pageId`,
      optional `revision`: `draft`, the default, or a checkpoint number). It
      returns the page `html`, the site `css`, render `warnings` and the asset

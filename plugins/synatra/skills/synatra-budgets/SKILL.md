@@ -91,7 +91,7 @@ A booking plans a person on a budget line for a date range. It is plan, never wo
 3. Read the budget with `budgets.get`. Note its `status`, `currency`, `kind`, totals, and the exact line you intend to touch by its line ID.
 4. Build the smallest change that expresses the request. Never invent a quantity, rate, unit, currency, or period.
 5. Show the workspace, the budget, the before/after, and the `clientOperationId` for a create. Ask for explicit approval immediately before the write.
-6. Execute with `--confirm yes`. Preserve and surface any approval challenge instead of retrying around it.
+6. Execute the approved call (CLI: with `--confirm yes`). Preserve and surface any approval challenge instead of retrying around it.
 7. Re-read the budget and verify the lines and the recomputed totals. State any mismatch or partial outcome plainly; do not claim success from `ok: false`.
 
 ## Canonical execution

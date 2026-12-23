@@ -36,6 +36,7 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 
 Use the Synatra projects REST API through the shared assistant capability layer.
 
+<!-- mcp:omit -->
 ## Configuration
 
 Use the shared preflight for credentials and workspace selection. Do not
@@ -43,11 +44,14 @@ inspect or edit credential stores directly.
 
 For CLI commands, use `--env <workspace>` to target the selected
 routing alias. Do not inspect local configuration to infer remote access.
+<!-- /mcp:omit -->
+
 
 ## Resolve Project Owners
 
-When a project owner is supplied as a name or email, run `synatra-directory` in the same workspace and use the unique active result's `userId` as `--owner-id`. Never copy an owner ID from another workspace or guess between duplicate names; verify the owner after the write.
+When a project owner is supplied as a name or email, run `synatra-directory` in the same workspace and use the unique active result's `userId` as `ownerId`. Never copy an owner ID from another workspace or guess between duplicate names; verify the owner after the write.
 
+<!-- mcp:omit -->
 ## Workspace Targeting
 
 All commands accept `--env <workspace>`:
@@ -115,11 +119,31 @@ skills/synatra-projects/scripts/synatra-projects.sh --env "$SYNATRA_WORKSPACE" -
   --title "Send agenda" --parent-id TEMPLATE-TASK-ID
 skills/synatra-projects/scripts/synatra-projects.sh --env "$SYNATRA_WORKSPACE" template-task-delete TEMPLATE-ID TEMPLATE-TASK-ID --confirm yes
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Calls
+
+`null` clears a link. In a reorder, omitted phases keep their relative order after the named ones.
+
+```text
+projects_list({"lifecycleStageId":"STAGE-ID","ownerId":"USER-ID"})
+projects_create({"name":"Onboarding","key":"ONB","companyId":"COMPANY-ID","dealId":"DEAL-ID","ownerId":"USER-ID","tags":["onboarding"]})
+projects_update({"projectId":"PROJECT-ID","description":"Current work backlog"})
+projects_update({"projectId":"PROJECT-ID","companyId":null})
+projects_archive({"projectId":"PROJECT-ID","reason":"Completed"})
+project_phases_list({"projectId":"PROJECT-ID"})
+project_phases_create({"projectId":"PROJECT-ID","name":"Delivery","endDate":"2026-09-30"})
+project_phases_update({"phaseId":"PHASE-ID","exitCriteria":"Acceptance signed off"})
+project_phases_reorder({"projectId":"PROJECT-ID","orderedPhaseIds":["DISCOVERY-PHASE-ID","DELIVERY-PHASE-ID"]})
+project_phases_delete({"phaseId":"PHASE-ID"})
+```
+-->
 
 ## Create a Project from a Template
 
 A **project template** is a reusable blueprint of phases and tasks. Creating a project from one builds the project and its phases immediately, then copies the template's tasks in the background.
 
+<!-- mcp:omit -->
 1. Run `templates` and match the template the user named. If two names are close, ask which one; never guess.
 2. Optionally run `template TEMPLATE-ID` to tell the user what it will create (phases and tasks).
 3. Resolve owner, company, contact and deal IDs the same way as for `create`.
@@ -130,6 +154,18 @@ A **project template** is a reusable blueprint of phases and tasks. Creating a p
    - `paused`: it will not finish by itself. Cancel it (`instantiation-cancel JOB-ID`) only if the user asks.
 
 `--wait` is a helper option. On MCP, call `project_templates_instantiate` with `templateId`, `name`, `key`, the other fields and a fresh `clientOperationId` (same reuse rule as above). Take `jobId` from the reply and call `project_template_instantiations_get` with it every few seconds (start at 1 second, back off to 10) until `status` is `completed`, `failed`, `cancelled` or `paused`, for at most 5 minutes. If it is still running then, tell the user the job is still building and give them the `jobId`. Cancel with `project_template_instantiations_cancel` only if the user asks.
+<!-- /mcp:omit -->
+<!-- mcp:only
+1. Call `project_templates_list` and match the template the user named. If two names are close, ask which one; never guess.
+2. Optionally call `project_templates_get` to tell the user what it will create (phases and tasks).
+3. Resolve owner, company, contact and deal IDs the same way as for a new project.
+4. After approval, call `project_templates_instantiate` with `templateId`, `name`, `key`, the other fields and a fresh `clientOperationId`. Use a fresh id for each user request; reuse the same id **only** to retry a request whose response was lost. That returns the original project instead of building a second one.
+5. Take `jobId` from the reply and call `project_template_instantiations_get` with it every few seconds (start at 1 second, back off to 10) until `status` is final, for at most 5 minutes. If it is still running then, tell the user and give them the `jobId`.
+6. Read the final status:
+   - `completed`: report the project link (`webUrl`).
+   - `failed` or `cancelled`: a partially created project exists. Give the user its link and let them decide whether to keep or archive it. A new attempt needs a new id.
+   - `paused`: it will not finish by itself. Call `project_template_instantiations_cancel` only if the user asks.
+-->
 
 Archived templates cannot be used for new projects.
 
@@ -137,10 +173,18 @@ Archived templates cannot be used for new projects.
 
 Template curation needs workspace settings rights, the same as Settings → Objects → Project → Templates.
 
+<!-- mcp:omit -->
 - `template-create` starts an empty template. `template-capture PROJECT-ID` saves an existing project's phases and tasks as a template. The response counts what was left out: dates, dependencies and notes are never copied, and tasks the user cannot see are skipped. Tell the user those counts.
 - `template-task-create` / `template-task-update` / `template-task-delete` add, edit and remove tasks. `--parent-id` makes a subtask of another task in the same template. A task that still has subtasks cannot be removed: remove its subtasks first. Task dependencies are not part of templates.
 - `template-phase-create` / `-update` / `-delete` manage phases. Removing a phase keeps its tasks in the template, without a phase.
 - `template-update --archive` hides a template from selection, and `--restore` brings it back. `templates --archived` lists archived templates. `template-delete` is refused once any project was created from the template; archive it instead.
+<!-- /mcp:omit -->
+<!-- mcp:only
+- `project_templates_create` starts an empty template. `project_templates_capture` saves an existing project's phases and tasks as a template. The response counts what was left out: dates, dependencies and notes are never copied, and tasks the user cannot see are skipped. Tell the user those counts.
+- `project_templates_tasks_create`, `_update` and `_delete` add, edit and remove tasks. `parentTemplateTaskId` makes a subtask of another task in the same template. A task that still has subtasks cannot be removed: remove its subtasks first. Task dependencies are not part of templates.
+- `project_templates_phases_create`, `_update` and `_delete` manage phases. Removing a phase keeps its tasks in the template, without a phase.
+- `project_templates_update` with `archived: true` hides a template from selection, and `false` brings it back. `project_templates_archived_list` lists archived templates. A delete is refused once any project was created from the template; archive it instead.
+-->
 - Edits only affect projects created afterwards. Editing a template while a project is being created from it makes that creation fail rather than mix old and new content, so finish or cancel running creations first.
 
 ## Template delivery roles
@@ -154,9 +198,10 @@ and a phase's `ownerRoleKey` determines its owner. C/I labels do not grant acces
 or subscribe people to notifications. A reviewer is not automatically the gate
 signatory; the pipeline's phase-owner sign-off policy decides that.
 
-For CLI access, use `request` and the generated reference for these
-fields; the legacy shell helper does not expose every new option. Instantiation
-uses roster defaults; optional `roleAssignments: {"role_key":"USER-ID"}` overrides
+(CLI: use `request` and the generated reference for these fields; the legacy
+shell helper does not expose every new option.)
+
+Instantiation uses roster defaults; optional `roleAssignments: {"role_key":"USER-ID"}` overrides
 individual roles for this project. Declared roles must resolve to active workspace
 members before any project is created. The resolved roster is frozen for the run;
 later roster changes affect future projects. Reuse the identical assignments and
@@ -182,15 +227,20 @@ A **project phase** is an ordered container for work inside one project, such as
 
 New projects normally receive a default **Planning** phase. Each newly created phase also gets a canonical closing milestone by default, titled `<phase name> complete`; the phase response exposes it as `closingMilestoneTaskId`. Existing projects created before phase bootstrap may remain unphased until phases are added. Do not invent phase IDs: list the project's phases first.
 
+<!-- mcp:omit -->
 `phase-create` supports `--name`, `--description`, `--exit-criteria`, `--sort-order`, `--start-date`, `--end-date`, `--owner-id`, `--team-id`, `--color`, `--icon`, `--lifecycle-pipeline-id`, and `--lifecycle-stage-id`. Use `--without-closing-milestone` only when the user explicitly does not want the normal phase gate, or use `--closing-milestone-title` to choose its initial title.
 
 `phase-update` supports the same descriptive, ordering, date, ownership, presentation, and lifecycle fields. An empty description, exit criterion, date, owner, team, or lifecycle value clears that field.
+<!-- /mcp:omit -->
+<!-- mcp:only
+On `project_phases_create`, send `createClosingMilestone: false` only when the user explicitly does not want the normal phase gate, or `closingMilestoneTitle` to choose its initial title. On an update, `null` clears a description, exit criterion, date, owner, team or lifecycle value.
+-->
 
-Deleting a phase is destructive: Synatra soft-deletes its canonical closing milestone and clears `phaseId` from the phase's remaining tasks. It does not delete those ordinary tasks. Always confirm the intended phase with `phases PROJECT-ID`, then pass the required `--confirm yes` to `phase-delete`.
+Deleting a phase is destructive: Synatra soft-deletes its canonical closing milestone and clears `phaseId` from the phase's remaining tasks. It does not delete those ordinary tasks. Always read the project's phases and confirm the intended phase with the user before the delete (CLI: `phase-delete` needs `--confirm yes`).
 
 ## Phase gates
 
-The project's pipeline can turn each phase's closing milestone into a sign-off gate (settings live on the pipeline; see `synatra-pipelines` → Phase gates). `phases PROJECT-ID` returns them as `phaseGate`:
+The project's pipeline can turn each phase's closing milestone into a sign-off gate (settings live on the pipeline; see `synatra-pipelines` → Phase gates). The project's phase list returns them as `phaseGate`:
 
 - `mode: "block"`: the closing milestone (`closingMilestoneTaskId`) cannot be completed while any other task in the phase, subtasks included, is open. Tasks moved to a closed, not-won stage such as "Not applicable" count as finished.
 - `signOff: "phase_owner"`: only the phase's `ownerId`, or `projectOwnerId` when the phase has no owner, can complete it. Under this rule only that person (or a tenant admin) can change the phase owner, change the closing milestone, delete the phase, or — while any phase has no owner — change the project owner. The closing milestone is reassigned to the signatory automatically.
@@ -203,14 +253,15 @@ Before completing a closing milestone, read `phaseGate` and the phase's open tas
 Setting up a gated delivery process:
 
 1. Gate the project pipeline (`synatra-pipelines`).
-2. In the template, mark each phase's closing task: `template-phase-update TEMPLATE-ID PHASE-ID --closing-task-id TEMPLATE-TASK-ID --confirm yes`. It must be a top-level task in that phase. An empty value clears it. While a task closes a phase it cannot be moved to another phase or made a subtask.
+2. In the template, mark each phase's closing task: set `closingTaskId` with `project_templates.phases.update` (CLI: `template-phase-update TEMPLATE-ID PHASE-ID --closing-task-id TEMPLATE-TASK-ID --confirm yes`). It must be a top-level task in that phase. An empty value clears it. While a task closes a phase it cannot be moved to another phase or made a subtask.
 3. Create projects from the template. Each phase gets its closing task as its closing milestone.
-4. Set `ownerRoleKey` on each template phase to resolve its owner from the workspace roster at creation; use `phase-update PHASE-ID --owner-id USER-ID` for an authorised later change.
+4. Set `ownerRoleKey` on each template phase to resolve its owner from the workspace roster at creation; use `project_phases.update` with `ownerId` for an authorised later change.
 
-`template-capture` carries each phase's closing milestone across as its closing task.
+Capturing a project as a template carries each phase's closing milestone across as its closing task.
 
 ## Create / Update Fields
 
+<!-- mcp:omit -->
 Both `create` and `update` forward the following body fields to the internal mutation:
 
 - `--name`, `--description`, `--status`
@@ -221,8 +272,9 @@ Both `create` and `update` forward the following body fields to the internal mut
 - `--tag` (repeatable) or `--tags` (CSV)
 - `--parent-project-id` (nullable on update)
 - `--contact-id`, `--company-id`, `--deal-id` (nullable on update — pass an empty string to clear the link)
+<!-- /mcp:omit -->
 
-`--key` is required at create time. It is the prefix of the project's task numbers (`ONB-1`, `ONB-2`, …): it is normalised to 2–10 upper-case letters or digits starting with a letter (so `content-backlog` becomes a shorter generated key), and if it is taken the project gets the next free variant (`ONB2`) — read the created project back and report the key it actually got. This script does not rename keys. A rename (UI, or the `projects.update` operation's `key` field) renumbers the project's tasks with the same numbers and the new prefix (`ONB-5` → `OB-5`); old numbers keep resolving, and a rename to a key another project holds or held is rejected with a suggested alternative. Raw `metadata` is intentionally not exposed; manage it via the UI or internal tooling.
+`key` is required at create time (CLI: `--key`). It is the prefix of the project's task numbers (`ONB-1`, `ONB-2`, …): it is normalised to 2–10 upper-case letters or digits starting with a letter (so `content-backlog` becomes a shorter generated key), and if it is taken the project gets the next free variant (`ONB2`) — read the created project back and report the key it actually got. A rename (UI, or the `projects.update` operation's `key` field; not the helper script) renumbers the project's tasks with the same numbers and the new prefix (`ONB-5` → `OB-5`); old numbers keep resolving, and a rename to a key another project holds or held is rejected with a suggested alternative. Raw `metadata` is intentionally not exposed; manage it via the UI or internal tooling.
 
 ## Project access (Everyone / Private)
 
@@ -285,8 +337,8 @@ is preserved. The API accepts at most 100 fields and 64 KiB of JSON values.
 ```
 
 The example replaces every existing custom-field value; merge the current map
-first unless replacing it all is the authorised intent. Use canonical `request`
-for these values rather than inventing flags for the legacy shell helper.
+first unless replacing it all is the authorised intent. 
+(CLI: use canonical `request` for these values, not flags of the legacy shell helper.)
 
 ## Project and phase notebooks
 
@@ -305,10 +357,11 @@ before an authorised record update.
 ## Notes
 
 - If the generated reference does not list a project-get operation, use the list workflow and match the canonical ID; do not infer a route.
-- Use `list` filters to narrow to a specific project until a detail endpoint exists.
+- Use the list filters to narrow to a specific project until a detail endpoint exists.
 
 ## Common Filters
 
+<!-- mcp:omit -->
 `list` supports:
 
 - `--owner-id <userId>`
@@ -325,11 +378,14 @@ before an authorised record update.
 - `--offset <n>`
 - `--cursor <nextCursor>`
 - `--custom-filter '<json condition>'` (repeatable; see below)
+<!-- /mcp:omit -->
+<!-- mcp:only
+`projects_list` filters by owner, contact, company, deal, parent project, pipeline, stage, tags and search text. Each link has an `…IsEmpty` filter, for example `companyIdIsEmpty: true` for projects with no company.
+-->
 
 ### Filter by custom field
 
-Get field keys and types from `custom_fields.list` (`{"objectType":"project"}`)
-or `custom-fields`. Only active fields with `isFilterable` work: `user` and
+Get field keys and types from `custom_fields.list` (`{"objectType":"project"}`). Only active fields with `isFilterable` work: `user` and
 `select` take `equals` (or `is_any_of` with one value), `boolean` takes
 `equals`, `number` takes `equals`, `not_equals`, `greater_than`,
 `greater_than_or_equals`, `less_than` or `less_than_or_equals`. Conditions are
@@ -345,7 +401,7 @@ the cause, never an empty list.
 
 ## Write Behavior
 
-Write operations can trigger approval if the workspace uses assistant keys with approval gates enabled. The script sends `X-Run-Id` and records approval challenges so webhook correlation still works.
+Write operations can trigger approval if the workspace uses assistant keys with approval gates enabled. (CLI: the script sends `X-Run-Id` and records approval challenges so webhook correlation still works.)
 
 ## Change history
 

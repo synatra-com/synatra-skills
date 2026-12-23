@@ -12,7 +12,11 @@ Follow the shared preflight once per task (`../shared/synatra-preflight.md` or i
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action. A credential grant alone is not write authorization.
 
-Every deal write needs the user's explicit approval of that write. A request about a quote, order, company or contact is not approval to create or update a deal, change its line items or move its stage; stop and ask. The CLI refuses `--confirm yes` for `deals.*` writes: pass the operation key, for example `--confirm deals.update`, and only for the write the user approved.
+Every deal write needs the user's explicit approval of that write. A request about a quote, order, company or contact is not approval to create or update a deal, change its line items or move its stage; stop and ask.
+
+<!-- mcp:omit -->
+The CLI refuses `--confirm yes` for `deals.*` writes: pass the operation key, for example `--confirm deals.update`, and only for the write the user approved.
+<!-- /mcp:omit -->
 
 For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-deals --json` once during preflight.
 
@@ -34,7 +38,7 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 3. Read the complete current deal before a write. Resolve every related canonical Synatra ID; never substitute provider-side identifiers.
 4. Build the smallest patch that expresses the request. Preserve the user's currency and date meaning, and never invent value, probability, close date, owner, pipeline, or stage.
 5. Before approval, show the workspace, deal, before/after fields, and consequences. For a lifecycle stage change, name the source and destination stages and warn that configured stage-driven automations or external integrations may run.
-6. Execute only after explicit approval of this write, confirming with the operation key (`--confirm deals.update`); preserve any approval challenge, and re-read the deal.
+6. Execute only after explicit approval of this write (CLI: confirm with the operation key, `--confirm deals.update`); preserve any approval challenge, and re-read the deal.
 7. Report the verified business outcome in human terms, including before/after values and any side effect or verification mismatch. Do not claim success from `ok: false`.
 
 ## Canonical execution

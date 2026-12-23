@@ -12,13 +12,17 @@ Follow the shared preflight once per task (`../shared/synatra-preflight.md` or i
 
 For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved shared preflight. Reuse explicit authorization already given for the same concrete action. A credential grant alone is not write authorization.
 
-Every company write needs the user's explicit approval of that write. A request about a quote, deal, order or contact is not approval to create or change a company; when no matching company exists, report that and ask. The CLI refuses `--confirm yes` for `companies.*` writes: pass the operation key, for example `--confirm companies.create`, and only for the write the user approved.
+Every company write needs the user's explicit approval of that write. A request about a quote, deal, order or contact is not approval to create or change a company; when no matching company exists, report that and ask.
+
+<!-- mcp:omit -->
+The CLI refuses `--confirm yes` for `companies.*` writes: pass the operation key, for example `--confirm companies.create`, and only for the write the user approved.
+<!-- /mcp:omit -->
 
 For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-companies --json` once during preflight.
 
 Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
-Use companies only through the verified MCP connection or canonical CLI. Do not construct raw HTTP requests or maintain a second field or operation inventory.
+Use companies only through the verified Synatra connection. Do not construct raw HTTP requests or maintain a second field or operation inventory.
 
 ## Required workflow
 
@@ -50,11 +54,16 @@ than creating a second company wrapper or moving the native home by guesswork.
 
 ## Canonical execution
 
+<!-- mcp:omit -->
 ```bash
 "$SYNATRA_CLI" request --operation <generated-operation-key> --env "$SYNATRA_WORKSPACE" --input '<generated-input-json>' --json
 ```
 
 Add `--confirm <operation-key>` (for example `--confirm companies.update`) only after approval of that write. The bundled `scripts/synatra-companies.sh` is a compatibility launcher for the same CLI syntax; it has no separate company contract.
+<!-- /mcp:omit -->
+<!-- mcp:only
+Call the tool for the operation: the operation key with `.` replaced by `_`, for example `companies_list`. Take the inputs from its live schema. Write only after approval.
+-->
 
 ## Owner, team, territory and supplier
 
@@ -113,4 +122,4 @@ To answer who changed a field on a company and when, use `change_history.record.
 
 To preview or merge duplicate companies (including settling Xero, Unleashed, or other external integration links), use `record_merges.preview` and `record_merges.execute` with `objectType: "company"`. To inspect or resolve integration sync problems or post-merge `MERGED_DUPLICATE_EXTERNAL_ID` reminders on a company, use `sync_problems.list`, `sync_problems.ignore`, `sync_problems.restore`, and `sync_problems.allow_reimport`. Always preview first and get explicit approval before merging or changing sync problems; `synatra-capabilities` documents the full inputs and permissions.
 
-To remove integration ownership from an `external_master` company so it can be edited or deleted in Synatra (without mutating the remote provider), use `companies.unlink_integration` (requires the companies write permission and write access to the company; pass `--confirm companies.unlink_integration`). Omit `source` and `configId` to unlink all connected integrations, or pass both together to unlink one connection. `suppressReimport` defaults to `true` so future inbound syncs skip the unlinked provider ID; inspect or clear active suppressions with `externalIdentities.suppressions.list` and `externalIdentities.suppressions.clear`.
+To remove integration ownership from an `external_master` company so it can be edited or deleted in Synatra (without mutating the remote provider), use `companies.unlink_integration` (requires the companies write permission and write access to the company). Omit `source` and `configId` to unlink all connected integrations, or pass both together to unlink one connection. `suppressReimport` defaults to `true` so future inbound syncs skip the unlinked provider ID; inspect or clear active suppressions with `externalIdentities.suppressions.list` and `externalIdentities.suppressions.clear`.

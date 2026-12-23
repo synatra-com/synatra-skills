@@ -21,10 +21,10 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 1. Select the intended workspace explicitly and confirm that the requested operation is available on this connection. Never rely on a default workspace.
 2. Resolve every member to a canonical Synatra entity ID and keep one object type per segment.
 3. Preview the member count and IDs, remove duplicates, and verify that the source is a complete membership set before replacing or publishing a snapshot.
-4. Obtain user approval before every write and add `--confirm yes` only after approval.
+4. Obtain user approval before every write (CLI: add `--confirm yes` only after approval).
 5. Read the published members after the final write and verify the reported count.
 
-## CLI pattern
+## Request pattern
 
 Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Place `segmentId` at the top level and body fields alongside it.
 

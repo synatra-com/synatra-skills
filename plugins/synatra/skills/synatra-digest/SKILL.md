@@ -40,13 +40,14 @@ Get a comprehensive, layered workspace digest for AI assistants. This skill prov
 
 Digest endpoints resolve an effective timezone in this order:
 
-1. Explicit `--timezone <iana>` / `timezone` query parameter
+1. An explicit `timezone` input (CLI: `--timezone <iana>`)
 2. The authenticated user's saved Synatra preference
 3. Workspace timezone
 4. `UTC`
 
 When presenting digest output, use `data.meta.timezone`, `data.meta.localTime`, and `data.meta.temporalContext` as the source of truth. Date buckets such as today, upcoming horizon days, meeting membership, and briefing local times are computed for that timezone. Raw timestamp fields remain UTC epoch milliseconds.
 
+<!-- mcp:omit -->
 ## Configuration
 
 Use the shared preflight for credentials and workspace selection. Do not
@@ -54,7 +55,10 @@ inspect or edit credential stores directly.
 
 For CLI commands, use `--env <workspace>` to target the selected
 routing alias. Do not inspect local configuration to infer remote access.
+<!-- /mcp:omit -->
 
+
+<!-- mcp:omit -->
 ## Workspace Targeting
 
 Every CLI command requires `--env <workspace>`. Select the workspace from the
@@ -171,6 +175,24 @@ Options:
 - `--channel <value>` — Channel label (default: `openclaw`)
 - `--expires-after <ms>` — TTL for dedupe entry (default handled by API: 24h)
 - `--notified-at <ms>` — Epoch milliseconds for delivery time (default: now)
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Calls
+
+- `digest_get`: the full day in four layers: completed, pending by urgency, upcoming, and strategic (active projects and week overview).
+- `digest_briefing_get`: a short summary with the top 5 attention items, today's meetings and tasks, and critical or overdue items.
+- `reminders_due_get`: tasks, meetings and SLAs due within a time window.
+- `reminders_notified_mark`: record reminder keys as delivered, so later due reads can leave them out.
+
+`digest_get` with `daysAhead` gives the day-by-day horizon. A day is flagged for high-priority tasks, more than three meetings, or a guest who declined a meeting you organised (needs calendar read permission).
+
+```text
+digest_get({"includeDetails":true,"daysAhead":7})
+digest_briefing_get({"timezone":"Europe/London"})
+reminders_due_get({"withinMinutes":30,"excludeNotified":true})
+reminders_notified_mark({"notificationKeys":["task:abc","meeting:def"],"channel":"email"})
+```
+-->
 
 ## Operations
 
@@ -194,7 +216,7 @@ is nonempty. Its `totalCount` is unknown in that case.
 
 The marketing section counts original assets, not variants. Its source is the
 same weekly planner read used by the app. Purpose is explicit (`deposit`/`cta`),
-never inferred from link presence. Use MCP or canonical CLI requests for optional fields not supported by the convenience script.
+never inferred from link presence. (CLI: use the canonical request for optional fields that the convenience script does not support.)
 
 ### Get Due Items
 
@@ -349,5 +371,4 @@ Error responses have format:
 
 ## Safety Scope
 
-This skill is mostly read-only (`digest`, `briefing`, `due`, `upcoming`).  
-The `notified` command performs a bounded write to reminder-dedupe state only (no task, meeting, or project mutations).
+This skill is mostly read-only. Marking reminder keys as notified performs a bounded write to reminder-dedupe state only (no task, meeting, or project mutations).

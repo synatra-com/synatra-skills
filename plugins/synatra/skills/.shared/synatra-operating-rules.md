@@ -2,8 +2,8 @@
 
 Cross-cutting rules for every Synatra skill, and the working contract for the
 workflow skills (`synatra-onboarding`, `synatra-audit`) that judge whether a
-workspace is working. The preflight carries the two short rules; this file
-explains them and adds where a rule or fact belongs.
+workspace is working. It explains how to prove an outcome, how to report a gap,
+and where a rule or fact belongs.
 
 ## Prove outcomes, not configuration
 
@@ -50,6 +50,17 @@ as far as it honestly can:
 Do not stop the whole task over one missing grant, and do not ask for approval to
 do something the credential cannot do.
 
+<!-- mcp:only
+## Mark messages you send for the user
+
+Before you send an email, Teams or WhatsApp message (or any other message) for
+the user, apply their agent-sent marker: the "Agent-sent marker" block in their
+personal brief, or the `agentMarker` module from `auth_preferences_get`. It names
+the text and placement per channel (email: own line above the signature; chat:
+end of the message). No saved marker means none. Never mark a draft the user will
+send, or a message the user wrote and sends.
+
+-->
 ## Where a rule or fact belongs
 
 Before writing guidance, configuration or a lesson somewhere, pick the layer whose

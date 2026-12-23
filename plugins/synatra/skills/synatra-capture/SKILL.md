@@ -38,6 +38,7 @@ Use this skill to write durable learnings back into Synatra's shared context lay
 
 This is the CirceAura/Synatra equivalent of an Open Brain-style capture protocol for Codex, Claude Code, OpenClaw, and future MCP clients. It is a behavioral protocol, not a hidden background hook.
 
+<!-- mcp:omit -->
 ## Configuration
 
 Use the shared preflight for credentials and workspace selection. Do not
@@ -73,6 +74,20 @@ On MCP, `--text` and `--file` both become the `content` field of
 The helper intentionally omits `captureType` unless `--type` is supplied. This
 prevents duplicate replays from downgrading an existing decision, preference, or
 session summary into a generic thought.
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Calls
+
+Never capture into a default or guessed workspace. A write needs approval. A delete is a soft delete, needs the delete permission and cannot be undone here. Set `captureType` when you know it: without it the capture is stored as a generic thought. Read a local file and pass its text as `content`.
+
+```text
+context_captures_create({"captureType":"decision","content":"Use dedicated context capture tables for assistant memory."})
+context_captures_create({"captureType":"correction","content":"The primary contact prefers email.","links":[{"entityType":"contact","entityId":"CONTACT-ID"}]})
+context_captures_list({"captureType":"decision","limit":20})
+context_captures_get({"captureId":"CAPTURE-ID"})
+context_captures_delete({"captureId":"CAPTURE-ID"})
+```
+-->
 
 ## Create Response & Idempotency (read before retrying)
 
@@ -92,10 +107,13 @@ top-level flags. The id is at **`data.capture.captureId`** (and the equal `.id`)
 by normalized content, so any change in wording (even whitespace) creates a NEW row,
 and changing content can create another row. The supported `delete` operation
 soft-deletes a capture with the required permission and authorization; it does
-not provide a general supersession operation. If a create's result is unclear, run `list --type <t>` or
-`get <captureId>` to confirm before re-sending. The helper now prints a parsed
-`✓ capture <id> created (… deduped=…)` line to stderr precisely so success is not
-mistaken for failure.
+not provide a general supersession operation. If a create's result is unclear, list the recent captures of
+that type, or get the capture by id, to confirm before re-sending.
+
+<!-- mcp:omit -->
+The helper prints a parsed `✓ capture <id> created (… deduped=…)` line to stderr
+so that success is not mistaken for failure.
+<!-- /mcp:omit -->
 
 ## Capture Types
 
@@ -148,6 +166,7 @@ The enrichment job cancels a capture whose `domainKey` has no active domain in t
 
 The enrichment cron promotes domain-keyed captures into promoted Synatra memory records, where they become visible through the domain context-pack endpoint.
 
+<!-- mcp:omit -->
 MCP clients can use the Synatra MCP endpoint instead of the CLI. The `synatra-capture` group (`/mcp/workspaces/<workspaceId>/synatra-capture`, or `synatra mcp serve --env <workspace> --group synatra-capture` over stdio) exposes `context_captures_create`, `context_captures_list`, `context_captures_get`, and `context_captures_delete`; entity context and domain packs live in the `synatra-context` group. Tool inputs are the same flat objects as `--input`, and the same confirmation rule applies before any write.
 
 ## Session-Close Examples
@@ -169,3 +188,13 @@ OpenClaw:
 ```bash
 skills/synatra-capture/scripts/synatra-capture.sh --env "$SYNATRA_WORKSPACE" --confirm yes create --type correction --text "Use context.captures.create for durable assistant memory, not content notes." --entity-type project --entity-id PROJECT-ID
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+Entity context and domain packs live in the `synatra-context` skill.
+
+## Session-close example
+
+```text
+context_captures_create({"captureType":"session_summary","content":"Implemented the context capture permission boundary tests and retrieval ordering. Follow-up: run the read-only audit before staging."})
+```
+-->

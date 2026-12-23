@@ -16,7 +16,7 @@ For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATR
 
 Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
-Use leads only through the verified MCP connection or canonical CLI. Do not construct raw HTTP requests or maintain a second field or operation inventory.
+Use leads only through the verified Synatra connection. Do not construct raw HTTP requests or maintain a second field or operation inventory.
 
 ## Required workflow
 
@@ -32,11 +32,16 @@ Never overwrite a strong identifier to force two plausible leads together. Provi
 
 ## Canonical execution
 
+<!-- mcp:omit -->
 ```bash
 "$SYNATRA_CLI" request --operation <generated-operation-key> --env "$SYNATRA_WORKSPACE" --input '<generated-input-json>' --json
 ```
 
 Add `--confirm yes` only after approval. The bundled `scripts/synatra-leads.sh` is a compatibility launcher for the same CLI syntax; it has no separate lead contract.
+<!-- /mcp:omit -->
+<!-- mcp:only
+Call the tool for the operation: the operation key with `.` replaced by `_`, for example `leads_list`. Take the inputs from its live schema. Write only after approval.
+-->
 
 ## Filter by custom field
 

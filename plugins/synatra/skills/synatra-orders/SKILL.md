@@ -13,7 +13,11 @@ Follow the shared preflight once per task (`../shared/synatra-preflight.md` or i
 
 Before any create, header edit or line write, show the exact workspace and payload, obtain explicit user approval of that write, and only then add the confirmation. A credential grant or server approval policy never substitutes for that approval.
 
-Creating a purchase order, sales order or invoice is never implied by another request. A request to look up a supplier, price a job, prepare a quote or review a deal does not approve a new document; propose it and wait. The CLI refuses `--confirm yes` for `purchase_orders.create`, `orders.create` and `invoices.create`: pass the operation key, for example `--confirm purchase_orders.create`, and only for the document the user approved. Other writes in this skill keep `--confirm yes`.
+Creating a purchase order, sales order or invoice is never implied by another request. A request to look up a supplier, price a job, prepare a quote or review a deal does not approve a new document; propose it and wait.
+
+<!-- mcp:omit -->
+The CLI refuses `--confirm yes` for `purchase_orders.create`, `orders.create` and `invoices.create`: pass the operation key, for example `--confirm purchase_orders.create`, and only for the document the user approved. Other writes in this skill keep `--confirm yes`.
+<!-- /mcp:omit -->
 
 For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-orders --json` once during preflight.
 
@@ -46,7 +50,7 @@ Before a purchase order can go for approval it needs everything listed in `appro
 
 ## Purchase-order drafts and VAT
 
-After the user approves the exact supplier, lines and totals, use `purchase_orders.create` (confirmed with `--confirm purchase_orders.create`) with a required stable `clientOperationId`, supplier ID, currency and optional custom `lineItems` (`description`, `quantity`, `unitCost`). `purchase_orders.update` edits the draft header; `purchase_orders.line_items.create`, `.update`, `.delete` and `.reorder` edit its lines. Line creation also requires a stable `clientOperationId`; reuse it only for the identical request when retrying. All these edits require a draft (`status: draft`); use returned canonical line IDs.
+After the user approves the exact supplier, lines and totals, use `purchase_orders.create` (CLI: confirm with `--confirm purchase_orders.create`) with a required stable `clientOperationId`, supplier ID, currency and optional custom `lineItems` (`description`, `quantity`, `unitCost`). `purchase_orders.update` edits the draft header; `purchase_orders.line_items.create`, `.update`, `.delete` and `.reorder` edit its lines. Line creation also requires a stable `clientOperationId`; reuse it only for the identical request when retrying. All these edits require a draft (`status: draft`); use returned canonical line IDs.
 
 Set `priceMode` explicitly to `exclusive` or `inclusive` according to the user's prices. The server stores unit costs as entered, rounds each discounted line and its tax to currency pennies, and rolls up net subtotal, tax and gross total. Changing price mode reinterprets existing entered costs and changes totals; explain this before changing it.
 
@@ -102,7 +106,7 @@ Each Unleashed connection can map an order status to a deal stage. When the orde
 3. Read the record with `orders.get` / `invoices.get`. Confirm it is a draft, note its currency, its current totals, and the exact line you intend to touch by its line item ID.
 4. Build the smallest change that expresses the request. Never invent a quantity, unit price, tax rate, product, or tax profile. Use canonical Synatra product IDs only.
 5. Show the workspace, record, its draft status, the before/after line, the budget link if the line has one, and the expected consequence: the server recomputes subtotal, tax, and total. Ask for explicit approval immediately before the write.
-6. Execute with the confirmation for that operation (`--confirm yes`, or the operation key for a create). Preserve and surface any approval challenge instead of retrying around it.
+6. Execute the approved call (CLI: with `--confirm yes`, or the operation key for a create). Preserve and surface any approval challenge instead of retrying around it.
 7. Re-read the record and verify the line and the recomputed totals. Report them in tenant-aware formatting. State any mismatch or partial outcome plainly; do not claim success from `ok: false`.
 
 ## Canonical execution

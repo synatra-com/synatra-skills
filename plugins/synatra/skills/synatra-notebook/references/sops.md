@@ -2,7 +2,12 @@
 
 An SOP is a governed Notebook page (`contentType: "sop"`, `writePolicy: "moderated"`). You describe it as structured fields. The server compiles the fields into the page body. Nothing you send reaches the live document: it lands in your private draft or in a pending proposal, and a human approver publishes it in Notebook. You can never approve.
 
+<!-- mcp:omit -->
 Get exact input and output shapes from `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-notebook --json` and [operations.generated.md](operations.generated.md). This file holds the workflow rules.
+<!-- /mcp:omit -->
+<!-- mcp:only
+Take exact inputs from the live tool schema. This file holds the workflow rules.
+-->
 
 ## Choose the operation
 

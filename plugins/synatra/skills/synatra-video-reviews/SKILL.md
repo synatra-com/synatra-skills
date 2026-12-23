@@ -29,6 +29,7 @@ Everything is read and written with the caller's own access, exactly as in the a
 ## Create and prepare a review
 
 - Resolve the project with `synatra-projects`, then call `videoReviews.create` with `projectId` and `title`. Read the new review to get its revision.
+<!-- mcp:omit -->
 - To upload a local source, choose a UUID for `uploadSessionId`. Show the workspace, review id, local path, file name, MIME type, exact byte count and session id for approval. Then run:
 
   ```bash
@@ -36,7 +37,12 @@ Everything is read and written with the caller's own access, exactly as in the a
   ```
 
   The helper creates the upload session, sends 8 MiB Azure blocks, commits the block list and confirms the upload. Reuse the same UUID and unchanged file to resume. If the result is still `sealing`, rerun the command to continue confirming.
-- With the API or MCP, use `videoReviews.uploads.create` for the signed link and confirmation token. Put Block and Put Block List against the signed URL. Renew an expiring link with `videoReviews.uploads.renewUrl`. Repeat `videoReviews.uploads.confirm` on `sealing` or `VIDEO_REVIEW_SEAL_RETRY` until the result is `uploaded`. Keep signed URLs and confirmation tokens out of chat and logs. Use `videoReviews.uploads.cancel` to abandon an unfinished upload.
+<!-- /mcp:omit -->
+<!-- mcp:only
+- To upload a local source, choose a UUID for `uploadSessionId`. Show the workspace, review id, local path, file name, MIME type, exact byte count and session id for approval. The upload needs a shell or another client that can PUT the file. If there is none, ask the person to upload it in Synatra.
+-->
+
+- For a direct upload, use `videoReviews.uploads.create` for the signed link and confirmation token. Put Block and Put Block List against the signed URL. Renew an expiring link with `videoReviews.uploads.renewUrl`. Repeat `videoReviews.uploads.confirm` on `sealing` or `VIDEO_REVIEW_SEAL_RETRY` until the result is `uploaded`. Keep signed URLs and confirmation tokens out of chat and logs. Use `videoReviews.uploads.cancel` to abandon an unfinished upload.
 - For an existing project file, use `videoReviews.sources.add` with its attachment id, role and the current revision. A playable file added without a duration goes to intake for measurement.
 - Read `videoReviews.get` and find the source with `sourceState: "intake"`. Accept it with `videoReviews.sources.accept`, its source id, the role (`video`, `synced` or `supporting`) and the current revision. Leave `durationMs` out to use the server’s measurement. Retry `VIDEO_REVIEW_DURATION_PENDING` after the worker has had time to measure the file. A source that went to intake before server measurement existed has no measurement; `VIDEO_REVIEW_DURATION_INVALID` then means you must pass `durationMs`. Report `VIDEO_REVIEW_DURATION_UNSUPPORTED` or `VIDEO_REVIEW_DURATION_FAILED` if measurement ends without a duration.
 

@@ -74,8 +74,8 @@ already answers it.
    check the actual participants and content rather than treating a text match
    as a confirmed company relationship.
 4. **For meeting questions, use `synatra-meetings`.** Prefer an exact supplied
-   meeting ID, otherwise supported company/contact filters. The existing CLI
-   meeting-search workflow can scan bounded pages for subject/date/outcome
+   meeting ID, otherwise supported company/contact filters. That skill
+   can scan bounded pages for subject/date/outcome
    matches. Subject search is not transcript search; an unlinked meeting can be
    missed by a CRM filter. Read every transcript window before summarising a
    whole meeting; otherwise describe only the windows read. Missing or
@@ -108,6 +108,7 @@ See [synthetic acceptance cases](references/sparse-context-validation.md) for a
 bounded worked example and privacy/coverage counterexamples.
 <!-- /mcp-directory:omit -->
 
+<!-- mcp:omit -->
 ## Helper Script
 
 Run from the repository root:
@@ -119,6 +120,16 @@ skills/synatra-context/scripts/synatra-context.sh --env "$SYNATRA_WORKSPACE" dea
 skills/synatra-context/scripts/synatra-context.sh --env "$SYNATRA_WORKSPACE" project <projectId>
 skills/synatra-context/scripts/synatra-context.sh --env "$SYNATRA_WORKSPACE" bridge --from-type contact --from-id <id> --to-type project --to-id <id>
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Calls
+
+```text
+context_entity_get({"entityType":"contact","entityId":"CONTACT-ID"})
+context_entity_get({"entityType":"deal","entityId":"DEAL-ID"})
+context_entity_get({"entityType":"project","entityId":"PROJECT-ID"})
+```
+-->
 
 ## Notes
 

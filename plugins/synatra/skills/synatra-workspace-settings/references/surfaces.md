@@ -2,8 +2,8 @@
 
 How records look and how people find them: which fields appear where on a record,
 what the "new record" form asks for, and the saved views on each list. The exact
-operations, bodies, and permissions come from `capabilities list` and
-`references/operations.generated.md`; this page is the workflow.
+operations, bodies, and permissions come from the live
+operation schemas; this page is the workflow.
 
 ## Who can change what
 

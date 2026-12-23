@@ -73,6 +73,7 @@ Use tenant-aware or user-aware date, time, number, and currency formatting.
 
 Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Take the exact input shape from the generated reference.
 
+<!-- mcp:omit -->
 The helper is convenient for read-only summary and focus requests:
 
 ```bash
@@ -80,8 +81,16 @@ skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE"
 skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --bucket now
 skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --channel email --needs-response
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+```text
+attention_summary_get({})
+attention_focus_get({"bucket":"now"})
+attention_focus_get({"channel":"email","needsResponse":true})
+```
+-->
 
-CLI examples for explain and mutations:
+Examples for explain and mutations:
 
 ```bash
 "$SYNATRA_CLI" request --operation attention.explain.get --env "$SYNATRA_WORKSPACE" --input '{"threadId":"THREAD-ID"}' --json

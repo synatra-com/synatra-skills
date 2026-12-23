@@ -47,6 +47,7 @@ conversation.
   you cannot account for with `bots.revoke_key`, then issue a new one.
 - **Rotate** by issuing a new key, moving the consumer to it, then revoking the old key.
 
+<!-- mcp:omit -->
 Example (replace the ids, scopes and path):
 
 ```bash
@@ -56,3 +57,4 @@ Example (replace the ids, scopes and path):
 ```
 
 The output shows the key's id, prefix and expiry, and `secretFile` with the path.
+<!-- /mcp:omit -->

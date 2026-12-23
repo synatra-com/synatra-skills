@@ -21,10 +21,10 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 1. Select the intended workspace explicitly and resolve the target to a canonical `entityType` and `entityId`. Never rely on a default workspace.
 2. Read the existing thread before replying or changing a comment so the action is applied in context.
 3. Show the exact content, target, parent relationship, mentions, resolution change, or deletion before a write.
-4. Obtain user approval before adding `--confirm yes`; preserve any assistant approval challenge returned by the API.
+4. Obtain user approval before the write (CLI: then add `--confirm yes`); preserve any assistant approval challenge returned by the API.
 5. Report the affected comment ID and server result.
 
-## CLI pattern
+## Request pattern
 
 Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Read filters are top-level GET inputs; `commentId` is a top-level path parameter for record-specific writes.
 

@@ -59,7 +59,7 @@ existing homes and their contents where they are.
 
 ## Agent workflow
 
-1. Follow shared preflight, prove workspace/product access and inspect current
+1. Prove workspace/product access and inspect current
    owning-skill capabilities. Resolve the company/project record first through
    `synatra-companies` or `synatra-projects`; resolve a phase within its project.
    Prefer the supplied canonical ID or company domain over a name match.
@@ -89,8 +89,7 @@ existing homes and their contents where they are.
    move, home reassignment or policy change needs its own authorised scope;
    a notebook organisation request does not imply permission to rewrite access.
 
-**Project agent memory.** `memory.configure` with `project` (CLI `synatra memory
-configure --project <projectId>`, see `synatra-memory`) is the one supported way to
+**Project agent memory.** `memory.configure` with `project` (see `synatra-memory`) is the one supported way to
 create a project's agent memory page. It uses the same linked create, so the page
 files in the project's home. The page carries a typed `agentMemory` marker
 (`{entityType: "project", entityId}`), one active page per project. Only configure
@@ -141,11 +140,12 @@ candidate evidence only. Privacy history can explain policy-changing record-home
 actions where authorised, but is not a current identity resolver.
 
 The signed-in app uses `recordHomes` Convex functions. Their existence is not
-permission to call them through an invented CLI/MCP endpoint, raw database
+permission to call them through an invented endpoint, raw database
 access or a new flag. Recheck the live catalogue if support changes. Currently,
 UI verification is the safe identity fallback; no live reorganisation or
 backfill is part of this workflow.
 
+<!-- mcp:omit -->
 When catalogues differ, distinguish live compatibility/permission checks from
 the bundled operation list/schema. In the CLI inspected on 3 November,
 `capabilities list --available` intersects the local catalogue with live
@@ -192,3 +192,4 @@ section/home identity through the canonical assistant contracts, and correct
 the CLI's misleading live-contract recovery guidance. Neither is implemented
 by this documentation change. This source trace does not certify a particular
 workspace's historical backfill, manual overrides or deployed code revision.
+<!-- /mcp:omit -->

@@ -44,7 +44,7 @@ or reconnecting. Missing startup does not authorise configuration changes.
      Never send local paths to MCP.
 <!-- mcp-directory:omit -->
    - For local folder identity or missing MCP support, use the packaged CLI
-     instead. Follow preflight below. Verify the selected workspace and grant,
+     instead. Verify the selected workspace and grant,
      then run exactly `"$SYNATRA_CLI" memory bootstrap` once in the actual
      working folder. Do not add flags such as `--json` or `--hook`. Never
      substitute a process directory for an ambiguous root.
@@ -64,7 +64,9 @@ permissions or approve a send. Report roles and statuses without private text,
 paths or IDs. Offer setup only for a healthy unknown location.
 
 <!-- mcp-directory:omit -->
+<!-- mcp:omit -->
 For CLI fallback, setup or further operations, follow `../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md` relative to the real skill directory. Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
+<!-- /mcp:omit -->
 <!-- /mcp-directory:omit -->
 
 <!-- synatra-capability-source -->
@@ -123,7 +125,7 @@ Synatra notebook?" Say "folder" outside Git and name where the notebook goes: a 
 private page in their personal workspace unless they choose another.
 
 - **Yes** — `memory_configure({workspaceId, location, state: "enabled", expectedRevision})`
-  or `"$SYNATRA_CLI" memory configure --state enabled --expected-revision <n> --confirm yes`.
+  (CLI: `"$SYNATRA_CLI" memory configure --state enabled --expected-revision <n> --confirm yes`).
   Give the person the notebook link from the result.
 - **No** — the same with `state: "declined"`. It applies to this location only.
 - **An existing notebook** — only when the person names it: add
@@ -152,10 +154,16 @@ can also change choices in **Settings → Personal → Aria → Memory**.
 
 ## Reading
 
+<!-- mcp:omit -->
 | MCP | CLI |
 | --- | --- |
 | `memory_index({workspaceId, location})` | `"$SYNATRA_CLI" memory index [--all]` |
 | `memory_get({workspaceId, location, slug, notebookId?})` | `"$SYNATRA_CLI" memory show <slug>... [--page <id>]` |
+<!-- /mcp:omit -->
+<!-- mcp:only
+- `memory_index({workspaceId, location})` lists the lessons.
+- `memory_get({workspaceId, location, slug, notebookId?})` reads one.
+-->
 
 A linked ordinary notebook supplies `project.sourceTitle`, `sourceUrl` and a bounded
 `overview.text`. Read the named page through `synatra-notebook` for relevant details
@@ -172,11 +180,18 @@ correction, a trap that cost time, a decision and its reason, a standing prefere
 Skip what the repository or git history already records, PR logs and debugging noise.
 Never store secrets. Enabling memory does not authorise unrequested writes.
 
+<!-- mcp:omit -->
 | MCP | CLI |
 | --- | --- |
 | `memory_upsert({…, slug, type, desc, body})` — new lesson (no `expectedVersion`) | `memory add --slug <s> --type <t> --desc "<d>" --file body.md --confirm yes` |
 | `memory_upsert({…, expectedVersion})` with the version from `memory_get` | `memory update <slug> [--type] [--desc] [--file] --confirm yes` |
 | `memory_remove({…, slug, expectedVersion})` | `memory remove <slug> --confirm yes` |
+<!-- /mcp:omit -->
+<!-- mcp:only
+- `memory_upsert({…, slug, type, desc, body})` adds a lesson (no `expectedVersion`).
+- `memory_upsert({…, expectedVersion})` changes one, with the version from `memory_get`.
+- `memory_remove({…, slug, expectedVersion})` removes one.
+-->
 
 - Slug: lowercase kebab-case. Types: `user`, `feedback`, `project`, `reference`.
 - Description: one line, at most 140 characters (the index line).
@@ -189,11 +204,15 @@ Never store secrets. Enabling memory does not authorise unrequested writes.
 
 Devices that used the old "Agent memory — shared, curated" store still see it, marked
 LEGACY, for a location with no decision. No new store, repository group or all-repository
-group is created. `"$SYNATRA_CLI" memory migrate --preview` shows a read-only comparison
+group is created. Never copy, rename, delete or reclassify legacy lessons automatically,
+and review legacy all-repository guidance with the person separately.
+
+<!-- mcp:omit -->
+`"$SYNATRA_CLI" memory migrate --preview` shows a read-only comparison
 and a suggested `configure --attach` command for this location; attach only after the
-person approves. Never copy, rename, delete or reclassify legacy lessons automatically,
-and review legacy all-repository guidance with the person separately. Use `--legacy` on
+person approves. Use `--legacy` on
 `index`, `show`, `add`, `update` and `remove` to address the old store explicitly.
+<!-- /mcp:omit -->
 
 ## Personal brief
 

@@ -18,7 +18,7 @@ For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATR
 
 Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes. Do not maintain a parallel endpoint or permission inventory here.
 
-LaForge permissions can only be granted to a named credential, so a personal sign-in never carries them. The `laforge_*` MCP tools are therefore hidden on the personal `/mcp` and compact connections. This is a deliberate security rule. To use LaForge, connect a workspace MCP endpoint (`/mcp/workspaces/<workspaceId>`) backed by a scoped assistant credential that an operator has granted the LaForge permissions, or use the CLI with such a credential. If neither is available, say so and stop.
+LaForge permissions can only be granted to a named credential, so a personal sign-in never carries them. The `laforge_*` MCP tools are therefore hidden on the personal `/mcp` and compact connections. This is a deliberate security rule. To use LaForge, connect a workspace MCP endpoint (`/mcp/workspaces/<workspaceId>`) backed by a scoped assistant credential that an operator has granted the LaForge permissions (CLI: or use such a credential there). If no such credential is available, say so and stop.
 
 Every dispatch, answer, and control operation is permission-gated on the server. Possession of a run identifier is never authority to act on that run. Take each operation's required permission from the live listing above rather than from prose, and if an operation is absent for the active credential, report the missing grant instead of routing around it.
 
@@ -44,7 +44,7 @@ Anything else the agent needs goes into the task's closed typed LaForge brief th
 
 Dispatch fails closed unless each field below resolves to exactly one value. When any of them is ambiguous, present the smallest distinguishing set and ask the user to choose. Never guess, and never widen or relax a search until a guess fits.
 
-- **Workspace** — confirmed in the authoritative discovery response from the preflight, never inferred from a cached routing alias on its own. Two workspaces that both plausibly match the user's words is an ambiguity, not a ranking problem.
+- **Workspace** — confirmed in the authoritative workspace discovery response, never inferred from a cached routing alias on its own. Two workspaces that both plausibly match the user's words is an ambiguity, not a ranking problem.
 - **Project** — a canonical project ID inside that workspace, resolved through `synatra-projects`. Duplicate or near-duplicate project names require the user to pick.
 - **Task** — an existing task, or one created through `synatra-tasks` in that project.
 - **Dispatch stage** — the stage the run dispatches through. Left unset, the server resolves it from the task. A stage may also be supplied explicitly, but it must be a dispatch stage in the task's own pipeline; a stage from an unrelated pipeline is refused. It may differ from the stage the task currently sits in, so when you supply one, name it in the receipt and confirm it rather than inferring the user's intent from where the task happens to sit.
@@ -142,9 +142,9 @@ Completion is job-specific and must come from the validated top-level receipt re
 
 Never merge, approve, tag, deploy, or publish social content, and never present a green run as shipped work. Human review/approval remains outside the worker's authority and outside this skill's.
 
-## CLI pattern
+## Request pattern
 
-Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Take the exact input shape from the generated reference. Add `--confirm yes` only after approval for a write.
+Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Take the exact input shape from the generated reference. Write only after approval (CLI: then add `--confirm yes`).
 
 ```bash
 "$SYNATRA_CLI" request --operation laforge.workers.list --env "$SYNATRA_WORKSPACE" --json

@@ -19,11 +19,11 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 ## Workflow
 
 1. Select the intended workspace explicitly and confirm that the requested operation is available on this connection. Never rely on a default workspace.
-2. Use list filters to find the canonical call record when the user has not supplied a Synatra call ID. For get, update, and delete paths, pass the response/list `id` field as the CLI `callId`; never use the business-facing `callId` value such as `CALL-123` as the record path identifier.
-3. Before a write, show the exact payload and obtain user approval before adding `--confirm yes`. Preserve any assistant approval challenge returned by the API.
+2. Use list filters to find the canonical call record when the user has not supplied a Synatra call ID. For get, update, and delete paths, pass the response/list `id` field as the `callId` input; never use the business-facing `callId` value such as `CALL-123` as the record path identifier.
+3. Before a write, show the exact payload and obtain user approval before the call (CLI: then add `--confirm yes`). Preserve any assistant approval challenge returned by the API.
 4. Report the canonical call ID and server result; distinguish changing a call record from actually placing a phone call.
 
-## CLI pattern
+## Request pattern
 
 Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Place the response/list `id` at the top level under the input key `callId` for record-specific operations.
 

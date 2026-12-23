@@ -1,7 +1,7 @@
 # Cleaning up workspace tags
 
-Discover the current operations and exact input schemas in
-[operations.generated.md](operations.generated.md). Confirm the intended workspace
+Discover the current operations and exact input schemas first
+(CLI: in `operations.generated.md`). Confirm the intended workspace
 from the connection's granted workspaces; a staging connection does not establish
 access to a production workspace.
 

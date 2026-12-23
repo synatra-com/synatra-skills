@@ -45,7 +45,7 @@ keeps its weak absence claim even after useful email is found.
 1. Walk each fixture through the numbered procedure in `../SKILL.md`, recording
    the chosen reader, scope, bounds and permitted conclusion.
 2. Verify the selected operation inputs against the current generated references
-   or CLI dry-run. This proves request shape only, not authorisation or results.
+   or a dry run. This proves request shape only, not authorisation or results.
 3. Run existing backend-free boundary tests:
    - `packages/synatra-cli`: `bunx vp test run test/readWorkflows.test.ts`
    - `convex`: `bunx vp test run products/synatra/crm/__tests__/meetingAssistantTranscript.test.ts`

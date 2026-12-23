@@ -1,12 +1,12 @@
 # Synatra websites: a guide for agents
 
 This guide explains how to build, change and publish a Synatra website through
-the Synatra MCP server or the `synatra` CLI. It is public, so an agent without
+the Synatra MCP server or the packaged command line. It is public, so an agent without
 the `synatra-cms` skill can download it. The operation descriptions in the
 capability registry are the source of truth for each operation's input; this
 guide explains how the operations fit together.
 
-Operation names below are MCP tool names. The CLI uses the dotted key: for
+Operation names below are MCP tool names. The operation key has dots: for
 example `cms_v2_releases_request` is `cms.v2.releases.request`.
 
 ## 1. Find out which builder the site uses

@@ -18,13 +18,16 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 
 Resolve workspace people to the canonical `userId` accepted by Synatra assignment APIs.
 
+<!-- mcp:omit -->
 ## Configuration
 
 For CLI commands, use `--env <workspace>` to target the selected
 routing alias. Do not inspect local configuration to infer remote access.
+<!-- /mcp:omit -->
 
 ## Commands
 
+<!-- mcp:omit -->
 ```bash
 # List active workspace users
 skills/synatra-directory/scripts/synatra-directory.sh --env "$SYNATRA_WORKSPACE" list
@@ -39,6 +42,15 @@ skills/synatra-directory/scripts/synatra-directory.sh --env "$SYNATRA_WORKSPACE"
 # Include invited or suspended memberships when explicitly needed
 skills/synatra-directory/scripts/synatra-directory.sh --env "$SYNATRA_WORKSPACE" list --include-inactive --limit 100
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+```text
+directory_users_list({})
+directory_users_list({"searchTerm":"alex@example.com"})
+directory_users_list({"userId":"USER-ID"})
+directory_users_list({"activeOnly":false,"limit":100})
+```
+-->
 
 Use the generated `directory.users.list` contract for supported inputs and limits; do not infer query fields from prose.
 
@@ -58,5 +70,5 @@ Each result contains `userId`, `displayName`, `email`, `avatar`, `isActive`, and
 
 - Read the generated reference for the required permission.
 - This skill is read-only.
-- Resolve users in the same `--env` workspace as the write. User IDs are workspace-scoped assignment targets and must not be copied between workspaces without a fresh lookup.
+- Resolve users in the same workspace as the write. User IDs are workspace-scoped assignment targets and must not be copied between workspaces without a fresh lookup.
 - Do not expose the directory broadly when the user only needs one match; return the minimum useful candidate set.

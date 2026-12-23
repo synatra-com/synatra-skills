@@ -50,6 +50,15 @@ Routing rules:
 - Do not use `notebook.markdown.put`, `.append`, `.replace_section` or `.replace_paragraph` on an SOP. They return 403. Use `notebook.sop.draft.save` and `notebook.sop.proposal.submit`.
 - Read an SOP with `notebook.sop.get`, not `notebook.markdown.get`: it returns the structured fields, your draft and the pending proposals.
 
+## Changes that need approval
+
+Read [references/company-updates.md](references/company-updates.md) before you prepare, change or follow up a Company Update (an announcement that people approve before it is published, and can be asked to acknowledge), or a change to any other moderated page.
+
+- Create one with `notebook.company_update.create` (MCP: `notebook_company_update_create`), never with `notebook.create`.
+- Read its draft, proposals and outcomes with `notebook.revision.get`. Change it with `notebook.revision.draft.save` and `notebook.revision.submit`. The markdown writers return 403 on it.
+- When a markdown write to an ordinary page returns 403 because changes need approval, use the same `notebook.revision` operations. Such a page cannot ask people to acknowledge it.
+- Submit only when the person asked you to. A submit emails the approvers. No operation approves or publishes.
+
 ## Reusable Templates
 
 Notebook stores reusable workspace templates (`quote_letter`, `quote_terms`, and `general`) as dedicated template pages.

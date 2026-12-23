@@ -15,20 +15,20 @@ Use this reference for focus-queue requests, intelligence explanations, PPP deci
 
 | User intent | Required route |
 |---|---|
-| “What needs my attention?”, “triage my inbox”, or mailbox-wide intelligence | Run `triage queue`, then inspect a bounded selection of returned focus items. |
+| “What needs my attention?”, “triage my inbox”, or mailbox-wide intelligence | Read the triage queue (`inbox.triage.list`), then inspect a bounded selection of returned focus items. |
 | “Why is this email in Focus?” or an exact thread outside the queue | Inspect its exact `threadId` directly; `workItemId` is optional. The first queue page is not an existence check. |
 | Review an Inbox Coach or rule proposal | Inspect with `candidateId`; add mailbox scope only when the proposal supplies or requires it. |
 | Apply Defer or Done (mail) | Inspect the exact item and check enabled action flags first. Preserve available work-item/version tokens, reuse authorization for the same concrete action, then commit. |
 | “Is Inbox Intelligence enabled?” or an explicit integration diagnostic | A technical entitlement/capability result is appropriate; do not mutate the mailbox. |
 
-`inbox.intelligence.get` is an entity-detail operation, not a mailbox overview. Never call it with only `mailboxScope` or only `workItemId`. Never combine `threadId` and `candidateId`. Use the bundled `triage inspect` helper so invalid combinations fail before an API request.
+`inbox.intelligence.get` is an entity-detail operation, not a mailbox overview. Never call it with only `mailboxScope` or only `workItemId`. Never combine `threadId` and `candidateId`. (CLI: use the bundled `triage inspect` helper, which refuses invalid combinations before a request.)
 
 ## Read and inspect
 
-1. For an exact supplied thread, run `triage inspect --thread-id <id>` directly. For mailbox-wide discovery, run `triage queue` with a bounded limit.
+1. For an exact supplied thread, call `inbox.intelligence.get` with its `threadId` directly. For mailbox-wide discovery, call `inbox.triage.list` with a bounded limit.
 2. Select only the items needed to answer the request. Do not inspect every row merely because it is available.
 3. Inspect a focus item with both its `threadId` and `workItemId` when the queue supplies both.
-4. Inspect a proposal with its `candidateId`; pass `--mailbox` only as proposal scope.
+4. Inspect a proposal with its `candidateId`; pass `mailboxScope` only as proposal scope.
 5. Preserve `threadId`, `workItemId`, and `decisionVersion` exactly as returned. The decision version prevents stale writes after another client has triaged the item.
 6. Treat `variant: empty` as “no item-level explanation is currently available”, not proof that Inbox Intelligence is broken.
 
@@ -56,16 +56,16 @@ Avoid:
 
 ## Offer and apply actions
 
-Returned action flags describe relevant choices; they never authorise a write. Offer only enabled actions. A disabled feature or empty panel is not permission to defer. Follow the shared task-state authorization policy; do not ask again when the same concrete target, payload and consequence are already authorized. If expected work-item/version tokens are unavailable, do not invent them or assume a queue page was exhaustive.
+Returned action flags describe relevant choices; they never authorise a write. Offer only enabled actions. A disabled feature or empty panel is not permission to defer. Follow the authorization policy in `synatra-task-state.md` beside the shared preflight; do not ask again when the same concrete target, payload and consequence are already authorized. If expected work-item/version tokens are unavailable, do not invent them or assume a queue page was exhaustive.
 
-On a mail thread only two actions can be committed (`triage decide`). The decision acts as the key's user, with that user's rights.
+On a mail thread only two actions can be committed (`inbox.triage.commit`). The decision acts as the key's user, with that user's rights.
 
 | Action | Meaning |
 |---|---|
 | `defer` | Set deferred. Requires `returnAt`; `snooze_until_reply_or_date` is also supported. |
-| `done` | Set completed. Done does not archive the mail: it stays where it is. `--archive true` is refused. |
+| `done` | Set completed. Done does not archive the mail: it stays where it is. Asking it to archive is refused. |
 
-`do`, `delegate` and `delete` are not available for mail: the call answers `INBOX_TRIAGE_UNAVAILABLE_FOR_MAIL`. Do not offer them as something you will do; tell the user to use the web app. Pass `--decision-version` exactly as the queue shows it (the mail work item version). If it shows `none`, or the call answers `INBOX_TRIAGE_STALE`, run `triage queue` again. If the call answers `INBOX_TRIAGE_UNCONFIRMED`, send the same call again: it applies once. A coworker must not retry its own decision, because the thread then reads as decided.
+`do`, `delegate` and `delete` are not available for mail: the call answers `INBOX_TRIAGE_UNAVAILABLE_FOR_MAIL`. Do not offer them as something you will do; tell the user to use the web app. Pass `expectedDecisionVersion` exactly as the queue shows it (the mail work item version). If it shows `none`, or the call answers `INBOX_TRIAGE_STALE`, read the queue again. If the call answers `INBOX_TRIAGE_UNCONFIRMED`, send the same call again: it applies once. A coworker must not retry its own decision, because the thread then reads as decided.
 
 Never describe Done as permanent deletion, or a `canReply` flag as permission to send.
 

@@ -34,8 +34,9 @@ For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATR
 
 Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
-Drive the Synatra social posting subsystem from a CLI client (Codex, OpenClaw, scripts). All operations correspond to assistant operation keys registered in `convex/platform/api/http/social.operations.ts` — the same keys that gate Luna's web/WhatsApp tools, so audit trails are unified across surfaces.
+Use the social posting operations for posts, accounts, media, swipe files and templates.
 
+<!-- mcp:omit -->
 ## Configuration
 
 Use the shared preflight for credentials and workspace selection. Do not
@@ -43,10 +44,14 @@ inspect or edit credential stores directly.
 
 For CLI commands, use `--env <workspace>` to target the selected
 routing alias. Do not inspect local configuration to infer remote access.
+<!-- /mcp:omit -->
 
+
+<!-- mcp:omit -->
 ## Status
 
 Inspect the generated capability reference at runtime and use only operations whose CLI status is `live`. Never rely on remembered preview/unavailable claims or substitute direct internal-function calls.
+<!-- /mcp:omit -->
 
 ## Reading posts
 
@@ -70,7 +75,7 @@ They return only posts the credential user can see in Synatra Social.
   `platformPostId` and `platformUrl`. Use the URL as the live link. Report a
   target with `status` `unknown` or `failed` as not confirmed live.
 
-Example (CLI):
+Example:
 
 ```bash
 "$SYNATRA_CLI" request --operation social.posts.list --env "$SYNATRA_WORKSPACE" \
@@ -90,6 +95,7 @@ invent missing days, or turn missing/unsupported metrics into zero. Connection
 changes start a separate series. Report availability and truncation alongside
 values, and do not infer incremental lift or causation from these observations.
 
+<!-- mcp:omit -->
 ## Helper Script
 
 ```bash
@@ -109,9 +115,23 @@ skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" asset
 skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" --confirm yes generate-media \
   --type image --prompt "minimalist hero image of a turquoise wave" --size 1024x1024
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Writing posts
+
+`scheduledAt` is epoch milliseconds in UTC. Show the user the time in their own time zone before approval.
+
+```text
+social_posts_draft_create({"accountIds":["ACCOUNT-ID"],"targetPlatforms":["linkedin"],"content":{"text":"Hello world"},"tags":["launch"]})
+social_posts_schedule({"postId":"POST-ID","scheduledAt":1780304400000})
+social_posts_cancel({"postId":"POST-ID"})
+social_assets_list({"assetType":"image"})
+```
+-->
 
 ## Approval Behaviour
 
+<!-- mcp:omit -->
 Write commands send `X-Run-Id` and surface approval challenges using the shared CLI pattern (the script writes a row to `~/.openclaw/logs/write-runs.log` and prints the challenge id when policy returns `APPROVAL_REQUIRED`). Open the printed `approvalUrl` in the workspace web app to approve.
 
 ## Completing Public REST Routes
@@ -119,3 +139,7 @@ Write commands send `X-Run-Id` and surface approval challenges using the shared 
 To make an operation live, implement the matching public Convex HTTP handler under `convex/platform/api/http/`, route it through the registered assistant operation and approval policy, and update the canonical transport status in `convex/platform/api/assistantCapabilityRegistry.ts`.
 
 The capability generator and CI checks must then be regenerated. Registration alone is not proof of availability.
+<!-- /mcp:omit -->
+<!-- mcp:only
+A write can return an approval link. Show it to the user, wait for them to approve in Synatra, then retry the same call.
+-->

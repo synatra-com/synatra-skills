@@ -16,7 +16,7 @@ For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATR
 
 Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
-Use contacts only through the verified MCP connection or canonical CLI. Prefer `synatra-context` when the user wants person-centred operational context rather than a contact record or contact write.
+Use contacts only through the verified Synatra connection. Prefer `synatra-context` when the user wants person-centred operational context rather than a contact record or contact write.
 
 ## Required workflow
 
@@ -32,11 +32,16 @@ Never merge two plausible contacts or overwrite a strong identifier to resolve a
 
 ## Canonical execution
 
+<!-- mcp:omit -->
 ```bash
 "$SYNATRA_CLI" request --operation <generated-operation-key> --env "$SYNATRA_WORKSPACE" --input '<generated-input-json>' --json
 ```
 
 Add `--confirm yes` only after approval. The bundled `scripts/synatra-contacts.sh` is a compatibility launcher for the same CLI syntax; it has no separate contact contract.
+<!-- /mcp:omit -->
+<!-- mcp:only
+Call the tool for the operation: the operation key with `.` replaced by `_`, for example `contacts_list`. Take the inputs from its live schema. Write only after approval.
+-->
 
 ## Change history
 

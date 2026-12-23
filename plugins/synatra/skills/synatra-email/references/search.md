@@ -39,10 +39,17 @@ asks about mail older than the mailbox's sync window.
   true. A `429 RATE_LIMITED` means the provider was busy and nothing ran:
   wait for `Retry-After`, then repeat the same request.
 
+<!-- mcp:omit -->
 ```bash
 "$SYNATRA_CLI" request --env "$SYNATRA_WORKSPACE" --operation emails.provider.list \
   --input '{"body":{"mailboxId":"<discovered-resource>","query":"quarterly budget","after":"1970-01-01T00:00:00Z","before":"2030-01-01T00:00:00Z","limit":25}}' --json
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+```text
+emails_provider_list({"mailboxId":"MAILBOX-ID","query":"quarterly budget","after":"1970-01-01T00:00:00Z","before":"2030-01-01T00:00:00Z","limit":25})
+```
+-->
 
 For date-range browsing and cleanup of old mail, see
 [historical-cleanup.md](historical-cleanup.md).

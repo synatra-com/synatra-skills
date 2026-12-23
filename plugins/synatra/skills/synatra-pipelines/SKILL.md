@@ -38,6 +38,7 @@ Read lifecycle pipelines (and their stages) through the Synatra external REST AP
 
 Pipelines model staged workflows for any tracked object type — `task`, `deal`, `contact`, `company`, `lead`, etc. Each pipeline has an ordered set of stages (e.g. `Backlog → Todo → In Progress → In Review → Complete → Cancelled` for a task pipeline). To set a task to a particular stage on create or update, the caller needs both the `lifecyclePipelineId` and the `lifecycleStageId` — this skill is how you discover them.
 
+<!-- mcp:omit -->
 ## Configuration
 
 Use the shared preflight for credentials and workspace selection. Do not
@@ -45,7 +46,10 @@ inspect or edit credential stores directly.
 
 For CLI commands, use `--env <workspace>` to target the selected
 routing alias. Do not inspect local configuration to infer remote access.
+<!-- /mcp:omit -->
 
+
+<!-- mcp:omit -->
 ## Workspace Targeting
 
 All commands accept `--env <workspace>`:
@@ -84,6 +88,24 @@ skills/synatra-pipelines/scripts/synatra-pipelines.sh --env "$SYNATRA_WORKSPACE"
 skills/synatra-pipelines/scripts/synatra-pipelines.sh --env "$SYNATRA_WORKSPACE" --confirm yes reorder-stages <pipelineId> \
   <stageId-backlog> <stageId-todo> <stageId-in-progress> <stageId-complete>
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Calls
+
+Phase gates apply to project pipelines only and need workspace settings rights.
+
+```text
+lifecycle_pipelines_list({"objectType":"task"})
+lifecycle_pipelines_get({"pipelineId":"PIPELINE-ID"})
+lifecycle_pipelines_create({"objectType":"task","name":"Software Development","transitionMode":"open"})
+lifecycle_pipelines_update({"pipelineId":"PIPELINE-ID","phaseGateMode":"block","phaseGateSignOff":"phase_owner"})
+lifecycle_pipelines_delete({"pipelineId":"PIPELINE-ID"})
+lifecycle_stages_create({"pipelineId":"PIPELINE-ID","name":"Backlog","color":"#ffaabb"})
+lifecycle_stages_update({"pipelineId":"PIPELINE-ID","stageId":"STAGE-ID","isClosed":true})
+lifecycle_stages_delete({"pipelineId":"PIPELINE-ID","stageId":"STAGE-ID"})
+lifecycle_stages_reorder({"pipelineId":"PIPELINE-ID","stageOrder":["STAGE-ID-1","STAGE-ID-2","STAGE-ID-3"]})
+```
+-->
 
 ## Response shape (list)
 
@@ -113,6 +135,7 @@ skills/synatra-pipelines/scripts/synatra-pipelines.sh --env "$SYNATRA_WORKSPACE"
 ```
 
 
+<!-- mcp:omit -->
 ## Common workflow: setting a task's stage
 
 ```bash
@@ -126,6 +149,14 @@ STAGE_ID=$(skills/synatra-pipelines/scripts/synatra-pipelines.sh --env "$SYNATRA
 # 3. Hand the resolved IDs to `synatra-tasks`, which owns task creation.
 # Ask for approval there before issuing the write; this skill does not create tasks.
 ```
+<!-- /mcp:omit -->
+<!-- mcp:only
+## Common workflow: setting a task's stage
+
+1. List the pipelines for `task` and find the pipeline by name. The same response has its stages.
+2. Find the stage by name in `stages` and take its `id`.
+3. Hand both IDs to `synatra-tasks`, which owns task writes and their approval.
+-->
 
 ## Phase gates (project pipelines)
 
@@ -161,6 +192,6 @@ it off. Read it back from `list` (`stages[].slaPolicy`).
 
 ## Notes
 
-- The list endpoint returns full pipelines + stages in a single round trip — prefer it over multiple `get` calls.
+- The list endpoint returns full pipelines + stages in a single round trip — prefer it over one read per pipeline.
 - `transitionMode` of a pipeline can be `open` (any stage to any), `sequential` (forward by `displayOrder`), or `explicit` (only allowed transition pairs). For migration writes, `open` is the easiest target.
 - A pipeline created via the UI may show `transitionMode: "open"` even if the UI labels it "Open transitions" — semantics are the same.

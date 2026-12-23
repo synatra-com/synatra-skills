@@ -1,7 +1,7 @@
 # Inbox SLA, business hours and email signatures
 
 Workflow guidance for the inbox area. Take exact operations, inputs and required
-permissions from the live capability list and `operations.generated.md`, not from
+permissions from the live operation schemas, not from
 this page.
 
 ## Inbox SLA
