@@ -41,3 +41,7 @@ Add `--confirm yes` only after approval. The bundled `scripts/synatra-contacts.s
 ## Change history
 
 To answer who changed a field on a contact and when, use `change_history.record.list` with `objectType: "contact"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
+
+## Integration-mastered contacts
+
+To remove integration ownership from an `external_master` contact so it can be edited or deleted in Synatra (without mutating the remote provider), use `contacts.unlink_integration` (requires the contacts write permission and write access to the contact). Omit `source` and `configId` to unlink all connected integrations, or pass both together to unlink one connection. `suppressReimport` defaults to `true` so future inbound syncs skip the unlinked provider ID; inspect or clear active suppressions with `externalIdentities.suppressions.list` and `externalIdentities.suppressions.clear`.

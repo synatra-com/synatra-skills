@@ -88,6 +88,51 @@ already exists.
 "$SYNATRA_CLI" request --operation products.delete --env "$SYNATRA_WORKSPACE" --input '{"productId":"PRODUCT-ID"}' --confirm yes --json
 ```
 
+## Integration-mastered products (unlink, delete, and provider removal)
+
+Products synced from Xero, QuickBooks, or Unleashed are locked under
+`external_master` ownership: `products.delete` (and locked-field edits) return
+`403 INTEGRATION_MASTERED` naming `products.unlink_integration`.
+
+- **Unlink in Synatra only (default cleanup):** Call
+  `products.unlink_integration` (requires the products write permission), then
+  call `products.delete` if you want to remove the Synatra record.
+  - Omit `source` and `configId` to unlink all connected integrations, or pass
+    both together to unlink one specific connection.
+  - `suppressReimport` defaults to `true`, recording an active suppression on
+    the immutable provider ID (`external_id` / `guid`, never the mutable SKU /
+    `code`) so future inbound syncs skip the unlinked item while still
+    importing any brand-new provider item that reuses the same SKU. Pass
+    `suppressReimport: false` only if you want the next sync to re-import it.
+  - Normal `products.unlink_integration` and `products.delete` **never** delete
+    or deactivate anything in Xero or QuickBooks.
+- **Explicit opt-in removal in Xero or QuickBooks:** Only when the user
+  explicitly asks to remove or clean up the item inside Xero or QuickBooks too,
+  call `products.remove_from_provider` (requires the integration write and
+  products write permissions, plus the products delete permission when
+  `deleteProduct: true`).
+  - Deletes the item in Xero or marks it inactive in QuickBooks (`Active: false`),
+    then unlinks and suppresses re-import in Synatra.
+  - If Xero refuses deletion (for example tracked inventory or items referenced
+    on invoices, quotes, or bills), the result reports `blocked_by_provider`
+    with the provider's reason instead of failing the whole call. Set
+    `unlinkOnBlocked: true` to still unlink/suppress in Synatra when blocked, or
+    leave it `false` (default) to keep the Synatra link intact for review.
+  - Pass `deleteProduct: true` to also soft-delete the Synatra product once no
+    external master remains.
+- **Inspecting or reversing suppressions:** Use
+  `externalIdentities.suppressions.list` (integration read permission) to view
+  active `unlink`, `delete`, or `merge` suppressions, and
+  `externalIdentities.suppressions.clear` (integration write permission) to let
+  a previously suppressed provider ID re-import on a future sync.
+
+```bash
+"$SYNATRA_CLI" request --operation products.unlink_integration --env "$SYNATRA_WORKSPACE" --input '{"productId":"PRODUCT-ID"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation products.remove_from_provider --env "$SYNATRA_WORKSPACE" --input '{"productId":"PRODUCT-ID","deleteProduct":true}' --confirm yes --json
+"$SYNATRA_CLI" request --operation externalIdentities.suppressions.list --env "$SYNATRA_WORKSPACE" --input '{"entityType":"product","reason":"unlink"}' --json
+"$SYNATRA_CLI" request --operation externalIdentities.suppressions.clear --env "$SYNATRA_WORKSPACE" --input '{"entityType":"product","source":"xero","sourceConfigId":"CONFIG-ID","keyType":"external_id","value":"XERO-ITEM-ID"}' --confirm yes --json
+```
+
 ## Sales accounts (GL codes)
 
 A product's sales account is per accounting connection: a code only exists in
