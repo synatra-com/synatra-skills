@@ -299,6 +299,12 @@ being migrated; wait until the move finishes.
 7. **Checkpoint** a good state with `cms.documents.createCheckpoint`
    (`operationId`, optional `name`). List checkpoints with
    `cms.documents.listRevisions` and read one with `cms.documents.getRevision`.
+   To undo a bad page change, check the checkpoint with `cms.v2.pages.render`
+   (`revision`), then call `cms.documents.restoreRevision` (`revision`,
+   `expectedEditRevision`, `operationId`; needs cms:themes:write). It replaces
+   the page draft only and keeps the replaced draft as a new checkpoint. The
+   layout, design, components and page settings stay as they are now, and
+   nothing goes live until the next release.
 8. **Render, then release.** A V2 site does not use `cms.sites.publish` or a
    page `status`; it publishes a **release** that pins every document at one
    revision. Before asking for approval for a `production` release, tell the
@@ -402,8 +408,25 @@ player. Use an `Embed` node (`provider` `googleMaps`, `youtube` or `vimeo`, a
 `url` of that provider, and a `title`) only for maps and for video a third
 party controls. For a "book a call" pop-up, put an `Embed` with provider
 `synatraBooking` and the workspace's public meetings link
-(`https://meetings.synatra.app/<handle>/<slug>`) in a `Modal`. Raw HTML embeds
-are not supported.
+(`https://meetings.synatra.app/<handle>/<slug>`) in a `Modal`. `googleMaps`
+takes a Google Maps embed URL or a Google My Maps share or embed link. Raw HTML
+embeds are not supported.
+
+For any other website (a client portal, a flip-book) use `provider: "custom"`
+with the page `url`, a `title` and `heightPx` (160 to 2000; the frame does not
+resize itself). The website's origin must first be approved with
+`customEmbedOrigins` on `cms.sites.update` (needs cms:themes:write):
+`[{ origin: "https://portal.example.com", allowForms: true }]`. The list
+replaces the whole stored list, so read the site first and send every origin to
+keep; `[]` clears it. Origins are exact `https://` hosts: a subdomain needs its own
+entry, and ports, IP addresses, the site's own domains and Synatra hosts are
+refused with `CMS_UNSAFE_URL`. Set `allowForms` only when the framed page
+submits a form. Approve an origin only when the user asks for that website.
+An unapproved or removed origin renders a titled placeholder and a render
+warning; live pages keep the frame until the next publish. Custom frames get no
+camera, location, clipboard, payment, pop-up or fullscreen access, and a website
+that refuses framing (`X-Frame-Options` or CSP `frame-ancestors`) stays blank,
+so check the published page.
 
 Motion and design hooks need no custom code. Set them in the design body: effects
 go on a node's `effects`, and every effect is off when the visitor asks for

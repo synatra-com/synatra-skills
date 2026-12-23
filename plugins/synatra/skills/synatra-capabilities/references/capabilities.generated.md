@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-1ce5ceca307d52ba`
-- Logical operations: 892
-- HTTP paths: 628
-- HTTP method/path endpoints: 818
+- Registry version: `synatra-capabilities-v1-abb9966fc07e4c39`
+- Logical operations: 893
+- HTTP paths: 629
+- HTTP method/path endpoints: 819
 - Permission definitions: 239
-- Owned operations: 892
+- Owned operations: 893
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 890
-- Live CLI operations: 889
+- Live HTTP operations: 891
+- Live CLI operations: 890
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 892/892
-- Runtime-bound operations: 890/890 live HTTP operations
+- Structural request/response/status contracts: 893/893
+- Runtime-bound operations: 891/891 live HTTP operations
 - Runtime-bound physical routes: 591
-- Canonical request tuples: 890/890 live HTTP operations
+- Canonical request tuples: 891/891 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 498/892
-- Field-level response DTOs: 835/892
+- Field-level request DTOs: 499/893
+- Field-level response DTOs: 836/893
 - Canonical no-content response variants: 55
-- Canonical query contracts: 235/892
-- Canonical header contracts: 9/892
-- run_id auto-supply contracts: 9/892
-- Exact request-body mode contracts: 890/892
-- Conservative request-body mode contracts: 2/892
-- No request body: 374/892
-- Exact required request body: 441/892
-- Exact optional request body: 57/892
-- Unknown body requiredness: 20/892
-- Exact success-status contracts: 891/892
-- Conservative multi-status contracts: 1/892
+- Canonical query contracts: 235/893
+- Canonical header contracts: 9/893
+- run_id auto-supply contracts: 9/893
+- Exact request-body mode contracts: 891/893
+- Conservative request-body mode contracts: 2/893
+- No request body: 374/893
+- Exact required request body: 442/893
+- Exact optional request body: 57/893
+- Unknown body requiredness: 20/893
+- Exact success-status contracts: 892/893
+- Conservative multi-status contracts: 1/893
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -54,7 +54,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-campaigns | 15 | 15 |
 | synatra-capabilities | 48 | 46 |
 | synatra-capture | 4 | 4 |
-| synatra-cms | 84 | 84 |
+| synatra-cms | 85 | 85 |
 | synatra-companies | 15 | 15 |
 | synatra-contacts | 10 | 10 |
 | synatra-context | 21 | 21 |
@@ -363,6 +363,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `cms.documents.getRevision` | read | GET | `/api/v1/synatra/cms/sites/:siteId/documents/:documentId/revision` | `synatra:cms:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.documents.list` | read | GET | `/api/v1/synatra/cms/sites/:siteId/documents` | `synatra:cms:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.documents.listRevisions` | read | GET | `/api/v1/synatra/cms/sites/:siteId/documents/:documentId/revisions` | `synatra:cms:read` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
+| `cms.documents.restoreRevision` | write | POST | `/api/v1/synatra/cms/sites/:siteId/documents/:documentId/restore` | `synatra:cms:themes:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.documents.saveDesign` | write | POST | `/api/v1/synatra/cms/sites/:siteId/documents/:documentId/design` | `synatra:cms:themes:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.documents.seedStandardComponents` | write | POST | `/api/v1/synatra/cms/sites/:siteId/standard-components` | `synatra:cms:themes:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |
 | `cms.domains.transfer.execute` | write | POST | `/api/v1/synatra/cms/sites/:siteId/domain-transfers` | `synatra:cms:publish` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-cms |

@@ -17,7 +17,17 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
   draft reply <emailId> --mailbox you@co.com --body "<p>Thanks for the update…</p>"
 ```
 
-Draft bodies default to HTML. Plain text without tags is wrapped into `<p>` paragraphs on blank lines (single newlines become `<br>`); text containing common HTML elements is sent as-is. Pass `--body-type html` explicitly for any other markup, and `--body-type text` only for literal plain text.
+Draft bodies default to HTML. Plain text without tags is wrapped into `<p>` paragraphs on blank lines (single newlines become `<br>`); text containing common HTML elements is sent as HTML. Pass `--body-type html` explicitly for any other markup, and `--body-type text` only for literal plain text.
+
+### Paragraph spacing
+
+Synatra uses the Outlook spacing model: paragraphs have no margin, and a blank line is its own paragraph, `<p><br></p>`. The server applies it to every body from the API, CLI, MCP and the assistant, so drafts look the same as typed drafts in the Synatra editor, Outlook and Gmail:
+
+- Adjacent paragraphs get one blank line between them: `<p>Hi Alice,</p><p>Thanks.</p>` is stored as `<p>Hi Alice,</p><p><br></p><p>Thanks.</p>`.
+- Exactly one blank line goes before the signature, however many blank lines the body ends with.
+- Use `<br>` inside a paragraph for a line break without a gap (for example a link on the next line).
+
+Write plain `<p>` paragraphs or plain text with blank lines. Do not add spacer paragraphs, `<br><br>` runs or `margin` styles.
 
 ## Provider support
 

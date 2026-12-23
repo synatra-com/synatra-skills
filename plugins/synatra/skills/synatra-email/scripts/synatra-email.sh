@@ -445,7 +445,10 @@ build_query_string() {
 # Bodies are delivered as HTML unless --body-type says otherwise, so a plain
 # paragraph with newlines collapses into one line on the recipient's screen.
 # When the caller gives a body with no --body-type and no HTML tags, escape it
-# and turn blank-line-separated blocks into <p> and single newlines into <br>.
+# and turn blank-line-separated blocks into <p> and single newlines into <br>,
+# with one blank line (<p><br></p>) between paragraphs: the canonical shape
+# the Synatra editor, Outlook and Gmail all show the same way. The server
+# applies the same spacing to HTML bodies (convex/lib/emailParagraphSpacing.shared.ts).
 # A body that already contains a known HTML element is passed through as
 # HTML untouched. Detection is by element name, not "anything in angle
 # brackets", so prose placeholders like "<Alice>" are still escaped.
@@ -460,7 +463,7 @@ default_body_type_html() {
           | gsub("\\r\\n"; "\n")
           | split("\n\n+"; "")
           | map(gsub("^\\s+|\\s+$"; "") | select(length > 0) | "<p>" + gsub("\n"; "<br>") + "</p>")
-          | join(""))
+          | join("<p><br></p>"))
       } end')
   fi
 }

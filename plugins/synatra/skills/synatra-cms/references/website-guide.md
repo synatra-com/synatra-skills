@@ -178,6 +178,12 @@ A common mobile header:
   the site CSS and warnings for one page.
 - **Checkpoints.** `cms_documents_createCheckpoint` saves a named restore point.
   A release checkpoints every document automatically.
+- **Restore a page.** `cms_documents_restoreRevision` puts a page's content back
+  to a retained checkpoint and keeps the replaced draft as a new checkpoint, so
+  a restore can be undone the same way. It works on pages only. The layout,
+  design, components and page settings stay current. It is refused when the
+  checkpoint needs a component, image, form, linked page or style that is gone,
+  or shows different blog content. Release the site to publish the result.
 - **Domains.** Moving domains from a classic site is retired; do not start a
   new transfer. To read the status of an existing transfer, use
   `cms_domains_transfer_get`.
