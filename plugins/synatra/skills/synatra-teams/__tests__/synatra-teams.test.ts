@@ -80,11 +80,11 @@ if (args[0] === 'operation') {
       expect(refused.status).not.toBe(0);
       expect(refused.stderr).toContain('use reply to answer a message');
       expect(readdirSync(directory)).not.toContain('request.json');
-      const sent = post('--subject', 'Friday release');
+      const sent = post('--subject', 'Friday release', '--operation-id', 'release-1');
       expect(sent.status, sent.stderr).toBe(0);
       const request = readFileSync(requests, 'utf8');
       expect(request).toContain('/api/v1/synatra/teams/channels/TC-1/posts');
-      expect(request).toContain('Friday release');
+      expect(JSON.parse(JSON.parse(request).body)).toEqual({ body: 'Starts at 3pm', subject: 'Friday release', clientOperationId: 'release-1' });
     } finally { rmSync(directory, { recursive: true, force: true }); }
   });
 });

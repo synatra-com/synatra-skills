@@ -73,9 +73,15 @@ These are two different operations. Never substitute one for the other.
   did not ask for one. A reply never has a subject.
 - Add the agent-sent marker at the end of `body`, never in `subject`. Confirm the
   team, channel, subject and body with the user as for any other send.
-- There is no idempotency key. Each accepted call queues a separate post. After a
-  timeout or an unclear response, list the channel's recent messages before you post
-  again. With a `queueId`, use `teams.deliveries.get`, and never resend an `unknown`.
+- For both replies and posts, generate one `clientOperationId` before the first call.
+  After a timeout or an unclear response, repeat the call with the same ID and the
+  same input: it returns the first send and does not add a second one.
+  `TEAMS_OPERATION_ID_CONFLICT` means that the ID already belongs to other content.
+  An ID protects a retry for 30 days after the message was sent. Without an ID, list
+  the recent messages before you send again.
+- A repeated call returns the first send whatever its state. Read
+  `teams.deliveries.get` with the `queueId`. Use a new ID only after a `failed`
+  delivery, and never resend an `unknown`.
 
 ## Calls and meetings
 
@@ -211,7 +217,7 @@ skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" --confi
 skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" --confirm yes reply TC-456 --reply-to TM-789 --body "Looks good to me."
 
 # Start a new post in a channel
-skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" --confirm yes post TC-456 --subject "Friday release" --body "The release starts at 3pm."
+skills/synatra-teams/scripts/synatra-teams.sh --env "$SYNATRA_WORKSPACE" --confirm yes post TC-456 --operation-id release-2026-01-09 --subject "Friday release" --body "The release starts at 3pm."
 ```
 
 When a reply fails or returns an approval challenge, preserve the exact body and target in the report so the user can distinguish “not queued” from “queued but not yet observed”.

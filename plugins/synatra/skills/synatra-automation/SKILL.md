@@ -59,6 +59,7 @@ Never present validation or simulation as proof that something happened, and nev
   - `templateId`, or `subject` and `body`.
 
   The draft is created as the run's user, and that user must be able to send from `mailboxAddress`. Otherwise the step fails. The run's user is the person whose action fired the event, for example the person who moved the deal. For an event with no person, such as a public form submission, and for a scheduled run, it is the workflow's creator. Use `email.send` only when the person wants the email sent with no review.
+- `teams.channel.post` posts from the Teams account of the person who **publishes** the workflow, whoever starts it. Take `chatId` and `credentialId` from one channel in that person's `teams.chats.list` (`chatType: channel`), and show the person the channel, subject and message before you publish. Publishing with another person's channel is refused.
 - Schedules (trigger `type: "scheduled"`, `config.schedule`): `{type: "daily", hour, minute, timeZone}`, `{type: "weekly", dayOfWeek: "monday", hour, minute, timeZone}`, `{type: "monthly", dayOfMonth: 1-31|"last", hour, minute, timeZone}` or `{type: "monthly", weekOfMonth: 1-4|"last", dayOfWeek, hour, minute, timeZone}`. `dayOfWeek` is a lowercase English day name (`"sunday"` to `"saturday"`), never a number. Use an IANA time zone and confirm it with the person.
 
 ## Changes, retries and errors

@@ -83,12 +83,14 @@ reply Options:
   --reply-to <messageId>           Required for channel replies
   --body-content-type <type>       text (literal) | html (default; preserves lines)
   --importance <value>             normal | high | urgent
+  --operation-id <id>              Reuse the same ID and input on a retry to avoid a second message
 
 post Options:
   --body <text>                    Post text (required)
   --subject <text>                 Optional subject line
   --body-content-type <type>       text (literal) | html (default; preserves lines)
   --importance <value>             normal | high | urgent
+  --operation-id <id>              Reuse the same ID and input on a retry to avoid a second message
 
 Examples:
   synatra-teams.sh status
@@ -332,7 +334,7 @@ list_messages() {
 reply() {
   local chat_id="${1:-}"
   shift || true
-  local body="" reply_to="" body_content_type="" importance=""
+  local body="" reply_to="" body_content_type="" importance="" operation_id=""
 
   if [[ -z "$chat_id" ]]; then
     echo "Error: chatId is required" >&2
@@ -346,6 +348,7 @@ reply() {
       --body-content-type) body_content_type="$2"; shift 2 ;;
       --html) body_content_type="html"; shift ;;
       --importance) importance="$2"; shift 2 ;;
+      --operation-id) operation_id="$2"; shift 2 ;;
       *) shift ;;
     esac
   done
@@ -361,12 +364,14 @@ reply() {
     --arg replyToMessageId "$reply_to" \
     --arg bodyContentType "$body_content_type" \
     --arg importance "$importance" \
+    --arg clientOperationId "$operation_id" \
     '{
       body: $body
     }
     + (if ($replyToMessageId | length) > 0 then {replyToMessageId: $replyToMessageId} else {} end)
     + (if ($bodyContentType | length) > 0 then {bodyContentType: $bodyContentType} else {} end)
-    + (if ($importance | length) > 0 then {importance: $importance} else {} end)')
+    + (if ($importance | length) > 0 then {importance: $importance} else {} end)
+    + (if ($clientOperationId | length) > 0 then {clientOperationId: $clientOperationId} else {} end)')
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Replying in Teams chat ${chat_id} via ${BASE_URL}" >&2
   request_json POST "/api/v1/synatra/teams/chats/$(uri "$chat_id")/messages" "$payload" "true"
@@ -376,7 +381,7 @@ reply() {
 post() {
   local chat_id="${1:-}"
   shift || true
-  local body="" subject="" body_content_type="" importance=""
+  local body="" subject="" body_content_type="" importance="" operation_id=""
 
   if [[ -z "$chat_id" ]]; then
     echo "Error: chatId is required" >&2
@@ -390,6 +395,7 @@ post() {
       --body-content-type) body_content_type="$2"; shift 2 ;;
       --html) body_content_type="html"; shift ;;
       --importance) importance="$2"; shift 2 ;;
+      --operation-id) operation_id="$2"; shift 2 ;;
       # A reply flag here would otherwise start a new thread by mistake.
       --reply-to*) echo "Error: post starts a new thread; use reply to answer a message" >&2; exit 1 ;;
       *) shift ;;
@@ -407,7 +413,8 @@ post() {
     --arg subject "$subject" \
     --arg bodyContentType "$body_content_type" \
     --arg importance "$importance" \
-    '{body: $body, subject: $subject, bodyContentType: $bodyContentType, importance: $importance}
+    --arg clientOperationId "$operation_id" \
+    '{body: $body, subject: $subject, bodyContentType: $bodyContentType, importance: $importance, clientOperationId: $clientOperationId}
     | with_entries(select(.value != ""))')
 
   [[ -n "$ENV_PREFIX" ]] && echo "${ENV_PREFIX}Posting in Teams channel ${chat_id} via ${BASE_URL}" >&2
