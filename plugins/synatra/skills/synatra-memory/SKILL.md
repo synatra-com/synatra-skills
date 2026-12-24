@@ -6,7 +6,7 @@ description: "Load the private personal agent brief and per-repository or per-fo
 # Synatra Memory
 
 <!-- mcp-directory:omit -->
-[Setup guide and portable startup instruction](references/setup.md). The notebook is canonical.
+[Setup guide and portable startup instruction](references/setup.md).
 <!-- /mcp-directory:omit -->
 
 The notebook is canonical.

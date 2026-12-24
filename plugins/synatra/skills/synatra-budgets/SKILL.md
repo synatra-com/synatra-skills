@@ -32,7 +32,7 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 
 ## Access is the finance boundary
 
-Every budget operation needs the workspace's finance area plus invoice read (for reads) or invoice write (for writes) permission, for the user the credential belongs to; `capabilities list` reports the exact requirement. A refusal means this credential cannot see or change budgets; say that, and do not describe the budget as missing.
+Every budget operation needs the workspace's finance area plus invoice read (for reads) or invoice write (for writes) permission, for the user the credential belongs to (CLI: `capabilities list` reports the exact requirement). A refusal means this credential cannot see or change budgets; say that, and do not describe the budget as missing.
 
 ## Money is decimal strings
 

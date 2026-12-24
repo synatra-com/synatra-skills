@@ -180,4 +180,4 @@ the Xero or QuickBooks organisation it came from.
 
 ## Change history
 
-To answer who changed a field on a product (for example its price) and when, use `change_history.record.list` with `objectType: "product"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
+To answer who changed a field on a product (for example its price) and when, use `change_history.record.list` with `objectType: "product"` and the record's id as `entityId` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

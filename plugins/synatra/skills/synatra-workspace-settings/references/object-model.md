@@ -112,13 +112,13 @@ preserve other values when changing one. Company values use the existing
 Read `object_settings.get` with `objectType: "deal"` to see `defaultCloseDateDays`.
 A whole number from 1 to 3650 sets the close date that many calendar days after
 creation, counted in the workspace time zone, when a new deal has no close date.
-`null` means the default is off. To set it to 30 days, run:
+`null` means the default is off. To set it to 30 days:
 
 ```bash
 "$SYNATRA_CLI" request --operation object_settings.update --env "$SYNATRA_WORKSPACE" --input '{"objectType":"deal","defaultCloseDateDays":30}' --confirm yes --json
 ```
 
-Use `"defaultCloseDateDays":null` in the same command to turn it off. Omitting the
+Use `"defaultCloseDateDays":null` in the same call to turn it off. Omitting the
 field preserves the current value.
 
 ## Lead conversion mappings

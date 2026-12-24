@@ -45,7 +45,7 @@ Call the tool for the operation: the operation key with `.` replaced by `_`, for
 
 ## Change history
 
-To answer who changed a field on a contact and when, use `change_history.record.list` with `objectType: "contact"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
+To answer who changed a field on a contact and when, use `change_history.record.list` with `objectType: "contact"` and the record's id as `entityId` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
 
 ## Integration-mastered contacts
 

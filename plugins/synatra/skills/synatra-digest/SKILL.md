@@ -242,12 +242,6 @@ never inferred from link presence. (CLI: use the canonical request for optional 
 | `notifiedAt` | number | Epoch milliseconds for delivery timestamp |
 | `expiresAfter` | number | TTL in milliseconds before key expires |
 
-### Example: What's my day look like?
-
-
-### Example: What's due in the next hour?
-
-
 ## Response Structure
 
 All responses follow the standard API wrapper format with `success`, `data`, and `meta` top-level fields:

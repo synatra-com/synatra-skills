@@ -33,4 +33,4 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation segments.listMembers --env "$SYNATRA_WORKSPACE" --input '{"segmentId":"SEGMENT-ID","pageSize":50}' --json
 ```
 
-Operation availability and transport status come from the capability registry. The registry does not yet declare the `objectType` enum, batch limits, or replacement/finalization fields, so treat all of those as server-validated until canonical field-level schemas are available. Never describe a partial membership set as complete merely to pass server validation; stop and report the missing evidence instead.
+Operation availability and transport status come from the capability registry. The registry declares the `objectType` values for `segments.create`. It does not declare batch limits or replacement/finalization fields, so treat all of those as server-validated until canonical field-level schemas are available. Never describe a partial membership set as complete merely to pass server validation; stop and report the missing evidence instead.

@@ -122,7 +122,7 @@ skills/synatra-social/scripts/synatra-social.sh --env "$SYNATRA_WORKSPACE" --con
 `scheduledAt` is epoch milliseconds in UTC. Show the user the time in their own time zone before approval.
 
 ```text
-social_posts_draft_create({"accountIds":["ACCOUNT-ID"],"targetPlatforms":["linkedin"],"content":{"text":"Hello world"},"tags":["launch"]})
+social_posts_draft_create({"accountIds":["ACCOUNT-ID"],"targetPlatforms":["linkedin"],"content":{"text":"Hello world","media":[]},"tags":["launch"]})
 social_posts_schedule({"postId":"POST-ID","scheduledAt":1780304400000})
 social_posts_cancel({"postId":"POST-ID"})
 social_assets_list({"assetType":"image"})

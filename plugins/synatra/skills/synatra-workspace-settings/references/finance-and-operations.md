@@ -1,7 +1,7 @@
 # Finance and operations settings
 
 Tax profiles, invoice and quote settings, territories, per-person rates and work
-calendars. Use `capabilities list` for the exact operations and what each needs; this
+calendars. The live operation contracts give the exact operations and what each needs; this
 page is only how to use them well.
 
 ## Before you change anything

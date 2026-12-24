@@ -46,7 +46,7 @@ For an SOP, use the `notebook.sop` operations instead. `canPropose` in `notebook
 - One request carries at most 20,000 characters of Markdown. Build a longer page with several `append` edits after its first approval. Company Updates and moderated pages can hold up to 100,000 characters of text. `400 VALIDATION_ERROR` with `details.failureCode`, `limit` and `measured` says which size was passed and by how much.
 - Supported Markdown formatting is preserved through the proposal path, up to the shared review limit. Images, files, embeds and edit targets that Markdown cannot represent are refused with 400, never flattened. Use the Notebook editor for those changes.
 - Put source links in `sources` and the reason for the change in `changeSummary`.
-- Files cannot be attached through these operations.
+- To attach a local file to a Company Update that you created and that was never approved, call `notebook.company_update.attachment.create`, PUT the bytes to `upload.sasUrl` with every returned header, then call `notebook.company_update.attachment.confirm`. It is refused with 409 while a proposal waits for review and after publication.
 
 ## Retries and conflicts
 

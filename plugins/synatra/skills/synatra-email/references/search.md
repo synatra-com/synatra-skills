@@ -30,7 +30,7 @@ asks about mail older than the mailbox's sync window.
 - `after` and `before` are required. For the whole history use
   `"after":"1970-01-01T00:00:00Z"` and a `before` after now.
 - `query` uses the provider's own matching (Exchange KQL, Gmail search, IMAP
-  `TEXT`), not the word rules above. A metadata-only mailbox matches subject,
+  `TEXT`), not the word rules of `emails.search`. A metadata-only mailbox matches subject,
   sender and recipients only.
 - Results are metadata with provider IDs, not canonical `id`s. Read one with
   `emails.provider.get`. Follow `nextCursor` with exactly the same body,

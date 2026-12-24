@@ -1,5 +1,5 @@
 ---
-description: "Rules for Synatra meeting records and AI-recorder transcripts: oldest-first pagination, time-window and attendee verification beyond titles, truncated-transcript honesty, and unlabelled-speaker attribution safety."
+description: "Rules for Synatra meeting records and AI-recorder transcripts: complete pagination, time-window and attendee verification beyond titles, truncated-transcript honesty, and unlabelled-speaker attribution safety."
 ---
 
 # Working with Synatra meetings and transcripts
@@ -8,7 +8,7 @@ These rules hold across every runtime (native tool-calling, MCP, and CLI). Opera
 
 ## Finding the right meeting and transcript
 
-- **[INV-MTG-01] Never stop at page 1 of `meetings.list`:** `meetings.list` may return oldest meetings first or paginate across multiple pages. Use date-window filters (`from` / `to`) or `sortOrder` and keep following `nextCursor` while `hasMore` is `true` until you reach the target date (such as *"today's Level 10"* or *"the recording I just finished"*). Never claim *"no meeting found today"* from page 1 while `hasMore` is `true`.
+- **[INV-MTG-01] Never stop at page 1 of `meetings.list`:** `meetings.list` returns newest meetings first by default and can span several pages. Use date-window filters (`from` / `to`) or `sortOrder` and keep following `nextCursor` while `hasMore` is `true` until you reach the target date (such as *"today's Level 10"* or *"the recording I just finished"*). Never claim *"no meeting found today"* from page 1 while `hasMore` is `true`.
 - **[INV-MTG-04] Match by time window and transcript content, not title alone:** Meeting titles are often generic (*"Sync"*, *"Weekly Kick-off"*) or omit attendees, and voice dictation frequently mangles names. Search the relevant local time window (`from`/`to`), inspect `meetings.get` and `meetings.transcript.get` to verify actual participants and topic, and check for duplicate recordings before reporting.
 
 ## Transcript honesty and attribution

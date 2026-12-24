@@ -11,7 +11,7 @@ description: "Look up suppliers; list, read and create draft purchase orders, sa
 
 Follow the shared preflight once per task (`../shared/synatra-preflight.md` or installed `../.shared/synatra-preflight.md`, relative to the real skill directory). Prefer connected MCP. Use the live tool schema (compact: `synatra_search`) and skip CLI setup and discovery.
 
-Before any create, header edit or line write, show the exact workspace and payload, obtain explicit user approval of that write, and only then add the confirmation. A credential grant or server approval policy never substitutes for that approval.
+Before any create, header edit or line write, show the exact workspace and payload, obtain explicit user approval of that write, and only then make the call. A credential grant or server approval policy never substitutes for that approval.
 
 Creating a purchase order, sales order or invoice is never implied by another request. A request to look up a supplier, price a job, prepare a quote or review a deal does not approve a new document; propose it and wait.
 
@@ -142,4 +142,4 @@ After any create, report the number exactly as the server returned it — includ
 
 ## Change history
 
-To answer who changed a field on an order or invoice and when, use `change_history.record.list` with `objectType: "order"` or `"invoice"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
+To answer who changed a field on an order or invoice and when, use `change_history.record.list` with `objectType: "order"` or `"invoice"` and the record's id as `entityId` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

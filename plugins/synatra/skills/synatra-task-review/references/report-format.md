@@ -1,7 +1,13 @@
-# Reviewed JSON format
+# Reviewed report format
 
+<!-- mcp:only
+Use these fields and ratings for the page or table that you write.
+
+-->
+<!-- mcp:omit -->
 The renderer consumes an assessment, not raw API responses. Write plain text in
 all fields; HTML/Markdown is escaped. It supplies counts and project options.
+<!-- /mcp:omit -->
 Use a stable `reviewId` for revisions so browser selection persists; use a new ID
 for unrelated reviews. Dates are human-readable text chosen for the user's locale.
 
@@ -23,7 +29,7 @@ evidence; `next` states the decision, investigation or bounded implementation
 that can move it forward.
 
 Optional `labels` is the canonical task label list (unique nonempty strings).
-The renderer shows them in search and copied briefings. Label writes require a
+Show them in search and copied briefings. Label writes require a
 user instruction through the owning task skill; generating HTML never changes
 task records.
 
@@ -79,6 +85,7 @@ Do not commit real reviewed records, generated reports or private snapshots as
 skill fixtures. Sharing HTML publishes the included data; use only the material
 needed for the requested review.
 
+<!-- mcp:omit -->
 Optional `launch` enables T3 Code controls. It accepts only `projectName` (a
 preferred registered project title) and `targets` (1–10 objects with unique
 lowercase-slug `id`, display `label`, and `origin`). Origins must be HTTPS or HTTP
@@ -100,3 +107,4 @@ Use the user's verified server origins. No model catalogs or credentials are
 baked into the report; the page loads live models/projects after connecting.
 Without `launch`, no T3 panel or network code is included. See
 [t3-launch.md](t3-launch.md) before configuring or testing launches.
+<!-- /mcp:omit -->

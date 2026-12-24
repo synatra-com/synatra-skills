@@ -57,8 +57,7 @@ already answers it.
    company association or an exact supplied contact/email. A similar name,
    employer text or shared email suffix does not establish that association.
    If identity remains uncertain, report that limit and keep candidates separate.
-2. **Read context once.** Select the existing company context operation from the
-   generated reference. `context.company.get` is an entity/context response,
+2. **Read context once.** Read `context.company.get` for the company. It is an entity/context response,
    not a graph neighbourhood; do not invent `graph.company.get` or a graph
    continuation. Its recent activity/captures are a bounded sample. A graph
    neighbourhood, when used, has unknown or truncated completeness, never proof
@@ -103,10 +102,10 @@ another identity, or bypass a refusal with a provider/raw endpoint. Keep the
 native reader's not-found/denial semantics. Fallback never creates company/contact
 links, graph edges, grants or captures; a later write needs its own instruction.
 
-<!-- mcp-directory:omit -->
+<!-- mcp:omit -->
 See [synthetic acceptance cases](references/sparse-context-validation.md) for a
 bounded worked example and privacy/coverage counterexamples.
-<!-- /mcp-directory:omit -->
+<!-- /mcp:omit -->
 
 <!-- mcp:omit -->
 ## Helper Script

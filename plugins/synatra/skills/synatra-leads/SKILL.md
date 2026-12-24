@@ -62,4 +62,4 @@ empty list.
 
 ## Change history
 
-To answer who changed a field on a lead and when, use `change_history.record.list` with `objectType: "lead"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
+To answer who changed a field on a lead and when, use `change_history.record.list` with `objectType: "lead"` and the record's id as `entityId` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

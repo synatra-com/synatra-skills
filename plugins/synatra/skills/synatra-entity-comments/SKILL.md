@@ -34,4 +34,4 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation comments.update --env "$SYNATRA_WORKSPACE" --input '{"commentId":"COMMENT-ID","isResolved":true}' --confirm yes --json
 ```
 
-Use `parentCommentId` or `parentNoteId` only when the user intends a reply. Mentioned users must be canonical workspace user IDs. Do not put secrets or credentials in comment content.
+Use `parentCommentId` only when the user intends a reply. Mentioned users must be canonical workspace user IDs. Do not put secrets or credentials in comment content.

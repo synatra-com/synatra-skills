@@ -135,9 +135,7 @@ pages are excluded from homepage eligibility and site navigation trees.
 
 A **route area** is a typed top-level URL prefix for CMS pages. Use it for content groups such as landing pages, blogs, case studies, or product areas. A route area with slug `landing-pages` makes a page with slug `iron-maiden` resolve under `/landing-pages/iron-maiden`.
 
-Routes (all scoped to a site; the API key's tenant always wins over any `tenantId` in the body):
-
-Use the `cms.routeAreas.*` operations. Treat the live schema and the server response as authoritative.
+Use the `cms.routeAreas.*` operations. Each is scoped to a site, and the credential's workspace always wins over any `tenantId` in the input. Treat the live schema and the server response as authoritative.
 
 Assigning pages to route areas:
 
@@ -203,9 +201,11 @@ shared component or layout when future articles should inherit the design. Never
 copy a sourced page as a way to create a new article. Use the document design
 operations for presentation and the blog operations for canonical text/metadata.
 
+Consult the generated operation reference for exact inputs and permissions.
+<!-- mcp:omit -->
 The repository's complete walkthrough is
-`docs/products/synatra/features/cms/v2-blog-authoring.md`; consult the generated
-operation reference for exact inputs and permissions.
+`docs/products/synatra/features/cms/v2-blog-authoring.md`.
+<!-- /mcp:omit -->
 
 ### General V2 document workflow
 

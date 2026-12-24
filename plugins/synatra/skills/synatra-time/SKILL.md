@@ -62,7 +62,7 @@ Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPAC
 "$SYNATRA_CLI" request --operation time_entries.project.list --env "$SYNATRA_WORKSPACE" --input '{"projectId":"PROJECT-ID","fromDate":"2026-09-01","toDate":"2026-09-28"}' --json
 "$SYNATRA_CLI" request --operation time_entries.budget_lines.list --env "$SYNATRA_WORKSPACE" --input '{"companyId":"COMPANY-ID"}' --json
 "$SYNATRA_CLI" request --operation time_entries.create_from_calendar_event --env "$SYNATRA_WORKSPACE" --input '{"calendarEventId":"EVENT-ID","taskId":"TASK-ID"}' --confirm yes --json
-"$SYNATRA_CLI" request --operation time_entries.create --env "$SYNATRA_WORKSPACE" --input '{"clientOperationId":"timesheet:2026-09-22:task:TASK-ID","date":"2026-09-22","hours":2.5,"taskId":"TASK-ID"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation time_entries.create --env "$SYNATRA_WORKSPACE" --input '{"clientOperationId":"timesheet:2026-09-22:task:TASK-ID:1","date":"2026-09-22","hours":2.5,"taskId":"TASK-ID"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation time_entries.update --env "$SYNATRA_WORKSPACE" --input '{"entryId":"ENTRY-ID","currentDate":"2026-09-22","hours":3}' --confirm yes --json
 "$SYNATRA_CLI" request --operation time_entries.delete --env "$SYNATRA_WORKSPACE" --input '{"entryId":"ENTRY-ID","date":"2026-09-22"}' --confirm yes --json
 "$SYNATRA_CLI" request --operation time_entries.confirm_day --env "$SYNATRA_WORKSPACE" --input '{"date":"2026-09-22","entries":[{"entryId":"ENTRY-ID","reviewedTrackedMinutes":95}]}' --confirm yes --json

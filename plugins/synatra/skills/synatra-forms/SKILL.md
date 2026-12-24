@@ -119,7 +119,7 @@ forms_responses_get({"formId":"FORM-ID","responseId":"RESPONSE-ID"})
 
 ### List Forms
 
-Query forms with optional filters:
+Query forms with optional filters.
 
 
 #### Filter Parameters
@@ -133,7 +133,7 @@ Query forms with optional filters:
 
 ### Get Form Details
 
-Retrieve a single form with full configuration and backend-owned delivery metadata:
+Retrieve a single form with full configuration and backend-owned delivery metadata.
 
 
 Key blocks returned by a form read:
@@ -179,7 +179,7 @@ skills/synatra-forms/scripts/synatra-forms.sh --env "$SYNATRA_WORKSPACE" get <fo
 
 ### Create Form
 
-Create a new form with multi-step configuration:
+Create a new form with multi-step configuration.
 
 
 #### Create Parameters
@@ -283,7 +283,7 @@ Keep the six values; labels may be reworded (only the stored value is counted, n
 
 ### Update Form
 
-Update an existing form (partial update):
+Update an existing form (partial update).
 
 
 #### Update Parameters
@@ -300,40 +300,40 @@ Update an existing form (partial update):
 
 ### Publish Form
 
-Make a form publicly accessible. Increments the version number and syncs to Azure for public hosting:
+Make a form publicly accessible. Increments the version number and syncs to Azure for public hosting.
 
 
 Returns: `{ id, version, publishedAt }`
 
 ### Unpublish Form
 
-Remove public access for a form:
+Remove public access for a form.
 
 
 Returns: `{ id, isPublished: false }`
 
 ### Delete Form
 
-Soft delete a form:
+Soft delete a form.
 
 
 ### List Form Responses
 
-Query submissions for a form:
+Query submissions for a form.
 
 
 #### Response Filter Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `from` | string | Filter from date (ISO format) |
-| `to` | string | Filter to date (ISO format) |
+| `from` | string | Submitted at or after, as a date-time with offset (`2026-11-01T00:00:00Z`) |
+| `to` | string | Submitted at or before, as a date-time with offset |
 | `limit` | number | Max results (default: 50) |
 | `cursor` | string | Pagination cursor |
 
 ### Get Form Response
 
-Retrieve a single submission with full detail:
+Retrieve a single submission with full detail.
 
 
 Returns: responseData, responseBreakdown, stepResponses, UTM data, referrer, contact/lead linkage, etc.

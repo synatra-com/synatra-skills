@@ -13,8 +13,7 @@ to the composed skills, and implementation remains a separate instruction.
 ## 1. Resolve the scope and read the records
 
 Load `synatra-projects`, `synatra-tasks`, and `synatra-entity-comments` for their
-operations and shared preflight (`../shared/synatra-preflight.md` in the repo,
-`../.shared/synatra-preflight.md` in the installed plugin). Resolve named projects
+operations and their shared rules. Resolve named projects
 and their actual workspaces; different projects may live in different workspaces.
 Use the user's scope rather than hardcoded workspace IDs or default aliases.
 
@@ -65,6 +64,16 @@ from report selections alone. Existing session authorization still applies.
 
 ## 4. Generate the collaboration page
 
+<!-- mcp:only
+Write one self-contained HTML page with the fields and ratings in
+[references/report-format.md](references/report-format.md). Escape all record text.
+Give it the coverage and limits, counts for each rating, project and rating filters,
+source links, a selectable shortlist, and a **Copy agent briefing** button. The page
+makes no network requests. Without a place to write files, return the same content
+as a table. The Synatra plugin includes a ready-made renderer for this page.
+
+-->
+<!-- mcp:omit -->
 Write reviewed JSON using [references/report-format.md](references/report-format.md),
 then run the bundled renderer with Python 3 (stdlib only):
 
@@ -77,17 +86,22 @@ or rebuild the page from scratch. The renderer uses `assets/review.html`: search
 project/readiness filters, category counts, source links, optional investigation
 foldouts, persistent shortlist, Copy task IDs, Copy agent briefing, and manual
 clipboard fallback. The page is standalone. Ordinary reviews make no network requests; optional T3 launches use the selected server’s authenticated API only after explicit user interaction.
+<!-- /mcp:omit -->
 
 Check record/category totals, partial-coverage notice, source links, filters,
 selection/copy, optional scopes and narrow-screen layout. Use the host's native
 collaborative browser when available. Never claim browser verification if only
-static checks ran. For renderer/template edits, run:
+static checks ran.
+
+<!-- mcp:omit -->
+For renderer/template edits, run:
 
 ```bash
 python3 <skill-dir>/scripts/test-render-review.py
 node <skill-dir>/scripts/test-review-ui.cjs
 node <skill-dir>/scripts/test-t3-launch.cjs
 ```
+<!-- /mcp:omit -->
 
 ## 5. Share and collaborate
 
@@ -103,6 +117,7 @@ Use a random-suffixed slug for a new report; reuse that report's slug for revisi
 when supported. Return the link and tell the user to filter, select, and paste
 **Copy agent briefing** into the conversation. Clarify what evidence was checked
 and any material coverage limits. Selection and copying alone launch nothing.
+<!-- mcp:omit -->
 Optional T3 controls require an explicit Start action; implementation and operator
 actions follow the selected instruction and the owning skills' normal rules.
 
@@ -128,3 +143,4 @@ work as a smoke test. A response lost after dispatch is uncertain: inspect the
 recorded thread/worktree rather than retrying with new IDs. Browser-wide locks
 and refreshed stored receipts prevent duplicate launches across open report tabs. Merging, deployment
 and staging/production mutations are separate operator actions.
+<!-- /mcp:omit -->

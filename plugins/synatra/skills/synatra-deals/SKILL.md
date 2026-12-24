@@ -67,6 +67,12 @@ links, is preserved. The map is bounded to 100 fields and 64 KiB of JSON.
 This example replaces all custom-field values. Preserve the current map unless
 the user authorised a complete replacement or clear.
 
+## Find a company's deals
+
+`deals.list` has no company filter, and `search` does not match the company's
+name. List with `status` (for example `open`), follow `nextCursor`, and keep the
+deals whose `companyId` matches.
+
 ## Filter by custom field
 
 Get field keys and types from `custom_fields.list` (`{"objectType":"deal"}`).
@@ -107,4 +113,4 @@ Use tenant-aware or user-aware formatting for dates, times, numbers, percentages
 
 ## Change history
 
-To answer who changed a field on a deal and when, use `change_history.record.list` with `objectType: "deal"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
+To answer who changed a field on a deal and when, use `change_history.record.list` with `objectType: "deal"` and the record's id as `entityId` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.

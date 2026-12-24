@@ -60,10 +60,9 @@ only if the plan names it.
 | Record ownership | `contacts.list`, `companies.list` by `ownerId` | Most active records owned | Large unowned share; one person owns everything (ownership not really used) |
 | Stale relationships | `contacts.list`, `companies.list` sorted by `updatedAt` | Customer-stage records touched recently | Customer-stage companies untouched for 90+ days (no one is managing the account) |
 | Activity logging | `calls.list`, `meetings.list` | Calls and meetings linked to deals and companies | No calls logged at all; meetings with no `dealId`/`companyId` |
-| Quoting | `deals.line_items.list` on a sample of won deals | Won deals carry line items from the catalogue | Won deals with an amount but no line items (quotes done outside Synatra) |
+| Quoting | `quotes.list`; `deals.line_items.list` on a sample of won deals | Quotes sent and accepted recently; won deals carry line items from the catalogue | No recent quotes, and won deals with an amount but no line items (quotes done outside Synatra) |
 
-There is no quote list read; quoting use is inferred from deal line items and
-labelled as a sample.
+`quotes.list` covers quotes made in Synatra. Label the deal line items as a sample.
 
 ## Operations
 

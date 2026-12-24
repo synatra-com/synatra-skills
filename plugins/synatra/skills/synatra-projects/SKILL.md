@@ -274,7 +274,7 @@ Both `create` and `update` forward the following body fields to the internal mut
 - `--contact-id`, `--company-id`, `--deal-id` (nullable on update — pass an empty string to clear the link)
 <!-- /mcp:omit -->
 
-`key` is required at create time (CLI: `--key`). It is the prefix of the project's task numbers (`ONB-1`, `ONB-2`, …): it is normalised to 2–10 upper-case letters or digits starting with a letter (so `content-backlog` becomes a shorter generated key), and if it is taken the project gets the next free variant (`ONB2`) — read the created project back and report the key it actually got. A rename (UI, or the `projects.update` operation's `key` field; not the helper script) renumbers the project's tasks with the same numbers and the new prefix (`ONB-5` → `OB-5`); old numbers keep resolving, and a rename to a key another project holds or held is rejected with a suggested alternative. Raw `metadata` is intentionally not exposed; manage it via the UI or internal tooling.
+`key` is required at create time (CLI: `--key`). It is the prefix of the project's task numbers (`ONB-1`, `ONB-2`, …): it is normalised to 2–10 upper-case letters or digits starting with a letter (so `content-backlog` becomes a shorter generated key), and if it is taken the project gets the next free variant (`ONB2`) — read the created project back and report the key it actually got. A rename (UI, or the `projects.update` operation's `key` field) renumbers the project's tasks with the same numbers and the new prefix (`ONB-5` → `OB-5`); old numbers keep resolving, and a rename to a key another project holds or held is rejected with a suggested alternative. Raw `metadata` is intentionally not exposed; manage it via the UI or internal tooling.
 
 ## Project access (Everyone / Private)
 
@@ -357,7 +357,7 @@ before an authorised record update.
 ## Notes
 
 - If the generated reference does not list a project-get operation, use the list workflow and match the canonical ID; do not infer a route.
-- Use the list filters to narrow to a specific project until a detail endpoint exists.
+- Read one known project with `projects.get`; use the list filters to find it.
 
 ## Common Filters
 
@@ -405,4 +405,4 @@ Write operations can trigger approval if the workspace uses assistant keys with 
 
 ## Change history
 
-To answer who changed a field on a project and when, use `change_history.record.list` with `objectType: "project"` and the record's `id` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
+To answer who changed a field on a project and when, use `change_history.record.list` with `objectType: "project"` and the record's id as `entityId` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
