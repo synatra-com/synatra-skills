@@ -137,6 +137,30 @@ Products synced from Xero, QuickBooks, or Unleashed are locked under
     leave it `false` (default) to keep the Synatra link intact for review.
   - Pass `deleteProduct: true` to also soft-delete the Synatra product once no
     external master remains.
+  - If the Xero item is already deleted in Xero, the result reports
+    `already_absent` and the unlink and the Synatra delete still finish.
+  - Each call uses one Xero API call per linked connection. A Xero organisation
+    allows about 5,000 calls a day and 60 a minute, shared with invoice, contact
+    and catalogue sync. Removal stops while the organisation is down to its last
+    daily calls (up to 500), so invoices and contacts can still sync.
+  - Errors. When the call fails, nothing changed for that connection: the product
+    stays linked, no re-import suppression is recorded and the product is not
+    deleted. Retrying the same call is safe.
+
+    | Status and code | Meaning | What to do |
+    | --- | --- | --- |
+    | `429 PROVIDER_RATE_LIMITED`, `details.rateLimit: "daily"` | The Xero organisation used its daily API limit. | Stop the run. Retry after `details.retryAt` (also `Retry-After`). |
+    | `429 PROVIDER_RATE_LIMITED`, `details.rateLimit: "daily_reserve"` | Synatra stopped to keep the last daily calls for invoices and contacts. | Stop the run. Retry after `details.retryAt` or the next daily reset. |
+    | `429 PROVIDER_RATE_LIMITED`, `details.rateLimit: "minute"` or `"concurrent"` | The per-minute limit, or too many calls at once. | Wait until `details.retryAt`, then continue one call at a time. |
+    | `409 PROVIDER_RECONNECT_REQUIRED` | The Xero or QuickBooks connection was revoked. | Ask a person to reconnect it in the integration settings. |
+    | `500 INTERNAL_ERROR` | Another provider or server failure. | Retry once later. If it fails again, report it. |
+
+    `details.retryAfter` is the wait in milliseconds. `details.completedTargets`
+    appears when the product has several connections and some finished before
+    the failure: those are unlinked, and the product is not deleted.
+  - For a bulk run, call one product at a time. On `PROVIDER_RATE_LIMITED` with
+    `daily` or `daily_reserve`, stop the whole run and report how many products
+    are left, instead of retrying each product.
 - **Inspecting or reversing suppressions:** Use
   `externalIdentities.suppressions.list` (integration read permission) to view
   active `unlink`, `delete`, or `merge` suppressions, and
