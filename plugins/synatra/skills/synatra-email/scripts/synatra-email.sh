@@ -166,12 +166,6 @@ CATEGORIES / MAIL ORGANISATION
                  # omitted; reuse the same id to retry safely.
   lines stop update <stopId> --when COND [--as status|highlights] [--resolve-pattern REGEX] [--request-id ID] --confirm yes
   lines stop remove <stopId> [--request-id ID] --confirm yes
-  lines question answer <questionId> --line KEY [--scope domain|sender] [--mailbox X] --confirm yes
-                 # Put the sender behind a "Not sure yet" question on a line
-                 # (its whole domain by default). Question ids come from
-                 # `lines get` (feeders[].question.candidateId on the unsure line).
-  lines question dismiss <questionId> [--stop-asking] [--mailbox X] --confirm yes
-                 # Not now (ask again in 7 days), or stop asking.
   lines sentence --line KEY --name "Line name" --ends-up inbox|reading|archive|junk|trash
                  [--stop MOMENT[=COND]]...   # Preview the sentence a set of stops reads as
   lines search <text> [--mailbox X]  # Where does a person, address, domain or company go? Matching
@@ -1057,39 +1051,6 @@ case "$SUB" in
           '{sender:$sender, toLineKey:$toLineKey, scope:$scope}
            + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)')"
         ;;
-      question)
-        QUESTION_ACTION="${1:-}"
-        QUESTION_ID="${2:-}"
-        [[ -n "$QUESTION_ID" && "$QUESTION_ID" != --* ]] || { echo "ERROR: lines question $QUESTION_ACTION requires <questionId>" >&2; exit 1; }
-        shift 2
-        LINE_KEY="" SCOPE="domain" LINES_MAILBOX="" SNOOZE_DAYS="7"
-        while [[ $# -gt 0 ]]; do
-          case "$1" in
-            --line) LINE_KEY="${2:-}"; shift 2 ;;
-            --scope) SCOPE="${2:-}"; shift 2 ;;
-            --mailbox) LINES_MAILBOX="${2:-}"; shift 2 ;;
-            --stop-asking) SNOOZE_DAYS="0"; shift ;;
-            *) echo "ERROR: Unknown lines question option: $1" >&2; exit 1 ;;
-          esac
-        done
-        case "$QUESTION_ACTION" in
-          answer)
-            [[ -n "$LINE_KEY" ]] || { echo "ERROR: lines question answer requires --line" >&2; exit 1; }
-            [[ "$SCOPE" == "domain" || "$SCOPE" == "sender" ]] || { echo "ERROR: --scope must be domain or sender" >&2; exit 1; }
-            canonical_write emails.lines.question.answer "$(jq -nc --arg candidateId "$QUESTION_ID" \
-              --arg toLineKey "$LINE_KEY" --arg scope "$SCOPE" --arg mailboxAddress "$LINES_MAILBOX" \
-              '{candidateId:$candidateId, toLineKey:$toLineKey, scope:$scope}
-               + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)')"
-            ;;
-          dismiss)
-            canonical_write emails.lines.question.dismiss "$(jq -nc --arg candidateId "$QUESTION_ID" \
-              --argjson snoozeDays "$SNOOZE_DAYS" --arg mailboxAddress "$LINES_MAILBOX" \
-              '{candidateId:$candidateId, snoozeDays:$snoozeDays}
-               + (if $mailboxAddress == "" then {} else {mailboxAddress:$mailboxAddress} end)')"
-            ;;
-          *) echo "ERROR: lines question supports: answer <questionId> | dismiss <questionId>" >&2; exit 1 ;;
-        esac
-        ;;
       sentence)
         LINE_KEY="" LINE_NAME="" ENDS_UP="" STOPS_JSON="[]"
         while [[ $# -gt 0 ]]; do
@@ -1185,7 +1146,7 @@ case "$SUB" in
           *) echo "ERROR: lines handoff supports: list | create | accept|decline|return|revoke <handoffId>" >&2; exit 1 ;;
         esac
         ;;
-      *) echo "ERROR: lines supports: get | search | feeder add | stop add|update|remove | question answer|dismiss | sentence | mailbox get | handoff" >&2; exit 1 ;;
+      *) echo "ERROR: lines supports: get | search | feeder add | stop add|update|remove | sentence | mailbox get | handoff" >&2; exit 1 ;;
     esac
     ;;
   starting-lines)

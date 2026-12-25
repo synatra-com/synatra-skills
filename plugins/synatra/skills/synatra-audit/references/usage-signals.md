@@ -73,7 +73,7 @@ only if the plan names it.
 | Tasks | `tasks.list` | Tasks created and closed in both windows | Overdue pile growing; tasks with no owner; nothing closed recently |
 | Team adoption | `directory.users.list` | Active members match the team | Pending invites; members who never appear as owners of anything |
 | Shared reporting | `reports.list`, `dashboards.list` | Shared reports updated or on a cadence | Only preset reports; no shared or executive-dashboard reports |
-| Caller's channels | `emails.list`, `calendar.events.list`, `briefing.schedule.get`, `attention.summary.get` | Recent inbox mail, upcoming events, delivered briefings | Connected but no recent mail; briefing scheduled but no delivered runs |
+| Caller's channels | `emails.list`, `calendar.events.list`, `briefing.schedule.get`, `attention.briefing.get` | Recent inbox mail, upcoming events, delivered briefings | Connected but no recent mail; briefing scheduled but no delivered runs |
 | Caller's time | `time_entries.list` (at most 62 days) | Entries on most working days, linked to projects | Gaps of whole weeks; time never linked to a project or task |
 
 The last two rows are the **caller's own** data only. Team time is visible per project

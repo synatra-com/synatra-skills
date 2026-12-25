@@ -33,32 +33,39 @@ For writes and resumed tasks, follow `synatra-task-state.md` beside the resolved
 For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATRA_WORKSPACE" --skill synatra-email --json` once during preflight.
 
 Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
-Read [references/inbox-intelligence.md](references/inbox-intelligence.md) before using the focus queue, inspecting intelligence, presenting recommendations, or applying a PPP decision. Prefer the bundled helper whenever it exposes the required operation; it enforces cross-field constraints that a generated field list may not make obvious.
+
+## Synatra Hosted Mail
+
+Use `hosted_mail_domains_list` to inspect prepared domains, address and alias
+configuration, activation state, live MX/SPF/DKIM/DMARC records, scanner and edge
+readiness, ready-address status, and the redacted quarantine summary. The health
+record carries the generated public `s1._domainkey` TXT value. Private DKIM key
+material never appears on this surface.
+
+Use `hosted_mail_change` with the revision returned by the latest read. `prepare`
+creates the low-risk mailbox configuration. `create`, `setEnabled`, `sendAs`,
+`redirect`, and `release` change address routing and aliases. `activate` switches
+live inbound delivery and requires the exact domain confirmation. Hosted Mail is
+restricted to business workspaces and workspace configuration administrators.
+Re-read after every write and treat a revision conflict as a required refresh.
+Quarantine results contain counts and hold categories only. Read message content
+through the ordinary email privacy boundary when the user asks for a message.
 
 Full email feature parity with the Synatra web UI. Use this skill to:
 
 - **Read**: list / search / get-content / threads / unread counts across all mailboxes
 - **Write**: send, reply, forward, mark-read, flag, and move deleted mail to Outlook Deleted Items or Gmail Trash
 - **Drafts**: create drafts that appear in **both** the user's Outlook/Gmail Drafts folder **and** in Synatra, with a deep-link the user can open from desktop or mobile to review and send
-- **Triage**: read the email focus queue and Inbox Intelligence, then commit PPP decisions through the canonical engagement contract
-- **Learning**: mark harmful or low-value mail with sender/domain scope and decide approval-gated rule candidates
+- **Triage**: read bounded inbox mail and commit decisions through the canonical engagement contract
+- **Learning**: mark harmful or low-value mail with sender/domain scope
 - **Organisation**: manage categories, domain rules, category-aware routing policies, and Archive/Trash placement
 - **Routing diagnostics**: explain why a visible email was classified or archived, including matched policy, evidence, model score, destination, timestamp, and correlation ID
 
 This replaces the old `synatra-email-search` skill (read-only). All previous search functionality is still available — see [Search](#how-search-works) below.
 
-## Inbox Intelligence routing
+## Inbox triage routing
 
-For mailbox-wide requests such as “what needs my attention?”, “triage my inbox”, or “show my focus queue”, run `triage queue`. Do not call `inbox.intelligence.get` with `mailboxScope` alone.
-
-After reading the queue:
-
-- Inspect an exact thread directly with `--thread-id`; include `--work-item-id` when already returned. A thread outside the first queue page can still be inspected.
-- Inspect a rule proposal with `--candidate-id`; `--mailbox` is optional supporting scope only for this form.
-- Never use `--work-item-id` alone or combine `--thread-id` with `--candidate-id`.
-- Keep the returned `workItemId` and `decisionVersion` for a later decision; never invent or substitute identifiers.
-
-Unless the user explicitly asks for diagnostics, lead with actual inbox findings: a bounded set of priority items, why each matters now, and the next useful choices. Translate internal states into natural language. Do not present entitlement modes, HTTP details, operation keys, decision-state codes, or “PPP actions enabled” as the result. A returned action flag is a suggestion the assistant may offer, not authority to execute it.
+For mailbox-wide requests such as “what needs my attention?” or “triage my inbox”, use `inbox.triage.list` with a bounded limit. Keep each returned `decisionVersion` for a later `inbox.triage.commit` call. Use `inbox.focusPreference.update` for pin, mute and snooze preferences. The retired Inbox Intelligence detail and rule-candidate operations are unavailable.
 
 ## Read availability honestly
 
@@ -248,15 +255,12 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confi
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes bulk-archive --email-ids "<emailId1>;<emailId2>"
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes promote-contact <emailId> --first-name "Jane" --last-name "Doe"
 
-# ── PPP TRIAGE / INBOX INTELLIGENCE ───────────────────────────────────────
+# ── INBOX TRIAGE ──────────────────────────────────────────────────────────
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" triage queue --mailbox james@company.com --limit 10
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" triage inspect --thread-id <threadId> --work-item-id <workItemId>
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" triage inspect --candidate-id <candidateId>
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes triage decide <threadId> --action defer \
   --work-item-id <workItemId> --decision-version <decisionVersion> --return-at 1900000000000
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes triage decide <threadId> --action done \
   --decision-version <decisionVersion>
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes rule decide <candidateId> --decision accepted
 
 # Marketing is categorisation, not spam feedback.
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" --confirm yes categories add-thread <threadId> \
@@ -282,10 +286,6 @@ skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines s
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines stop add --line clients --moment end-of-day --when waiting-on-me --confirm yes
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines stop update <stopId> --when waiting-on-me --confirm yes
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines stop remove <stopId> --confirm yes
-# "Not sure yet": answer a question (put the sender on a line) or dismiss it
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines question answer <questionId> --line money --confirm yes
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines question dismiss <questionId> --confirm yes
-skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines question dismiss <questionId> --stop-asking --confirm yes
 # Hand a line to a colleague, answer a line handed to you, or end a hand-off
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines handoff list
 skills/synatra-email/scripts/synatra-email.sh --env "$SYNATRA_WORKSPACE" lines handoff create --line money --to <userId> --confirm yes
@@ -313,7 +313,7 @@ On MCP, the helper-only reads map to tools as follows:
 
 ## Inbox triage and intelligence
 
-Follow the mandatory routing and presentation rules above, then use [references/inbox-intelligence.md](references/inbox-intelligence.md) for the complete queue → inspect → decide workflow, action semantics, learning guardrails, and response examples. All writes follow the shared task-state authorization policy, including already-authorized concrete actions.
+Follow the mandatory routing and presentation rules above. All writes follow the shared task-state authorization policy, including already-authorized concrete actions.
 
 ## Routing diagnostics
 
@@ -480,22 +480,6 @@ For engineers extending this skill:
 - Gmail draft S2S handlers: `api/src/s2s/v1/integrations/gmail-drafts.handlers.ts` + `integrations.http.ts`
 - Schema: `convex/schema/email.ts` — Synatra email draft storage
 - Frontend draft route: `apps/web/src/experiences/synatra/routes/app/workspace/email/drafts/[draftId]/`
-
-## Exact-item action readiness
-
-```bash
-"$SYNATRA_CLI" workflow email-readiness --env "$SYNATRA_WORKSPACE" --thread-id <threadId> --json
-```
-
-This reads the exact intelligence panel independently of queue ranking. Offer
-only the returned eligible actions. Empty/disabled results cannot support a
-promise to defer. The result grants no authorization and does not invent missing
-decision-version tokens. Preserve existing queue tokens when they are available.
-
-On MCP, call `inbox_intelligence_get` with `threadId` (and `workItemId` when you
-have one). Offer actions only when `variant` is `focus`, and then only those
-whose flag in `actions` is true: `canReply`, `canDefer`, `canDelegate`,
-`canDone`, `canDelete`, `canArchive`. For `proposal` or `empty`, offer none.
 
 ### Bounded Lines settings inspection
 

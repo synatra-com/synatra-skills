@@ -18,6 +18,20 @@ For CLI access, run `"$SYNATRA_CLI" capabilities list --available --env "$SYNATR
 
 Read [references/operations.generated.md](references/operations.generated.md) for CLI operations and request shapes.
 
+## Workspace domains
+
+Use `workspace_domains_list` to inspect active domains, primary status, ownership
+capabilities, `_ca-verify` DNS records, and any prepared Hosted Mail state. Use
+`workspace_domains_create` to add a domain, then `workspace_domains_verify` after
+the displayed TXT record is published. `workspace_domains_primary_update` changes
+the workspace primary domain. `workspace_domains_delete` removes a domain only
+after the server confirms that hosted addresses, booking, CMS and other dependent
+connections are clear.
+
+Hosted Mail administration is available through the `synatra-email` skill. Hosted
+Mail writes require a business workspace, workspace configuration administration,
+the current revision, and explicit approval. Activation changes live inbound mail.
+
 ## Rules for every area
 
 - **Read before you write.** Use the area's list/get operation first, and change the

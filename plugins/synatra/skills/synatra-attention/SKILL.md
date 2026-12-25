@@ -1,6 +1,6 @@
 ---
 name: synatra-attention
-description: "Read and manage the Synatra Attention Hub across channels, plus daily plans and Weekly LION reports on the Team page. Use when a user asks what to focus on, what is most important now, why an item is prioritised, or wants to pin, unpin, or snooze an item; or wants to read, draft, submit or reopen their daily plan or Weekly LION, or read a submitted daily plan or Weekly LION of someone they manage. Use synatra-email instead for mailbox triage and Inbox Intelligence actions."
+description: "Read and manage the Synatra Attention Hub across channels, plus daily plans and Weekly LION reports on the Team page. Use when a user asks what is on them, what needs checking, what is owed, what was handled, or wants to pin, unpin, or snooze an item; or wants to read, draft, submit or reopen their daily plan or Weekly LION. Use synatra-email for mailbox triage."
 metadata:
   {
     "openclaw":
@@ -38,23 +38,19 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 
 - Use the composed lists for what is on the caller, what they need to check, what is owed to them, what was done on a local day, and what Aria handled. Keep each list's `unavailableSources` visible when reporting its results.
 - For a morning plan or a daily review, read `attention.briefing.get` once for each workspace. It returns every open row of the three lists, the most important first, and it cuts nothing. It needs no arguments: with no `timeZone` it uses the person's own time zone, then the workspace's, and the response names the day and the time zone that it used. The delivered briefing prints a short selection; `inBriefing` says which rows it prints, so check the rows with `inBriefing: false` before you say that nothing else matters. `reasons` gives the facts behind the rank (`overdue`, `due_today`, `direct_request`, `promise`, `decision`, `check_failed`, `contact`, `waiting_long`). `personKind: "contact"` means a person in the CRM, which is not proof that they are a client. `personKind: "colleague"` means a party inside the workspace: a member, a team or an Aria coworker. A section with `available: false` was not read: report it as unread, never as empty.
-- For a broad request such as “what needs my attention?”, read `attention.summary.get`, then inspect the relevant items with `attention.focus.get`.
-- For a filtered queue, use `attention.focus.get` with the user's energy, bucket, channel, status, priority, response, or search constraints.
-- For “why is this here?” or “why is this important?”, resolve the canonical `threadId` from focus and use `attention.explain.get`.
 - For pin, unpin, or snooze changes, use the matching live Attention operation after reading the current state and obtaining approval.
-- For mailbox-wide triage, Reply/Do, Defer, Delegate, Done, or Delete, use `synatra-email` Inbox Intelligence. Attention is the cross-channel priority queue and focus-state surface.
+- For mailbox-wide triage, Reply/Do, Defer, Delegate, Done, or Delete, use `synatra-email`. Attention is the cross-channel list surface.
 - For the daily plan (Team page, Daily tab), use the `daily_plans.*` operations. See "Daily plans" below.
 - For the Weekly LION report (Team Hub, Weekly LION tab), use the `weekly_lions.*` operations. See "Weekly LIONs" below.
 
 ## Required workflow
 
 1. Select the exact workspace and inspect live capabilities.
-2. Read summary for orientation, unless the user already supplied a narrow filter or canonical `threadId`.
-3. Read focus to resolve the authoritative item and current state. If multiple items match, present the smallest distinguishing set and ask the user to choose before a write.
-4. Use explain when the user asks for reasoning or when the score alone does not make the priority understandable.
-5. Before a mutation, show the item title and `threadId`, current state, exact new state, and workspace. For snooze, include the absolute wake time in the user's timezone.
-6. Execute the canonical operation only after explicit approval, then re-read focus or explain to verify the resulting state.
-7. Lead with the user's answer or verified outcome. Keep operation keys, score versions, and raw payloads out of the response unless they help diagnose a problem or the user asks for them.
+2. Read the relevant Attention list for orientation, unless the user already supplied a narrow filter.
+3. Present the smallest distinguishing set and ask the user to choose before a write.
+4. Before a mutation, show the item title and `threadId`, current state, exact new state, and workspace. For snooze, include the absolute wake time in the user's timezone.
+5. Execute the canonical operation only after explicit approval, then re-read the relevant list to verify the resulting state.
+6. Lead with the user's answer or verified outcome. Keep operation keys and raw payloads out of the response unless they help diagnose a problem or the user asks for them.
 
 ## Interpreting priority
 
@@ -73,27 +69,9 @@ Use tenant-aware or user-aware date, time, number, and currency formatting.
 
 Use `"$SYNATRA_CLI" request --operation <operation-key> --env "$SYNATRA_WORKSPACE" --input '<json>' --json`. Take the exact input shape from the generated reference.
 
-<!-- mcp:omit -->
-The helper is convenient for read-only summary and focus requests:
+Examples for mutations:
 
 ```bash
-skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" summary
-skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --bucket now
-skills/synatra-attention/scripts/synatra-attention.sh --env "$SYNATRA_WORKSPACE" focus --channel email --needs-response
-```
-<!-- /mcp:omit -->
-<!-- mcp:only
-```text
-attention_summary_get({})
-attention_focus_get({"bucket":"now"})
-attention_focus_get({"channel":"email","needsResponse":true})
-```
--->
-
-Examples for explain and mutations:
-
-```bash
-"$SYNATRA_CLI" request --operation attention.explain.get --env "$SYNATRA_WORKSPACE" --input '{"threadId":"THREAD-ID"}' --json
 "$SYNATRA_CLI" request --operation attention.pin --env "$SYNATRA_WORKSPACE" --input '{"threadId":"THREAD-ID"}' --confirm yes --json
 ```
 
