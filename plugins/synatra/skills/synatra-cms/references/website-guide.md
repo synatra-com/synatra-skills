@@ -184,7 +184,12 @@ A common mobile header:
   design, components and page settings stay current. It is refused when the
   checkpoint needs a component, image, form, linked page or style that is gone,
   or shows different blog content. Release the site to publish the result.
-- **Domains.** Moving domains from a classic site is retired; do not start a
+- **Domains.** `cms_sites_domains_list` shows each hostname, the DNS records to
+  add and what it still needs. After `cms_sites_domains_connect`, wait for DNS
+  and TLS, then make a production release: until then the hostname answers 404.
+  `cms_sites_domains_remove` takes a live hostname offline at once, with no
+  release. Ask a person first.
+- **Classic domain transfers.** Moving domains from a classic site is retired; do not start a
   new transfer. To read the status of an existing transfer, use
   `cms_domains_transfer_get`.
 

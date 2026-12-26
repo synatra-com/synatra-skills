@@ -72,6 +72,36 @@ the generated reference for the exact permission attached to each operation;
 never construct authorization headers or call a legacy CMS surface directly.
 <!-- /mcp:omit -->
 
+## Website domains
+
+Use the `cms.sites.domains` operations to manage the hostnames of one website.
+Reading needs CMS read access. Every change needs CMS publish access.
+
+To put a hostname online:
+
+1. Find the workspace domain with `workspace.domains.list`. If the domain is not
+   there, add it first with `workspace.domains.create`.
+2. Connect the hostname with `cms.sites.domains.connect`. A root domain such as
+   `example.com` can only redirect to the primary domain. Set `redirectOnly` to
+   make another hostname redirect too.
+3. Give the person every record in `dnsRecords` to add at their DNS provider.
+   Read the list again later: a certificate can ask for one more TXT record.
+4. Wait until `dnsStatus` is `valid` and `tlsStatus` is `active`. Synatra checks
+   every few minutes. `cms.sites.domains.check` checks now.
+5. Make a production release of the website. Until then `servingStatus` is
+   `needs_production_release` and the hostname answers 404.
+
+`cms.sites.domains.setPrimary` chooses the canonical hostname. The live website
+changes at its next production release.
+
+**Removing a hostname takes it offline at once.** `cms.sites.domains.remove`
+deletes its Cloudflare hostname, certificate and routing without a release.
+Name the exact hostname and website, and get a person's approval first. To move
+a hostname to another website, remove it, connect it to the other website, wait
+for DNS and TLS, then release. It is offline from the removal until that
+release, so agree the time first. If a removal fails, list the domains before
+you try again: the hostname can still be listed but already be offline.
+
 ## Domain transfers
 
 Moving a domain group from a classic site is retired: do not start a new

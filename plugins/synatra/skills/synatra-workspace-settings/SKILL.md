@@ -1,6 +1,6 @@
 ---
 name: synatra-workspace-settings
-description: "Read and change Synatra workspace admin configuration: tags, custom fields, layouts, templates, list views, teams, bots/API keys, regional settings, workspace name/brand kit, finance/tax profiles, inbox SLA, business hours, and email signatures. Only for configuring settings inside Synatra, not external design or merch tasks."
+description: "Read and change Synatra workspace admin configuration: tags, custom fields, layouts, templates, list views, teams, bots/API keys, regional settings, workspace name/brand kit, finance/tax profiles, inbox SLA, business hours, email signatures, and the customer agent on the company website with its visitor chats. Only for configuring settings inside Synatra, not external design or merch tasks."
 ---
 
 # Synatra Workspace Settings
@@ -59,3 +59,4 @@ Read the reference for the area you are changing:
 - [Workspace basics: regional settings, name, privacy default history, brand kits](references/workspace-basics.md)
 - [Finance and operations: tax, invoice and quote settings, territories, rates, work calendars](references/finance-and-operations.md)
 - [Inbox SLA, business hours and email signatures](references/inbox-and-email.md)
+- [Customer agent on the website, its content, and website chats](references/customer-agent.md)

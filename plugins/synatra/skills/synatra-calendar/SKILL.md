@@ -74,6 +74,22 @@ defaults. For CLI examples, set `SYNATRA_WORKSPACE` to the verified local routin
 - Use the explicitly selected production workspace only for approved real-data operations.
 - Use the explicitly selected development workspace for testing and verification.
 
+## Synatra calendars (`provider: "hosted"`)
+
+A private Synatra Mail mailbox has its own calendar. It works with the same
+list, search, availability, create, update, respond and delete operations. The
+differences are:
+
+- Synatra holds the only copy, so there is no provider sync and no sync window to
+  wait for. A deleted event can be restored for 30 days in the calendar settings.
+- `calendar.provider.search` and `calendar.provider.events.get` read Google and
+  Microsoft only. Use `calendar.events.search` and `calendar.events.list`.
+- `createOnlineMeeting: true` is refused. Put a link in `location`.
+- A create, update or delete with attendees emails them from the mailbox, unless
+  `sendUpdates` is `none`.
+- An invitation from an unknown organiser stays in the inbox. It is not in the
+  calendar until the person adds or answers it.
+
 ## Find an event by keyword or date
 
 Use `calendar.events.search` when looking for a known subject, location,
@@ -183,7 +199,7 @@ skills/synatra-calendar/scripts/synatra-calendar.sh --env "$SYNATRA_WORKSPACE" e
 
 The `/api/v1/synatra/calendar/events` endpoint returns:
 - Subject, start/end times, attendees, Teams join URLs
-- Provider info (microsoft/google)
+- Provider info (microsoft/google/hosted)
 - All-day and cancellation flags
 
 ### Calendar Targets
@@ -240,7 +256,7 @@ If the API returns `CALENDAR_TARGET_REQUIRED`, call `targets` or set a default i
 - **Free/busy status (`showAs`)**: `calendar.events.create` and `calendar.events.update` accept optional `showAs` (`free`, `tentative`, `busy`, `oof`, `workingElsewhere`; helper flag `--show-as <status>`).
   - **All-day default**: Creating an all-day event (`isAllDay: true`) without `showAs` defaults to `showAs: "free"` (Microsoft `showAs: "free"`, Google `transparency: "transparent"`), so informational all-day banners such as "Work from home" or birthdays do not block the calendar. Pass `showAs: "oof"` or `showAs: "busy"` when an all-day event should block availability, or `showAs: "workingElsewhere"` on Exchange when explicitly requested.
   - **Timed default**: Creating a timed event without `showAs` keeps the provider default (`busy`). Updates only change `showAs` when explicitly supplied.
-  - **Provider mapping**: Microsoft Exchange stores all five values (`free`, `tentative`, `busy`, `oof`, `workingElsewhere`). Google Calendar maps `free` to `transparent` and all other values to `opaque`.
+  - **Provider mapping**: Microsoft Exchange and Synatra calendars store all five values (`free`, `tentative`, `busy`, `oof`, `workingElsewhere`). Google Calendar maps `free` to `transparent` and all other values to `opaque`.
   - **Availability impact**: `free` (and Google `transparent`) events do not block free slots in `calendar.availability.get`; `busy`, `tentative`, `oof`, and `workingElsewhere` do.
 
 ```bash
