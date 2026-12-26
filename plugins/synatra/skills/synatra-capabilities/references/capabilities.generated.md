@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-6dac8852750e3104`
-- Logical operations: 907
-- HTTP paths: 641
-- HTTP method/path endpoints: 833
+- Registry version: `synatra-capabilities-v1-79c33cbb19b6e842`
+- Logical operations: 908
+- HTTP paths: 642
+- HTTP method/path endpoints: 834
 - Permission definitions: 240
-- Owned operations: 907
+- Owned operations: 908
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 905
-- Live CLI operations: 904
+- Live HTTP operations: 906
+- Live CLI operations: 905
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 907/907
-- Runtime-bound operations: 905/905 live HTTP operations
+- Structural request/response/status contracts: 908/908
+- Runtime-bound operations: 906/906 live HTTP operations
 - Runtime-bound physical routes: 597
-- Canonical request tuples: 905/905 live HTTP operations
+- Canonical request tuples: 906/906 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 513/907
-- Field-level response DTOs: 850/907
+- Field-level request DTOs: 514/908
+- Field-level response DTOs: 851/908
 - Canonical no-content response variants: 55
-- Canonical query contracts: 232/907
-- Canonical header contracts: 9/907
-- run_id auto-supply contracts: 9/907
-- Exact request-body mode contracts: 905/907
-- Conservative request-body mode contracts: 2/907
-- No request body: 374/907
-- Exact required request body: 453/907
-- Exact optional request body: 60/907
-- Unknown body requiredness: 20/907
-- Exact success-status contracts: 906/907
-- Conservative multi-status contracts: 1/907
+- Canonical query contracts: 232/908
+- Canonical header contracts: 9/908
+- run_id auto-supply contracts: 9/908
+- Exact request-body mode contracts: 906/908
+- Conservative request-body mode contracts: 2/908
+- No request body: 374/908
+- Exact required request body: 454/908
+- Exact optional request body: 60/908
+- Unknown body requiredness: 20/908
+- Exact success-status contracts: 907/908
+- Conservative multi-status contracts: 1/908
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -43,7 +43,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | Skill | Operations | Live |
 | --- | ---: | ---: |
 | synatra-activity-notes | 3 | 3 |
-| synatra-agents | 24 | 24 |
+| synatra-agents | 25 | 25 |
 | synatra-attachments | 90 | 90 |
 | synatra-attention | 31 | 31 |
 | synatra-automation | 23 | 23 |
@@ -112,6 +112,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `assistant.assignments.messages.list` | read | GET | `/api/v1/synatra/assistant/assignments/:assignmentId/messages` | `synatra:api:access` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-agents |
 | `assistant.assignments.messages.send` | write | POST | `/api/v1/synatra/assistant/assignments/:assignmentId/messages` | `synatra:api:access` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-agents |
 | `assistant.assignments.pause` | write | POST | `/api/v1/synatra/assistant/assignments/:assignmentId/pause` | `synatra:api:access` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-agents |
+| `assistant.assignments.profile.update` | write | POST | `/api/v1/synatra/assistant/assignments/:assignmentId/profile` | `synatra:api:access` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-agents |
 | `assistant.assignments.questions.answer` | write | POST | `/api/v1/synatra/assistant/assignments/:assignmentId/questions/:questionId/answer` | `synatra:api:access` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-agents |
 | `assistant.assignments.questions.list` | read | GET | `/api/v1/synatra/assistant/assignments/:assignmentId/runs/:runId/questions` | `synatra:api:access` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-agents |
 | `assistant.assignments.recover` | write | POST | `/api/v1/synatra/assistant/assignments/:assignmentId/recover` | `synatra:api:access` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-agents |
