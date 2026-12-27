@@ -1,7 +1,7 @@
 {
   "name": "synatra",
-  "version": "0.3.155",
-  "capabilityRegistryVersion": "synatra-capabilities-v1-3e7f7dc84c3e2b4e",
+  "version": "0.3.156",
+  "capabilityRegistryVersion": "synatra-capabilities-v1-71e40a3351362530",
   "apiProtocolVersion": 1,
   "description": "Work in your Synatra CRM: contacts, deals, tasks, projects, email, calendar and notebook, with your permissions and approvals.",
   "author": {

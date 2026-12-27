@@ -86,6 +86,34 @@ on `templateId`).
 "$SYNATRA_CLI" request --operation campaigns.setAudience --env "$SYNATRA_WORKSPACE" --input '{"campaignId":"CAMPAIGN-ID","sourceType":"segment","segmentId":"SEGMENT-ID","consentPolicy":"explicit"}' --confirm yes --json
 ```
 
+## Marketing senders and incoming mail
+
+A marketing sender is one From address on a verified sending domain. It can also
+forward the mail that people send to that address.
+
+1. Read the senders with `campaigns.senders.list`. `forwardToAddress` is the
+   mailbox that receives incoming mail; `null` means that nothing is forwarded.
+2. Add one with `campaigns.senders.create`. The domain follows from
+   `fromAddress`. `SENDER_DOMAIN_NOT_VERIFIED` means that the workspace has no
+   verified sending domain for that address.
+3. Change one with `campaigns.senders.update`. Omitted fields stay as they are.
+   Set `forwardToAddress` to a mailbox to forward, or to `null` to stop.
+4. There is no catch-all. Each address that must receive mail needs its own
+   sender. The destination must be a normal mailbox, not another sender
+   (`SENDER_FORWARD_INVALID`).
+5. Setting a workspace default also changes the sender name and address in the
+   workspace's Marketing & Privacy settings.
+
+Forwarding sends incoming mail outside the workspace. Before a write, show the
+person the exact sender address and destination mailbox, and get approval.
+Writes need permission to change workspace settings.
+
+```bash
+"$SYNATRA_CLI" request --operation campaigns.senders.list --env "$SYNATRA_WORKSPACE" --json
+"$SYNATRA_CLI" request --operation campaigns.senders.create --env "$SYNATRA_WORKSPACE" --input '{"fromAddress":"marketing@email.example.com","fromName":"Example","forwardToAddress":"hello@example.com"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation campaigns.senders.update --env "$SYNATRA_WORKSPACE" --input '{"senderIdentityId":"SENDER-ID","forwardToAddress":null}' --confirm yes --json
+```
+
 ## Check the audience before sending
 
 Check capability discovery for `campaigns.refreshAudiencePreview` and `campaigns.listAudiencePreviewRecipients` first. Older deployments may lack them; report preview refresh as unavailable rather than inventing a consent field or treating legacy estimates as a complete check.
