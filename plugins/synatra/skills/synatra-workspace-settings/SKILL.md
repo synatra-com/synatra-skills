@@ -36,8 +36,8 @@ It needs no marketing sender or email sending setup.
 
 1. Read `workspace.domains.forwarding.list`. `status` is `forwarding` when the
    domain forwards now. `not_verified` needs ownership verification first.
-   `synatra_mail` means that hosted mailboxes receive everything, so create a
-   mailbox or alias there instead.
+   One domain can forward some addresses and have Synatra Mail mailboxes on
+   others. Each address does one of the two.
 2. Add the address with `workspace.domains.forwarding.create` **before** the MX
    records change. The relay has it within two minutes. There is no catch-all.
 3. Read `workspace.domains.forwarding.dns.get` for the MX records and the complete
@@ -53,7 +53,8 @@ Refusals: `FORWARDING_ADDRESS_TAKEN` (a mailbox, alias, invitation, sender or
 destination has it), `FORWARDING_DESTINATION_INVALID` (use a normal mailbox),
 `FORWARDING_DESTINATION_SAME_DOMAIN` (use a mailbox on another domain),
 `FORWARDING_DOMAIN_NOT_FOUND`, `FORWARDING_DOMAIN_NOT_VERIFIED`,
-`FORWARDING_HOSTED_MAIL_ACTIVE`, `FORWARDING_LIMIT_REACHED`.
+`FORWARDING_LIMIT_REACHED`. A new mailbox on an address that forwards now is
+refused with `HOSTED_ADDRESS_FORWARDS`: delete the forwarding address first.
 
 `workspace.domains.email_sending.delete` removes an email sending setup that is not
 active. If its capability has `verifiedAt`, it worked before: check DNS first. Take `domainConnectionId` from `ownership.connectionId` in
