@@ -422,6 +422,8 @@ compute both UTC bounds from local dates in that zone. On CLI, use
 `date-range --date today --timezone <zone> --json` for today, tomorrow, week,
 next-week or YYYY-MM-DD. It returns start and endExclusive UTC instants and
 accounts for daylight saving. Calendar helper events --today accepts --timezone
-(or SYNATRA_TIMEZONE); it never assumes the machine timezone. Preserve returned
-timestamps and format them in the user timezone. CRM list --today is unsupported;
+(or SYNATRA_TIMEZONE); it never assumes the machine timezone. Quote each event's
+`when` (day and time in the user's saved timezone) and `timing` (finished, now or
+upcoming). Never convert `startDateTime` or `endDateTime` by hand, and never offer a
+finished event as coming up. CRM list --today is unsupported;
 calendar events and recorder meeting records are different data.
