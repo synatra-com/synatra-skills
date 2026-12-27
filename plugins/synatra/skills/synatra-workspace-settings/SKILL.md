@@ -28,6 +28,47 @@ the workspace primary domain. `workspace_domains_delete` removes a domain only
 after the server confirms that hosted addresses, booking, CMS and other dependent
 connections are clear.
 
+### Forwarding addresses
+
+A forwarding address sends mail for one exact address on a verified workspace
+domain to one outside mailbox, for example `hello@client.com` to a Gmail account.
+It needs no marketing sender or email sending setup.
+
+1. Read `workspace.domains.forwarding.list`. `status` is `forwarding` when the
+   domain forwards now. `not_verified` needs ownership verification first.
+   `synatra_mail` means that hosted mailboxes receive everything, so create a
+   mailbox or alias there instead.
+2. Add the address with `workspace.domains.forwarding.create` **before** the MX
+   records change. The relay has it within two minutes. There is no catch-all.
+3. Read `workspace.domains.forwarding.dns.get` for the MX records and the complete
+   merged SPF record. Publish the SPF record as given; it keeps the senders that
+   the domain allows now. `otherMx` lists the mail servers to remove at the switch.
+   Do not use this for a domain whose people have mailboxes at another provider:
+   changing MX moves all mail for the domain.
+4. `workspace.domains.forwarding.update` changes the destination and
+   `workspace.domains.forwarding.delete` stops it. After the switch, mail to a
+   removed address is refused.
+
+Refusals: `FORWARDING_ADDRESS_TAKEN` (a mailbox, alias, invitation, sender or
+destination has it), `FORWARDING_DESTINATION_INVALID` (use a normal mailbox),
+`FORWARDING_DESTINATION_SAME_DOMAIN` (use a mailbox on another domain),
+`FORWARDING_DOMAIN_NOT_FOUND`, `FORWARDING_DOMAIN_NOT_VERIFIED`,
+`FORWARDING_HOSTED_MAIL_ACTIVE`, `FORWARDING_LIMIT_REACHED`.
+
+`workspace.domains.email_sending.delete` removes an email sending setup that is not
+active. If its capability has `verifiedAt`, it worked before: check DNS first. Take `domainConnectionId` from `ownership.connectionId` in
+`workspace.domains.list` when its capabilities include `emailSending`. Ownership
+and redirects stay. It is refused with `EMAIL_SENDING_ACTIVE` or `EMAIL_SENDING_IN_USE`.
+
+Forwarding sends incoming mail outside the workspace. Before a write, show the
+person the exact address and destination, and get approval.
+
+```bash
+"$SYNATRA_CLI" request --operation workspace.domains.forwarding.list --env "$SYNATRA_WORKSPACE" --json
+"$SYNATRA_CLI" request --operation workspace.domains.forwarding.create --env "$SYNATRA_WORKSPACE" --input '{"address":"hello@example.com","forwardToAddress":"owner@example.net"}' --confirm yes --json
+"$SYNATRA_CLI" request --operation workspace.domains.forwarding.delete --env "$SYNATRA_WORKSPACE" --input '{"address":"hello@example.com"}' --confirm yes --json
+```
+
 Hosted Mail administration is available through the `synatra-email` skill. Hosted
 Mail writes require a business workspace, workspace configuration administration,
 the current revision, and explicit approval. Activation changes live inbound mail.

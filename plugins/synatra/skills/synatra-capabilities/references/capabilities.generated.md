@@ -3,39 +3,39 @@
 
 This reference joins the canonical permission catalogue, assistant HTTP operation catalogue, credential grant policy, transport availability, and owning skill. Skill prose remains human-authored; the factual capability inventory is generated.
 
-- Registry version: `synatra-capabilities-v1-824ff702cf9c690c`
-- Logical operations: 933
-- HTTP paths: 661
-- HTTP method/path endpoints: 859
+- Registry version: `synatra-capabilities-v1-22d0a0a12d491d4a`
+- Logical operations: 939
+- HTTP paths: 664
+- HTTP method/path endpoints: 865
 - Permission definitions: 240
-- Owned operations: 933
+- Owned operations: 939
 - Explicitly unassigned operations: 0
-- Live HTTP operations: 931
-- Live CLI operations: 930
+- Live HTTP operations: 937
+- Live CLI operations: 936
 
 The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only HTTP-live operations; preview and unavailable operations remain visible in the complete JSON/Markdown inventory. Shared live HTTP endpoints expose their logical permission variants through `x-synatra-operation-variants`.
 
 ## HTTP contract coverage
 
-- Structural request/response/status contracts: 933/933
-- Runtime-bound operations: 931/931 live HTTP operations
-- Runtime-bound physical routes: 617
-- Canonical request tuples: 931/931 live HTTP operations
+- Structural request/response/status contracts: 939/939
+- Runtime-bound operations: 937/937 live HTTP operations
+- Runtime-bound physical routes: 623
+- Canonical request tuples: 937/937 live HTTP operations
 - Remaining live runtime bindings: 0
-- Field-level request DTOs: 528/933
-- Field-level response DTOs: 875/933
+- Field-level request DTOs: 532/939
+- Field-level response DTOs: 881/939
 - Canonical no-content response variants: 56
-- Canonical query contracts: 233/933
-- Canonical header contracts: 9/933
-- run_id auto-supply contracts: 9/933
-- Exact request-body mode contracts: 931/933
-- Conservative request-body mode contracts: 2/933
-- No request body: 382/933
-- Exact required request body: 468/933
-- Exact optional request body: 60/933
-- Unknown body requiredness: 23/933
-- Exact success-status contracts: 932/933
-- Conservative multi-status contracts: 1/933
+- Canonical query contracts: 234/939
+- Canonical header contracts: 9/939
+- run_id auto-supply contracts: 9/939
+- Exact request-body mode contracts: 937/939
+- Conservative request-body mode contracts: 2/939
+- No request body: 384/939
+- Exact required request body: 472/939
+- Exact optional request body: 60/939
+- Unknown body requiredness: 23/939
+- Exact success-status contracts: 938/939
+- Conservative multi-status contracts: 1/939
 - Current schema fidelity: `mixed`. Operations with canonical runtime validators expose exact field-level schemas; unmigrated operations remain explicitly structural-only.
 
 ## Skill coverage
@@ -84,7 +84,7 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | synatra-time | 12 | 12 |
 | synatra-video-reviews | 18 | 18 |
 | synatra-whatsapp | 10 | 10 |
-| synatra-workspace-settings | 109 | 109 |
+| synatra-workspace-settings | 115 | 115 |
 
 ## Explicit gaps
 
@@ -1018,6 +1018,12 @@ The generated OpenAPI 3.1 document is `swagger.json`. Its `paths` contain only H
 | `work_calendars.set` | write | POST | `/api/v1/synatra/work-calendars` | `synatra:team-members:write` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `workspace.domains.create` | write | POST | `/api/v1/synatra/workspace/domains` | `synatra:config:admin` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `workspace.domains.delete` | delete | DELETE | `/api/v1/synatra/workspace/domains` | `synatra:config:admin` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
+| `workspace.domains.email_sending.delete` | delete | DELETE | `/api/v1/synatra/workspace/domains/email-sending` | `synatra:config:admin` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
+| `workspace.domains.forwarding.create` | write | POST | `/api/v1/synatra/workspace/domains/forwarding` | `synatra:config:admin` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
+| `workspace.domains.forwarding.delete` | delete | DELETE | `/api/v1/synatra/workspace/domains/forwarding` | `synatra:config:admin` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
+| `workspace.domains.forwarding.dns.get` | read | GET | `/api/v1/synatra/workspace/domains/forwarding/dns` | `synatra:config:admin` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
+| `workspace.domains.forwarding.list` | read | GET | `/api/v1/synatra/workspace/domains/forwarding` | `synatra:config:admin` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
+| `workspace.domains.forwarding.update` | write | PATCH | `/api/v1/synatra/workspace/domains/forwarding` | `synatra:config:admin` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `workspace.domains.list` | read | GET | `/api/v1/synatra/workspace/domains` | `synatra:api:access` | allow_without_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `workspace.domains.primary.update` | write | PATCH | `/api/v1/synatra/workspace/domains/primary` | `synatra:config:admin` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |
 | `workspace.domains.verify` | write | POST | `/api/v1/synatra/workspace/domains/verify` | `synatra:config:admin` | require_grant | live | live | assistant=grantable; api-key=grantable; standard | synatra-workspace-settings |

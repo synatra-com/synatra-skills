@@ -28,7 +28,7 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 1. `whatsapp.personal.chats.list` lists chats and groups, most recent first. Each row includes the contact name or group subject in `name`, plus `unreadCount` and `lastMessagePreview`. Pass `unread=true` to find chats that are waiting, or `search` with a name or number. Follow `continueCursor` while `isDone` is false.
 2. `whatsapp.personal.messages.list` reads one chat by `conversationId`, newest first. `chat.name` is the contact name or group subject. In a group (`chat.group: true`), `senderName` and `senderPhone` identify who wrote each received message when available. `direction` is `inbound` for received and `outbound` for the owner's own messages.
 3. To answer "what are people asking of me", read the unread chats, then summarise who is asking, what they want and when they asked. Report chats with `priority: "vip"` first.
-4. `priority: "muted"` means the owner does not want alerts for that chat; it does not mean ignore it. Every group starts muted. When you check for important messages, still read unread muted groups, and report a message whose `senderPhone` belongs to a VIP one-to-one chat as if it were VIP.
+4. `priority: "muted"` means the owner does not want alerts for that chat; it does not mean ignore it. Groups start normal and create no alerts unless they are VIP. When you check for important messages, still read unread groups, muted ones included, and report a message whose `senderPhone` belongs to a VIP one-to-one chat as if it were VIP.
 
 ## Reading business chats
 
