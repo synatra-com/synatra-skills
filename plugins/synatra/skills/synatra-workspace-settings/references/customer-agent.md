@@ -24,12 +24,16 @@ give the exact fields and limits; this page is how to use them well.
    field, or a select field for choices. Create a missing field first
    ([object model](object-model.md)).
 9. Ask before you put the agent live. It opens it to anyone on those websites. Then give the
-   admin `scriptTag` to put on each page.
+   admin `scriptTag` to put on each page of a website that is not built in Synatra.
 
 ## Rules
 
 - Changing a text needs an explicit decision about approval. Do not carry an old approval to
   new words without the admin.
+- A website that is built in Synatra is in `synatraSites` and needs no script tag. Send
+  `synatraSiteIds` with all the sites that should show the chat. A site that you add shows it only
+  after its next publish, which `synatra-cms` does and which also ships the site's other changes, so
+  ask first. A site that you remove loses the chat without a publish.
 - The list of websites and the list of questions replace the current ones. Read first, and send
   everything that must stay.
 - To hide content, withdraw its approval. Delete only when it must not come back.
