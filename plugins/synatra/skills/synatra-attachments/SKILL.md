@@ -56,6 +56,8 @@ An upload is complete only after all of these steps succeed:
 
 ### Upload over MCP
 
+**Checksum field:** Always pass the SHA-256 digest as `checksumSha256`. Strict upload schemas reject `sha256`.
+
 - **Default (no record named — My uploads, personal credentials only):**
   1. Call `attachments_my_uploads_create` with `fileName`, `contentType`, exact `sizeBytes`, and optional `checksumSha256` (no `entityType` or `entityId` needed — the server places it in your private `My uploads`).
   2. PUT the raw bytes to `upload.sasUrl` with one header for each `upload.headers` entry, for example `curl -sS --fail -X PUT --data-binary @proposal.pdf -H '<name>: <value>' '<sasUrl>'`. Quote the URL and send it straight away.

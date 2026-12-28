@@ -414,6 +414,12 @@ Use archive when the user wants to remove mail from the inbox without placing it
 
 When the user asks to “draft a reply,” use `draft reply`, not `reply`; drafting is a write but does not send. The helper waits for provider sync and returns the Synatra and provider links. Read [references/drafts-and-delivery.md](references/drafts-and-delivery.md) before creating, updating, or sending a draft, or when confirming queued delivery.
 
+### Draft hygiene & attachment verification
+
+Omit manual sign-offs such as `Kind regards`, `Best regards`, `Warm regards`, `Cheers`, and `Yours sincerely` when a managed email signature handles them. Never append those sign-offs to drafts when the mailbox signature appends automatically.
+
+Upload and confirm local files explicitly before creating a draft. `emails.draft.create` does not upload local files automatically: follow [Attach a local file to a new email](#attach-a-local-file-to-a-new-email) (`emails.uploads.create`, PUT the raw bytes to `upload.sasUrl`, and `emails.uploads.confirm` to confirm storage), then pass the confirmed `attachmentIds` to `emails.draft.create`. Read the draft back with `emails.draft.get` to confirm `syncStatus` is `synced` and return the draft's `appLink`.
+
 ## Email IDs (`<emailId>`)
 
 > **Use the `id` field from search/list/get responses for every endpoint that takes `<emailId>`. Do not pass `providerMessageId`, `gmailId`, or `internetMessageId` as URL ids.**
