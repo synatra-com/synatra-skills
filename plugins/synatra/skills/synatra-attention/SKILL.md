@@ -36,12 +36,37 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 
 ## Intent routing
 
+Choose the right Attention surface for the question:
+
+| Need | Surface |
+| --- | --- |
+| Triage actionable incoming messages across email, Teams, personal WhatsApp, open loops and Synatra decisions; inspect sweep coverage or act on a board card | **Chief of Staff** (`chief_of_staff_board_get` on personal MCP, or `chief_of_staff.items.list` / `chief_of_staff.items.get` / `chief_of_staff.profile.get` per workspace) |
+| Cross-channel obligations, commitments, approvals, or morning plan across workspace lists | **Attention Hub** (`attention.briefing.get`, `attention.on_me.list`, `attention.check.list`, `attention.owed.list`, `attention.done.list`, `attention.handled.list`) |
+| Daily email digest and mail-category bundles | **Briefing** (`synatra-briefing`: `briefing.*`) |
+| Full mailbox search, Reply/Do, Defer, Delegate, Done, or Delete | **Email** (`synatra-email`) |
+
 - Use the composed lists for what is on the caller, what they need to check, what is owed to them, what was done on a local day, and what Aria handled. Keep each list's `unavailableSources` visible when reporting its results.
 - For a morning plan or a daily review, read `attention.briefing.get` once for each workspace. It returns every open row of the three lists, the most important first, and it cuts nothing. It needs no arguments: with no `timeZone` it uses the person's own time zone, then the workspace's, and the response names the day and the time zone that it used. The delivered briefing prints a short selection; `inBriefing` says which rows it prints, so check the rows with `inBriefing: false` before you say that nothing else matters. `reasons` gives the facts behind the rank (`overdue`, `due_today`, `direct_request`, `promise`, `decision`, `check_failed`, `contact`, `waiting_long`). `personKind: "contact"` means a person in the CRM, which is not proof that they are a client. `personKind: "colleague"` means a party inside the workspace: a member, a team or an Aria coworker. A section with `available: false` was not read: report it as unread, never as empty.
 - For pin, unpin, or snooze changes, use the matching live Attention operation after reading the current state and obtaining approval.
 - For mailbox-wide triage, Reply/Do, Defer, Delegate, Done, or Delete, use `synatra-email`. Attention is the cross-channel list surface.
+- For Chief of Staff board reads, sweep coverage and board actions, see "Chief of Staff" below.
 - For the daily plan (Team page, Daily tab), use the `daily_plans.*` operations. See "Daily plans" below.
 - For the Weekly LION report (Team Hub, Weekly LION tab), use the `weekly_lions.*` operations. See "Weekly LIONs" below.
+
+## Chief of Staff
+
+The Chief of Staff board collects actionable items from every workspace switched on in Attention sources (email inboxes, Teams chats, personal WhatsApp chats, open loops and Synatra decisions) and records per-channel sweep coverage (`read`, `truncated`, `unavailable`, `not_connected`, `off`).
+
+- **All workspaces in one call:** On a personal MCP connection, call `chief_of_staff_board_get` (fans out over every granted Synatra workspace with each workspace's own scoped token and merges `items`, `matters`, `counts`, `preparingCount`, per-workspace `coverage`, and `workspaceErrors`).
+<!-- mcp:omit -->
+```bash
+"$SYNATRA_CLI" chief-of-staff board --all-workspaces --json
+```
+<!-- /mcp:omit -->
+- **Single workspace:** Call `chief_of_staff.items.list` (filters: `stage`, `sourceKind`, `includeDone`, `includeDeferred`, `unacknowledgedOnly`, `updatedSince`, `cursor`, `limit`), `chief_of_staff.items.get` (`itemId`), or `chief_of_staff.profile.get`.
+- **Report coverage honestly:** Always inspect `coverage.channels.*` (and `workspaceErrors` on multi-workspace reads). If any channel is `truncated` or `unavailable`, tell the user that channel is incomplete instead of reporting the board as clear. If `preparingCount > 0`, note that older sweep cards are still being analysed in the background.
+- **Model-dropped and settled items:** Pass `includeDone: true` to see closed cards, including direct human messages settled by the triage model (`dropReason` explains why).
+- **Board writes require approval:** `chief_of_staff.items.act` and `chief_of_staff.profile.update` require explicit user instruction; pass `expectedRevision` (and `expectedContentHash` for `approve`). Sending replies stays in the interactive Synatra app.
 
 ## Required workflow
 
