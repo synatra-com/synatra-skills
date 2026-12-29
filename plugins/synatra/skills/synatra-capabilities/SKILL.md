@@ -109,7 +109,7 @@ Use these reads for questions such as "is Xero syncing?", "when did Unleashed la
 - `integrations.list` (MCP `integrations_list`): the workspace's connections with `status`, `lastSyncCompletedAt`, `staleObjects` and `lastFailure`. Filter by `integrationType`; `includeInactive=true` also returns disconnected ones. Connections that belong to one person are not here.
 - `integrations.get` (MCP `integrations_get`): one connection by `integrationConfigId`. `settings` holds the provider settings, for example `invoiceNumberingAuthority` for Xero. Each entry in `syncObjects` gives `enabled`, `direction`, `filters`, `progress` and `latestJob`. For Xero invoices, `filters.fromDate` is the "Import invoices dated from" date; when it is absent, no start date is set.
 
-Report `settingsReadable: false` as "the settings could not be read". It does not mean that a setting is off. `isDefault: true` means that nobody stored a value and the provider default applies. `lastSyncCompletedAt: null` means that the provider does not record it. Credentials are never returned. To change sync settings, or to connect a provider, the person uses Settings, Integrations. For the individual records that could not sync, use `sync_problems.list` with the same `integrationConfigId`.
+Report `settingsReadable: false` as "the settings could not be read". It does not mean that a setting is off. `isDefault: true` means that nobody stored a value and the provider default applies. `lastSyncCompletedAt: null` means that the provider does not record it. Credentials are never returned. To connect or reconnect a provider, or to change a setting that no operation below covers, the person uses Settings, Integrations. For the individual records that could not sync, use `sync_problems.list` with the same `integrationConfigId`.
 
 ```bash
 "$SYNATRA_CLI" request integrations.list --env "$SYNATRA_WORKSPACE" --input '{"integrationType":"xero"}' --json
@@ -128,6 +128,19 @@ A run is queued, not finished, when the call returns. `status: coalesced` means 
 
 ```bash
 "$SYNATRA_CLI" request integrations.sync.run --env "$SYNATRA_WORKSPACE" --input '{"integrationConfigId":"<id>","objectKeys":["invoices"]}' --json
+```
+
+### Change integration settings
+
+These are approval-gated writes that need `synatra:integration:write` on the credential and for its user. Read the connection with `integrations.get` first. Tell the person the current value, the new value and the effect before you ask for approval. Send only the settings that change.
+
+- `integrations.sync_objects.update` (MCP `integrations_sync_objects_update`): change one sync object of a Xero, QuickBooks or Unleashed connection. `enabled` switches it on or off. `direction` must be in its `supportedDirections`; `synatra_to_provider` and `bidirectional` write to the provider. Xero customers refuse them while a saved push filter or a website-domain push match exists. `createMissing` works for Xero and QuickBooks `customers`, and Unleashed `customers`, `contacts` and `orders`. `conflictWinner` works for Xero `customers` and `items`, and QuickBooks `items`. Other objects refuse them. Unleashed `taxRates` has no setting: it refreshes when products, orders or invoices are on. `fromDate` is the "Import invoices dated from" date of Xero invoices, and `null` removes it.
+- `integrations.xero_settings.update` (MCP `integrations_xero_settings_update`): change invoice numbering, automatic drafts, where invoices are sent from, the rule for a line with no mapped tax rate, and the fallback sales account of a Xero connection.
+
+Neither starts a sync. When `fromDate` moves to an earlier day, or an object is switched on, offer `integrations.sync.run` as a second approval. Use `mode: baseline` for an earlier `fromDate`, because an incremental run does not go back to older invoices. A later `fromDate` does not remove invoices that are already in Synatra. When `direction` becomes `bidirectional`, saved field mappings keep their own directions, so some fields can stay one-way until a person changes them in Settings.
+
+```bash
+"$SYNATRA_CLI" request integrations.sync_objects.update --env "$SYNATRA_WORKSPACE" --input '{"integrationConfigId":"<id>","objectKey":"invoices","fromDate":"2026-01-01"}' --json
 ```
 
 ## Record merges and integration sync problems
