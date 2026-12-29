@@ -109,11 +109,25 @@ Use these reads for questions such as "is Xero syncing?", "when did Unleashed la
 - `integrations.list` (MCP `integrations_list`): the workspace's connections with `status`, `lastSyncCompletedAt`, `staleObjects` and `lastFailure`. Filter by `integrationType`; `includeInactive=true` also returns disconnected ones. Connections that belong to one person are not here.
 - `integrations.get` (MCP `integrations_get`): one connection by `integrationConfigId`. `settings` holds the provider settings, for example `invoiceNumberingAuthority` for Xero. Each entry in `syncObjects` gives `enabled`, `direction`, `filters`, `progress` and `latestJob`. For Xero invoices, `filters.fromDate` is the "Import invoices dated from" date; when it is absent, no start date is set.
 
-Report `settingsReadable: false` as "the settings could not be read". It does not mean that a setting is off. `isDefault: true` means that nobody stored a value and the provider default applies. `lastSyncCompletedAt: null` means that the provider does not record it. Credentials are never returned. To start, pause or change a sync, or to connect a provider, the person uses Settings, Integrations. For the individual records that could not sync, use `sync_problems.list` with the same `integrationConfigId`.
+Report `settingsReadable: false` as "the settings could not be read". It does not mean that a setting is off. `isDefault: true` means that nobody stored a value and the provider default applies. `lastSyncCompletedAt: null` means that the provider does not record it. Credentials are never returned. To change sync settings, or to connect a provider, the person uses Settings, Integrations. For the individual records that could not sync, use `sync_problems.list` with the same `integrationConfigId`.
 
 ```bash
 "$SYNATRA_CLI" request integrations.list --env "$SYNATRA_WORKSPACE" --input '{"integrationType":"xero"}' --json
 "$SYNATRA_CLI" request integrations.get --env "$SYNATRA_WORKSPACE" --input '{"integrationConfigId":"<id>"}' --json
+```
+
+### Run, pause and resume a sync
+
+These are approval-gated writes that need `synatra:integration:write`. The person must also be allowed to use "Sync now" in Settings. Read the connection with `integrations.get` first, and say which connection and objects the change affects.
+
+- `integrations.sync.run` (MCP `integrations_sync_run`): start a sync of one Xero, QuickBooks or Unleashed connection. It uses the saved directions, so it can also write to the provider. `mode` defaults to `incremental` (only what changed). Use `baseline` only when the person asks to read every record again, because it is slow and uses much of the provider's request limit. `objectKeys` limits the run to objects that are switched on.
+- `integrations.sync.pause` (MCP `integrations_sync_pause`): stop scheduled, webhook and manual syncs without a disconnect.
+- `integrations.sync.resume` (MCP `integrations_sync_resume`): resume a paused connection, or restart one that stopped after repeated failures. It clears the failure state and does not repair the cause. Read `lastFailure` first. An expired sign-in needs the person to reconnect in Settings.
+
+A run is queued, not finished, when the call returns. `status: coalesced` means that a run is active and this request follows it. `status: failed` means that nothing started; report `failures`. Read `syncRun` and `syncObjects` with `integrations.get` for the progress, and do not start another run to check it.
+
+```bash
+"$SYNATRA_CLI" request integrations.sync.run --env "$SYNATRA_WORKSPACE" --input '{"integrationConfigId":"<id>","objectKeys":["invoices"]}' --json
 ```
 
 ## Record merges and integration sync problems
@@ -124,6 +138,7 @@ Use these operations to preview and execute duplicate CRM merges (including exte
 - `record_merges.execute` (MCP `record_merges_execute`, approval-gated write): merge `sourceIds` into `targetId` with optional `fieldSelections`, `relationshipPolicy`, and `externalIdentitySelections` (required to override the default winner on conflicting connections). Needs the object type's write permission (plus `synatra:products:delete` for products and `synatra:invoices:delete` for invoices) and explicit user approval.
 - `sync_problems.list` (MCP `sync_problems_list`): list open, ignored, or resolved integration sync problems (including post-merge `MERGED_DUPLICATE_EXTERNAL_ID` reminders) for companies and contacts. Filter by `status`, `integrationConfigId`, `entityType` + `entityId`, `reasonCode`, or `source`. Requires `synatra:integration:read`.
 - `sync_problems.ignore`, `sync_problems.restore`, and `sync_problems.allow_reimport` (approval-gated writes, `synatra:integration:write`): dismiss an open sync problem, reopen an ignored problem, or clear the re-import suppression for a `MERGED_DUPLICATE_EXTERNAL_ID` problem so inbound sync can import that external record again.
+- `sync_problems.retry` (MCP `sync_problems_retry`, approval-gated write, `synatra:integration:write` plus company write access): push the one company behind an open problem to Xero again, usually after its name was corrected. Only when `supportsRetry` is true. `outcome: deferred` means that nothing was written because the connection is paused, stopped or busy. `outcome: failed` gives the new reason in `problem`.
 
 <!-- mcp:omit -->
 ## Full generated reference
