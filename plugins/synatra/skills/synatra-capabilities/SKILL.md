@@ -102,6 +102,20 @@ Each item gives `fieldName`, `previousValue`, `newValue`, `changedBy` (user id),
   --input '{"objectType":"product","entityId":"<productId>","fieldName":"unitPrice","from":"2026-12-01T00:00:00Z"}' --json
 ```
 
+## Integration health and settings
+
+Use these reads for questions such as "is Xero syncing?", "when did Unleashed last sync?" or "which invoices does Xero import?". Do not run backend functions or ask the person to open Settings for an answer that these give.
+
+- `integrations.list` (MCP `integrations_list`): the workspace's connections with `status`, `lastSyncCompletedAt`, `staleObjects` and `lastFailure`. Filter by `integrationType`; `includeInactive=true` also returns disconnected ones. Connections that belong to one person are not here.
+- `integrations.get` (MCP `integrations_get`): one connection by `integrationConfigId`. `settings` holds the provider settings, for example `invoiceNumberingAuthority` for Xero. Each entry in `syncObjects` gives `enabled`, `direction`, `filters`, `progress` and `latestJob`. For Xero invoices, `filters.fromDate` is the "Import invoices dated from" date; when it is absent, no start date is set.
+
+Report `settingsReadable: false` as "the settings could not be read". It does not mean that a setting is off. `isDefault: true` means that nobody stored a value and the provider default applies. `lastSyncCompletedAt: null` means that the provider does not record it. Credentials are never returned. To start, pause or change a sync, or to connect a provider, the person uses Settings, Integrations. For the individual records that could not sync, use `sync_problems.list` with the same `integrationConfigId`.
+
+```bash
+"$SYNATRA_CLI" request integrations.list --env "$SYNATRA_WORKSPACE" --input '{"integrationType":"xero"}' --json
+"$SYNATRA_CLI" request integrations.get --env "$SYNATRA_WORKSPACE" --input '{"integrationConfigId":"<id>"}' --json
+```
+
 ## Record merges and integration sync problems
 
 Use these operations to preview and execute duplicate CRM merges (including external integration link settlement) and to inspect or resolve integration sync problems:

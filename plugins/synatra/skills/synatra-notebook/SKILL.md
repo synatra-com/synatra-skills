@@ -250,7 +250,7 @@ Write operations can trigger approval if the workspace uses assistant keys with 
 
 - Markdown routes only work for document-backed notebook items.
 - Bodyless creates are currently limited to allowlisted notebook content types such as `content_idea`.
-- Markdown write conflict handling supports `overwrite` and `reject`.
+- Markdown write conflict handling supports `overwrite` and `reject`. A write that sends `expectedVersion` (the `sourceVersion` you read) is refused with a conflict when the page changed since: read again, reapply your change, and retry with the new version. Send `conflictStrategy: "overwrite"` only when the user asked to discard newer edits. A write without a version always replaces the page.
 - Moving requires edit access to both the page and its destination parent. Inaccessible parents are reported as not found.
 - Moving an inheriting page under an ordinary parent makes it inherit that parent's access. Moving it to the root or beneath a structural section/home preserves its resolved access. A home keeps its record-derived privacy wherever it moves; see the record-home reference above.
 - `create-children` requires an explicit stable request ID because write run IDs change between CLI invocations.

@@ -769,6 +769,9 @@ INSTANTIATIONS_URL="${BASE_URL}/api/v1/synatra/project-template-instantiations"
 new_client_operation_id() {
   if command -v uuidgen >/dev/null 2>&1; then
     uuidgen | tr '[:upper:]' '[:lower:]'
+  elif [[ -r /proc/sys/kernel/random/uuid ]]; then
+    # A minimal Linux image, such as the CI image, has no uuidgen and no python3.
+    cat /proc/sys/kernel/random/uuid
   else
     python3 -c 'import uuid; print(uuid.uuid4())'
   fi
