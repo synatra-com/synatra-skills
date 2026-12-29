@@ -1,6 +1,6 @@
 ---
 name: synatra-pipelines
-description: "Manage Synatra lifecycle pipelines and stages across tasks, deals, projects, orders, and invoices. Use when inspecting available lifecycle stages, discovering pipelines, creating or changing a staged workflow, reordering stages, or resolving stage IDs."
+description: "Manage Synatra lifecycle pipelines and stages across tasks, deals, companies, contacts, projects, orders, and invoices. Use when inspecting available lifecycle stages, discovering pipelines, creating or changing a staged workflow, reordering stages, or resolving stage IDs."
 metadata:
   {
     "openclaw":
@@ -36,7 +36,7 @@ Read [references/operations.generated.md](references/operations.generated.md) fo
 
 Read lifecycle pipelines (and their stages) through the Synatra external REST API.
 
-Pipelines model staged workflows for any tracked object type — `task`, `deal`, `contact`, `company`, `lead`, etc. Each pipeline has an ordered set of stages (e.g. `Backlog → Todo → In Progress → In Review → Complete → Cancelled` for a task pipeline). To set a task to a particular stage on create or update, the caller needs both the `lifecyclePipelineId` and the `lifecycleStageId` — this skill is how you discover them.
+Pipelines model staged workflows for any tracked object type — `task`, `deal`, `contact`, `company`, `lead`, etc. Each pipeline has an ordered set of stages (e.g. `Backlog → Todo → In Progress → In Review → Complete → Cancelled` for a task pipeline). To set a record's stage on create or update, resolve `lifecycleStageId` (and `lifecyclePipelineId` when selecting or changing pipelines) with this skill, then pass it to the owning record skill (such as `synatra-tasks`, `synatra-companies`, `synatra-contacts`, `synatra-deals`, or `synatra-leads`).
 
 <!-- mcp:omit -->
 ## Configuration

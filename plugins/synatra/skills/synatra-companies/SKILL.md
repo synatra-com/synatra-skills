@@ -82,6 +82,22 @@ approval for it, then run one `companies.update` per company and report any
 that failed. Company writes are rate-limited per workspace; on a 429, wait and
 continue.
 
+## Lifecycle stage
+
+To move a company to another lifecycle stage (for example Prospect to Active), first resolve the target stage ID from `lifecycle.pipelines.list` with `objectType: "company"` (see `synatra-pipelines`).
+
+```bash
+"$SYNATRA_CLI" request --operation lifecycle.pipelines.list --env "$SYNATRA_WORKSPACE" --input '{"objectType":"company"}' --json
+```
+
+Then update the company with `companies.update`, passing `lifecycleStageId`. You may send `lifecycleStageId` on its own or alongside other company fields. Omit `lifecyclePipelineId` to stay in the company's current pipeline; pass `lifecyclePipelineId` together with `lifecycleStageId` when moving to a stage in a different pipeline (sending `lifecyclePipelineId` without `lifecycleStageId` is refused).
+
+```bash
+"$SYNATRA_CLI" request --operation companies.update --env "$SYNATRA_WORKSPACE" --input '{"companyId":"<companyId>","lifecycleStageId":"<stageId>"}' --confirm companies.update --json
+```
+
+Moves run through the canonical lifecycle path, so pipeline transition rules, required fields, permissions, history and automations all apply. Integration-connected companies (such as Xero or HubSpot) still allow lifecycle stage updates.
+
 ## Addresses
 
 The main address is `streetAddress`, `city`, `stateRegion`, `postalCode` and

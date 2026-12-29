@@ -43,6 +43,22 @@ Add `--confirm yes` only after approval. The bundled `scripts/synatra-contacts.s
 Call the tool for the operation: the operation key with `.` replaced by `_`, for example `contacts_list`. Take the inputs from its live schema. Write only after approval.
 -->
 
+## Lifecycle stage
+
+To move a contact to another lifecycle stage, first resolve the target stage ID from `lifecycle.pipelines.list` with `objectType: "contact"` (see `synatra-pipelines`).
+
+```bash
+"$SYNATRA_CLI" request --operation lifecycle.pipelines.list --env "$SYNATRA_WORKSPACE" --input '{"objectType":"contact"}' --json
+```
+
+Then update the contact with `contacts.update`, passing `lifecycleStageId`. You may send `lifecycleStageId` on its own or alongside other contact fields. Omit `lifecyclePipelineId` to stay in the contact's current pipeline; pass `lifecyclePipelineId` together with `lifecycleStageId` when moving to a stage in a different pipeline (sending `lifecyclePipelineId` without `lifecycleStageId` is refused).
+
+```bash
+"$SYNATRA_CLI" request --operation contacts.update --env "$SYNATRA_WORKSPACE" --input '{"contactId":"<contactId>","lifecycleStageId":"<stageId>"}' --confirm yes --json
+```
+
+Moves run through the canonical lifecycle path, so pipeline transition rules, required fields, permissions, history and automations all apply.
+
 ## Change history
 
 To answer who changed a field on a contact and when, use `change_history.record.list` with `objectType: "contact"` and the record's id as `entityId` (MCP `change_history_record_list`). The `synatra-capabilities` skill describes the filters and paging.
