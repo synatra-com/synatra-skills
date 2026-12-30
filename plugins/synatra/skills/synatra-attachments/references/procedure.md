@@ -35,7 +35,7 @@ These rules apply across every runtime (native tool-calling, MCP, and CLI). Oper
 
 - **[INV-ATT-05] Safe unlink default:** Default `hardDeleteIfOrphan` to `false` (or omit it) so unlinking removes only the relationship and keeps the stored file if it becomes orphaned. Pass `hardDeleteIfOrphan: true` **only** when the user explicitly approves both unlinking and permanently deleting the underlying file. Report `unlinked`, `orphaned`, and `deletedAttachment` truthfully; never call an unlink a deletion unless `deletedAttachment` is `true`.
 
-- **[INV-ATT-10] My uploads delete:** `attachments.my_uploads.delete` moves the caller's own My uploads file to their Bin (30-day restore in the web app); never use `unlink` there. Delete only files the user approved. Pass `revokeShares: true` only with approval. When My uploads is full (`409`), list and propose deletions.
+- **[INV-ATT-10] My uploads delete:** `attachments.my_uploads.delete` bins confirmed files (`binned: true`, 30-day web restore) or discards pending uploads (`binned: false`); never use `unlink`. Delete or pass `revokeShares: true` only with approval. On full (`409`), list and propose deletions.
 
 ## Public file sharing (`sntr.uk`)
 

@@ -87,7 +87,7 @@ Signed upload and download URLs are temporary bearer credentials. Do not expose 
 
 My uploads holds at most 500 files. When it is full, uploads fail with `409` and the message names the limit.
 
-- `attachments_my_uploads_delete` (helper: `delete <attachmentId>`) moves one My uploads file to the owner's Bin. The owner can restore it in the web app (Files -> Bin) for 30 days. Personal credentials only.
+- `attachments_my_uploads_delete` (helper: `delete <attachmentId>`) moves a confirmed My uploads file to the owner's Bin (`binned: true`, restorable in the web app under Files -> Bin for 30 days), or immediately discards an unconfirmed pending My uploads session (`binned: false`). Personal credentials only.
 - Delete only files the user approved, or files you uploaded in this task that a newer version replaced. List first and show the file names.
 - A file behind an active public share link is refused (`409`). Repoint or revoke the link first. Pass `revokeShares: true` (`--revoke-shares`) only when the user approved stopping those links.
 - A file that is also in a folder or on a record is refused (`409`). Tell the user to delete it in the web app.
