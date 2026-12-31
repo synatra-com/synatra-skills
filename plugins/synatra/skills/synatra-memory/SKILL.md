@@ -173,6 +173,12 @@ notebook is fine. No Project is required.
 Open an entry before relying on it. File, flag and function names in a lesson are dated
 claims; re-verify them against the code.
 
+**Oversized pages (64,000-character limit).** Each memory page has a 64,000-character
+limit. If a root or subpage exceeds it (`problem: "over_limit"` or `oversizedPages`),
+Synatra skips that page's body while keeping healthy subpages readable. Tell the person
+once and recommend splitting lessons into topic subpages under the memory root. Pass
+`notebookId` (CLI `--page <notebookId>`) when reading or saving lessons on a subpage.
+
 ## Writing
 
 Save only durable, non-obvious lessons the person asked for or clearly authorised: a
@@ -197,6 +203,10 @@ Never store secrets. Enabling memory does not authorise unrequested writes.
 - Description: one line, at most 140 characters (the index line).
 - Body: the lesson, then `**Why:**` and `**How to apply:**`. Use `###` or lower headings.
 - A version conflict means someone else changed the page: read again, then retry.
+- `MEMORY_PAGE_TOO_LARGE`: the page is over (or the write would push it over) 64,000
+  characters. Split lessons into subpages under the memory root and pass `notebookId`
+  (CLI `--page <notebookId>`) of a subpage within the limit. When `memory_upsert`
+  returns a `warning` near the limit, suggest splitting before the page fills up.
 - `MEMORY_REDACTED`: the secret filter matched credential-like text. Describe the
   credential instead of pasting it.
 
