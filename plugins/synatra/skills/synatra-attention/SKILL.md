@@ -67,6 +67,7 @@ The Chief of Staff board collects actionable items from every workspace switched
 - **Report coverage honestly:** Always inspect `coverage.channels.*` (and `workspaceErrors` on multi-workspace reads). If any channel is `truncated` or `unavailable`, tell the user that channel is incomplete instead of reporting the board as clear. If `preparingCount > 0`, note that older sweep cards are still being analysed in the background.
 - **Model-dropped and settled items:** Pass `includeDone: true` to see closed cards, including direct human messages settled by the triage model (`dropReason` explains why).
 - **Board writes require approval:** `chief_of_staff.items.act` and `chief_of_staff.profile.update` require explicit user instruction; pass `expectedRevision` (and `expectedContentHash` for `approve`). Sending replies stays in the interactive Synatra app.
+- **Work that the person did already:** on a `ready` card that proposes a task (`readyPayload.proposalAction` is `create_task`), use `actionKind: already_done`. No task is made and the card closes with the outcome `already_done`. If somebody still waits for an answer, the card goes to `needs_decision` with the suggested reply. A `note` that only says that the work is done, such as "I have done this already", has the same result with `request_change`, `look_into_it`, `find_out_more` and `note` when nobody waits for an answer.
 
 ## Required workflow
 
